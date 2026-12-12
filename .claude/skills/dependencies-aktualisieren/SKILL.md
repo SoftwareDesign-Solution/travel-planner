@@ -18,7 +18,7 @@ Aktualisiert die Abhängigkeiten **nur im Referenz-Workspace**. Workshop-Reposit
 
 3. **Übrige Pakete**
    - `pnpm dlx npm-check-updates -u --deep` mit Ausschluss der Pins aus der `CLAUDE.md`:
-     `--reject json-server,json-server-auth`
+     `--reject json-server,json-server-auth,@esbuild/win32-arm64`
    - Weitere Pins in der `CLAUDE.md` ebenfalls ausschließen.
    - `pnpm install`
 

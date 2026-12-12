@@ -77,6 +77,7 @@ export function DestinationCard({ destination }: Props) {
 ## Versions-Pins (bei Updates nicht anheben)
 
 - `json-server@0.17.4` und `json-server-auth@2.1.0` – json-server-auth ist mit json-server v1 nicht kompatibel.
+- `@esbuild/win32-arm64` (optionalDependency im Root) muss **exakt** der esbuild-Version entsprechen, die Cypress mitbringt (aktuell `0.28.1`). Hintergrund: Cypress liefert esbuild nur für x64 aus; auf Windows ARM64 zeigt `ESBUILD_BINARY_PATH` in der lokalen `.env` auf diese Binärdatei. Bei jedem Cypress-Update die mitgelieferte Version prüfen und nachziehen, nicht unabhängig auf `latest` anheben.
 
 ## Sicherheit
 
