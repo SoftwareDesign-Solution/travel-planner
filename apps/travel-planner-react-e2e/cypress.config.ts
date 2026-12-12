@@ -1,10 +1,10 @@
-const { nxE2EPreset } = require('@nx/cypress/plugins/cypress-preset');
-const { defineConfig } = require('cypress');
-module.exports = defineConfig({
+import { nxE2EPreset } from '@nx/cypress/plugins/cypress-preset';
+import { defineConfig } from 'cypress';
+
+export default defineConfig({
   e2e: {
-    ...nxE2EPreset(__filename, {
+    ...nxE2EPreset(import.meta.filename, {
       cypressDir: 'src',
-      bundler: 'vite',
       webServerCommands: {
         default: process.env['CI']
           ? 'pnpm exec nx run @travel-planner/travel-planner-react:preview'

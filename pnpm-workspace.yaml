@@ -11,3 +11,10 @@ allowBuilds:
   cypress: true
   '@prisma/engines': true
   prisma: true
+
+# esbuild nicht in node_modules/.pnpm/node_modules heben – sonst findet Cypress (Windows ARM64)
+# eine fremde esbuild-Binärdatei (Host 0.28.1 vs. Binary 0.25.12)
+hoistPattern:
+  - '*'
+  - '!esbuild'
+  - '!@esbuild/*'
