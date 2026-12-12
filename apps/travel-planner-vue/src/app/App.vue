@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import NxWelcome from './NxWelcome.vue';
 </script>
 
 <template>
-  <NxWelcome title="@travel-planner/travel-planner-vue" />
+  <div>
+    <h1>travel-planner-vue</h1>
+  </div>
 </template>
