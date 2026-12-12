@@ -464,14 +464,14 @@ Konfiguration in der Root-`eslint.config.mjs` (Sortierung von Imports und Export
 
 Alle Befehle aus dem Workspace-Root. Projektnamen sind die Paketnamen (`@travel-planner/travel-planner-<app>`).
 
-| App | Dev-Server | Target | Port (aktuell → geplant) |
+| App | Dev-Server | Target | Port |
 | --- | --- | --- | --- |
-| React | `pnpm exec nx serve @travel-planner/travel-planner-react` | `serve` (Vite) | 4200 → 4201 |
-| Next.js | `pnpm exec nx dev @travel-planner/travel-planner-next` | `dev` (Next) | 3000 → 4202 |
-| Vue | `pnpm exec nx serve @travel-planner/travel-planner-vue` | `serve` (Vite) | 4200 → 4203 |
-| Nuxt | `pnpm exec nx serve @travel-planner/travel-planner-nuxt` | `serve` (Nuxt) | 4200 → 4204 |
+| React | `pnpm exec nx serve @travel-planner/travel-planner-react` | `serve` (Vite) | 4200 |
+| Next.js | `pnpm exec nx dev @travel-planner/travel-planner-next` | `dev` (Next) | 3000 |
+| Vue | `pnpm exec nx serve @travel-planner/travel-planner-vue` | `serve` (Vite) | 4200 |
+| Nuxt | `pnpm exec nx serve @travel-planner/travel-planner-nuxt` | `serve` (Nuxt) | 4200 |
 
-Solange React, Vue und Nuxt noch alle auf Port 4200 laufen, immer nur eine dieser Apps gleichzeitig starten. Die festen Ports 4201–4204 werden in Phase 0 („Einheitliche Projektbezeichnungen …“) in `vite.config.mts`, `nuxt.config.ts` bzw. im Next-Dev-Target gesetzt; danach diese Tabelle aktualisieren.
+React, Vue und Nuxt nutzen alle Port 4200 und werden bewusst nicht parallel gestartet (vertikale Arbeitsweise, immer nur eine App in Arbeit) – deshalb keine festen Ports je App (Entscheidung vom 12.12.2026).
 
 **Weitere Targets je App** (Beispiel React, für die anderen Apps den Projektnamen tauschen):
 
@@ -517,19 +517,16 @@ Ziel: Der Workspace wird in einem neuen Repository von Grund auf angelegt, **all
 - [x] Nuxt: `passWithNoTests: true` in `vitest.config.mts` (siehe Setup-Befehle, Schritt 3b) — `fix(nuxt): allow test run without test files`
 - [x] Laufzeit-Pakete aus dem Root in die Apps verschieben (siehe Setup-Befehle, Schritt 3c) — `chore(workspace): move runtime dependencies into apps`
 - [x] Abhängigkeiten je App installieren (siehe Setup-Befehle, Schritte 4–7) — `chore(<projekt>): add application dependencies`
-- [ ] Prisma-CLI auf dieselbe Hauptversion wie `@prisma/client` bringen (Next.js, Nuxt: aktuell `prisma@8.0.0-rc` neben `@prisma/client@7`) — `fix(<projekt>): align prisma cli with client version`
+- [x] Prisma-CLI auf dieselbe Hauptversion wie `@prisma/client` bringen (Next.js, Nuxt: beide auf 7.10.1) — `fix(<projekt>): align prisma cli with client version`
 - [x] Tailwind CSS 4 je App einbinden und Projektnamen als Platzhalter auf der Startseite anzeigen — `chore(<projekt>): configure Tailwind CSS and add start page placeholder`
-- [ ] Gemeinsame Design-Tokens (`@theme`) und Utility-Klassen (`@utility`) je App definieren (siehe Setup-Befehle, Schritt 4) — `style(<projekt>): add Tailwind design tokens and utility classes`
 - [x] `eslint-plugin-perfectionist` installieren und konfigurieren (siehe Setup-Befehle, Schritt 8) — `chore(workspace): add eslint-plugin-perfectionist`
 - [x] E2E-Projekte reparieren: Beispiel-Kommando `cy.login` entfernt, Tests prüfen die Projekt-Überschrift, Cypress-Configs als ES-Module — `fix(workspace): fix e2e projects`
 - [x] Cypress auf Windows ARM64 lauffähig machen: `@esbuild/win32-arm64` in exakt der esbuild-Version von Cypress als optionale Abhängigkeit, `ESBUILD_BINARY_PATH` in der lokalen `.env` (siehe `.env.example`, Pin in `CLAUDE.md`) — `fix(workspace): run Cypress on Windows ARM64`
-- [ ] Nx-, Node- und pnpm-Versionen festhalten (`.node-version`, `engines` in der `package.json`) und in der README dokumentieren — `docs(workspace): document required tool versions`
-- [ ] Einheitliche Projektbezeichnungen prüfen und feste Dev-Ports vergeben (React 4201, Next.js 4202, Vue 4203, Nuxt 4204) — `chore(workspace): align app names, ports and tool versions`
+- [x] Nx-, Node- und pnpm-Versionen in der README dokumentieren (Abschnitt „Voraussetzungen“; pnpm zusätzlich über `packageManager` festgelegt) — `docs(workspace): add workspace setup and usage guide`
+- [x] Einheitliche Projektbezeichnungen prüfen; feste Dev-Ports sind nicht nötig, da React, Vue und Nuxt nicht parallel gestartet werden (Standardports bleiben: 4200 bzw. 3000 für Next.js)
 - [x] Generierten Nx-Beispielcode aus allen vier Apps entfernen — `chore(workspace): remove generated application examples`
-- [ ] Root-Skripte zum Starten der einzelnen Apps inkl. Mock-API/DB ergänzen — `chore(workspace): add development scripts for all applications`
-- [ ] Gemeinsamen Parallelstart über Nx ergänzen — `chore(workspace): add command to run all development services`
 - [ ] `.editorconfig`, Formatierung und gemeinsame ESLint-Regeln einrichten — `chore(workspace): align formatting and linting rules`
-- [ ] Basis-README mit Zweck, Status „im Aufbau“, Architektur und Startbefehlen anlegen; wird nach jedem abgeschlossenen Durchlauf (React, Next.js, Vue, Nuxt) ergänzt — `docs(workspace): add workspace setup and usage guide`
+- [x] Basis-README mit Zweck, Status „im Aufbau“, Architektur und Startbefehlen anlegen; wird nach jedem abgeschlossenen Durchlauf (React, Next.js, Vue, Nuxt) ergänzt — `docs(workspace): add workspace setup and usage guide`
 
 **Meilenstein:** Alle vier Apps starten im neuen Repository und zeigen jeweils eine reduzierte Startseite.
 
@@ -649,6 +646,8 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
   - Beim Export werden daraus normale Scripts in der `package.json` des Workshop-Projekts (z. B. `dev`, `api`).
 - [ ] Unterschiedliche Standardports für den parallelen Workspace-Betrieb festlegen — `chore(<projekt>): configure local development ports`
 - [ ] Beispielanfragen dokumentieren — `docs(<projekt>): document development API endpoints`
+- [ ] Root-Skripte zum Starten der einzelnen Apps inkl. Mock-API/DB ergänzen — `chore(workspace): add development scripts for all applications` (aus Phase 0 verschoben, sobald Mock-API bzw. DB existieren)
+- [ ] Gemeinsamen Parallelstart über Nx ergänzen — `chore(workspace): add command to run all development services` (aus Phase 0 verschoben)
 
 **Next.js-Sonderweg: echte Datenbank statt Mock-API** (Entscheidung vom 18.09.2026 — Next.js behält seinen ursprünglich geplanten DB-Stack, um die Kurstiefe zu Datenmodellierung und Migrationen abzudecken)
 
@@ -673,7 +672,8 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 
 Ziel: Die Apps sehen identisch aus, ohne eine frameworksübergreifende UI-Komponentenbibliothek einzuführen.
 
-- [ ] Tailwind CSS 4 in allen vier Apps konfigurieren — `chore(<projekt>): configure Tailwind CSS`
+- [x] Tailwind CSS 4 in allen vier Apps konfigurieren — `chore(<projekt>): configure Tailwind CSS` (in Phase 0 erledigt)
+- [ ] Gemeinsame Design-Tokens (`@theme`) und Utility-Klassen (`@utility`) je App definieren (siehe Setup-Befehle, Schritt 4) — `style(<projekt>): add Tailwind design tokens and utility classes` (aus Phase 0 verschoben)
 - [ ] (React) Storybook einbinden, sobald die ersten Komponenten existieren: `pnpm exec nx add @nx/storybook` und `pnpm exec nx g @nx/storybook:configuration travel-planner-react` (Vite), Tailwind-Styles in `.storybook/preview` laden — `chore(react): add Storybook`
 - [ ] (React) Stories für die zentralen Komponenten anlegen (u. a. `DestinationCard`, `DestinationFilter`, Header, Formularfelder, Lade-/Fehler-/Leerzustände) — `docs(react): add component stories`
 

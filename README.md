@@ -50,7 +50,7 @@ Alle Befehle aus dem Workspace-Root:
 | Vue | `pnpm exec nx serve @travel-planner/travel-planner-vue` |
 | Nuxt | `pnpm exec nx serve @travel-planner/travel-planner-nuxt` |
 
-> React, Vue und Nuxt starten aktuell alle auf Port **4200** – bitte nur eine dieser Apps gleichzeitig starten. Feste Ports je App folgen.
+> React, Vue und Nuxt starten alle auf Port **4200**, Next.js auf **3000** – von React, Vue und Nuxt immer nur eine App gleichzeitig starten.
 
 Weitere Befehle (Beispiel React, für andere Apps den Projektnamen tauschen):
 
