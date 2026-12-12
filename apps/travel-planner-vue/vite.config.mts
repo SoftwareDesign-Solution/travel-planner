@@ -2,6 +2,7 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
@@ -14,7 +15,7 @@ export default defineConfig(() => ({
     port: 4300,
     host: 'localhost',
   },
-  plugins: [vue(), nxReadySignal()],
+  plugins: [vue(), nxReadySignal(), tailwindcss()],
   // Uncomment this if you are using workers.
   // worker: {
   //  plugins: [],
