@@ -1,5 +1,9 @@
 {
   "name": "@travel-planner/travel-planner-vue",
   "version": "0.0.1",
-  "private": true
+  "private": true,
+  "dependencies": {
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.0"
+  }
 }

@@ -60,14 +60,7 @@
     "vite-tsconfig-paths": "~4.3.2",
     "vitest": "~5.0.1",
     "vue-eslint-parser": "^10.4.1",
-    "vue-router": "^4.5.0",
     "vue-tsc": "^2.2.8"
   },
-  "packageManager": "pnpm@11.21.0",
-  "dependencies": {
-    "next": "~16.4.1",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "vue": "^3.5.13"
-  }
+  "packageManager": "pnpm@11.21.0"
 }
