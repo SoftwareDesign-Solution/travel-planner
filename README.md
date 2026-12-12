@@ -1,110 +1,120 @@
-# TravelPlanner
+# Travel Planner
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+Referenzprojekt für die Frontend-Workshops von [SoftwareDesign-Solution](https://github.com/SoftwareDesign-Solution): eine Reiseplanungs-App, viermal umgesetzt – mit **React**, **Next.js**, **Vue** und **Nuxt**.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+> **Status: im Aufbau.** Die vier Apps sind angelegt; die fachliche Umsetzung erfolgt nacheinander in der Reihenfolge React → Next.js → Vue → Nuxt. Den aktuellen Stand zeigt die [Roadmap](docs/ROADMAP.md).
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/nx-api/js?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+## Worum es geht
 
-## Generate a library
+Die App besteht aus einem öffentlichen **Katalog mit Reisezielen** (Suche, Filter, Sortierung, Detailseiten) und einer **persönlichen Wishlist**, die nach Registrierung und Login verfügbar ist. In einer späteren Ausbaustufe kommt die **Planung konkreter Reisen** hinzu.
 
-```sh
-npx nx g @nx/js:lib packages/pkg1 --publishable --importPath=@my-org/pkg1
+Alle vier Apps sind fachlich und optisch nahezu identisch, technisch aber bewusst framework-typisch umgesetzt. Sie teilen **keinen Code** – jede App bringt ihre eigenen Typen, Schemas, Demodaten und ihre eigene Backend-Anbindung mit. Aus jeder App wird später ein eigenständiges Workshop-Projekt abgeleitet; das Nx-Setup dieses Repositorys bekommen Workshop-Teilnehmer nicht zu sehen.
+
+## Apps
+
+| App | Framework | Formulare | State | Backend |
+| --- | --- | --- | --- | --- |
+| `apps/travel-planner-react` | React + Vite, React Router | React Hook Form + Zod | Redux Toolkit | Mock-API (json-server-auth) |
+| `apps/travel-planner-next` | Next.js (App Router) | React Hook Form + Zod, Server Actions | – | Postgres (Neon/Docker), Drizzle |
+| `apps/travel-planner-vue` | Vue + Vite, Vue Router | Vue Hook Form + Zod | Pinia, Pinia Colada | Mock-API (json-server-auth) |
+| `apps/travel-planner-nuxt` | Nuxt | Vue Hook Form + Zod | Pinia | Postgres (Neon/Docker), Drizzle |
+
+Gemeinsam für alle: TypeScript, Tailwind CSS 4, Vitest, Cypress. Next.js und Nuxt teilen sich dieselbe Datenbank; die Migrationen liegen bei Next.js.
+
+## Voraussetzungen
+
+- **Node.js** 22 LTS oder neuer
+- **pnpm** 11 (Version ist in der `package.json` unter `packageManager` festgelegt, z. B. über Corepack: `corepack enable`)
+- **Nx** wird lokal über `pnpm exec nx` verwendet (aktuell 24.x), eine globale Installation ist nicht nötig
+- Für Next.js/Nuxt (später): ein Neon-Konto **oder** Docker für eine lokale PostgreSQL
+
+## Einrichtung
+
+```bash
+git clone https://github.com/SoftwareDesign-Solution/travel-planner.git
+cd travel-planner
+pnpm install
+cp .env.example .env   # Werte bei Bedarf eintragen
 ```
 
-## Run tasks
+Die `.env` wird nie committet. Welche Variablen es gibt, steht kommentiert in der `.env.example`.
 
-To build the library use:
+## Apps starten
 
-```sh
-npx nx build pkg1
+Alle Befehle aus dem Workspace-Root:
+
+| App | Befehl |
+| --- | --- |
+| React | `pnpm exec nx serve @travel-planner/travel-planner-react` |
+| Next.js | `pnpm exec nx dev @travel-planner/travel-planner-next` |
+| Vue | `pnpm exec nx serve @travel-planner/travel-planner-vue` |
+| Nuxt | `pnpm exec nx serve @travel-planner/travel-planner-nuxt` |
+
+> React, Vue und Nuxt starten aktuell alle auf Port **4200** – bitte nur eine dieser Apps gleichzeitig starten. Feste Ports je App folgen.
+
+Weitere Befehle (Beispiel React, für andere Apps den Projektnamen tauschen):
+
+```bash
+pnpm exec nx build @travel-planner/travel-planner-react       # Produktions-Build
+pnpm exec nx test @travel-planner/travel-planner-react        # Unit-Tests (Vitest)
+pnpm exec nx lint @travel-planner/travel-planner-react        # ESLint
+pnpm exec nx typecheck @travel-planner/travel-planner-react   # TypeScript
+pnpm exec nx e2e @travel-planner/travel-planner-react-e2e     # E2E-Tests (Cypress)
 ```
 
-To run any task with Nx use:
+Alles auf einmal prüfen:
 
-```sh
-npx nx <target> <project-name>
+```bash
+pnpm exec nx run-many -t lint typecheck test build
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+Mock-API und Datenbank kommen mit der Umsetzung hinzu; die Befehle stehen dann in der [Roadmap](docs/ROADMAP.md#projekte-starten).
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### Hinweis für Windows ARM64
 
-## Versioning and releasing
+Cypress bringt esbuild nur für x64 mit. Auf Windows-ARM64-Geräten in der lokalen `.env` die Variable `ESBUILD_BINARY_PATH` setzen (Vorlage und Erklärung in der `.env.example`).
 
-To version and release the library use
+## Projektstruktur
 
 ```
-npx nx release
+travel-planner/
+├─ apps/
+│  ├─ travel-planner-react/       + travel-planner-react-e2e/
+│  ├─ travel-planner-next/        + travel-planner-next-e2e/
+│  ├─ travel-planner-vue/         + travel-planner-vue-e2e/
+│  └─ travel-planner-nuxt/        + travel-planner-nuxt-e2e/
+├─ docs/
+│  ├─ ROADMAP.md                  Planung, Phasen, Entscheidungen
+│  └─ TEMPLATE.md                 Code-Struktur, TSDoc-Header, Marker
+├─ CLAUDE.md                      Konventionen für Claude Code
+├─ tsdoc.json                     Registrierte TSDoc-Tags (Workshop-/Aufgaben-Marker)
+└─ nx.json · package.json · pnpm-workspace.yaml
 ```
 
-Pass `--dry-run` to see what would happen without actually releasing the library.
+Pakete werden **je App** installiert (`pnpm add … --filter @travel-planner/travel-planner-<app>`); im Root liegt nur Workspace-Tooling.
 
-[Learn more about Nx release &raquo;](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## Workshops
 
-## Keep TypeScript project references up to date
+Aus den Apps entstehen eigenständige Workshop-Repositories, die vor jedem Termin automatisch neu erzeugt werden:
 
-Nx automatically updates TypeScript [project references](https://www.typescriptlang.org/docs/handbook/project-references.html) in `tsconfig.json` files to ensure they remain accurate based on your project dependencies (`import` or `require` statements). This sync is automatically done when running tasks such as `build` or `typecheck`, which require updated references to function correctly.
+| Workshop | Repository |
+| --- | --- |
+| React Basics | `travel-planner-react-basics` |
+| React Advanced | `travel-planner-react-advanced` |
+| Next.js | `travel-planner-next` |
+| Vue Basics | `travel-planner-vue-basics` |
+| Vue Advanced | `travel-planner-vue-advanced` |
+| Nuxt | `travel-planner-nuxt` |
+| Storybook | `travel-planner-storybook` |
 
-To manually trigger the process to sync the project graph dependencies information to the TypeScript project references, run the following command:
+Wie Basics- und Advanced-Varianten sowie Aufgaben im Code markiert werden, beschreiben [Roadmap](docs/ROADMAP.md) und [Template](docs/TEMPLATE.md).
 
-```sh
-npx nx sync
-```
+## Mitwirken und Konventionen
 
-You can enforce that the TypeScript project references are always in the correct state when running in CI by adding a step to your CI job configuration that runs the following command:
+- Commits nach [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): message` – Typen und Scopes in der [Roadmap](docs/ROADMAP.md#commit-konvention)
+- Code-Struktur und Kommentare (TSDoc) nach [docs/TEMPLATE.md](docs/TEMPLATE.md)
+- Hinweise für die Arbeit mit Claude Code in der [CLAUDE.md](CLAUDE.md)
 
-```sh
-npx nx sync:check
-```
+## Lizenz
 
-[Learn more about nx sync](https://nx.dev/reference/nx-commands#sync)
-
-## Set up CI!
-
-### Step 1
-
-To connect to Nx Cloud, run the following command:
-
-```sh
-npx nx connect
-```
-
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
-```
-
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Useful links
-
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/nx-api/js?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+[MIT](LICENSE.md) © SoftwareDesign-Solution

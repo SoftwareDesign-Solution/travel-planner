@@ -490,7 +490,14 @@ pnpm exec nx show project @travel-planner/travel-planner-react  # alle verfügba
 pnpm exec nx run-many -t lint typecheck test build
 ```
 
-**Mock-API und Datenbank** (folgen in Phase 3): Start-Befehle für json-server (React, Vue) und für die Datenbank (Next.js, Nuxt) werden hier ergänzt, sobald sie eingerichtet sind.
+**Mock-API (React, Vue)** – ab Phase 3:
+
+| App | Nur API | App + API parallel | API-Port |
+| --- | --- | --- | --- |
+| React | `pnpm exec nx run @travel-planner/travel-planner-react:api` | `pnpm exec nx run @travel-planner/travel-planner-react:dev:all` | 3001 |
+| Vue | `pnpm exec nx run @travel-planner/travel-planner-vue:api` | `pnpm exec nx run @travel-planner/travel-planner-vue:dev:all` | 3002 |
+
+**Datenbank (Next.js, Nuxt)**: Start-Befehle (Docker-Postgres, Migrationen, Seed) werden hier ergänzt, sobald sie in Phase 3 eingerichtet sind.
 
 ## Phase 0 – Workspace neu aufsetzen (Green Field)
 
@@ -514,7 +521,8 @@ Ziel: Der Workspace wird in einem neuen Repository von Grund auf angelegt, **all
 - [x] Tailwind CSS 4 je App einbinden und Projektnamen als Platzhalter auf der Startseite anzeigen — `chore(<projekt>): configure Tailwind CSS and add start page placeholder`
 - [ ] Gemeinsame Design-Tokens (`@theme`) und Utility-Klassen (`@utility`) je App definieren (siehe Setup-Befehle, Schritt 4) — `style(<projekt>): add Tailwind design tokens and utility classes`
 - [x] `eslint-plugin-perfectionist` installieren und konfigurieren (siehe Setup-Befehle, Schritt 8) — `chore(workspace): add eslint-plugin-perfectionist`
-- [ ] E2E-Typecheck in allen vier `*-e2e`-Projekten reparieren — `fix(workspace): fix e2e project type checks`
+- [x] E2E-Projekte reparieren: Beispiel-Kommando `cy.login` entfernt, Tests prüfen die Projekt-Überschrift, Cypress-Configs als ES-Module — `fix(workspace): fix e2e projects`
+- [x] Cypress auf Windows ARM64 lauffähig machen: `@esbuild/win32-arm64` in exakt der esbuild-Version von Cypress als optionale Abhängigkeit, `ESBUILD_BINARY_PATH` in der lokalen `.env` (siehe `.env.example`, Pin in `CLAUDE.md`) — `fix(workspace): run Cypress on Windows ARM64`
 - [ ] Nx-, Node- und pnpm-Versionen festhalten (`.node-version`, `engines` in der `package.json`) und in der README dokumentieren — `docs(workspace): document required tool versions`
 - [ ] Einheitliche Projektbezeichnungen prüfen und feste Dev-Ports vergeben (React 4201, Next.js 4202, Vue 4203, Nuxt 4204) — `chore(workspace): align app names, ports and tool versions`
 - [x] Generierten Nx-Beispielcode aus allen vier Apps entfernen — `chore(workspace): remove generated application examples`
@@ -607,7 +615,38 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 - [ ] Öffentlichen Lesezugriff auf `/destinations` konfigurieren — `feat(<projekt>): expose public destination endpoints`
 - [ ] Schreibenden Zugriff auf Wishlist und Trips schützen — `feat(<projekt>): protect personal data endpoints`
 - [ ] Benutzerbezogene Wishlist-Daten sicherstellen — `feat(<projekt>): scope wishlist entries to authenticated users`
-- [ ] Lokales API-Startskript ergänzen — `chore(<projekt>): add local API development script`
+- [ ] Nx-Targets `api` und `dev:all` im `nx`-Block der App-`package.json` ergänzen (React: API-Port 3001, Vue: API-Port 3002) — `chore(<projekt>): add mock API and combined dev targets`
+
+  ```json
+  {
+    "name": "@travel-planner/travel-planner-vue",
+    "nx": {
+      "targets": {
+        "api": {
+          "executor": "nx:run-commands",
+          "options": {
+            "command": "json-server-auth --watch mock-api/data.json --routes mock-api/routes.json --port 3002",
+            "cwd": "apps/travel-planner-vue"
+          }
+        },
+        "dev:all": {
+          "executor": "nx:run-commands",
+          "options": {
+            "commands": [
+              "pnpm exec nx run @travel-planner/travel-planner-vue:serve",
+              "pnpm exec nx run @travel-planner/travel-planner-vue:api"
+            ],
+            "parallel": true
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  - `dev:all` statt `dev`, weil das Vite-Plugin bereits ein Target `dev` erzeugt.
+  - Targets im `nx`-Block der App-`package.json`, keine eigene `project.json`.
+  - Beim Export werden daraus normale Scripts in der `package.json` des Workshop-Projekts (z. B. `dev`, `api`).
 - [ ] Unterschiedliche Standardports für den parallelen Workspace-Betrieb festlegen — `chore(<projekt>): configure local development ports`
 - [ ] Beispielanfragen dokumentieren — `docs(<projekt>): document development API endpoints`
 
