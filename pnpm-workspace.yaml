@@ -9,3 +9,5 @@ allowBuilds:
   unrs-resolver: false
   '@swc/core': false
   cypress: true
+  '@prisma/engines': true
+  prisma: true
