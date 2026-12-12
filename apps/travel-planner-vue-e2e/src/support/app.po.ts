@@ -1,1 +1,6 @@
-export const getGreeting = () => cy.get('h1');
+/**
+ * Page Objects der Startseite.
+ */
+
+/** Hauptüberschrift der Seite. */
+export const getHeading = () => cy.get('h1');
