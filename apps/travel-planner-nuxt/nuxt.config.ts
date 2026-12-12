@@ -11,7 +11,7 @@ export default defineNuxtConfig({
     port: 4200,
   },
   typescript: {
-    typeCheck: true,
+    typeCheck: false, // Typecheck läuft über `nx typecheck`
     tsConfig: {
       extends: '../../../tsconfig.base.json', // Nuxt copies this string as-is to the `./.nuxt/tsconfig.json`, therefore it needs to be relative to that directory
     },
