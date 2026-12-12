@@ -313,11 +313,36 @@ Bestätigt: `@nx/nuxt` ist ein offizielles Nx-Plugin (unterstützt Nuxt `^3.0.0 
 **3. Apps generieren**
 
 ```bash
-pnpm exec nx g @nx/react:application apps/travel-planner-react
-pnpm exec nx g @nx/next:application apps/travel-planner-next
-pnpm exec nx g @nx/vue:application apps/travel-planner-vue
-pnpm exec nx g @nx/nuxt:app apps/travel-planner-nuxt
+pnpm exec nx g @nx/react:application apps/travel-planner-react --style=css --routing=false --bundler=vite --unitTestRunner=vitest --e2eTestRunner=cypress --linter=eslint
+pnpm exec nx g @nx/next:application apps/travel-planner-next --style=css --unitTestRunner=vitest --e2eTestRunner=cypress --appDir=true --src=true
+pnpm exec nx g @nx/vue:application apps/travel-planner-vue --style=css --bundler=vite --routing=true --unitTestRunner=vitest --e2eTestRunner=cypress
+pnpm exec nx g @nx/nuxt:application apps/travel-planner-nuxt --style=css --unitTestRunner=vitest --e2eTestRunner=cypress
 ```
+
+Fragt Nx trotzdem nach: überall **css** (Entscheidung vom 12.12.2026, kein SCSS – Tailwind 4 ist nicht für den Einsatz mit Sass ausgelegt), React-Routing **No** (der Generator würde das veraltete `react-router-dom@6` installieren), Vue Router **Yes**, App Router **Yes**, `src/`-Verzeichnis **Yes**.
+
+**3b. Nuxt-Nacharbeiten nach dem Generieren**
+
+- `apps/travel-planner-nuxt/package.json`: `"type": "module"` ergänzen (sonst Warnung `NUXT_B5040`).
+- `apps/travel-planner-nuxt/tsconfig.app.json`: `"rootDir": "."`, `"outDir": "out-tsc"`, `"tsBuildInfoFile": "out-tsc/tsconfig.app.tsbuildinfo"` (der Generator setzt `rootDir: "src"`, Nuxt 4 nutzt aber `app/` und `server/`).
+- `apps/travel-planner-nuxt/nuxt.config.ts`: `typescript.typeCheck: false` – der Typecheck läuft über `nx typecheck`; mit `true` kollidiert der Dev-Server-Check mit den Projekt-Referenzen.
+- `apps/travel-planner-nuxt/vitest.config.mts`: `passWithNoTests: true` im `test`-Block (Nuxt hat kein `src/`/`tests/`, Vitest bricht sonst ohne Testdateien ab).
+
+**3c. Laufzeit-Pakete aus dem Root in die Apps verschieben**
+
+`nx add` legt `react`, `react-dom`, `next`, `vue` und `vue-router` in die Root-`package.json`. Diese werden einmalig entfernt und mit der jeweils neuesten Version in die Apps installiert:
+
+```bash
+pnpm remove -w react react-dom next vue vue-router
+pnpm add react@latest react-dom@latest react-router@latest --filter @travel-planner/travel-planner-react
+pnpm add next@latest react@latest react-dom@latest --filter @travel-planner/travel-planner-next
+pnpm add vue@latest vue-router@latest --filter @travel-planner/travel-planner-vue
+pnpm add nuxt@latest vue@latest --filter @travel-planner/travel-planner-nuxt
+```
+
+- `nuxt` bleibt zusätzlich als Dev-Abhängigkeit im Root, weil das Plugin `@nx/nuxt` die Nuxt-Konfiguration von dort aus lädt. Bei Updates beide Einträge auf derselben Version halten.
+- `vue-router` wird **nicht** in die Nuxt-App installiert – Nuxt bringt seine eigene Version mit.
+- `react-router` ersetzt seit v7 das frühere `react-router-dom`. Vue Router 5 hat keine Breaking Changes gegenüber v4 und bringt zusätzlich dateibasiertes Routing (`vue-router/vite`) mit.
 
 **4. TailwindCSS (je App)**
 
@@ -348,14 +373,14 @@ pnpm add pinia @pinia/nuxt --filter @travel-planner/travel-planner-nuxt
 # Next.js: Redux nur bei konkretem Client-State-Bedarf
 ```
 
-**5c. Routing**
+**5c. HTTP-Client (React, Vue)**
 
 ```bash
-pnpm add react-router --filter @travel-planner/travel-planner-react   # ab v7 ersetzt react-router das frühere react-router-dom
-pnpm add vue-router --filter @travel-planner/travel-planner-vue
+pnpm add axios --filter @travel-planner/travel-planner-react
+pnpm add axios --filter @travel-planner/travel-planner-vue
 ```
 
-Next.js und Nuxt nutzen ihr eingebautes dateibasiertes Routing und brauchen kein Routing-Paket. Wird beim Generieren der App schon Routing ausgewählt (`--routing`), ist das Paket bereits installiert – dann nur die Version prüfen.
+Routing-Pakete sind bereits in Schritt 3c installiert. Next.js und Nuxt nutzen ihr eingebautes dateibasiertes Routing.
 
 **6. Mock-Backend für Vue & React**
 
@@ -386,7 +411,13 @@ pnpm add -D drizzle-kit @types/pg --filter @travel-planner/travel-planner-next  
 ```bash
 pnpm add drizzle-orm drizzle-zod @neondatabase/serverless pg --filter @travel-planner/travel-planner-nuxt
 pnpm add -D drizzle-kit @types/pg --filter @travel-planner/travel-planner-nuxt
+
+# Prisma (nur als Vergleich gepflegt, ausgeführt wird Drizzle)
+pnpm add @prisma/client @prisma/adapter-neon --filter @travel-planner/travel-planner-nuxt
+pnpm add -D prisma --filter @travel-planner/travel-planner-nuxt
 ```
+
+**Prisma-Versionen:** `prisma` (CLI) und `@prisma/client` müssen dieselbe Hauptversion haben. Keine Vorabversionen (`-rc`, `-beta`) verwenden – bei Bedarf mit Versionsangabe installieren, z. B. `pnpm add -D prisma@^7 --filter @travel-planner/travel-planner-next`.
 
 Beide Projekte zeigen auf dieselbe `DATABASE_URL` (Neon oder lokale Docker-Postgres); die Tabellendefinitionen werden pro Projekt dupliziert statt geteilt (siehe Phase 3, Nuxt-Sonderweg).
 
@@ -421,6 +452,46 @@ docker compose up -d
 
 *Cold-Start-Hinweis:* Neon fährt Compute nach einigen Minuten Inaktivität herunter – die erste Anfrage danach kann spürbar langsam sein. `connect_timeout`/`pool_timeout` im Connection-String hochsetzen, sonst wirkt die App im Live-Coding kaputt. Entfällt beim Docker-Pfad.
 
+**8. ESLint-Erweiterung (Workspace)**
+
+```bash
+pnpm add -Dw eslint-plugin-perfectionist
+```
+
+Konfiguration in der Root-`eslint.config.mjs` (Sortierung von Imports und Exports), gilt für alle Apps.
+
+## Projekte starten
+
+Alle Befehle aus dem Workspace-Root. Projektnamen sind die Paketnamen (`@travel-planner/travel-planner-<app>`).
+
+| App | Dev-Server | Target | Port (aktuell → geplant) |
+| --- | --- | --- | --- |
+| React | `pnpm exec nx serve @travel-planner/travel-planner-react` | `serve` (Vite) | 4200 → 4201 |
+| Next.js | `pnpm exec nx dev @travel-planner/travel-planner-next` | `dev` (Next) | 3000 → 4202 |
+| Vue | `pnpm exec nx serve @travel-planner/travel-planner-vue` | `serve` (Vite) | 4200 → 4203 |
+| Nuxt | `pnpm exec nx serve @travel-planner/travel-planner-nuxt` | `serve` (Nuxt) | 4200 → 4204 |
+
+Solange React, Vue und Nuxt noch alle auf Port 4200 laufen, immer nur eine dieser Apps gleichzeitig starten. Die festen Ports 4201–4204 werden in Phase 0 („Einheitliche Projektbezeichnungen …“) in `vite.config.mts`, `nuxt.config.ts` bzw. im Next-Dev-Target gesetzt; danach diese Tabelle aktualisieren.
+
+**Weitere Targets je App** (Beispiel React, für die anderen Apps den Projektnamen tauschen):
+
+```bash
+pnpm exec nx build @travel-planner/travel-planner-react       # Produktions-Build
+pnpm exec nx test @travel-planner/travel-planner-react        # Vitest
+pnpm exec nx lint @travel-planner/travel-planner-react        # ESLint
+pnpm exec nx typecheck @travel-planner/travel-planner-react   # TypeScript
+pnpm exec nx e2e @travel-planner/travel-planner-react-e2e     # Cypress
+pnpm exec nx show project @travel-planner/travel-planner-react  # alle verfügbaren Targets
+```
+
+**Alle Apps auf einmal prüfen:**
+
+```bash
+pnpm exec nx run-many -t lint typecheck test build
+```
+
+**Mock-API und Datenbank** (folgen in Phase 3): Start-Befehle für json-server (React, Vue) und für die Datenbank (Next.js, Nuxt) werden hier ergänzt, sobald sie eingerichtet sind.
+
 ## Phase 0 – Workspace neu aufsetzen (Green Field)
 
 Ziel: Der Workspace wird in einem neuen Repository von Grund auf angelegt, **alle vier Apps werden generiert** und der Workspace lässt sich reproduzierbar installieren. Danach beginnt die Programmierung vertikal (React → Next.js → Vue → Nuxt).
@@ -433,11 +504,20 @@ Ziel: Der Workspace wird in einem neuen Repository von Grund auf angelegt, **all
 - [x] Planungsdokumente ins Repo übernehmen: `docs/ROADMAP.md`, `docs/TEMPLATE.md` — `docs(workspace): add roadmap and code template`
 - [x] Skills unter `.claude/skills/` anlegen (`workshop-bereitstellen`, `dependencies-aktualisieren`, `aufgabe-anlegen`) — `docs(workspace): add Claude Code skills`
 - [x] `tsdoc.json` mit den Tags `@workshop`, `@workshop-begin`, `@workshop-end`, `@exercise-begin`, `@exercise-end`, `@exercise-starter`, `@solution-start`, `@solution-end` anlegen — `chore(workspace): register workshop TSDoc tags`
-- [ ] Alle vier Nx-Plugins installieren (`@nx/react`, `@nx/next`, `@nx/vue`, `@nx/nuxt` – siehe Setup-Befehle, Schritt 2) — `chore(workspace): add framework plugins`
-- [ ] Alle vier Apps generieren (siehe Setup-Befehle, Schritt 3) — `feat(workspace): scaffold four framework applications`. TailwindCSS 4 je App (siehe Setup-Befehle, Schritt 4; jeweils im Durchlauf der App) mit gemeinsamen Design-Tokens und Utility-Klassen konfigurieren (siehe Setup-Befehle, Schritt 4) — `style(workspace): add shared Tailwind design tokens and utility classes`
-- [ ] Nx-, Node- und pnpm-Versionen dokumentieren — `docs(workspace): document required tool versions`
-- [ ] Einheitliche Projektbezeichnungen und Verzeichnisstruktur herstellen — `refactor(workspace): align application names and locations`
-- [ ] Generierten Nx-Beispielcode aus allen vier Apps entfernen — `chore(workspace): remove generated application examples`
+- [x] Alle vier Nx-Plugins installieren (`@nx/react`, `@nx/next`, `@nx/vue`, `@nx/nuxt` – siehe Setup-Befehle, Schritt 2) — `chore(workspace): add framework plugins`
+- [x] Alle vier Apps generieren (siehe Setup-Befehle, Schritt 3) — `feat(workspace): scaffold four framework applications`
+- [x] Nuxt-Nacharbeiten: `"type": "module"`, `tsconfig.app.json`, `typeCheck: false` (siehe Setup-Befehle, Schritt 3b) — `fix(nuxt): align tsconfig with Nuxt 4 app layout`
+- [x] Nuxt: `passWithNoTests: true` in `vitest.config.mts` (siehe Setup-Befehle, Schritt 3b) — `fix(nuxt): allow test run without test files`
+- [x] Laufzeit-Pakete aus dem Root in die Apps verschieben (siehe Setup-Befehle, Schritt 3c) — `chore(workspace): move runtime dependencies into apps`
+- [x] Abhängigkeiten je App installieren (siehe Setup-Befehle, Schritte 4–7) — `chore(<projekt>): add application dependencies`
+- [ ] Prisma-CLI auf dieselbe Hauptversion wie `@prisma/client` bringen (Next.js, Nuxt: aktuell `prisma@8.0.0-rc` neben `@prisma/client@7`) — `fix(<projekt>): align prisma cli with client version`
+- [x] Tailwind CSS 4 je App einbinden und Projektnamen als Platzhalter auf der Startseite anzeigen — `chore(<projekt>): configure Tailwind CSS and add start page placeholder`
+- [ ] Gemeinsame Design-Tokens (`@theme`) und Utility-Klassen (`@utility`) je App definieren (siehe Setup-Befehle, Schritt 4) — `style(<projekt>): add Tailwind design tokens and utility classes`
+- [x] `eslint-plugin-perfectionist` installieren und konfigurieren (siehe Setup-Befehle, Schritt 8) — `chore(workspace): add eslint-plugin-perfectionist`
+- [ ] E2E-Typecheck in allen vier `*-e2e`-Projekten reparieren — `fix(workspace): fix e2e project type checks`
+- [ ] Nx-, Node- und pnpm-Versionen festhalten (`.node-version`, `engines` in der `package.json`) und in der README dokumentieren — `docs(workspace): document required tool versions`
+- [ ] Einheitliche Projektbezeichnungen prüfen und feste Dev-Ports vergeben (React 4201, Next.js 4202, Vue 4203, Nuxt 4204) — `chore(workspace): align app names, ports and tool versions`
+- [x] Generierten Nx-Beispielcode aus allen vier Apps entfernen — `chore(workspace): remove generated application examples`
 - [ ] Root-Skripte zum Starten der einzelnen Apps inkl. Mock-API/DB ergänzen — `chore(workspace): add development scripts for all applications`
 - [ ] Gemeinsamen Parallelstart über Nx ergänzen — `chore(workspace): add command to run all development services`
 - [ ] `.editorconfig`, Formatierung und gemeinsame ESLint-Regeln einrichten — `chore(workspace): align formatting and linting rules`
@@ -453,16 +533,17 @@ Ziel: Framework-spezifische Pakete sind korrekt zugeordnet, jedes Projekt besitz
 
 **Abhängigkeiten**
 
-- [ ] `zod` in Vue, React und Nuxt installieren — `chore(workspace): add Zod to all travel planner applications` (Next.js: Zod bleibt Teil des DB-/Server-Actions-Stacks, siehe Next.js-Sonderweg unten)
-- [ ] `@vuehookform/core` in Vue und Nuxt installieren — `chore(vue): add Vue Hook Form dependencies`
-- [ ] `react-hook-form` in React und Next.js installieren — `chore(react): add React Hook Form dependencies`
-- [ ] `pinia` für Vue und `@pinia/nuxt` für Nuxt ergänzen — `chore(vue): add Pinia state management`
-- [ ] `@pinia/colada` in Vue installieren (Vue Advanced) — `chore(vue): add Pinia Colada data fetching`
-- [ ] `react-router` in React installieren — `chore(react): add React Router`
-- [ ] `vue-router` in Vue installieren — `chore(vue): add Vue Router`
-- [ ] Redux Toolkit und React Redux für React ergänzen — `chore(react): add Redux Toolkit state management`
+- [x] `zod` in Vue, React und Nuxt installieren — `chore(workspace): add Zod to all travel planner applications` (Next.js: Zod bleibt Teil des DB-/Server-Actions-Stacks, siehe Next.js-Sonderweg unten)
+- [x] `@vuehookform/core` in Vue und Nuxt installieren — `chore(vue): add Vue Hook Form dependencies`
+- [x] `react-hook-form` in React und Next.js installieren — `chore(react): add React Hook Form dependencies`
+- [x] `pinia` für Vue und `@pinia/nuxt` für Nuxt ergänzen — `chore(vue): add Pinia state management`
+- [x] `@pinia/colada` in Vue installieren (Vue Advanced) — `chore(vue): add Pinia Colada data fetching`
+- [x] `react-router` in React installieren — `chore(react): add React Router`
+- [x] `vue-router` in Vue installieren — `chore(vue): add Vue Router`
+- [x] Redux Toolkit und React Redux für React ergänzen — `chore(react): add Redux Toolkit state management`
+- [x] `axios` in React und Vue installieren — `chore(<projekt>): add application dependencies`
 - [ ] Redux nur bei konkretem Client-State-Bedarf in Next.js ergänzen — `chore(next): add Redux Toolkit for client state`
-- [ ] `json-server@0.17.4` und `json-server-auth@2.1.0` als Dev Dependencies in Vue und React installieren — `chore(<projekt>): add JSON Server development dependencies`
+- [x] `json-server@0.17.4` und `json-server-auth@2.1.0` als Dev Dependencies in Vue und React installieren — `chore(<projekt>): add JSON Server development dependencies`
 
 **Next.js-Sonderweg (abweichend von Vue/React/Nuxt):** Statt json-server bekommt `travel-planner-next` seinen echten DB-Stack: Neon (serverless Postgres) plus wahlweise Prisma (`@prisma/adapter-neon`) oder Drizzle (inkl. `drizzle-zod`), außerdem eine lokale PostgreSQL-Alternative über Docker Compose für Teilnehmer ohne Cloud-Zugang — `chore(next): add database and ORM dependencies`
 
@@ -869,3 +950,6 @@ Die vier Anwendungen sollen fachlich denselben Zustand erreichen. Gemeinsamer An
 - [x] **Workshop-Aufgaben:** Über Aufgaben-Marker (`@exercise-begin`/`@solution-start`/`@exercise-starter`) im fertigen Code statt über Git-Tags; Marker werden erst gesetzt, wenn eine App vollständig lauffähig ist — Entscheidung vom 11.12.2026.
 - [x] **Storybook:** Storybook-Workshop basiert auf React Advanced, Storybook zunächst nur in `travel-planner-react` (ab Phase 4), eigenes Repo `travel-planner-storybook` — Entscheidung vom 11.12.2026.
 - [ ] **Storybook für Vue:** Ob der Storybook-Workshop zusätzlich mit Vue angeboten wird und Storybook damit auch in `travel-planner-vue` kommt — im Vue-Durchlauf entscheiden.
+- [x] **Stylesheets:** CSS statt SCSS in allen Apps (Tailwind 4 ist nicht für Sass ausgelegt) — Entscheidung vom 12.12.2026.
+- [x] **Abhängigkeiten je App:** Laufzeit- und App-Pakete liegen in der `package.json` der jeweiligen App (`--filter`), im Root nur Workspace-Tooling (inkl. `nuxt` für `@nx/nuxt`) — Entscheidung vom 12.12.2026.
+- [x] **Router-Versionen:** React nutzt `react-router` (aktuelle Hauptversion statt `react-router-dom@6` aus dem Generator), Vue nutzt Vue Router 5 — Entscheidung vom 12.12.2026.
