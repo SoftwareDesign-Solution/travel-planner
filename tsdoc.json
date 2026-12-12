@@ -1,0 +1,24 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/tsdoc/v0/tsdoc.schema.json",
+  "extends": ["@microsoft/tsdoc-config/tsdoc-base.json"],
+  "tagDefinitions": [
+    { "tagName": "@workshop", "syntaxKind": "block" },
+    { "tagName": "@workshop-begin", "syntaxKind": "block" },
+    { "tagName": "@workshop-end", "syntaxKind": "modifier" },
+    { "tagName": "@exercise-begin", "syntaxKind": "block" },
+    { "tagName": "@exercise-end", "syntaxKind": "modifier" },
+    { "tagName": "@exercise-starter", "syntaxKind": "block" },
+    { "tagName": "@solution-start", "syntaxKind": "modifier" },
+    { "tagName": "@solution-end", "syntaxKind": "modifier" }
+  ],
+  "supportForTags": {
+    "@workshop": true,
+    "@workshop-begin": true,
+    "@workshop-end": true,
+    "@exercise-begin": true,
+    "@exercise-end": true,
+    "@exercise-starter": true,
+    "@solution-start": true,
+    "@solution-end": true
+  }
+}

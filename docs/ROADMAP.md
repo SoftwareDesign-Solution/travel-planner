@@ -1,0 +1,871 @@
+# Travel Planner – Entwicklungsroadmap (React · Next.js · Vue · Nuxt)
+
+Sep 18, 2026 · überarbeitet Dec 11, 2026 (Neustart, vertikale Arbeitsweise, Workshop-Bereitstellung)
+
+## Überblick & Ziel
+
+Vier vollständig eigenständige Referenzprojekte in einem Nx-Workspace: `travel-planner-vue`, `travel-planner-react`, `travel-planner-nuxt`, `travel-planner-next`. Fachlich und optisch nahezu identisch, technisch bewusst framework-spezifisch — jedes Projekt trägt eigene Typen, Zod-Schemas, Konstanten, Hilfsfunktionen, Demodaten und eine eigene Backend-Anbindung.
+
+Es gibt weder eine `libs/shared`-Library noch ein zentrales `travel-planner-api`-Projekt (Ausnahme: `travel-planner-next`, siehe Phase 3). Jedes Projekt soll sich ohne versteckte Workspace-Abhängigkeit herauslösen lassen, weil daraus später ein eigenständiges Schulungsprojekt entsteht.
+
+Der Nx-Workspace ist ausschließlich für Manuels eigene Entwicklung der vier Referenzprojekte gedacht — hauptsächlich aus GitHub-Organisationsgründen (ein Repository statt vier), nicht als fachliche Notwendigkeit. Workshop-Teilnehmer bekommen kein Nx-Setup zu Gesicht: Jeder Kurs erhält ein eigenständiges, aus dem jeweiligen Referenzprojekt abgeleitetes Projekt (siehe Phase 15).
+
+### Neustart (Entscheidung vom 11.12.2026)
+
+- Der Workspace wird in einem **neuen Repository** `travel-planner` neu aufgebaut. Das bisherige Repository wird in `travel-planner-sandbox` umbenannt und bleibt als **Testumgebung** erhalten — z. B. zum gefahrlosen Ausprobieren von Export-Skript, Basic-Umbau und Dependency-Updates. Aus der Sandbox werden nur bewusst geprüfte Dinge übernommen (Tailwind-Mockup, `data.json`, Zod-Schemas), kein Code ungesehen.
+- **Vertikale Arbeitsweise:** Eine App wird von A bis Z fertiggestellt (inkl. Workshop-Ableitung), bevor die nächste beginnt — statt jeden Schritt parallel in allen vier Apps auszuführen.
+- **Reihenfolge: React → Next.js → Vue → Nuxt.** React zuerst, weil es Manuels Alltags-Framework ist und die erste Referenz damit am schnellsten und saubersten entsteht. Die Paare React → Next.js und Vue → Nuxt bleiben erhalten; Next.js legt Drizzle-Schema und Migrationen an, bevor Nuxt sie nur noch spiegelt. Ab Vue kann Claude Code die fertigen React-Komponenten als Vorlage übersetzen.
+- **Marker statt Git-Checkpoints** (siehe Commit-Konvention): Kurs-Varianten und Workshop-Aufgaben werden im Code markiert; daraus erzeugt das Export-Skript Starter-Stände und Lösungs-Branches automatisch.
+
+### Commit-Konvention
+
+Conventional Commits: `type(scope): message`
+
+| Typ | Verwendung |
+| --- | --- |
+| `feat` | Neue Funktion |
+| `fix` | Fehlerbehebung |
+| `refactor` | Umstrukturierung ohne fachliche Änderung |
+| `style` | Styling und rein visuelle Änderungen |
+| `test` | Tests |
+| `docs` | Dokumentation |
+| `chore` | Tooling, Abhängigkeiten und Konfiguration |
+| `ci` | CI/CD-Konfiguration |
+
+Scopes: `workspace, vue, react, nuxt, next, e2e, ci, docs, design, models, api, tooling, nx, workshops`
+
+Jeder Roadmap-Punkt sollte einen eigenständig lauffähigen Commit ergeben; reine Folgekorrekturen können in den zugehörigen Commit aufgenommen werden, solange er noch nicht veröffentlicht wurde.
+
+### Commits beim Bauen
+
+- Die Commit-Reihenfolge gibt die Roadmap vor. Basic- und Advanced-Inhalte entstehen dabei gemischt; getrennt werden sie über Workshop-Marker im Code (siehe unten), nicht über die Historie.
+- Commits bleiben klein und fachlich abgeschlossen (ein Roadmap-Punkt = ein Commit).
+- Die Git-Historie dient nur der eigenen Nachvollziehbarkeit. Workshop-Stände (Kurs, Starter, Lösungen) werden ausschließlich aus dem aktuellen Stand und den Markern im Code erzeugt — es gibt keine Aufgaben-Tags in Git.
+
+**Faustregel:** Alles erst lauffähig programmieren. **Kurs-Varianten (Basic/Advanced) beim Ersetzen markieren, Aufgaben am Ende.**
+
+### Workshop-Marker (Basic/Advanced)
+
+Bei React und Vue liegen Basic- und Advanced-Variante **in derselben Datei**. Es gibt keine doppelten Dateien mit `.basic`/`.advanced`-Suffix, und Custom Hooks/Composables werden nicht als Varianten-Mechanismus missbraucht (sie sind erst in späteren Kapiteln Thema). Die Varianten werden als Blöcke im TSDoc-Format markiert (ersetzt das frühere `// BASIC:`/`// ADVANCED:`):
+
+```ts
+/** @workshop-begin vue-advanced Destinations mit useQuery laden */
+const { data: destinations, error, status, refetch } = useDestinationsQuery()
+/** @workshop-end */
+
+/** @workshop-begin vue-basics Destinations in onMounted laden */
+// const destinations = ref<Destination[]>([])
+// onMounted(async () => {
+//   destinations.value = await getDestinations()
+// })
+/** @workshop-end */
+```
+
+```vue
+<!-- @workshop-begin vue-advanced -->
+<button type="button" @click="refetch()">Erneut versuchen</button>
+<!-- @workshop-end -->
+```
+
+```tsx
+{/* @workshop-begin react-advanced */}
+<ProtectedRoute>…</ProtectedRoute>
+{/* @workshop-end */}
+```
+
+**Regeln:**
+
+- Bezeichner: `vue-basics`, `vue-advanced`, `react-basics`, `react-advanced` (später bei Bedarf auch `next-…`, `nuxt-…`). Code ohne Marker gilt für alle Kurse des Frameworks.
+- Sonderfall `storybook-react`: baut auf dem Advanced-Stand auf; Storybook-Dateien brauchen keinen Kurs-Marker (siehe Storybook unter Phase 4).
+- Im Referenzprojekt ist **immer die Advanced-Variante aktiv**; der Code im Basic-Block wird **zeilenweise mit `// ` auskommentiert** (kein Block-Kommentar, siehe „Kombination“).
+- Jeder Marker steht als eigene Zeile in einem eigenen Kommentar.
+- Liegt eine ganze Datei nur in einem Kurs, steht der Tag im Datei-Header: `/** @workshop vue-advanced */` (z. B. Pinia-Colada-Queries, Redux-Slices, Wishlist-Feature). Bei Vue-SFCs am Anfang von `<script setup>`.
+- Imports, die nur eine Variante braucht, werden ebenfalls in den jeweiligen Block gelegt.
+- `@workshop`, `@workshop-begin` und `@workshop-end` sind in einer `tsdoc.json` registriert, damit `eslint-plugin-tsdoc` sie nicht als unbekannt meldet.
+- Next.js und Nuxt sind Einzelkurse und brauchen keine Marker.
+- **Zeitpunkt:** Eine Basic-Variante wird in dem Moment markiert, in dem sie ersetzt wird (z. B. Laden per `useEffect` → Redux Toolkit). Der alte Code existiert dann noch und läuft; nachträglich müsste er neu geschrieben werden.
+
+### Aufgaben-Marker (Exercises)
+
+Die konkreten Workshop-Aufgaben stehen beim Programmieren noch nicht fest — bekannt ist nur die Agenda. Aufgaben-Marker klammern deshalb nur bereits **fertigen, lauffähigen Code** und werden erst gesetzt, wenn eine App vollständig umgesetzt ist (Phase 15). Der Code selbst ändert sich dabei nicht; Umnummerieren oder Umschneiden von Aufgaben ist reines Textbearbeiten in den Markern.
+
+**Beispiel im Referenzprojekt** (`DestinationCard.tsx`, Aufgabe 03 mit Starter, darin Aufgabe 05 ohne Starter):
+
+```tsx
+/** @exercise-begin react-basics/03 DestinationCard bauen */
+/** @solution-start */
+export function DestinationCard({ destination }: Props) {
+  return (
+    <article>
+      <h3>{destination.title}</h3>
+      <p>{destination.description}</p>
+
+      {/* @exercise-begin react-basics/05 Tags anzeigen */}
+      {/* @solution-start */}
+      <TagList tags={destination.tags} />
+      {/* @solution-end */}
+      {/* @exercise-end */}
+    </article>
+  )
+}
+/** @solution-end */
+/** @exercise-starter
+export function DestinationCard({ destination }: Props) {
+  // TODO: Aufgabe 3 – Karte mit Titel und Beschreibung umsetzen
+  return null
+}
+*/
+/** @exercise-end */
+```
+
+**Daraus erzeugte Stände im Workshop-Repo:**
+
+`main` sowie `solution/01` und `solution/02` (vor Aufgabe 3):
+
+```tsx
+export function DestinationCard({ destination }: Props) {
+  // TODO: Aufgabe 3 – Karte mit Titel und Beschreibung umsetzen
+  return null
+}
+```
+
+`solution/03` und `solution/04` (Karte fertig, noch ohne Tags):
+
+```tsx
+export function DestinationCard({ destination }: Props) {
+  return (
+    <article>
+      <h3>{destination.title}</h3>
+      <p>{destination.description}</p>
+    </article>
+  )
+}
+```
+
+`solution/05` (mit Tags):
+
+```tsx
+export function DestinationCard({ destination }: Props) {
+  return (
+    <article>
+      <h3>{destination.title}</h3>
+      <p>{destination.description}</p>
+      <TagList tags={destination.tags} />
+    </article>
+  )
+}
+```
+
+**Beispiel in Vue** (Template und `<script setup>`):
+
+```vue
+<script setup lang="ts">
+/** @exercise-begin vue-basics/04 Suche filtern */
+/** @solution-start */
+const searchTerm = ref('')
+const filteredDestinations = computed(() =>
+  destinations.value.filter((d) =>
+    d.title.toLowerCase().includes(searchTerm.value.toLowerCase()),
+  ),
+)
+/** @solution-end */
+/** @exercise-starter
+// TODO: Aufgabe 4 – searchTerm und filteredDestinations anlegen
+const filteredDestinations = computed(() => destinations.value)
+*/
+/** @exercise-end */
+</script>
+
+<template>
+  <!-- @exercise-begin vue-basics/04 Suche filtern -->
+  <!-- @solution-start -->
+  <input v-model="searchTerm" type="search" placeholder="Reiseziel suchen" />
+  <!-- @solution-end -->
+  <!-- @exercise-end -->
+</template>
+```
+
+**Regeln:**
+
+- `@exercise-begin <kurs>/<nr> <Titel>` und `@exercise-end` klammern eine Aufgabe und stehen **immer als eigene Zeile**.
+- `@solution-start` und `@solution-end` umschließen den aktiven Lösungscode. Im Referenzprojekt ist immer die Lösung aktiv.
+- `@exercise-starter` ist optional: Der Kommentar enthält das, was **vor** der Lösung dasteht. Fehlt er, steht dort vor der Lösung nichts.
+- Stand `solution/<N>`: Aufgaben mit Nummer ≤ N zeigen die Lösung, Aufgaben mit Nummer > N den Starter (oder nichts). `main` zeigt überall den Starter. Der Ausgangspunkt jeder Aufgabe ist damit automatisch die Lösung der vorherigen — einen eigenen „Beginn“-Marker gibt es nicht.
+- Kurs-Bezeichner wie bei den Workshop-Markern: `react-basics`, `react-advanced`, `vue-basics`, `vue-advanced`; Einzelkurse `next` und `nuxt` (z. B. `next/03`), Storybook-Kurs `storybook-react` (z. B. `storybook-react/02`). Nummern zweistellig.
+- Betrifft eine Aufgabe mehrere Dateien oder Stellen, bekommt jede Stelle einen eigenen Block mit derselben Nummer.
+- Spätere Aufgaben dürfen in frühere verschachtelt werden (Erweiterung). Ersetzt eine spätere Aufgabe früheren Code, ist ihr Starter einfach der frühere Code.
+- Der Starter muss kompilieren (z. B. `return null`, leere Funktion mit passendem Rückgabetyp). Die Build-Prüfung im Export fängt Fehler ab.
+- Workshop-Marker und Aufgaben-Marker dürfen kombiniert werden (siehe „Kombination“).
+- Die Marker können mit Claude Code gesetzt werden, z. B. „Aufgabe 3 ist die DestinationCard — markier sie und schreib einen Starter mit TODO“.
+
+### Kombination von Workshop- und Aufgaben-Markern
+
+Block-Kommentare (`/* … */`) lassen sich nicht verschachteln — ein `*/` in einem auskommentierten Bereich beendet den äußeren Kommentar vorzeitig. Deshalb gelten drei Regeln:
+
+1. **Jeder Marker steht als eigene Zeile** in einem eigenen Kommentar `/** … */`.
+2. **Blöcke werden strikt verschachtelt** und in umgekehrter Reihenfolge geschlossen: Kurs außen → Aufgabe → Lösung innen. Überlappende Blöcke sind nicht erlaubt.
+3. **Inaktiver Kurs-Code wird zeilenweise mit `// ` auskommentiert.** Nur der Aufgaben-Starter steht in einem Block-Kommentar.
+
+**Beispiel (Vue, `<script setup>`):**
+
+```ts
+/** @workshop-begin vue-advanced Destinations mit useQuery laden */
+/** @exercise-begin vue-advanced/03 Destinations mit useQuery laden */
+/** @solution-start */
+const { data: destinations, error, status, refetch } = useDestinationsQuery()
+/** @solution-end */
+/** @exercise-starter
+// TODO: Aufgabe 3 – Destinations mit useQuery laden
+const destinations = ref<Destination[]>([])
+*/
+/** @exercise-end */
+/** @workshop-end */
+
+/** @workshop-begin vue-basics Destinations in onMounted laden */
+// /** @exercise-begin vue-basics/02 Destinations laden */
+// /** @solution-start */
+// const destinations = ref<Destination[]>([])
+// onMounted(async () => {
+//   destinations.value = await getDestinations()
+// })
+// /** @solution-end */
+// /** @exercise-starter
+// // TODO: Aufgabe 2 – Destinations in onMounted laden
+// const destinations = ref<Destination[]>([])
+// */
+// /** @exercise-end */
+/** @workshop-end */
+```
+
+**Auflösung im Export-Skript in zwei Schritten:**
+
+1. **Kurs auflösen:** fremde Kurs-Blöcke löschen; im eigenen Kurs-Block die führenden `// ` entfernen; Kurs-Marker entfernen.
+2. **Aufgaben auflösen:** je Stand (`main`, `solution/<N>`) Lösung oder Starter einsetzen; Aufgaben-Marker entfernen.
+
+Ergebnis für `vue-basics`, Stand `solution/02`:
+
+```ts
+const destinations = ref<Destination[]>([])
+onMounted(async () => {
+  destinations.value = await getDestinations()
+})
+```
+
+**Templates:** HTML-Kommentare (`<!-- … -->`) lassen sich ebenfalls nicht verschachteln. Inaktive Template-Blöcke (Basic-Variante im Template) dürfen deshalb keine Aufgaben mit Starter enthalten. Ist das nötig, wird die Basic-Variante in eine eigene kleine Komponente ausgelagert und die ganze Datei per Header `@workshop vue-basics` markiert.
+
+### CLAUDE.md
+
+Im Repository-Root liegt eine `CLAUDE.md`, an die sich Claude Code bei jedem Schritt hält. Sie enthält mindestens:
+
+- Commit-Konvention (dieser Abschnitt)
+- Aktuelle Reihenfolge und welches Framework gerade bearbeitet wird
+- **Bewusste Versions-Pins mit Begründung**, die bei Dependency-Updates nicht angehoben werden dürfen: `json-server@0.17.4` und `json-server-auth@2.1.0` (json-server-auth ist mit json-server v1 nicht kompatibel)
+- Format und Regeln der Workshop-Marker und Aufgaben-Marker inkl. Faustregel
+- Projektstruktur-Regeln (`hooks/` in React, `composables/` in Vue)
+- Verweis auf die Skills für Workshop-Ableitung und Dependency-Updates (Phase 15)
+
+## Setup-Befehle (pnpm)
+
+Reihenfolge wie unten, alles bezogen auf `pnpm` als Paketmanager. Diese Befehle sind der konkrete Unterbau zu Phase 0 und Phase 1.
+
+**Ablauf (Entscheidung vom 12.12.2026):** In Phase 0 werden **alle vier Plugins und Apps auf einmal** angelegt (Schritte 1–3). Danach beginnt die eigentliche Programmierung vertikal, App für App. Die framework-spezifischen Pakete (Schritte 4–7) werden jeweils zu Beginn des Durchlaufs der App installiert.
+
+**Wo Pakete installiert werden:** Jede App hat eine eigene `package.json` (pnpm-Workspace `apps/*`). Pakete, die eine App braucht, werden **gezielt in diese App** installiert (`pnpm add … --filter <app>`), nicht im Root. So listet jede App genau ihre eigenen Abhängigkeiten, die Apps bleiben eigenständig und das Export-Skript kann die `package.json` der App fast direkt übernehmen. Im Root (`-w`) bleibt nur Workspace-Tooling: `nx`, `@nx/*`-Plugins, `typescript`, `prettier`, ESLint.
+
+Paketnamen für `--filter`: `@travel-planner/travel-planner-react`, `@travel-planner/travel-planner-next`, `@travel-planner/travel-planner-vue`, `@travel-planner/travel-planner-nuxt`.
+
+**1. Nx-Workspace anlegen**
+
+```bash
+npx create-nx-workspace@latest travel-planner --packageManager pnpm --skipGit
+
+√ Where would you like to create your workspace? · travel-planner
+√ Which starter do you want to use? · custom
+√ Speed up GitHub Actions, GitLab CI, and more with Nx Cloud? · skip
+√ Help improve Nx by sharing your usage data? · No
+```
+
+**1b. Git initialisieren und auf GitHub veröffentlichen**
+
+Voraussetzung: Das bisherige Repository ist bereits in `travel-planner-sandbox` umbenannt, damit der Name `travel-planner` auf GitHub frei ist.
+
+```bash
+cd travel-planner
+git init -b main
+git add .
+git commit -m "chore(workspace): initialize nx workspace"
+gh repo create SoftwareDesign-Solution/travel-planner --public --source . --push
+```
+
+Das Repository ist **public**. Damit sind auch alle Lösungen öffentlich einsehbar (bewusst entschieden; die Workshop-Repos enthalten ohnehin Lösungs-Branches). Zugangsdaten gehören nie ins Repo: `.env` steht ab dem ersten Commit in der `.gitignore`, eingecheckt wird nur `.env.example`.
+
+**2. Pakete installieren**
+
+```bash
+pnpm exec nx add @nx/react
+pnpm exec nx add @nx/next
+pnpm exec nx add @nx/vue
+pnpm exec nx add @nx/nuxt
+```
+
+Bestätigt: `@nx/nuxt` ist ein offizielles Nx-Plugin (unterstützt Nuxt `^3.0.0 || ^4.0.0`) — die Nuxt-App wird also genauso wie die anderen drei über einen offiziellen Generator angelegt, keine manuelle Registrierung nötig.
+
+**3. Apps generieren**
+
+```bash
+pnpm exec nx g @nx/react:application apps/travel-planner-react
+pnpm exec nx g @nx/next:application apps/travel-planner-next
+pnpm exec nx g @nx/vue:application apps/travel-planner-vue
+pnpm exec nx g @nx/nuxt:app apps/travel-planner-nuxt
+```
+
+**4. TailwindCSS (je App)**
+
+```bash
+pnpm add -D tailwindcss @tailwindcss/vite --filter @travel-planner/travel-planner-react
+pnpm add -D tailwindcss @tailwindcss/postcss postcss --filter @travel-planner/travel-planner-next
+pnpm add -D tailwindcss @tailwindcss/vite --filter @travel-planner/travel-planner-vue
+pnpm add -D tailwindcss @tailwindcss/vite --filter @travel-planner/travel-planner-nuxt
+```
+
+Gemeinsame Design-Tokens (`@theme`: Farben, Fonts, Abstände) und globale `@utility`-Klassen (Buttons, Chips, Tags, Formularfelder, Fehlerzustände inkl. Error-Farbpalette) in einer zentralen Tailwind-Konfiguration je App definieren — `style(workspace): add shared Tailwind design tokens and utility classes`
+
+**5. Validierung & Formulare**
+
+```bash
+pnpm add zod react-hook-form @hookform/resolvers --filter @travel-planner/travel-planner-react
+pnpm add zod react-hook-form @hookform/resolvers --filter @travel-planner/travel-planner-next
+pnpm add zod @vuehookform/core --filter @travel-planner/travel-planner-vue
+pnpm add zod @vuehookform/core --filter @travel-planner/travel-planner-nuxt
+```
+
+**5b. State-Management**
+
+```bash
+pnpm add @reduxjs/toolkit react-redux --filter @travel-planner/travel-planner-react
+pnpm add pinia @pinia/colada --filter @travel-planner/travel-planner-vue   # Colada erst ab Vue Advanced genutzt
+pnpm add pinia @pinia/nuxt --filter @travel-planner/travel-planner-nuxt
+# Next.js: Redux nur bei konkretem Client-State-Bedarf
+```
+
+**5c. Routing**
+
+```bash
+pnpm add react-router --filter @travel-planner/travel-planner-react   # ab v7 ersetzt react-router das frühere react-router-dom
+pnpm add vue-router --filter @travel-planner/travel-planner-vue
+```
+
+Next.js und Nuxt nutzen ihr eingebautes dateibasiertes Routing und brauchen kein Routing-Paket. Wird beim Generieren der App schon Routing ausgewählt (`--routing`), ist das Paket bereits installiert – dann nur die Version prüfen.
+
+**6. Mock-Backend für Vue & React**
+
+```bash
+pnpm add -D json-server@0.17.4 json-server-auth@2.1.0 --filter @travel-planner/travel-planner-react
+pnpm add -D json-server@0.17.4 json-server-auth@2.1.0 --filter @travel-planner/travel-planner-vue
+```
+
+Nur für travel-planner-vue und travel-planner-react als Dev-Dependency – Nuxt und Next.js nutzen stattdessen die gemeinsame echte Datenbank (siehe Punkt 6 und Phase 3).
+
+**7. Datenbank & ORM für Nuxt und Next.js (gemeinsame DB)**
+
+*Next.js – Prisma oder Drizzle (beide als gleichwertige Kursoption):*
+
+```bash
+# Prisma
+pnpm add @prisma/client @prisma/adapter-neon @neondatabase/serverless --filter @travel-planner/travel-planner-next
+pnpm add -D prisma --filter @travel-planner/travel-planner-next
+pnpm --filter @travel-planner/travel-planner-next exec prisma init
+
+# Drizzle
+pnpm add drizzle-orm drizzle-zod @neondatabase/serverless pg --filter @travel-planner/travel-planner-next
+pnpm add -D drizzle-kit @types/pg --filter @travel-planner/travel-planner-next   # pg/@types/pg für lokale Docker-Postgres
+```
+
+*Nuxt – Drizzle (festgelegt, damit die Schema-Objekte zu denen von Next.js passen):*
+
+```bash
+pnpm add drizzle-orm drizzle-zod @neondatabase/serverless pg --filter @travel-planner/travel-planner-nuxt
+pnpm add -D drizzle-kit @types/pg --filter @travel-planner/travel-planner-nuxt
+```
+
+Beide Projekte zeigen auf dieselbe `DATABASE_URL` (Neon oder lokale Docker-Postgres); die Tabellendefinitionen werden pro Projekt dupliziert statt geteilt (siehe Phase 3, Nuxt-Sonderweg).
+
+**7b. Alternative zu Neon: lokale PostgreSQL via Docker**
+
+```yaml
+# docker-compose.yml – z.B. im Next.js-App-Ordner, von Nuxt über dieselbe DATABASE_URL mitgenutzt
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: travel_planner
+      POSTGRES_PASSWORD: travel_planner
+      POSTGRES_DB: travel_planner
+    ports:
+      - "5432:5432"
+    volumes:
+      - travel_planner_pgdata:/var/lib/postgresql/data
+
+volumes:
+  travel_planner_pgdata:
+```
+
+```bash
+docker compose up -d
+```
+
+`DATABASE_URL` lokal: `postgresql://travel_planner:travel_planner@localhost:5432/travel_planner`.
+
+*Treiber-Weiche (beide ORMs, je nach Neon oder lokal):* Neon nutzt den HTTP/WebSocket-Treiber (`@neondatabase/serverless`), die lokale Docker-Postgres die normale TCP-Verbindung (`pg`) – pro ORM eine kleine Weiche bei der DB-Client-Instanziierung nötig, in beiden Projekten (Nuxt und Next.js) identisch umzusetzen; Details dazu gehören in die Dokumentation aus Phase 3.
+
+*Cold-Start-Hinweis:* Neon fährt Compute nach einigen Minuten Inaktivität herunter – die erste Anfrage danach kann spürbar langsam sein. `connect_timeout`/`pool_timeout` im Connection-String hochsetzen, sonst wirkt die App im Live-Coding kaputt. Entfällt beim Docker-Pfad.
+
+## Phase 0 – Workspace neu aufsetzen (Green Field)
+
+Ziel: Der Workspace wird in einem neuen Repository von Grund auf angelegt, **alle vier Apps werden generiert** und der Workspace lässt sich reproduzierbar installieren. Danach beginnt die Programmierung vertikal (React → Next.js → Vue → Nuxt).
+
+- [x] Bisheriges Repository in `travel-planner-sandbox` umbenennen (GitHub und lokal inkl. `git remote set-url`) und als Testumgebung behalten
+- [x] Nx-Workspace neu anlegen (Custom-Preset, ohne Nx Cloud, ohne Teilen von Nutzungsdaten – siehe Setup-Befehle, Schritt 1) ohne automatisches Git (`--skipGit`), danach Git initialisieren und als öffentliches GitHub-Repository `SoftwareDesign-Solution/travel-planner` veröffentlichen (siehe Setup-Befehle, Schritt 1b) — `chore(workspace): initialize nx workspace`
+- [x] `CLAUDE.md` mit Konventionen, Workshop- und Aufgaben-Markern und Versions-Pins anlegen (siehe Commit-Konvention) — `docs(workspace): add Claude Code project instructions`
+- [x] `.gitignore` um `.env` und `.env.*` (außer `.env.example`) ergänzen und eine leere `.env.example` anlegen — vor dem ersten Push — `chore(workspace): ignore local environment files`
+- [x] `LICENSE` festlegen und anlegen (z. B. MIT oder eine restriktivere Lizenz, falls der Code nicht für fremde Schulungen genutzt werden soll) — `docs(workspace): add license`
+- [x] Planungsdokumente ins Repo übernehmen: `docs/ROADMAP.md`, `docs/TEMPLATE.md` — `docs(workspace): add roadmap and code template`
+- [x] Skills unter `.claude/skills/` anlegen (`workshop-bereitstellen`, `dependencies-aktualisieren`, `aufgabe-anlegen`) — `docs(workspace): add Claude Code skills`
+- [x] `tsdoc.json` mit den Tags `@workshop`, `@workshop-begin`, `@workshop-end`, `@exercise-begin`, `@exercise-end`, `@exercise-starter`, `@solution-start`, `@solution-end` anlegen — `chore(workspace): register workshop TSDoc tags`
+- [ ] Alle vier Nx-Plugins installieren (`@nx/react`, `@nx/next`, `@nx/vue`, `@nx/nuxt` – siehe Setup-Befehle, Schritt 2) — `chore(workspace): add framework plugins`
+- [ ] Alle vier Apps generieren (siehe Setup-Befehle, Schritt 3) — `feat(workspace): scaffold four framework applications`. TailwindCSS 4 je App (siehe Setup-Befehle, Schritt 4; jeweils im Durchlauf der App) mit gemeinsamen Design-Tokens und Utility-Klassen konfigurieren (siehe Setup-Befehle, Schritt 4) — `style(workspace): add shared Tailwind design tokens and utility classes`
+- [ ] Nx-, Node- und pnpm-Versionen dokumentieren — `docs(workspace): document required tool versions`
+- [ ] Einheitliche Projektbezeichnungen und Verzeichnisstruktur herstellen — `refactor(workspace): align application names and locations`
+- [ ] Generierten Nx-Beispielcode aus allen vier Apps entfernen — `chore(workspace): remove generated application examples`
+- [ ] Root-Skripte zum Starten der einzelnen Apps inkl. Mock-API/DB ergänzen — `chore(workspace): add development scripts for all applications`
+- [ ] Gemeinsamen Parallelstart über Nx ergänzen — `chore(workspace): add command to run all development services`
+- [ ] `.editorconfig`, Formatierung und gemeinsame ESLint-Regeln einrichten — `chore(workspace): align formatting and linting rules`
+- [ ] Basis-README mit Zweck, Status „im Aufbau“, Architektur und Startbefehlen anlegen; wird nach jedem abgeschlossenen Durchlauf (React, Next.js, Vue, Nuxt) ergänzt — `docs(workspace): add workspace setup and usage guide`
+
+**Meilenstein:** Alle vier Apps starten im neuen Repository und zeigen jeweils eine reduzierte Startseite.
+
+## Phase 1 – Abhängigkeiten und eigenständige Projektfundamente
+
+Ziel: Framework-spezifische Pakete sind korrekt zugeordnet, jedes Projekt besitzt eine vollständige, später übertragbare Grundstruktur.
+
+> **Ab hier pro Framework:** Die Phasen 1–15 werden je Durchlauf nur für das aktuelle Framework abgearbeitet (React → Next.js → Vue → Nuxt). Einträge, die andere Frameworks betreffen, gelten erst in deren Durchlauf.
+
+**Abhängigkeiten**
+
+- [ ] `zod` in Vue, React und Nuxt installieren — `chore(workspace): add Zod to all travel planner applications` (Next.js: Zod bleibt Teil des DB-/Server-Actions-Stacks, siehe Next.js-Sonderweg unten)
+- [ ] `@vuehookform/core` in Vue und Nuxt installieren — `chore(vue): add Vue Hook Form dependencies`
+- [ ] `react-hook-form` in React und Next.js installieren — `chore(react): add React Hook Form dependencies`
+- [ ] `pinia` für Vue und `@pinia/nuxt` für Nuxt ergänzen — `chore(vue): add Pinia state management`
+- [ ] `@pinia/colada` in Vue installieren (Vue Advanced) — `chore(vue): add Pinia Colada data fetching`
+- [ ] `react-router` in React installieren — `chore(react): add React Router`
+- [ ] `vue-router` in Vue installieren — `chore(vue): add Vue Router`
+- [ ] Redux Toolkit und React Redux für React ergänzen — `chore(react): add Redux Toolkit state management`
+- [ ] Redux nur bei konkretem Client-State-Bedarf in Next.js ergänzen — `chore(next): add Redux Toolkit for client state`
+- [ ] `json-server@0.17.4` und `json-server-auth@2.1.0` als Dev Dependencies in Vue und React installieren — `chore(<projekt>): add JSON Server development dependencies`
+
+**Next.js-Sonderweg (abweichend von Vue/React/Nuxt):** Statt json-server bekommt `travel-planner-next` seinen echten DB-Stack: Neon (serverless Postgres) plus wahlweise Prisma (`@prisma/adapter-neon`) oder Drizzle (inkl. `drizzle-zod`), außerdem eine lokale PostgreSQL-Alternative über Docker Compose für Teilnehmer ohne Cloud-Zugang — `chore(next): add database and ORM dependencies`
+
+**Nuxt-Sonderweg: echte Datenbank, geteilt mit Next.js** — travel-planner-nuxt schließt an dieselbe Neon-Postgres-Datenbank wie travel-planner-next an. ORM: Drizzle (wie Next.js) — die Tabellen-Definitionen existieren als eigene, duplizierte Dateien in beiden Projekten, kein gemeinsames Package — `chore(nuxt): add database and ORM dependencies`
+
+**Eigenständige Projektstruktur**
+
+- [ ] React-Struktur für `types`, `schemas`, `data`, `utils`, `services`, `hooks`, `features` anlegen — `chore(react): add self-contained project structure`
+- [ ] Vue-Struktur für `types`, `schemas`, `data`, `utils`, `services`, `composables`, `features` anlegen — `chore(vue): add self-contained project structure`
+- [ ] Nuxt-Struktur für `types`, `schemas`, `data`, `utils`, `composables`, `server` anlegen — `chore(nuxt): add self-contained project structure`
+- [ ] Next.js-Struktur für `types`, `schemas`, `data`, `utils`, `actions`, `services` anlegen — `chore(next): add self-contained project structure`
+- [ ] Naming Convention für Service-Module einheitlich für alle vier Frameworks festlegen: Dateiname `<domain>.service.ts` (z. B. `destination.service.ts`, `wishlist.service.ts`, `auth.service.ts`, `trip.service.ts`), Export als einzelne benannte Funktionen (`getDestinations()`, `getDestinationBySlug(slug)`, `createDestination(input)` usw.) statt eines umschließenden Objekts. Gilt unabhängig von der Implementierung darunter (Axios gegen die Mock-API bei Vue/React, Drizzle-Zugriff bei Nuxt/Next.js) — `docs(workspace): define service module naming convention`
+- [ ] Nx-Modulgrenzen so konfigurieren, dass kein Projekt ein anderes Frontend importiert — `chore(workspace): enforce application independence`
+- [ ] Eigenständigkeit jedes Projekts in der Architektur-Dokumentation festhalten — `docs(workspace): document intentional project duplication`
+
+**Meilenstein:** Jedes Projekt besitzt alle vorgesehenen Ablageorte und importiert keinen Anwendungscode aus einem anderen Projekt.
+
+## Phase 2 – Fachliches Datenmodell je Projekt definieren
+
+Ziel: Reiseziel, Wishlist-Eintrag, Benutzer und geplante Reise sind in jedem Projekt sauber getrennt. Die Modelle bleiben fachlich gleich, werden aber bewusst viermal gepflegt.
+
+Die Modelle entstehen direkt als Zod-Schema; der TypeScript-Typ wird per `z.infer<typeof schema>` abgeleitet und nicht zusätzlich von Hand als eigenes Interface gepflegt. Die Punkte 1–3 unten legen also jeweils direkt das Zod-Schema an (inkl. abgeleitetem Typ); Punkt 4 ergänzt nur noch zusätzliche Schreib-/Update-Varianten, die vom vollständigen Entitäts-Schema abweichen (z. B. ohne `id`).
+
+- [ ] `Destination`-Modell in allen vier Projekten definieren (`id`, `title`, `description`, `country`, `season`, `tags`, `price`, `duration`, `imageUrl`) — `feat(<projekt>): define destination schema`
+- [ ] `User`-Modell für die Authentifizierung in allen vier Projekten definieren — `feat(<projekt>): define user schema`
+- [ ] `Wishlist`-Modell **flach** definieren: ein Datensatz pro gemerktem Reiseziel als vollständige Kopie der Destination plus `userId` und optionalem `destinationId` (Verweis auf den Katalog, z. B. zur Duplikat-Erkennung) — `feat(<projekt>): define wishlist schema`
+
+  ```ts
+  const wishlistSchema = destinationSchema.extend({
+    userId: z.number(),
+    destinationId: z.number().optional(),
+  })
+  // { id, userId, destinationId?, title, description, country, season, tags, price, duration, imageUrl }
+  ```
+
+  Entscheidung vom 12.12.2026 (ersetzt `WishlistEntry`): Beim Hinzufügen wird die ausgewählte Destination komplett kopiert und bekommt eine eigene `id`; Änderungen an der Kopie betreffen den Katalog nicht. Eigene Einträge ohne Katalog-Bezug sind möglich (`destinationId` fehlt). json-server: normale Collection `/wishlist` mit CRUD je Eintrag, geschützt über `userId`. Postgres: eine Tabelle `wishlist` mit `user_id` (FK auf `users`) und optionalem `destination_id` (FK auf `destinations`, `ON DELETE SET NULL`).
+- [ ] Zod-Schemas zu allen schreibbaren Modellen ergänzen — `feat(<projekt>): add write-specific validation schemas`
+- [ ] Seasons, Sortierfelder und Sortierrichtungen typisieren — `feat(<projekt>): add destination filter constants`
+- [ ] Formatierungsfunktionen für Preis und Dauer ergänzen — `feat(<projekt>): add travel data formatters`
+- [ ] Identische Destination-Demodaten ablegen — `feat(<projekt>): add destination fixture data`
+- [ ] Checkliste `docs/checklists/domain-parity.md` zum manuellen Abgleich der vier Datenmodelle ergänzen (Dateipfad, Schema-Name, Abweichungsbegründung je Prüfkriterium) — `docs(models): add domain parity checklist`
+
+| Prüfkriterium | Vue | React | Nuxt | Next.js |
+| --- | --- | --- | --- | --- |
+| `Destination.id`: `number`, Pflichtfeld | ☐ | ☐ | ☐ | ☐ |
+| `Destination.title`: getrimmter Pflichttext | ☐ | ☐ | ☐ | ☐ |
+| `Destination.tags`: `string[]` | ☐ | ☐ | ☐ | ☐ |
+| Zod-Schema entspricht dem TypeScript-Typ | ☐ | ☐ | ☐ | ☐ |
+| Demodaten bestehen die Schema-Validierung | ☐ | ☐ | ☐ | ☐ |
+
+**Meilenstein:** Jedes Projekt besitzt ein vollständiges Fachmodell und kann ohne Workspace-Library kopiert werden.
+
+## Phase 3 – Projekteigene Entwicklungs-APIs
+
+Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Daten und Authentifizierungsregeln, damit jedes spätere Schulungsprojekt vollständig bleibt.
+
+**Vue, React (json-server Mock-API)**
+
+- [ ] Ordner `mock-api` mit `data.json`, `routes.json`, `server.cjs` anlegen — `feat(<projekt>): scaffold local development API`
+- [ ] `data.json` mit `users`, `destinations`, `wishlist` (optional `trips`) befüllen — `feat(<projekt>): add initial travel planner database`
+- [ ] Öffentlichen Lesezugriff auf `/destinations` konfigurieren — `feat(<projekt>): expose public destination endpoints`
+- [ ] Schreibenden Zugriff auf Wishlist und Trips schützen — `feat(<projekt>): protect personal data endpoints`
+- [ ] Benutzerbezogene Wishlist-Daten sicherstellen — `feat(<projekt>): scope wishlist entries to authenticated users`
+- [ ] Lokales API-Startskript ergänzen — `chore(<projekt>): add local API development script`
+- [ ] Unterschiedliche Standardports für den parallelen Workspace-Betrieb festlegen — `chore(<projekt>): configure local development ports`
+- [ ] Beispielanfragen dokumentieren — `docs(<projekt>): document development API endpoints`
+
+**Next.js-Sonderweg: echte Datenbank statt Mock-API** (Entscheidung vom 18.09.2026 — Next.js behält seinen ursprünglich geplanten DB-Stack, um die Kurstiefe zu Datenmodellierung und Migrationen abzudecken)
+
+- [ ] Neon-Projekt (serverless Postgres) anlegen, plus Docker-Compose-Alternative für lokales Postgres — `chore(next): configure database connection options`
+- [ ] Schema für `users`, `destinations`, `wishlist`, optional `trips` mit Prisma **oder** Drizzle definieren und erste Migration erzeugen — `feat(next): define database schema and initial migration`
+- [ ] Destinationen als Seed-Daten (Äquivalent zu `data.json`) einspielen — `feat(next): seed initial travel planner database`
+- [ ] Datenzugriffsschicht für Server Components/Server Actions aufbauen (bei Drizzle inkl. `drizzle-zod` für generierte Zod-Schemas) — `feat(next): add database access layer`
+- [ ] Verbindungs- und Migrationsbefehle dokumentieren — `docs(next): document database setup and migrations`
+- [ ] Identische Beispieldaten und Zugriffsregeln über alle vier Projekte hinweg mit einer manuellen Paritätsprüfung abgleichen — `docs(api): add mock API parity checklist`
+
+**Nuxt-Sonderweg: echte Datenbank, geteilt mit Next.js** (Entscheidung vom 18.09.2026) — travel-planner-nuxt und travel-planner-next nutzen dieselbe Neon-Postgres-Datenbank; die Drizzle-Schema-Objekte existieren dennoch als eigene, duplizierte Dateien in beiden Projekten (keine gemeinsame Library).
+
+- [ ] Nuxt an dieselbe Neon-Datenbankverbindung wie travel-planner-next anschließen (gleiche Connection-URL, eigene Umgebungsvariable) — `chore(nuxt): configure shared database connection`
+- [ ] Eigene Drizzle-Tabellendefinitionen für `users`, `destinations`, `wishlist`, optional `trips` in travel-planner-nuxt anlegen (identisch zu travel-planner-next, dupliziert statt importiert) — `feat(nuxt): define database schema matching shared tables`
+- [ ] Datenzugriffsschicht für Nuxt-Server-Routen (`server/api`) mit Drizzle aufbauen; die `useFetch`/`useAsyncData`-Aufrufe aus Phase 5 ändern sich dadurch nicht, sie lesen weiterhin von Nuxts eigener Server-Route — `feat(nuxt): add database access layer`
+- [ ] Migrationshoheit festlegen — Annahme: travel-planner-next besitzt die Migrationen (passend zu seinem Kursziel „Datenmodellierung und Migrationen“), travel-planner-nuxt bildet die Tabellen nur ab und führt keine eigenen Migrationen aus — **bestätigt am 20.09.2026**
+- [ ] Verbindungs- und Schema-Abgleich zwischen beiden Projekten dokumentieren — `docs(nuxt): document shared database setup`
+
+**Meilenstein:** Registrierung, Login, Destination-Abruf und geschützte Wishlist funktionieren in jedem Projekt mit seinem eigenen Backend (json-server bei Vue/React, gemeinsame echte DB bei Nuxt und Next.js).
+
+## Phase 4 – Designsystem und gemeinsames Zielbild
+
+Ziel: Die Apps sehen identisch aus, ohne eine frameworksübergreifende UI-Komponentenbibliothek einzuführen.
+
+- [ ] Tailwind CSS 4 in allen vier Apps konfigurieren — `chore(<projekt>): configure Tailwind CSS`
+- [ ] (React) Storybook einbinden, sobald die ersten Komponenten existieren: `pnpm exec nx add @nx/storybook` und `pnpm exec nx g @nx/storybook:configuration travel-planner-react` (Vite), Tailwind-Styles in `.storybook/preview` laden — `chore(react): add Storybook`
+- [ ] (React) Stories für die zentralen Komponenten anlegen (u. a. `DestinationCard`, `DestinationFilter`, Header, Formularfelder, Lade-/Fehler-/Leerzustände) — `docs(react): add component stories`
+
+**Storybook (Entscheidung vom 11.12.2026):** Der Storybook-Workshop nutzt den Travel Planner im **Advanced-Stand** und wird zunächst nur mit React angeboten → Storybook vorerst nur in `travel-planner-react`. Eine Vue-Variante ist möglich und wird im Vue-Durchlauf entschieden (gleiche Einbindung über `@nx/storybook` mit Vite). In allen anderen Workshop-Exporten werden `.storybook/` und `*.stories.*` automatisch entfernt.
+
+- [ ] Design-Tokens und globale Tailwind-Utility-Klassen (Buttons, Chips, Tags, Formularfelder, Fehlerzustände) — bereits in Phase 0 / Setup-Befehle Schritt 4 als Teil der Workspace-Bereinigung erledigt, siehe dort.
+- [ ] Globale Basisstile angleichen — `style(<projekt>): add global application styles`
+- [ ] Responsive Seitenstruktur in `docs/design/responsive-layout.md` referenzieren (Breakpoints, max. Inhaltsbreite, Grid, Verhalten von Header/Filter/Karten; Referenz-Screenshots unter `docs/design/reference/`) — `docs(design): add responsive layout specification`
+- [ ] App-Header und Hauptnavigation umsetzen — `feat(<projekt>): add application shell`
+- [ ] Lade-, Fehler- und Leerzustände visuell umsetzen — `style(<projekt>): add state presentation patterns`
+- [ ] Barrierefreie Fokuszustände und Tastaturbedienung prüfen — `fix(<projekt>): improve keyboard accessibility`
+
+**Meilenstein:** Vier leere Anwendungshüllen sind visuell identisch und responsiv.
+
+## Phase 5 – Destination-Liste als erster vertikaler Funktionsschnitt
+
+Ziel: Alle Frameworks zeigen dieselben Reisezieldaten, verwenden aber ihre jeweils passende Datenladetechnik.
+
+- [ ] Gemeinsame `apiClient`-Instanz je App (fixe Basis-URL zum Mock-Server, zentrales Fehlerformat) definieren, damit Feature-Services wie der Destination-Service die Adresse nicht selbst pflegen müssen — `feat(<projekt>): add shared api client`
+- [ ] Endpunktkonstanten bzw. Query-Keys ergänzen — `feat(<projekt>): add API endpoint constants`
+
+**Vue**
+
+- [ ] Destination-Service mit Axios — `feat(vue): add destination API service`
+- [ ] `DestinationCard` — `feat(vue): add destination card component`
+- [ ] Destinations-Seite anbinden — `feat(vue): display destinations from API`
+- [ ] (Vue Advanced) Destinations- und Wishlist-Abruf zusätzlich über Pinia Colada `useQuery` kapseln — `feat(vue): add Pinia Colada queries for destinations and wishlist`
+- [ ] (Vue Advanced) `DestinationList` mit Lade-, Fehler-, Leerzustand — `feat(vue): add destination list`
+
+**React**
+
+- [ ] Destination-Service — `feat(react): add destination API service`
+- [ ] `DestinationCard` — `feat(react): add destination card component`
+- [ ] Destinations-Seite anbinden — `feat(react): display destinations from API`
+- [ ] (React Advanced) `DestinationList` mit Lade-, Fehler-, Leerzustand — `feat(react): add destination list`
+- [ ] (React Advanced) Redux Toolkit
+
+**Nuxt**
+
+- [ ] Runtime-Konfiguration für API-Basis-URL — `chore(nuxt): configure development API URL`
+- [ ] Destination-Daten mit `useFetch`/`useAsyncData` laden — `feat(nuxt): load destinations with Nuxt data fetching`
+- [ ] `DestinationCard` und Listenansicht — `feat(nuxt): add destination overview`
+- [ ] SSR-Verhalten und Hydration prüfen — bei Korrekturen: `fix(nuxt): correct destination hydration behavior`
+
+**Next.js**
+
+- [ ] Server-seitigen Destination-Service implementieren (fragt jetzt die eigene DB statt einer Mock-API ab) — `feat(next): add server-side destination service`
+- [ ] Reisezieldaten in einer Server Component laden — `feat(next): render destination overview on server`
+- [ ] `DestinationCard` und Listenansicht — `feat(next): add destination overview components`
+- [ ] Fehler- und Ladegrenzen ergänzen — `feat(next): add destination loading and error states`
+
+**Meilenstein:** Alle vier Apps zeigen dieselben Destinationen im gleichen Layout.
+
+## Phase 6 – Filter, Suche und Sortierung je Projekt
+
+Ziel: Jedes Projekt besitzt eine eigene Filteroberfläche, wiederverwendbar zwischen Destination- und Wishlist-Seite. Verhalten und Gestaltung bleiben fachlich identisch.
+
+- [ ] Fachlich identisches Filtermodell definieren (Suchtext, Saison, Tags, Sortierfeld, Sortierrichtung) — `feat(<projekt>): define destination filter model`
+- [ ] Pure Filter- und Sortierfunktionen implementieren — `feat(<projekt>): add destination filtering utilities`
+- [ ] Suchfeld (Titel, Land, Beschreibung) — `feat(<projekt>): add destination text search`
+- [ ] Saisonfilter — `feat(<projekt>): add destination season filter`
+- [ ] Tag-Filter — `feat(<projekt>): add destination tag filter`
+- [ ] Sortierung nach Name und Preis — `feat(<projekt>): add destination sorting`
+- [ ] Umschaltung der Sortierrichtung — `feat(<projekt>): add sort direction control`
+- [ ] Filter-zurücksetzen-Funktion — `feat(<projekt>): add filter reset action`
+- [ ] Filter als wiederverwendbare Framework-Komponente auslagern — `refactor(<projekt>): extract reusable destination filters`
+- [ ] Filterzustand optional mit URL-Parametern synchronisieren — Nuxt: `feat(nuxt): synchronize filters with route query`; Next.js: `feat(next): synchronize filters with search params`
+
+**Meilenstein:** Destination- und spätere Wishlist-Ansicht können dieselbe Filterlogik nutzen.
+
+## Phase 7 – Routing und Destination-Detailseite
+
+Ziel: Jede Destination besitzt eine direkt aufrufbare Detailseite.
+
+- [ ] Identische Slug-Regeln definieren und Demodaten erweitern — `feat(<projekt>): add destination slugs`
+- [ ] Vue Router: Detailroute — `feat(vue): add destination detail route`
+- [ ] React Router: Detailroute — `feat(react): add destination detail route`
+- [ ] Nuxt-Dateiroute `destinations/[slug].vue` — `feat(nuxt): add destination detail page`
+- [ ] Dynamische Next.js-Route `destinations/[slug]` — `feat(next): add destination detail page`
+- [ ] Nicht-gefundene Destinationen behandeln — `feat(<projekt>): add destination not-found state`
+- [ ] Seitentitel/SEO-Metadaten in Nuxt — `feat(nuxt): add destination SEO metadata`
+- [ ] `generateMetadata` in Next.js — `feat(next): add destination metadata generation`
+
+**Meilenstein:** Jede App bietet dieselben Übersicht- und Detailseiten.
+
+## Phase 8 – Registrierung, Login und Sitzung
+
+Ziel: Benutzer können sich anmelden; Token und Benutzerinformationen werden kontrolliert verwaltet.
+
+- [ ] Login- und Registrierungsschemas je Projekt — `feat(<projekt>): add authentication schemas`
+- [ ] Auth-API-Vertrag und Token-Modell je Projekt — `feat(<projekt>): define authentication contract`
+- [ ] Layout-Routing aufsplitten: `DefaultLayout` (Header + Content, für bestehende Seiten) und `AuthLayout` (nur Content, für Login/Registrierung) einführen — `feat(<projekt>): add auth layout without header`
+- [ ] Login-Seite in allen Apps — `feat(vue|react|nuxt|next): add login page`
+- [ ] Registrierung in allen Apps — `feat(vue|react|nuxt|next): add registration page`
+- [ ] Auth-State in Vue mit Pinia — `feat(vue): add Pinia authentication store`
+- [ ] (Vue Advanced) Login und Registrierung zusätzlich über Pinia Colada `useMutation` kapseln — `feat(vue): add Pinia Colada auth mutations`
+- [ ] Auth-State in React mit Redux Toolkit — `feat(react): add Redux authentication slice`
+- [ ] Nuxt-Authentifizierung SSR-sicher über Composable/Middleware — `feat(nuxt): add SSR-safe authentication state`
+- [ ] Abmelden und Benutzermenü — `feat(<projekt>): add user menu and logout`
+- [ ] Geschützte Routen implementieren — `feat(<projekt>): protect authenticated routes`
+
+**Next.js-Sonderweg:** Sitzung serverseitig und cookie-basiert integrieren, mit handgeschriebenem Passwort-Hashing gegen die eigene DB (nicht json-server-auth) — `feat(next): add server-side authentication session`
+
+**Nuxt-Sonderweg:** Session ebenfalls serverseitig (Nuxt-Server-Route, httpOnly-Cookie) gegen dieselbe `users`-Tabelle wie Next.js, nicht gegen json-server-auth — ein per Nuxt registrierter Account ist damit auch bei Next.js gültig — `feat(nuxt): add server-side authentication session`
+
+**Meilenstein:** Anmeldung bleibt nach einem Reload erhalten und geschützte Seiten sind ohne Sitzung nicht erreichbar.
+
+## Phase 9 – Persönliche Wishlist
+
+Ziel: Angemeldete Benutzer verwalten ausschließlich ihre eigene Wishlist.
+
+- [ ] Wishlist-Servicevertrag und Mutationsantworten je Projekt definieren — `feat(<projekt>): define wishlist API contract`
+- [ ] Destination zur Wishlist hinzufügen — `feat(vue|react|nuxt|next): add destination to wishlist`
+- [ ] Persönliche Wishlist laden und anzeigen — `feat(vue|react|nuxt|next): add personal wishlist page`
+- [ ] Filterkomponente auf der Wishlist-Seite wiederverwenden — `feat(<projekt>): enable filtering on wishlist page`
+- [ ] Destination aus Wishlist entfernen — `feat(<projekt>): remove destination from wishlist`
+- [ ] Doppelte Wishlist-Einträge verhindern (Abgleich über `destinationId`) — `fix(<projekt>): prevent duplicate wishlist entries`
+- [ ] Optimistische UI dort ergänzen, wo didaktisch sinnvoll (Vue, React) — `feat(vue|react): add optimistic wishlist updates`
+- [ ] (Vue Advanced) Wishlist-Mutationen (Hinzufügen, Entfernen, Update) über Pinia Colada `useMutation` kapseln — `feat(vue): add Pinia Colada wishlist mutations`
+- [ ] Nicht angemeldete Benutzer zum Login weiterleiten — `fix(<projekt>): redirect guests from wishlist actions`
+
+**Meilenstein:** Zwei unterschiedliche Benutzer sehen und bearbeiten getrennte Wunschlisten.
+
+## Phase 10 – Formulare zum Anlegen und Bearbeiten
+
+Ziel: Formulare demonstrieren die jeweils typische Formularbibliothek und Zod-Validierung.
+
+- [ ] Rollen-/Berechtigungskonzept für Destination-Änderungen je Projekt festlegen — `docs(<projekt>): define destination write permissions`
+- [ ] Destination-Formularschema vervollständigen — `feat(<projekt>): complete destination form schema`
+- [ ] Wiederverwendbare Formularfelder und Fehlermeldungen bauen — `feat(vue|react|nuxt|next): add destination form fields`
+- [ ] Destination anlegen — `feat(vue|react|nuxt): add destination creation form` / `feat(next): add destination creation action`
+- [ ] Destination bearbeiten — `feat(vue|react|nuxt): add destination editing` / `feat(next): add destination editing action`
+- [ ] Löschdialog und Destination-Löschung — `feat(<projekt>): add destination deletion flow`
+- [ ] (Vue Advanced) Anlegen, Bearbeiten und Löschen zusätzlich über Pinia Colada `useMutation` kapseln — `feat(vue): add Pinia Colada destination mutations`
+- [ ] Server-seitige Validierung in Nuxt und Next.js demonstrieren (Next.js: Validierung direkt gegen die eigene DB in Server Actions) — `feat(nuxt): validate destination mutations on server`, `feat(next): validate destination server actions`
+
+**Meilenstein:** CRUD funktioniert in allen Varianten mit identischen Validierungsregeln.
+
+## Phase 11 – Reiseplanung als erweiterte Ausbaustufe
+
+Ziel: Der Unterschied zwischen einem Reiseziel und einer konkreten geplanten Reise wird sichtbar.
+
+- [ ] `Trip`-Modell in allen vier Projekten definieren (referenziert ein Reiseziel, ergänzt `startDate`, `endDate`, `notes`, `userId`; erst hier eingeführt, da Destinationen/Wishlist vorher ohne Reiseplanung funktionieren) — `feat(<projekt>): define planned trip domain model`
+- [ ] `Trip`-Endpunkte in Vue und React (lokale Mock-API) ergänzen und schützen — `feat(<projekt>): add authenticated trip endpoints`
+- [ ] `Trip`-Migration und geschützte Server Actions in Next.js ergänzen (eigene DB statt Mock-API) — `feat(next): add authenticated trip data layer`
+- [ ] `Trip`-Datenzugriff für Nuxt über dieselbe DB (Drizzle) ergänzen und schützen — `feat(nuxt): add authenticated trip data access`
+- [ ] Reise aus einer Wishlist-Destination anlegen — `feat(<projekt>): create trip from wishlist destination`
+- [ ] Start- und Enddatum validieren — `feat(<projekt>): add trip date validation`
+- [ ] Reisen chronologisch darstellen — `feat(<projekt>): add planned trips overview`
+- [ ] Reisen bearbeiten und löschen — `feat(<projekt>): add trip management`
+- [ ] Abgelaufene und kommende Reisen kennzeichnen — `feat(<projekt>): add trip status indicators`
+
+**Meilenstein:** Wishlist und konkrete Reiseplanung sind fachlich sauber getrennt.
+
+## Phase 12 – Tests
+
+Ziel: Fachlogik, zentrale Komponenten und kritische Benutzerabläufe sind abgesichert (volle QA des Referenz-Workspace; die curriculum-spezifische Reduktion je Workshop erfolgt erst in Phase 15).
+
+**Unit Tests**
+
+- [ ] Filter- und Sortierfunktionen — `test(<projekt>): cover destination filtering utilities`
+- [ ] Zod-Schemas — `test(<projekt>): cover domain validation schemas`
+- [ ] Auth-Stores/Slices — `test(<projekt>): cover authentication state`
+- [ ] Formularvalidierung je Framework — `test(<projekt>): cover destination forms`
+
+**Komponenten- und Integrationstests**
+
+- [ ] Destination Card und Liste — `test(<projekt>): cover destination presentation`
+- [ ] Suche, Filter und Sortierung — `test(<projekt>): cover destination filters`
+- [ ] Wishlist-Mutationen — `test(<projekt>): cover wishlist interactions`
+
+**Cypress E2E**
+
+- [ ] Gleichartige Cypress-Kommandos und Fixtures je E2E-Projekt — `test(<projekt>): add Cypress commands and fixtures`
+- [ ] Öffentliche Destination-Ansicht — `test(e2e): cover public destination browsing`
+- [ ] Registrierung und Login — `test(e2e): cover authentication workflow`
+- [ ] Wishlist-Ablauf — `test(e2e): cover personal wishlist workflow`
+- [ ] Destination-CRUD — `test(e2e): cover destination management workflow`
+- [ ] Gleiche Kern-Spezifikation gegen alle vier Apps ausführen — `test(e2e): align critical flows across applications`
+
+**Meilenstein:** Die wichtigsten fachlichen Abläufe laufen automatisiert gegen alle Frontends.
+
+## Phase 13 – Qualität, Performance und Barrierefreiheit
+
+Ziel: Die Referenzimplementierungen sind stabil genug, um daraus Schulungsprojekte abzuleiten.
+
+- [ ] Linting, Typecheck und Tests als gemeinsame Nx-Targets — `chore(tooling): add unified quality checks`
+- [ ] Nx-Affected-Workflow prüfen — `chore(nx): optimize affected project checks`
+- [ ] Bilder und responsive Bildgrößen optimieren — `perf(<projekt>): optimize destination images`
+- [ ] Nuxt- und Next.js-Renderingstrategie dokumentieren — `docs(rendering): compare Nuxt and Next.js strategies`
+- [ ] Lighthouse-Prüfung durchführen und Hauptprobleme beheben — `perf(<projekt>): improve Lighthouse results`
+- [ ] Formulare und Dialoge auf Barrierefreiheit prüfen — `fix(<projekt>): improve form and dialog accessibility`
+- [ ] Fehlerbehandlung und Benachrichtigungen vereinheitlichen — `refactor(<projekt>): align application error feedback`
+
+**Meilenstein:** Alle Apps bestehen Linting, Typecheck und Tests und erreichen ein vergleichbares Qualitätsniveau.
+
+## Phase 14 – CI und Dokumentation
+
+Ziel: Jeder Branch und Pull Request wird reproduzierbar geprüft.
+
+- [ ] CI für Installation, Linting und Typecheck — `ci(quality): add lint and typecheck pipeline`
+- [ ] Unit- und Integrationstests in CI — `ci(test): add automated test pipeline`
+- [ ] Cypress-Tests für die vier Apps in CI — `ci(e2e): run application end-to-end tests`
+- [ ] Nx-Caching in CI konfigurieren — `ci(nx): enable Nx task caching`
+- [ ] Architekturentscheidungen als ADRs dokumentieren — `docs(architecture): add architecture decision records`
+- [ ] Framework-Vergleich dokumentieren — `docs(frameworks): compare framework implementations`
+- [ ] Setup-, lokale API- und Testdokumentation je Projekt vervollständigen — `docs(<projekt>): complete project documentation`
+
+**Meilenstein:** Ein frischer Checkout lässt sich installieren, starten, testen und nachvollziehen.
+
+## Phase 15 – Workshop-Projekte ableiten
+
+Ziel: Der Referenzworkspace bleibt vollständig; die Workshops erhalten reduzierte, didaktisch passende Ausgangsstände. Jeder Workshop hat **ein festes Repository** (Entscheidung vom 12.12.2026; Repo-Name = `package.json`-Name = Ordnername nach dem Klonen):
+
+| Kurs (Marker-Bezeichner) | Workshop-Repository |
+| --- | --- |
+| `react-basics` | `travel-planner-react-basics` |
+| `react-advanced` | `travel-planner-react-advanced` |
+| `vue-basics` | `travel-planner-vue-basics` |
+| `vue-advanced` | `travel-planner-vue-advanced` |
+| `next` | `travel-planner-next` |
+| `nuxt` | `travel-planner-nuxt` |
+| `storybook-react` | `travel-planner-storybook` |
+
+Jedes dieser Repositories wird vor jedem Termin automatisch aus dem aktuellen Stand und den Markern neu erzeugt (Entscheidung vom 11.12.2026; ersetzt die datierten Repos wie `2026-11-15-vue-basic-workshop`).
+
+> **Zeitpunkt:** Die Commit-Reihenfolge gibt die Roadmap vor; Basic/Advanced wird über Workshop-Marker getrennt. Scopes, Aufgaben, Aufgaben-Marker und alle übrigen Punkte folgen deshalb am Ende des jeweiligen Durchlaufs, wenn die App vollständig lauffähig ist.
+
+- [ ] Funktionsumfang für Vue-Grundlagen festlegen — `docs(workshops): define Vue fundamentals scope`
+- [ ] Funktionsumfang für Vue-Fortgeschrittene festlegen — `docs(workshops): define advanced Vue scope`
+- [ ] Funktionsumfang für React-Grundlagen festlegen — `docs(workshops): define React fundamentals scope`
+- [ ] Funktionsumfang für React-Fortgeschrittene festlegen — `docs(workshops): define advanced React scope`
+- [ ] Funktionsumfang für Nuxt festlegen (ein einzelner Kurs-Scope, kein Basic/Advanced-Split — analog zum Next.js-Kurs) — `docs(workshops): define Nuxt workshop scope`
+- [ ] Funktionsumfang für Next.js Fullstack festlegen — `docs(workshops): define Next.js fullstack scope`
+- [ ] Funktionsumfang für den Storybook-Workshop festlegen (Basis: React Advanced plus Storybook) — `docs(workshops): define Storybook workshop scope`
+- [ ] Cypress-Kernabläufe als eigenständige Schulungsaufgaben auswählen — `docs(workshops): define Cypress workshop scenarios`
+- [ ] Aufgaben formulieren und Aufgaben-Marker mit Startern im fertigen Code setzen (siehe Aufgaben-Marker) — `chore(workshops): mark workshop exercises`
+- [ ] Export-Skript `tools/export-workshop.mjs` schreiben (deterministisch, zuerst in der Sandbox testen): App aus dem aktuellen Stand kopieren, `project.json` durch eigene `package.json` mit Standard-Scripts ersetzen, nur tatsächlich genutzte Abhängigkeiten übernehmen, `tsconfig`/Vite-/Next-/Nuxt-/ESLint-Konfiguration von Nx-Bezügen lösen (`tsconfig.base.json`, `nxViteTsPaths()`, `@nx/*`-Plugins), `.gitignore`, `.env.example`, Mock-API bzw. DB-Setup und `labs/exercises/` beilegen — `chore(tooling): add workshop export script`
+- [ ] Storybook-Regel im Export-Skript: `.storybook/`, `*.stories.*` und Storybook-Abhängigkeiten nur im Kurs `storybook-react` behalten (Basis: `react-advanced`), in allen anderen Exporten entfernen — `feat(tooling): handle Storybook files on export`
+- [ ] Workshop-Marker im Export-Skript verarbeiten: für den Ziel-Kurs die eigenen Blöcke aktivieren (Basic: einkommentieren) und die fremden Blöcke löschen, Dateien mit fremdem `@workshop`-Header löschen, ungenutzte Imports entfernen (`ts-morph` bzw. ESLint `--fix`), danach alle Marker entfernen; die übrigen TSDoc-Kommentare bleiben erhalten — `feat(tooling): resolve workshop markers on export`
+- [ ] Jeden Export und jeden Lösungs-Branch nach dem Auflösen der Marker bauen, typprüfen und testen — das fängt auskommentierten Basic-Code ab, der im Referenzprojekt nie kompiliert wird — `feat(tooling): verify exported workshop builds`
+- [ ] Aufgaben-Marker im Export-Skript verarbeiten: je Stand (`main`, `solution/<N>`) Lösung oder Starter einsetzen, danach alle Marker entfernen — `feat(tooling): resolve exercise markers on export`
+- [ ] Claude-Code-Skill „Workshop bereitstellen“ anlegen: Export-Skript ausführen, `main` = Starter-Stand (alle Aufgaben als Starter), ein Branch `solution/<nn>-<slug>` je Aufgabe, jeden Branch bauen und testen, per `gh` ins feste Workshop-Repo pushen (Force-Push, da neu erzeugt), Termin-Tag setzen (z. B. `2027-01-20`), README aktualisieren — `docs(workshops): add workshop provisioning skill`
+- [ ] Claude-Code-Skill „Dependencies aktualisieren“ anlegen (siehe Abschnitt „Vor jedem Workshop-Termin“) — `docs(workshops): add dependency update skill`
+- [ ] Aufgabenstellungen und Akzeptanzkriterien formulieren — `docs(workshops): add exercises and acceptance criteria`
+- [ ] Für abgeleitete Nuxt- und Next.js-Workshop-Repos je eine eigene, unabhängige Datenbank-Instanz aus dem gemeinsamen Schema bereitstellen (verhindert Dateninterferenz zwischen parallel laufenden Kursen) — `chore(workshops): provision separate database instances for Nuxt and Next.js workshops`
+
+**Meilenstein:** Aus der Referenzanwendung können eigenständige Workshop-Repositories erstellt werden, ohne den Nx-Workspace zum Schulungsgegenstand zu machen.
+
+## Vor jedem Workshop-Termin
+
+Ablauf einige Tage vor dem Termin, ausgeführt über die beiden Claude-Code-Skills (optional als geplante Aufgabe auf Manuels Rechner):
+
+1. **Dependencies aktualisieren** — nur im Referenz-Repo, nie in den Workshop-Repos:
+   - `pnpm exec nx migrate latest` und Migrationen anwenden (Nx und Framework-Plugins inkl. Config-Anpassungen)
+   - übrige Pakete mit `npx npm-check-updates` anheben — **Pins aus der `CLAUDE.md` ausnehmen**
+   - Build, Lint, Typecheck und Tests aller betroffenen Apps; bei Breaking Changes Changelogs lesen und Code anpassen
+   - eigener Commit mit kurzer Zusammenfassung der relevanten Änderungen (für den Workshop) — `chore(<projekt>): update dependencies`
+2. **Workshop bereitstellen** — Export aus dem aktuellen Stand und den Markern, alle Lösungs-Branches bauen und testen, Force-Push ins feste Workshop-Repo, Termin-Tag setzen.
+3. **README prüfen** — Termin, Setup-Schritte und der Hinweis **„Bitte das Repository zum Workshop frisch klonen“** (nach einem Force-Push passt ein alter Klon nicht mehr).
+4. Nuxt/Next.js: eigene Datenbank-Instanz für den Termin bereitstellen bzw. zurücksetzen und seeden.
+
+## Release-Meilensteine und Definition of Done
+
+Durch die vertikale Arbeitsweise (siehe „Empfohlene Arbeitsweise“) durchläuft jedes Framework diese Versionsstufen einzeln und nacheinander in der Reihenfolge React → Next.js → Vue → Nuxt, statt dass alle vier Apps dieselbe Version gleichzeitig erreichen. Erst v1.0.0 von Nuxt markiert den Abschluss des gesamten Referenzworkspace.
+
+| Version | Inhalt |
+| --- | --- |
+| `v0.1.0` | Workspace bzw. neue App, eigenständige Grundstruktur und eigenes Backend |
+| `v0.2.0` | Destination-Übersicht, Suche, Filter und Sortierung |
+| `v0.3.0` | Routing und Destination-Detailseiten |
+| `v0.4.0` | Registrierung, Login und persönliche Wishlist |
+| `v0.5.0` | Destination-CRUD und Formularvalidierung |
+| `v0.6.0` | Reiseplanung |
+| `v0.9.0` | Tests, Accessibility, Performance und CI |
+| `v1.0.0` | Vollständige Referenzimplementierung und Workshop-Grundlage |
+
+**Definition of Done je Entwicklungsschritt** — ein Roadmap-Punkt gilt als abgeschlossen, wenn: die Änderung lokal funktioniert; TypeScript keine neuen Fehler meldet; Linting für betroffene Projekte erfolgreich ist; bestehende Tests weiterhin laufen; neue Fachlogik angemessen getestet ist; die Oberfläche responsiv und per Tastatur bedienbar bleibt; die Commit-Message den tatsächlichen Inhalt beschreibt; und keine fremden oder unfertigen Änderungen im Commit enthalten sind.
+
+## Empfohlene Arbeitsweise
+
+Ab Phase 0 wird vertikal gearbeitet: ein Framework wird vollständig durch Phase 1–15 durchgezogen, bevor das nächste beginnt — in der Reihenfolge **React → Next.js → Vue → Nuxt** (Entscheidung vom 11.12.2026):
+
+1. **Fachmodell einmal konzeptionell prüfen** (`docs/domain-model.md`): Modell gegen die Constraints aller vier Backends abgleichen (Mock-API bei React/Vue, echte DB-Migrationen bei Next.js/Nuxt), bevor die Umsetzung beginnt. Umgesetzt wird das Modell erst im jeweiligen Durchlauf (Phase 2).
+2. **Commit-Reihenfolge = Roadmap-Reihenfolge.** Basic- und Advanced-Code entstehen gemischt und werden über Workshop-Marker getrennt. Scopes und Aufgaben werden am Ende des Durchlaufs festgelegt und als Aufgaben-Marker in den fertigen Code gesetzt.
+3. **React** vollständig umsetzen (Advanced aktiv, Basic-Varianten als Marker-Blöcke), anschließend Workshop-Ableitung (React Basic und Advanced). Export-Skript und Bereitstellungs-Skill entstehen hier und werden in der Sandbox getestet.
+4. **Next.js** vollständig umsetzen, inklusive Drizzle-Schema und Migrationen (Migrationshoheit), Workshop-Ableitung. React-Komponenten dienen als Vorlage.
+5. **Vue** vollständig umsetzen wie React (Advanced aktiv, Basic-Varianten als Marker-Blöcke), Workshop-Ableitung (Vue Basic und Advanced). Claude Code übersetzt die React-Komponenten als Vorlage; geprüft werden die Vue-typischen Stellen (Composables statt Hooks, Pinia/Colada statt Redux Toolkit, Slots statt Children).
+6. **Nuxt** vollständig umsetzen (spiegelt Schema und Tabellen von Next.js, keine eigenen Migrationen), Workshop-Ableitung. Vue-Komponenten dienen als Vorlage.
+7. Erst nach Fertigstellung aller vier: die gleiche Cypress-Kernspezifikation aus Phase 12 abschließend gegen alle vier fertigen Apps ausführen.
+8. Framework-Vergleich und Erkenntnisse aus allen vier Durchläufen final dokumentieren (Phase 14).
+
+Die vier Anwendungen sollen fachlich denselben Zustand erreichen. Gemeinsamer Anwendungscode ist ausdrücklich nicht das Ziel: Typen, Schemas, Demodaten, Backend, Komponenten, Routing, Formulare, State Management und Datenladen bleiben innerhalb des jeweiligen Projekts. Der fachliche Gleichstand wird über Checklisten und E2E-Akzeptanzkriterien kontrolliert, nicht über geteilte Imports.
+
+**Basic/Advanced-Kennzeichnung im Code (React, Vue):** Über Workshop-Marker im TSDoc-Format, siehe Abschnitt „Workshop-Marker“ unter der Commit-Konvention. Aktiver Code im Referenzprojekt ist immer die Advanced-Variante; das Export-Skript löst die Marker je Kurs auf.
+
+**Meilensteine sind pro Framework zu lesen:** Die „Meilenstein:“-Sätze in den Phasen 1–15 („Alle vier Apps zeigen …“ o. ä.) werden durch die vertikale Arbeitsweise nacheinander erreicht — zuerst durch React, dann durch Next.js, dann durch Vue, zuletzt durch Nuxt —, nicht gleichzeitig von allen vier Apps.
+
+## Offene Punkte und Entscheidungen
+
+- [x] **Next.js-Backend:** Next.js erhält eine echte Datenbank (Neon/Postgres, Prisma und Drizzle parallel zum Vergleich (ausgeführt wird Drizzle), Migrationen, Server Actions, handgeschriebene Session-Auth) statt der json-server-Mock-API von Vue/React/Nuxt — Entscheidung vom 18.09.2026, um die Kurstiefe (Datenmodellierung, Migrationen) abzudecken. Betrifft Phase 1, 3, 8, 10 und 11.
+- [x] **Nuxt-Scope:** Nuxt bleibt ein einzelner Kurs-Scope ohne Basic/Advanced-Split, analog zu Next.js — Entscheidung vom 18.09.2026.
+- [x] **Pinia Colada:** War für Vue Advanced als Data-Fetching/Caching-Layer (`useQuery`/`useMutation`) vorgesehen, taucht in dieser Roadmap-Fassung nicht auf — noch zu bestätigen, ob es weiterhin Teil des Vue-Advanced-Kurses sein soll.
+
+  **Bestätigt am 18.09.2026:** ja — `useQuery` für Destinations- und Wishlist-Abruf, `useMutation` für Login, Registrierung, AddDestinationToWishlist, Delete und Update. Betrifft Phase 1, 5, 8, 9 und 10.
+- [x] **Nuxt-Datenbank:** Nuxt teilt sich ab sofort dieselbe Neon-Postgres-Datenbank mit Next.js; ORM: Drizzle. Die Drizzle-Objekte existieren dupliziert in beiden Projekten (kein gemeinsames Package) — Entscheidung vom 18.09.2026. Betrifft Phase 1, 3, 8, 11, 15. Bestätigt am 20.09.2026: travel-planner-next besitzt die Migrationen, travel-planner-nuxt bildet die Tabellen nur ab (gilt für den Referenz-Workspace; abgeleitete Workshop-Repos erhalten ohnehin je eine eigene DB-Instanz, siehe Phase 15). Next.js' Prisma-Alternative bleibt zusätzlich zum gemeinsamen Drizzle-Pfad bestehen: sowohl travel-planner-next als auch travel-planner-nuxt pflegen Prisma- und Drizzle-Objekte parallel als Vergleichsbeispiel, ausgeführt wird in beiden Projekten aber nur der Drizzle-Pfad.
+- [x] **Neustart in neuem Repository:** Neues Repo `travel-planner`, das bisherige wird als `travel-planner-sandbox` zur Testumgebung — Entscheidung vom 11.12.2026.
+- [x] **Reihenfolge und Arbeitsweise:** Vertikal, eine App von A bis Z, Reihenfolge React → Next.js → Vue → Nuxt (ersetzt Vue → Nuxt → React → Next.js) — Entscheidung vom 11.12.2026.
+- [x] **Workshop-Repositories:** Ein festes Repo pro Workshop, vor jedem Termin aus dem aktuellen Stand und den Markern neu erzeugt (Force-Push), Stand je Termin als Datums-Tag (ersetzt datierte Repos) — Entscheidung vom 11.12.2026. Betrifft Phase 15.
+- [x] **Dependency-Updates:** Einige Tage vor jedem Workshop per Claude-Code-Skill, nur im Referenz-Repo; Workshop-Repos werden danach neu erzeugt; Pins aus der `CLAUDE.md` bleiben unangetastet — Entscheidung vom 11.12.2026.
+- [x] **Basic/Advanced-Trennung:** Über Workshop-Marker (`@workshop-begin`/`@workshop-end`, Datei-Header `@workshop`) in derselben Datei, keine Varianten-Dateien, Commit-Reihenfolge folgt der Roadmap — Entscheidung vom 11.12.2026.
+- [ ] **Projektstruktur im Basic-Export:** Im September beschlossen, dass Basic eine flache Struktur (`pages/`, `components/`, `services/`) statt Feature-Ordnern bekommt. Mit Markern müsste das Export-Skript dafür zusätzlich Ordner umsortieren und Imports anpassen — klären, ob das bleibt oder Basic ebenfalls Feature-Ordner nutzt.
+- [x] **Workshop-Aufgaben:** Über Aufgaben-Marker (`@exercise-begin`/`@solution-start`/`@exercise-starter`) im fertigen Code statt über Git-Tags; Marker werden erst gesetzt, wenn eine App vollständig lauffähig ist — Entscheidung vom 11.12.2026.
+- [x] **Storybook:** Storybook-Workshop basiert auf React Advanced, Storybook zunächst nur in `travel-planner-react` (ab Phase 4), eigenes Repo `travel-planner-storybook` — Entscheidung vom 11.12.2026.
+- [ ] **Storybook für Vue:** Ob der Storybook-Workshop zusätzlich mit Vue angeboten wird und Storybook damit auch in `travel-planner-vue` kommt — im Vue-Durchlauf entscheiden.
