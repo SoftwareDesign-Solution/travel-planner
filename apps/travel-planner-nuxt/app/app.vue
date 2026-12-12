@@ -3,7 +3,9 @@
 
 <template>
   <main>
-    <h1>travel-planner-nuxt</h1>
+    <h1 class="text-3xl font-bold text-red-500">
+      travel-planner-nuxt
+    </h1>
   </main>
 </template>
 
