@@ -21,7 +21,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",
-    "prisma": "8.0.0-rc.42",
+    "prisma": "7.10.1",
     "tailwindcss": "^4.3.5"
   }
 }
