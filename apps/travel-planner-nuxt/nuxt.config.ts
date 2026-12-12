@@ -1,0 +1,26 @@
+import tsconfigPaths from 'vite-tsconfig-paths';
+import { defineNuxtConfig } from 'nuxt/config';
+
+// https://nuxt.com/docs/api/configuration/nuxt-config
+export default defineNuxtConfig({
+  workspaceDir: '../../',
+  devtools: { enabled: true },
+  modules: ['@nx/nuxt/ready-signal'],
+  devServer: {
+    host: 'localhost',
+    port: 4200,
+  },
+  typescript: {
+    typeCheck: true,
+    tsConfig: {
+      extends: '../../../tsconfig.base.json', // Nuxt copies this string as-is to the `./.nuxt/tsconfig.json`, therefore it needs to be relative to that directory
+    },
+  },
+  imports: {
+    autoImport: true,
+  },
+  css: ['~/assets/css/styles.css'],
+  vite: {
+    plugins: [tsconfigPaths({ loose: true })],
+  },
+});
