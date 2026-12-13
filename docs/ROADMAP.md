@@ -752,6 +752,7 @@ Ziel: Jede Destination besitzt eine direkt aufrufbare Detailseite.
 - [ ] Identische Slug-Regeln definieren und Demodaten erweitern — `feat(<projekt>): add destination slugs`
 - [ ] Vue Router: Detailroute — `feat(vue): add destination detail route`
 - [ ] React Router: Detailroute — `feat(react): add destination detail route`
+- [ ] (React Advanced) Barrel-Datei `features/<feature>/index.ts` exportiert Routen statt Seiten, Seiten per `lazy` laden (Code-Splitting); löst den Import-Kreis Barrel → Seite → Store, danach den direkten Slice-Import in `src/app/store.ts` prüfen — `refactor(react): lazy-load feature routes`
 - [ ] Nuxt-Dateiroute `destinations/[slug].vue` — `feat(nuxt): add destination detail page`
 - [ ] Dynamische Next.js-Route `destinations/[slug]` — `feat(next): add destination detail page`
 - [ ] Nicht-gefundene Destinationen behandeln — `feat(<projekt>): add destination not-found state`
@@ -772,6 +773,7 @@ Ziel: Benutzer können sich anmelden; Token und Benutzerinformationen werden kon
 - [ ] Auth-State in Vue mit Pinia — `feat(vue): add Pinia authentication store`
 - [ ] (Vue Advanced) Login und Registrierung zusätzlich über Pinia Colada `useMutation` kapseln — `feat(vue): add Pinia Colada auth mutations`
 - [ ] Auth-State in React mit Redux Toolkit — `feat(react): add Redux authentication slice`
+- [ ] (React Advanced) Slices per `combineSlices` und `.inject()` registrieren, damit `src/app/store.ts` die Features nicht mehr importiert (Abhängigkeit umgedreht, kein Import-Kreis) — `refactor(react): inject feature slices into store`
 - [ ] Nuxt-Authentifizierung SSR-sicher über Composable/Middleware — `feat(nuxt): add SSR-safe authentication state`
 - [ ] Abmelden und Benutzermenü — `feat(<projekt>): add user menu and logout`
 - [ ] Geschützte Routen implementieren — `feat(<projekt>): protect authenticated routes`
