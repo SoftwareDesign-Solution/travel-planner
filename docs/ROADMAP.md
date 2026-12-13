@@ -590,7 +590,7 @@ Die Modelle entstehen direkt als Zod-Schema; der TypeScript-Typ wird per `z.infe
 - [ ] Zod-Schemas zu allen schreibbaren Modellen ergänzen — `feat(<projekt>): add write-specific validation schemas` (Login/Registrierung folgen in Phase 8) — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Seasons, Sortierfelder und Sortierrichtungen typisieren — `feat(<projekt>): add destination filter constants` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Formatierungsfunktionen für Preis (`formatPrice`, z. B. „ab 749 €“) und Dauer (`formatDuration`, z. B. „5 Tage“, „7–10 Tage“) ergänzen — `feat(<projekt>): add travel data formatters` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
-- [ ] Identische Destination-Demodaten ablegen (React/Vue: `mock-api/data.json`; Next.js/Nuxt: Seed-Daten) — `feat(<projekt>): add destination fixture data` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Identische Destination-Demodaten ablegen (React/Vue: `mock-api/data.json`; Next.js/Nuxt: Seed-Daten) — `feat(<projekt>): add destination fixture data` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
 - [ ] Checkliste `docs/checklists/domain-parity.md` zum manuellen Abgleich der vier Datenmodelle ergänzen (Dateipfad, Schema-Name, Abweichungsbegründung je Prüfkriterium) — `docs(models): add domain parity checklist` — Stand: React ☐ · Next.js ☐ · Vue ☐ · Nuxt ☐
 
 | Prüfkriterium | Vue | React | Nuxt | Next.js |
