@@ -676,7 +676,7 @@ Ziel: Die Apps sehen identisch aus, ohne eine frameworksübergreifende UI-Kompon
 
 - [x] Tailwind CSS 4 in allen vier Apps konfigurieren — `chore(<projekt>): configure Tailwind CSS` (in Phase 0 erledigt)
 - [ ] Gemeinsame Design-Tokens (`@theme`) und Utility-Klassen (`@utility`) je App definieren (siehe Setup-Befehle, Schritt 4) — `style(<projekt>): add Tailwind design tokens and utility classes` (aus Phase 0 verschoben) — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
-- [ ] (React) Storybook einbinden, sobald die ersten Komponenten existieren: `pnpm exec nx add @nx/storybook` und `pnpm exec nx g @nx/storybook:configuration travel-planner-react` (Vite), Tailwind-Styles in `.storybook/preview` laden — `chore(react): add Storybook`
+- [x] (React) Storybook einbinden, sobald die ersten Komponenten existieren: `pnpm exec nx add @nx/storybook` und `pnpm exec nx g @nx/storybook:configuration travel-planner-react` (Vite), Tailwind-Styles in `.storybook/preview` laden — `chore(react): add Storybook`
 - [ ] (React) Stories für die zentralen Komponenten anlegen (u. a. `DestinationCard`, `DestinationFilter`, Header, Formularfelder, Lade-/Fehler-/Leerzustände) — `docs(react): add component stories`
 
 **Storybook (Entscheidung vom 11.12.2026):** Der Storybook-Workshop nutzt den Travel Planner im **Advanced-Stand** und wird zunächst nur mit React angeboten → Storybook vorerst nur in `travel-planner-react`. Eine Vue-Variante ist möglich und wird im Vue-Durchlauf entschieden (gleiche Einbindung über `@nx/storybook` mit Vite). In allen anderen Workshop-Exporten werden `.storybook/` und `*.stories.*` automatisch entfernt.
