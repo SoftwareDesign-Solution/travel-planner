@@ -9,6 +9,7 @@ import preview from '../../.storybook/preview';
 import { FormError } from './FormError';
 
 const meta = preview.meta({
+  title: 'Formular/FormError',
   component: FormError,
   args: { message: 'E-Mail oder Passwort ist falsch.' },
 });

@@ -9,6 +9,7 @@ import preview from '../../.storybook/preview';
 import { ErrorState } from './ErrorState';
 
 const meta = preview.meta({
+  title: 'Rückmeldung/ErrorState',
   component: ErrorState,
   args: {
     title: 'Reiseziele konnten nicht geladen werden',

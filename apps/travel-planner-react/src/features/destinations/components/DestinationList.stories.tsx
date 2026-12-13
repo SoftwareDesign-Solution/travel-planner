@@ -35,6 +35,7 @@ const destinations = [
 ];
 
 const meta = preview.meta({
+  title: 'Reiseziele/DestinationList',
   component: DestinationList,
   args: { destinations, isLoading: false, error: null, onRetry: fn() },
 });

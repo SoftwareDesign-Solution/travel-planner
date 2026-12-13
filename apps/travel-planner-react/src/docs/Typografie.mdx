@@ -1,0 +1,40 @@
+import { Meta, Typeset } from '@storybook/addon-docs/blocks';
+
+<Meta title="Grundlagen/Typografie" />
+
+# Typografie
+
+Drei Schriften, jeweils als Tailwind-Klasse verfügbar.
+
+## Instrument Serif – `font-display`
+
+Überschriften, Titel der Karten, Logo.
+
+<Typeset
+  fontFamily="var(--font-display)"
+  fontSizes={[48, 36, 28, 22, 20]}
+  fontWeight={400}
+  sampleText="Reiseziele entdecken"
+/>
+
+## Public Sans – `font-sans`
+
+Fließtext, Formulare, Navigation (Standardschrift der Seite).
+
+<Typeset
+  fontFamily="var(--font-sans)"
+  fontSizes={[16, 15, 13.5, 13, 11]}
+  fontWeight={400}
+  sampleText="Stöbern geht ohne Konto. Zum Speichern meldest du dich an."
+/>
+
+## IBM Plex Mono – `font-mono`
+
+Preise, Reisedauer, technische Hinweise.
+
+<Typeset
+  fontFamily="var(--font-mono)"
+  fontSizes={[13, 12.5, 11]}
+  fontWeight={400}
+  sampleText="ab 1.249 €   7–10 Tage"
+/>

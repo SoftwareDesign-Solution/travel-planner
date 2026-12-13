@@ -12,6 +12,7 @@ import preview from '../../.storybook/preview';
 import { DestinationFilters } from './DestinationFilters';
 
 const meta = preview.meta({
+  title: 'Reiseziele/DestinationFilters',
   component: DestinationFilters,
   args: {
     filter: DEFAULT_DESTINATION_FILTER,

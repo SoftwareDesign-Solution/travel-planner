@@ -25,6 +25,7 @@ function renderAt(path: string, heading: string) {
 }
 
 const meta = preview.meta({
+  title: 'Layout/AuthLayout',
   component: AuthLayout,
   parameters: { layout: 'fullscreen' },
 });

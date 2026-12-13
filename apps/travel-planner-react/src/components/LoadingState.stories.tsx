@@ -8,7 +8,10 @@ import { expect } from 'storybook/test';
 import preview from '../../.storybook/preview';
 import { LoadingState } from './LoadingState';
 
-const meta = preview.meta({ component: LoadingState });
+const meta = preview.meta({
+  title: 'Rückmeldung/LoadingState',
+  component: LoadingState,
+});
 
 /** @summary Standardtext ohne eigene Meldung. */
 export const Default = meta.story({

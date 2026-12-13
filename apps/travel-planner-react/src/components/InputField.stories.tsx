@@ -9,6 +9,7 @@ import preview from '../../.storybook/preview';
 import { InputField } from './InputField';
 
 const meta = preview.meta({
+  title: 'Formular/InputField',
   component: InputField,
   args: { label: 'E-Mail', type: 'email', placeholder: 'ada@example.com' },
 });

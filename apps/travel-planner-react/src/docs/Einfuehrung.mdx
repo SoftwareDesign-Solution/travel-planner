@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Einführung" />
+
+# Travel Planner – Komponenten
+
+Komponentenbibliothek der React-Version des Travel Planners. Jede Story zeigt einen
+Zustand einer Komponente; Play-Funktionen prüfen das Verhalten, das Addon
+Accessibility prüft jede Story auf Barrierefreiheit.
+
+## Aufbau der Seitenleiste
+
+| Gruppe | Inhalt |
+| --- | --- |
+| **Grundlagen** | Farben, Typografie und CSS-Utilities aus `src/app/style.css` |
+| **Formular** | Eingabefelder für react-hook-form und formularweite Fehler |
+| **Rückmeldung** | Lade-, Fehler-, Leer- und „Nicht gefunden“-Zustände |
+| **Reiseziele** | Karte, Liste und Filter für Katalog und Wishlist |
+| **Layout** | Header und Rahmen der Seiten |
+| **Konto** | Bedienelemente für angemeldete Benutzer |
+
+## Konventionen
+
+- Stories liegen neben ihrer Komponente (`Komponente.stories.tsx`) und setzen einen `title` aus einer der Gruppen oben.
+- Story-Format CSF 4 mit `preview.meta()` und `meta.story()`; die Kurzbeschreibung steht in `@summary`.
+- Komponenten, die Router oder Store brauchen, bekommen beides über einen Decorator in ihrer Story.
+- Texte sind deutsch, Komponenten- und Story-Namen englisch.

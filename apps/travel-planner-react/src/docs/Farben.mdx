@@ -1,0 +1,69 @@
+import { ColorItem, ColorPalette, Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Grundlagen/Farben" />
+
+# Farben
+
+Design-Tokens aus `@theme` in `src/app/style.css`. In Tailwind als Klassen wie
+`bg-paper`, `text-ink-soft` oder `border-coral` nutzbar.
+
+<ColorPalette>
+  <ColorItem
+    title="Flächen"
+    subtitle="Hintergründe und Linien"
+    colors={{
+      paper: 'var(--color-paper)',
+      shell: 'var(--color-shell)',
+      line: 'var(--color-line)',
+      field: 'var(--color-field)',
+    }}
+  />
+  <ColorItem
+    title="Text"
+    subtitle="ink, ink-soft, ink-mute"
+    colors={{
+      ink: 'var(--color-ink)',
+      'ink-soft': 'var(--color-ink-soft)',
+      'ink-mute': 'var(--color-ink-mute)',
+    }}
+  />
+  <ColorItem
+    title="Koralle"
+    subtitle="Primäre Aktionen"
+    colors={{
+      coral: 'var(--color-coral)',
+      'coral-deep': 'var(--color-coral-deep)',
+      'coral-dark': 'var(--color-coral-dark)',
+      'coral-soft': 'var(--color-coral-soft)',
+    }}
+  />
+  <ColorItem
+    title="Teal"
+    subtitle="Tags, Fokus, Akzente"
+    colors={{
+      teal: 'var(--color-teal)',
+      'teal-ink': 'var(--color-teal-ink)',
+      'teal-soft': 'var(--color-teal-soft)',
+      'teal-line': 'var(--color-teal-line)',
+      'teal-dark': 'var(--color-teal-dark)',
+    }}
+  />
+  <ColorItem
+    title="Platzhalter"
+    subtitle="Streifen für fehlende Bilder"
+    colors={{
+      slot: 'var(--color-slot)',
+      'slot-alt': 'var(--color-slot-alt)',
+    }}
+  />
+  <ColorItem
+    title="Fehler"
+    subtitle="Fehlermeldungen und Fehlerzustände"
+    colors={{
+      error: 'var(--color-error)',
+      'error-deep': 'var(--color-error-deep)',
+      'error-soft': 'var(--color-error-soft)',
+      'error-line': 'var(--color-error-line)',
+    }}
+  />
+</ColorPalette>

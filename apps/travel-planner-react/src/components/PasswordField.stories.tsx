@@ -9,6 +9,7 @@ import preview from '../../.storybook/preview';
 import { PasswordField } from './PasswordField';
 
 const meta = preview.meta({
+  title: 'Formular/PasswordField',
   component: PasswordField,
   args: { label: 'Passwort', defaultValue: 'geheim123' },
 });

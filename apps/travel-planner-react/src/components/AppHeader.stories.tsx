@@ -38,6 +38,7 @@ function createStoryStore(loggedIn: boolean) {
 }
 
 const meta = preview.meta({
+  title: 'Layout/AppHeader',
   component: AppHeader,
   parameters: { layout: 'fullscreen' },
   // Links und NavLinks brauchen einen Router; „/destinations“ markiert den aktiven Link

@@ -10,6 +10,7 @@ import preview from '../../.storybook/preview';
 import { NotFoundState } from './NotFoundState';
 
 const meta = preview.meta({
+  title: 'Rückmeldung/NotFoundState',
   component: NotFoundState,
   args: {
     title: 'Reiseziel nicht gefunden',

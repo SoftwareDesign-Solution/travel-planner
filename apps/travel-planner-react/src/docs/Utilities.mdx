@@ -1,0 +1,43 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Grundlagen/Utilities" />
+
+# Utilities
+
+Eigene Tailwind-Utilities aus `src/app/style.css` (`@utility`). Sie bündeln
+wiederkehrende Klassen, damit Buttons, Felder und Chips überall gleich aussehen.
+
+## Buttons
+
+<div className="flex flex-wrap items-center gap-3">
+  <button type="button" className="btn-primary">btn-primary</button>
+  <button type="button" className="btn-ghost">btn-ghost</button>
+  <button type="button" className="btn-error">btn-error</button>
+</div>
+
+## Chips und Tags
+
+<div className="flex flex-wrap items-center gap-2">
+  <button type="button" className="chip">chip</button>
+  <button type="button" className="chip border-teal bg-teal-soft text-teal-ink" aria-pressed="true">
+    chip (aktiv)
+  </button>
+  <span className="tag">tag</span>
+</div>
+
+## Formularfelder
+
+<div className="grid max-w-sm gap-3">
+  <input className="field" placeholder="field" aria-label="Beispiel field" />
+  <input className="field field-error" placeholder="field field-error" aria-label="Beispiel field-error" />
+  <p className="error-msg">error-msg</p>
+  <p className="label-cap">label-cap</p>
+</div>
+
+## Sonstiges
+
+| Utility | Zweck |
+| --- | --- |
+| `page-container` | Gemeinsame Inhaltsbreite für Header und Seiten |
+| `focus-ring` | Sichtbarer Fokus nur bei Tastaturbedienung |
+| `slot` | Gestreifter Platzhalter, solange ein Bild lädt oder fehlt |

@@ -23,6 +23,7 @@ const lissabon: CardDestination = {
 };
 
 const meta = preview.meta({
+  title: 'Reiseziele/DestinationCard',
   component: DestinationCard,
   args: { destination: lissabon },
   decorators: [

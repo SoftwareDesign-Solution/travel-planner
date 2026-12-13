@@ -14,6 +14,7 @@ import preview from '../../../../.storybook/preview';
 import { UserMenu } from './UserMenu';
 
 const meta = preview.meta({
+  title: 'Konto/UserMenu',
   component: UserMenu,
   args: {
     user: { id: 1, firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com' },

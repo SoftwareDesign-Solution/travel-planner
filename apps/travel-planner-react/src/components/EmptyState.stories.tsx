@@ -9,6 +9,7 @@ import preview from '../../.storybook/preview';
 import { EmptyState } from './EmptyState';
 
 const meta = preview.meta({
+  title: 'Rückmeldung/EmptyState',
   component: EmptyState,
   args: { title: 'Deine Wishlist ist noch leer' },
 });
