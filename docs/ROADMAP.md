@@ -767,7 +767,7 @@ Ziel: Benutzer können sich anmelden; Token und Benutzerinformationen werden kon
 
 - [ ] Login- und Registrierungsschemas je Projekt (React: `src/schemas/auth.schema.ts` mit `loginSchema`, `registerSchema` auf Basis des User-Schemas)(<projekt>): add authentication schemas` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Auth-API-Vertrag und Token-Modell je Projekt (React: `authResponseSchema` und `AuthSession` mit `expiresAt` in `auth.schema.ts`, `features/auth/services/auth.service.ts` mit `login`/`register`, `utils/jwt.ts`, deutsche Fehlertexte von json-server-auth im `apiClient`)(<projekt>): define authentication contract` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
-- [ ] Layout-Routing aufsplitten: `MainLayout` (Header + Content, für bestehende Seiten) und `AuthLayout` (nur Content, für Login/Registrierung) einführen — `feat(<projekt>): add auth layout without header`
+- [ ] Layout-Routing aufsplitten: `MainLayout` (Header + Content, für bestehende Seiten) und `AuthLayout` (nur Content, für Login/Registrierung) einführen (React: `src/app/layouts/AuthLayout.tsx` zweispaltig mit Foto, wird von den Auth-Seiten direkt genutzt; Router mit pfadloser `MainLayout`-Route, Auth-Routen daneben; `FormError` in `src/components`) — `feat(<projekt>): add auth layout without header` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Login-Seite in allen Apps — `feat(vue|react|nuxt|next): add login page`
 - [ ] Registrierung in allen Apps — `feat(vue|react|nuxt|next): add registration page`
 - [ ] Auth-State in Vue mit Pinia — `feat(vue): add Pinia authentication store`

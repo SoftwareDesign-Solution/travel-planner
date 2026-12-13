@@ -51,6 +51,7 @@ export function App() {
           <Route path="destinations/:slug" element={<DestinationDetailPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
+        {/* Ohne Header: Login- und Registrierungsrouten folgen mit den Seiten */}
       </Routes>
     // </Suspense>
   );
