@@ -18,4 +18,10 @@ export const authRoutes: RouteObject[] = [
       Component: async () => (await import('./pages/LoginPage')).LoginPage,
     },
   },
+  {
+    path: 'register',
+    lazy: {
+      Component: async () => (await import('./pages/RegisterPage')).RegisterPage,
+    },
+  },
 ];

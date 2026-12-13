@@ -37,6 +37,11 @@ const LoginPage = lazy(() =>
     default: module.LoginPage,
   })),
 );
+const RegisterPage = lazy(() =>
+  import('@/features/auth/pages/RegisterPage').then((module) => ({
+    default: module.RegisterPage,
+  })),
+);
 const DestinationDetailPage = lazy(() =>
   import('@/features/destinations/pages/DestinationDetailPage').then((module) => ({
     default: module.DestinationDetailPage,
@@ -58,6 +63,7 @@ export function App() {
         </Route>
         {/* Ohne Header: Login und Registrierung bringen ihr AuthLayout selbst mit */}
         <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
       </Routes>
     // </Suspense>
   );
