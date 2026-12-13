@@ -27,7 +27,7 @@ import {
   AddToWishlistAction,
   fetchWishlist,
   selectPendingDestinationIds,
-  selectWishlistError,
+  selectWishlistAddError,
   selectWishlistItems,
   selectWishlistStatus,
 } from '@/features/wishlist';
@@ -70,7 +70,7 @@ export function DestinationsPage() {
   const user = useAppSelector(selectCurrentUser);
   const wishlistItems = useAppSelector(selectWishlistItems);
   const wishlistStatus = useAppSelector(selectWishlistStatus);
-  const wishlistError = useAppSelector(selectWishlistError);
+  const wishlistError = useAppSelector(selectWishlistAddError);
   const pendingIds = useAppSelector(selectPendingDestinationIds);
 
   /* State */

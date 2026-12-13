@@ -32,6 +32,7 @@ export {
   selectIsAddPending,
   selectPendingDestinationIds,
   selectIsInWishlist,
+  selectWishlistAddError,
   selectWishlistError,
   selectWishlistItems,
   selectWishlistStatus,

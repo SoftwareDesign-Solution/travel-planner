@@ -31,7 +31,10 @@ export type WishlistStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
 export interface WishlistState {
   items: Wishlist[];
   status: WishlistStatus;
+  /** Fehler beim Laden der Wishlist. */
   error: string | null;
+  /** Fehler beim Merken eines Reiseziels (getrennt, damit er keinen Ladefehler vortäuscht). */
+  addError: string | null;
   /** Reiseziele (Katalog-IDs), deren Hinzufügen gerade läuft. */
   pendingDestinationIds: number[];
 }
@@ -41,6 +44,7 @@ const initialState: WishlistState = {
   items: [],
   status: 'idle',
   error: null,
+  addError: null,
   pendingDestinationIds: [],
 };
 
@@ -76,9 +80,9 @@ export const wishlistSlice = createSlice({
   name: 'wishlist',
   initialState,
   reducers: {
-    /** Entfernt eine angezeigte Fehlermeldung. */
+    /** Entfernt die Fehlermeldung vom Merken. */
     clearWishlistError: (state) => {
-      state.error = null;
+      state.addError = null;
     },
   },
   extraReducers: (builder) => {
@@ -96,7 +100,7 @@ export const wishlistSlice = createSlice({
         state.error = action.payload ?? 'Ein unerwarteter Fehler ist aufgetreten.';
       })
       .addCase(addDestinationToWishlist.pending, (state, action) => {
-        state.error = null;
+        state.addError = null;
         state.pendingDestinationIds.push(action.meta.arg.destination.id);
       })
       .addCase(addDestinationToWishlist.fulfilled, (state, action) => {
@@ -106,7 +110,7 @@ export const wishlistSlice = createSlice({
         );
       })
       .addCase(addDestinationToWishlist.rejected, (state, action) => {
-        state.error = action.payload ?? 'Ein unerwarteter Fehler ist aufgetreten.';
+        state.addError = action.payload ?? 'Ein unerwarteter Fehler ist aufgetreten.';
         state.pendingDestinationIds = state.pendingDestinationIds.filter(
           (id) => id !== action.meta.arg.destination.id,
         );
@@ -118,6 +122,7 @@ export const wishlistSlice = createSlice({
     selectWishlistItems: (state) => state.items,
     selectWishlistStatus: (state) => state.status,
     selectWishlistError: (state) => state.error,
+    selectWishlistAddError: (state) => state.addError,
     selectPendingDestinationIds: (state) => state.pendingDestinationIds,
     /** Ist das Reiseziel (Katalog-ID) schon gemerkt? */
     selectIsInWishlist: (state, destinationId: number) =>
@@ -146,6 +151,7 @@ export const {
   selectWishlistItems,
   selectWishlistStatus,
   selectWishlistError,
+  selectWishlistAddError,
   selectPendingDestinationIds,
   selectIsInWishlist,
   selectIsAddPending,
