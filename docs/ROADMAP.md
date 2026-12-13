@@ -773,7 +773,7 @@ Ziel: Benutzer können sich anmelden; Token und Benutzerinformationen werden kon
 - [ ] Auth-State in Vue mit Pinia — `feat(vue): add Pinia authentication store`
 - [ ] (Vue Advanced) Login und Registrierung zusätzlich über Pinia Colada `useMutation` kapseln — `feat(vue): add Pinia Colada auth mutations`
 - [x] Auth-State in React mit Redux Toolkit (`features/auth/store/auth.slice.ts` mit `loginUser`, `registerUser`, `logoutUser` und Selektoren; Sitzung in `utils/auth-storage.ts` je nach „Angemeldet bleiben“ im `localStorage` oder `sessionStorage`; Token per Request-Interceptor im `apiClient`) — `feat(react): add Redux authentication slice`
-- [ ] (React Advanced) Slices per `combineSlices` und `.inject()` registrieren, damit `src/app/store.ts` die Features nicht mehr importiert (Abhängigkeit umgedreht, kein Import-Kreis) — `refactor(react): inject feature slices into store`
+- [x] (React Advanced) Slices per `combineSlices` und `.inject()` registrieren, damit `src/app/store.ts` die Features nicht mehr importiert (Abhängigkeit umgedreht, kein Import-Kreis) (React: `rootReducer = combineSlices().withLazyLoadedSlices<LazyLoadedSlices>()` in `store.ts`, Slices mit `selectors` und `.injectInto(rootReducer)`, Typen per Module Augmentation) — `refactor(react): inject feature slices into store`
 - [ ] Nuxt-Authentifizierung SSR-sicher über Composable/Middleware — `feat(nuxt): add SSR-safe authentication state`
 - [ ] Abmelden und Benutzermenü — `feat(<projekt>): add user menu and logout`
 - [ ] Geschützte Routen implementieren — `feat(<projekt>): protect authenticated routes`

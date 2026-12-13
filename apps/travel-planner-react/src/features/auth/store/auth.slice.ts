@@ -11,9 +11,9 @@
  */
 
 /* Imports */
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, type WithSlice } from '@reduxjs/toolkit';
 
-import type { AppDispatch, RootState } from '@/app/store';
+import { type AppDispatch, rootReducer } from '@/app/store';
 import type { AuthSession, LoginValues, RegisterValues } from '@/schemas/auth.schema';
 
 import { toApiError } from '@/services/api-client';
@@ -106,7 +106,28 @@ export const authSlice = createSlice({
         });
     }
   },
+  // Selektoren im Slice: Nach dem Inject bekommen sie den Teilzustand übergeben
+  selectors: {
+    selectSession: (state) => state.session,
+    selectCurrentUser: (state) => state.session?.user ?? null,
+    selectAuthStatus: (state) => state.status,
+    selectAuthError: (state) => state.error,
+    /** Angemeldet, solange eine Sitzung besteht und das Token nicht abgelaufen ist. */
+    selectIsAuthenticated: (state) =>
+      state.session !== null && !isExpired(state.session.expiresAt),
+  },
 });
+
+/* Injection */
+
+// Typen: RootState kennt ab jetzt den Schlüssel `auth`
+declare module '@/app/store' {
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface LazyLoadedSlices extends WithSlice<typeof authSlice> {}
+}
+
+/** Slice im Wurzel-Reducer registrieren, sobald diese Datei importiert wird. */
+const injectedAuthSlice = authSlice.injectInto(rootReducer);
 
 export const { clearAuthError } = authSlice.actions;
 
@@ -118,14 +139,23 @@ export function logoutUser() {
   };
 }
 
-/* Selectors */
-export const selectSession = (state: RootState) => state.auth.session;
-export const selectCurrentUser = (state: RootState) => state.auth.session?.user ?? null;
-export const selectAuthStatus = (state: RootState) => state.auth.status;
-export const selectAuthError = (state: RootState) => state.auth.error;
+// /* Selectors */
+// export const selectSession = (state: RootState) => state.auth.session;
+// export const selectCurrentUser = (state: RootState) => state.auth.session?.user ?? null;
+// export const selectAuthStatus = (state: RootState) => state.auth.status;
+// export const selectAuthError = (state: RootState) => state.auth.error;
 
-/** Angemeldet, solange eine Sitzung besteht und das Token nicht abgelaufen ist. */
-export const selectIsAuthenticated = (state: RootState) =>
-  state.auth.session !== null && !isExpired(state.auth.session.expiresAt);
+// /** Angemeldet, solange eine Sitzung besteht und das Token nicht abgelaufen ist. */
+// export const selectIsAuthenticated = (state: RootState) =>
+//   state.auth.session !== null && !isExpired(state.auth.session.expiresAt);
+
+/* Selectors */
+export const {
+  selectSession,
+  selectCurrentUser,
+  selectAuthStatus,
+  selectAuthError,
+  selectIsAuthenticated,
+} = injectedAuthSlice.selectors;
 
 export default authSlice.reducer;

@@ -10,9 +10,9 @@
  */
 
 /* Imports */
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, type WithSlice } from '@reduxjs/toolkit';
 
-import type { RootState } from '@/app/store';
+import { rootReducer, type RootState } from '@/app/store';
 import type { Destination } from '@/schemas/destination.schema';
 
 import { toApiError } from '@/services/api-client';
@@ -52,8 +52,10 @@ export const fetchDestinations = createAsyncThunk<Destination[], void, { rejectV
   },
   {
     // Kein zweiter Abruf, solange einer läuft (z. B. doppelter Effekt im StrictMode)
+    // condition: (_, { getState }) =>
+    //   (getState() as RootState).destinations.status !== 'loading',
     condition: (_, { getState }) =>
-      (getState() as RootState).destinations.status !== 'loading',
+      selectDestinationsStatus(getState() as RootState) !== 'loading',
   },
 );
 
@@ -77,11 +79,31 @@ export const destinationsSlice = createSlice({
         state.error = action.payload ?? 'Ein unerwarteter Fehler ist aufgetreten.';
       });
   },
+  // Selektoren im Slice: Nach dem Inject bekommen sie den Teilzustand übergeben
+  selectors: {
+    selectDestinations: (state) => state.items,
+    selectDestinationsStatus: (state) => state.status,
+    selectDestinationsError: (state) => state.error,
+  },
 });
 
+/* Injection */
+
+// Typen: RootState kennt ab jetzt den Schlüssel `destinations`
+declare module '@/app/store' {
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface LazyLoadedSlices extends WithSlice<typeof destinationsSlice> {}
+}
+
+/** Slice im Wurzel-Reducer registrieren, sobald diese Datei importiert wird. */
+const injectedDestinationsSlice = destinationsSlice.injectInto(rootReducer);
+
+// /* Selectors */
+// export const selectDestinations = (state: RootState) => state.destinations.items;
+// export const selectDestinationsStatus = (state: RootState) => state.destinations.status;
+// export const selectDestinationsError = (state: RootState) => state.destinations.error;
 /* Selectors */
-export const selectDestinations = (state: RootState) => state.destinations.items;
-export const selectDestinationsStatus = (state: RootState) => state.destinations.status;
-export const selectDestinationsError = (state: RootState) => state.destinations.error;
+export const { selectDestinations, selectDestinationsStatus, selectDestinationsError } =
+  injectedDestinationsSlice.selectors;
 
 export default destinationsSlice.reducer;
