@@ -572,9 +572,11 @@ Ziel: Reiseziel, Wishlist-Eintrag, Benutzer und geplante Reise sind in jedem Pro
 
 Die Modelle entstehen direkt als Zod-Schema; der TypeScript-Typ wird per `z.infer<typeof schema>` abgeleitet und nicht zusätzlich von Hand als eigenes Interface gepflegt. Die Punkte 1–3 unten legen also jeweils direkt das Zod-Schema an (inkl. abgeleitetem Typ); Punkt 4 ergänzt nur noch zusätzliche Schreib-/Update-Varianten, die vom vollständigen Entitäts-Schema abweichen (z. B. ohne `id`).
 
-- [ ] `Destination`-Modell in allen vier Projekten definieren (`id`, `title`, `description`, `country`, `season`, `tags`, `price`, `duration`, `imageUrl`) — `feat(<projekt>): define destination schema`
-- [ ] `User`-Modell für die Authentifizierung in allen vier Projekten definieren — `feat(<projekt>): define user schema`
-- [ ] `Wishlist`-Modell **flach** definieren: ein Datensatz pro gemerktem Reiseziel als vollständige Kopie der Destination plus `userId` und optionalem `destinationId` (Verweis auf den Katalog, z. B. zur Duplikat-Erkennung) — `feat(<projekt>): define wishlist schema`
+> **Stand je App:** ✓ erledigt · ◐ teilweise · ☐ offen. Den Haken `[x]` erst setzen, wenn alle vier Apps erledigt sind.
+
+- [ ] `Destination`-Modell in allen vier Projekten definieren (`id`, `slug`, `title`, `description`, `country`, `season`, `tags`, `price` als Startpreis in Euro, `duration` in Tagen, optional `durationMax` bei Spannen, `imageUrl`, `details` mit `flightTime`, `language`, `monthlyRatings`, `priceDescription`, `costs`, `coordinates`, `highlights`, `similarDestinationIds`) — `feat(<projekt>): define destination schema` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] `User`-Modell für die Authentifizierung in allen vier Projekten definieren (`id`, `firstName`, `lastName`, `email`, `password`; zusätzlich `publicUserSchema` ohne Passwort) — `feat(<projekt>): define user schema` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] `Wishlist`-Modell **flach** definieren: ein Datensatz pro gemerktem Reiseziel als vollständige Kopie der Destination plus `userId` und optionalem `destinationId` (Verweis auf den Katalog, z. B. zur Duplikat-Erkennung) — `feat(<projekt>): define wishlist schema` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 
   ```ts
   const wishlistSchema = destinationSchema.extend({
@@ -585,11 +587,11 @@ Die Modelle entstehen direkt als Zod-Schema; der TypeScript-Typ wird per `z.infe
   ```
 
   Entscheidung vom 12.12.2026 (ersetzt `WishlistEntry`): Beim Hinzufügen wird die ausgewählte Destination komplett kopiert und bekommt eine eigene `id`; Änderungen an der Kopie betreffen den Katalog nicht. Eigene Einträge ohne Katalog-Bezug sind möglich (`destinationId` fehlt). json-server: normale Collection `/wishlist` mit CRUD je Eintrag, geschützt über `userId`. Postgres: eine Tabelle `wishlist` mit `user_id` (FK auf `users`) und optionalem `destination_id` (FK auf `destinations`, `ON DELETE SET NULL`).
-- [ ] Zod-Schemas zu allen schreibbaren Modellen ergänzen — `feat(<projekt>): add write-specific validation schemas`
-- [ ] Seasons, Sortierfelder und Sortierrichtungen typisieren — `feat(<projekt>): add destination filter constants`
-- [ ] Formatierungsfunktionen für Preis und Dauer ergänzen — `feat(<projekt>): add travel data formatters`
-- [ ] Identische Destination-Demodaten ablegen — `feat(<projekt>): add destination fixture data`
-- [ ] Checkliste `docs/checklists/domain-parity.md` zum manuellen Abgleich der vier Datenmodelle ergänzen (Dateipfad, Schema-Name, Abweichungsbegründung je Prüfkriterium) — `docs(models): add domain parity checklist`
+- [ ] Zod-Schemas zu allen schreibbaren Modellen ergänzen — `feat(<projekt>): add write-specific validation schemas` — Stand: React ☐ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Seasons, Sortierfelder und Sortierrichtungen typisieren — `feat(<projekt>): add destination filter constants` — Stand: React ◐ · Next.js ☐ · Vue ☐ · Nuxt ☐ (Seasons vorhanden)
+- [ ] Formatierungsfunktionen für Preis (`formatPrice`, z. B. „ab 749 €“) und Dauer (`formatDuration`, z. B. „5 Tage“, „7–10 Tage“) ergänzen — `feat(<projekt>): add travel data formatters` — Stand: React ☐ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Identische Destination-Demodaten ablegen (React/Vue: `mock-api/data.json`; Next.js/Nuxt: Seed-Daten) — `feat(<projekt>): add destination fixture data` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Checkliste `docs/checklists/domain-parity.md` zum manuellen Abgleich der vier Datenmodelle ergänzen (Dateipfad, Schema-Name, Abweichungsbegründung je Prüfkriterium) — `docs(models): add domain parity checklist` — Stand: React ☐ · Next.js ☐ · Vue ☐ · Nuxt ☐
 
 | Prüfkriterium | Vue | React | Nuxt | Next.js |
 | --- | --- | --- | --- | --- |
@@ -914,6 +916,28 @@ Jedes dieser Repositories wird vor jedem Termin automatisch aus dem aktuellen St
 - [ ] Export-Skript `tools/export-workshop.mjs` schreiben (deterministisch, zuerst in der Sandbox testen): App aus dem aktuellen Stand kopieren, `project.json` durch eigene `package.json` mit Standard-Scripts ersetzen, nur tatsächlich genutzte Abhängigkeiten übernehmen, `tsconfig`/Vite-/Next-/Nuxt-/ESLint-Konfiguration von Nx-Bezügen lösen (`tsconfig.base.json`, `nxViteTsPaths()`, `@nx/*`-Plugins), `.gitignore`, `.env.example`, Mock-API bzw. DB-Setup und `labs/exercises/` beilegen — `chore(tooling): add workshop export script`
 - [ ] Storybook-Regel im Export-Skript: `.storybook/`, `*.stories.*` und Storybook-Abhängigkeiten nur im Kurs `storybook-react` behalten (Basis: `react-advanced`), in allen anderen Exporten entfernen — `feat(tooling): handle Storybook files on export`
 - [ ] Workshop-Marker im Export-Skript verarbeiten: für den Ziel-Kurs die eigenen Blöcke aktivieren (Basic: einkommentieren) und die fremden Blöcke löschen, Dateien mit fremdem `@workshop`-Header löschen, ungenutzte Imports entfernen (`ts-morph` bzw. ESLint `--fix`), danach alle Marker entfernen; die übrigen TSDoc-Kommentare bleiben erhalten — `feat(tooling): resolve workshop markers on export`
+- [ ] Flache Struktur für Basics-Exporte (React, Vue): Regeln in `tools/workshop-paths.json`, Dateien mit `ts-morph` verschieben (Imports werden automatisch angepasst), bei gleichnamigen Dateien abbrechen statt überschreiben, Ausnahmen pro Datei in derselben Konfiguration. Advanced-Exporte behalten die Feature-Ordner unverändert — `feat(tooling): flatten project structure for basics exports`
+
+  | Referenzprojekt (Advanced) | Basics-Export |
+  | --- | --- |
+  | `features/*/pages/*` | `pages/` |
+  | `features/*/components/*` | `components/` |
+  | `shared/components/*` | `components/` |
+  | `features/*/services/*` | `services/` |
+  | `features/*/store/*` | entfällt (Datei-Header `@workshop <framework>-advanced`) |
+  | `app/*` | `src/` bzw. `router/` |
+- [ ] Workshop-Hinweis in jeden TSDoc-Datei-Header des Exports schreiben (im Referenzprojekt steht er nicht, weil Dateien zu mehreren Workshops gehören). Text aus der Zuordnung Kurs → Workshop-Name, kein Autor/keine E-Mail — `feat(tooling): add workshop reference to exported file headers`
+
+  ```ts
+  /**
+   * DestinationCard – zeigt ein Reiseziel als Karte.
+   *
+   * @remarks
+   * Die Aktionszeile wird über die Prop `actions` übergeben.
+   *
+   * @see Travel Planner · Workshop „React Basics“
+   */
+  ```
 - [ ] Jeden Export und jeden Lösungs-Branch nach dem Auflösen der Marker bauen, typprüfen und testen — das fängt auskommentierten Basic-Code ab, der im Referenzprojekt nie kompiliert wird — `feat(tooling): verify exported workshop builds`
 - [ ] Aufgaben-Marker im Export-Skript verarbeiten: je Stand (`main`, `solution/<N>`) Lösung oder Starter einsetzen, danach alle Marker entfernen — `feat(tooling): resolve exercise markers on export`
 - [ ] Claude-Code-Skill „Workshop bereitstellen“ anlegen: Export-Skript ausführen, `main` = Starter-Stand (alle Aufgaben als Starter), ein Branch `solution/<nn>-<slug>` je Aufgabe, jeden Branch bauen und testen, per `gh` ins feste Workshop-Repo pushen (Force-Push, da neu erzeugt), Termin-Tag setzen (z. B. `2027-01-20`), README aktualisieren — `docs(workshops): add workshop provisioning skill`
@@ -985,7 +1009,7 @@ Die vier Anwendungen sollen fachlich denselben Zustand erreichen. Gemeinsamer An
 - [x] **Workshop-Repositories:** Ein festes Repo pro Workshop, vor jedem Termin aus dem aktuellen Stand und den Markern neu erzeugt (Force-Push), Stand je Termin als Datums-Tag (ersetzt datierte Repos) — Entscheidung vom 11.12.2026. Betrifft Phase 15.
 - [x] **Dependency-Updates:** Einige Tage vor jedem Workshop per Claude-Code-Skill, nur im Referenz-Repo; Workshop-Repos werden danach neu erzeugt; Pins aus der `CLAUDE.md` bleiben unangetastet — Entscheidung vom 11.12.2026.
 - [x] **Basic/Advanced-Trennung:** Über Workshop-Marker (`@workshop-begin`/`@workshop-end`, Datei-Header `@workshop`) in derselben Datei, keine Varianten-Dateien, Commit-Reihenfolge folgt der Roadmap — Entscheidung vom 11.12.2026.
-- [ ] **Projektstruktur im Basic-Export:** Im September beschlossen, dass Basic eine flache Struktur (`pages/`, `components/`, `services/`) statt Feature-Ordnern bekommt. Mit Markern müsste das Export-Skript dafür zusätzlich Ordner umsortieren und Imports anpassen — klären, ob das bleibt oder Basic ebenfalls Feature-Ordner nutzt.
+- [x] **Projektstruktur Basics/Advanced:** Das Referenzprojekt (React, Vue) nutzt die Feature-Ordner. **Advanced-Workshops starten immer direkt mit Feature-Ordnern** (der Umbau ist keine Aufgabe). **Basics-Workshops** erhalten die flache Struktur, die das Export-Skript nach festen Regeln aus `tools/workshop-paths.json` erzeugt — Entscheidung vom 12.12.2026.
 - [x] **Workshop-Aufgaben:** Über Aufgaben-Marker (`@exercise-begin`/`@solution-start`/`@exercise-starter`) im fertigen Code statt über Git-Tags; Marker werden erst gesetzt, wenn eine App vollständig lauffähig ist — Entscheidung vom 11.12.2026.
 - [x] **Storybook:** Storybook-Workshop basiert auf React Advanced, Storybook zunächst nur in `travel-planner-react` (ab Phase 4), eigenes Repo `travel-planner-storybook` — Entscheidung vom 11.12.2026.
 - [ ] **Storybook für Vue:** Ob der Storybook-Workshop zusätzlich mit Vue angeboten wird und Storybook damit auch in `travel-planner-vue` kommt — im Vue-Durchlauf entscheiden.

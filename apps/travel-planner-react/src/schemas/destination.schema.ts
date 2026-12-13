@@ -1,0 +1,93 @@
+/**
+ * Destination-Schema – Reiseziel aus dem öffentlichen Katalog.
+ *
+ * @remarks
+ * Bildet die Struktur aus `mock-api/data.json` (`destinations`) ab.
+ * Die TypeScript-Typen werden per `z.infer` aus den Schemas abgeleitet.
+ */
+
+/* Imports */
+import { z } from 'zod';
+
+/* Constants */
+
+/** Reisezeiten, nach denen gefiltert werden kann. */
+export const SEASONS = ['Frühling', 'Sommer', 'Herbst', 'Winter'] as const;
+
+/* Schemas */
+
+/** Reisezeit eines Reiseziels. */
+export const seasonSchema = z.enum(SEASONS);
+
+/** Einzelner Kostenpunkt, z. B. „Flug (retour)“ mit „220 €“. */
+export const costSchema = z.object({
+  /** Bezeichnung des Kostenpunkts. */
+  label: z.string().trim().min(1),
+  /** Betrag als formatierter Text. */
+  value: z.string().trim().min(1),
+});
+
+/** Geokoordinaten des Reiseziels. */
+export const coordinatesSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+
+/** Sehenswürdigkeit bzw. Highlight eines Reiseziels. */
+export const highlightSchema = z.object({
+  title: z.string().trim().min(1),
+  description: z.string().trim().min(1),
+  imageUrl: z.url(),
+});
+
+/** Zusatzinformationen für die Detailseite. */
+export const destinationDetailsSchema = z.object({
+  /** Flugzeit als formatierter Text, z. B. „ca. 3,5 h“. */
+  flightTime: z.string().trim().min(1),
+  /** Landessprache. */
+  language: z.string().trim().min(1),
+  /** Bewertung der Reisezeit je Monat (Januar bis Dezember), 1 bis 5. */
+  monthlyRatings: z.array(z.int().min(1).max(5)).length(12),
+  /** Beschreibung, was im Preis enthalten ist. */
+  priceDescription: z.string().trim().min(1),
+  /** Aufschlüsselung der Kosten. */
+  costs: z.array(costSchema),
+  /** Lage des Reiseziels. */
+  coordinates: coordinatesSchema,
+  /** Highlights vor Ort. */
+  highlights: z.array(highlightSchema),
+  /** IDs ähnlicher Reiseziele. */
+  similarDestinationIds: z.array(z.int().positive()),
+});
+
+/** Reiseziel aus dem Katalog. */
+export const destinationSchema = z.object({
+  id: z.int().positive(),
+  /** URL-Kennung, z. B. „lissabon-pt“. */
+  slug: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  title: z.string().trim().min(1),
+  description: z.string().trim().min(1),
+  country: z.string().trim().min(1),
+  season: seasonSchema,
+  tags: z.array(z.string().trim().min(1)),
+  /** Startpreis in Euro (Anzeige z. B. „ab 749 €“ über `formatPrice`). */
+  price: z.number().nonnegative(),
+  /** Reisedauer in Tagen; bei einer Spanne die Mindestdauer. */
+  duration: z.int().positive(),
+  /** Maximale Reisedauer in Tagen, nur bei einer Spanne (z. B. „7–10 Tage“). */
+  durationMax: z.int().positive().optional(),
+  imageUrl: z.url(),
+  details: destinationDetailsSchema,
+});
+
+/* Types */
+
+export type Season = z.infer<typeof seasonSchema>;
+export type Cost = z.infer<typeof costSchema>;
+export type Coordinates = z.infer<typeof coordinatesSchema>;
+export type Highlight = z.infer<typeof highlightSchema>;
+export type DestinationDetails = z.infer<typeof destinationDetailsSchema>;
+export type Destination = z.infer<typeof destinationSchema>;
