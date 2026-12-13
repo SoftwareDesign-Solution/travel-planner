@@ -767,7 +767,7 @@ Ziel: Benutzer können sich anmelden; Token und Benutzerinformationen werden kon
 
 - [ ] Login- und Registrierungsschemas je Projekt (React: `src/schemas/auth.schema.ts` mit `loginSchema`, `registerSchema` auf Basis des User-Schemas)(<projekt>): add authentication schemas` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Auth-API-Vertrag und Token-Modell je Projekt (React: `authResponseSchema` und `AuthSession` mit `expiresAt` in `auth.schema.ts`, `features/auth/services/auth.service.ts` mit `login`/`register`, `utils/jwt.ts`, deutsche Fehlertexte von json-server-auth im `apiClient`)(<projekt>): define authentication contract` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
-- [ ] Layout-Routing aufsplitten: `MainLayout` (Header + Content, für bestehende Seiten) und `AuthLayout` (nur Content, für Login/Registrierung) einführen (React: `src/app/layouts/AuthLayout.tsx` zweispaltig mit Foto, wird von den Auth-Seiten direkt genutzt; Router mit pfadloser `MainLayout`-Route, Auth-Routen daneben; `FormError` in `src/components`) — `feat(<projekt>): add auth layout without header` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Layout-Routing aufsplitten: `MainLayout` (Header + Content, für bestehende Seiten) und `AuthLayout` (nur Content, für Login/Registrierung) einführen (React: `src/features/auth/layouts/AuthLayout.tsx` zweispaltig mit Foto als pfadlose Layout-Route in `authRoutes`, Foto und Claim je Pfad aus `auth-screens.ts`; Router mit pfadloser `MainLayout`-Route, Auth-Routen daneben; `FormError` in `src/components`) — `feat(<projekt>): add auth layout without header` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Login-Seite in allen Apps (React: `features/auth/pages/LoginPage.tsx` mit react-hook-form; Advanced über `loginUser`, Basics-Variante mit direktem Service-Aufruf auskommentiert; Felder `InputField`, `PasswordField`, `Checkbox` in `src/components`) — `feat(vue|react|nuxt|next): add login page` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Registrierung in allen Apps (React: `features/auth/pages/RegisterPage.tsx` mit react-hook-form und Passwortstärke aus `utils/password-strength.ts`; Advanced über `registerUser`, Basics-Variante auskommentiert) — `feat(vue|react|nuxt|next): add registration page` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Auth-State in Vue mit Pinia — `feat(vue): add Pinia authentication store`
@@ -925,6 +925,7 @@ Jedes dieser Repositories wird vor jedem Termin automatisch aus dem aktuellen St
   | `features/*/components/*` | `components/` |
   | `shared/components/*` | `components/` |
   | `features/*/services/*` | `services/` |
+  | `features/*/layouts/*` | `layouts/` |
   | `features/*/store/*` | entfällt (Datei-Header `@workshop <framework>-advanced`) |
   | `app/*` | `src/` bzw. `router/` |
 - [ ] Workshop-Hinweis in jeden TSDoc-Datei-Header des Exports schreiben (im Referenzprojekt steht er nicht, weil Dateien zu mehreren Workshops gehören). Text aus der Zuordnung Kurs → Workshop-Name, kein Autor/keine E-Mail — `feat(tooling): add workshop reference to exported file headers`

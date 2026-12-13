@@ -15,7 +15,7 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 
-import { AuthLayout, type AuthHero } from '@/app/layouts/AuthLayout';
+// import { AuthLayout, type AuthHero } from '@/app/layouts/AuthLayout';
 import { useAppDispatch, useAppSelector } from '@/app/store';
 import { Checkbox } from '@/components/Checkbox';
 import { FormError } from '@/components/FormError';
@@ -28,13 +28,14 @@ import { clearAuthError, loginUser, selectAuthError } from '../store/auth.slice'
 
 /* Constants */
 
-/** Foto für die linke Spalte (Reiseziel aus den Demodaten). */
-const HERO: AuthHero = {
-  imageUrl:
-    'https://images.unsplash.com/photo-1520769669658-f07657f5a307?auto=format&fit=crop&w=1600&q=85',
-  title: 'Norwegische Fjorde',
-  country: 'Norwegen',
-};
+// Foto und Claim stehen jetzt in layouts/auth-screens.ts (AuthLayout als Layout-Route)
+// /** Foto für die linke Spalte (Reiseziel aus den Demodaten). */
+// const HERO: AuthHero = {
+//   imageUrl:
+//     'https://images.unsplash.com/photo-1520769669658-f07657f5a307?auto=format&fit=crop&w=1600&q=85',
+//   title: 'Norwegische Fjorde',
+//   country: 'Norwegen',
+// };
 
 const DEFAULT_VALUES: LoginFormValues = { email: '', password: '', remember: false };
 
@@ -83,7 +84,8 @@ export function LoginPage() {
 
   /* Render */
   return (
-    <AuthLayout hero={HERO} tone="teal" claim="Sammle Orte, bevor du Tickets buchst.">
+    <>
+      {/* <AuthLayout hero={HERO} tone="teal" claim="Sammle Orte, bevor du Tickets buchst."> */}
       <div>
         <h1 className="font-display text-[44px] leading-none">Willkommen zurück</h1>
         <p className="mt-3 text-[15px] text-ink-soft">
@@ -125,6 +127,7 @@ export function LoginPage() {
           {isSubmitting ? 'Wird angemeldet …' : 'Anmelden'}
         </button>
       </form>
-    </AuthLayout>
+      {/* </AuthLayout> */}
+    </>
   );
 }

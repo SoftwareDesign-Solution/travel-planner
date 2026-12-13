@@ -60,7 +60,7 @@ export const router = createBrowserRouter([
           { path: '*', Component: NotFoundPage },
         ],
       },
-      // Ohne Header: Login und Registrierung bringen ihr AuthLayout selbst mit
+      // Ohne Header: Login und Registrierung im AuthLayout (Layout-Route im Auth-Feature)
       ...authRoutes,
     ],
   },

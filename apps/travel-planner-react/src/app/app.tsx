@@ -21,6 +21,8 @@ import { Navigate, Route, Routes } from 'react-router';
 // import { DestinationDetailPage, DestinationsPage } from '@/features/destinations';
 // import { LoadingState } from '@/components/LoadingState';
 
+import { AuthLayout } from '@/features/auth/layouts/AuthLayout';
+
 import { MainLayout } from './layouts/MainLayout';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -61,9 +63,13 @@ export function App() {
           <Route path="destinations/:slug" element={<DestinationDetailPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
-        {/* Ohne Header: Login und Registrierung bringen ihr AuthLayout selbst mit */}
-        <Route path="login" element={<LoginPage />} />
-        <Route path="register" element={<RegisterPage />} />
+        {/* Ohne Header: Login und Registrierung im AuthLayout */}
+        {/* <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} /> */}
+        <Route element={<AuthLayout />}>
+          <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<RegisterPage />} />
+        </Route>
       </Routes>
     // </Suspense>
   );

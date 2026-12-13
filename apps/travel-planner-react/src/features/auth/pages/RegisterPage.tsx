@@ -15,7 +15,7 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 
-import { AuthLayout, type AuthHero } from '@/app/layouts/AuthLayout';
+// import { AuthLayout, type AuthHero } from '@/app/layouts/AuthLayout';
 import { useAppDispatch, useAppSelector } from '@/app/store';
 import { Checkbox } from '@/components/Checkbox';
 import { FormError } from '@/components/FormError';
@@ -33,13 +33,14 @@ import { clearAuthError, registerUser, selectAuthError } from '../store/auth.sli
 
 /* Constants */
 
-/** Foto für die linke Spalte (Reiseziel aus den Demodaten). */
-const HERO: AuthHero = {
-  imageUrl:
-    'https://images.unsplash.com/photo-1533104816931-20fa691ff6ca?auto=format&fit=crop&w=1600&q=85',
-  title: 'Amalfiküste',
-  country: 'Italien',
-};
+// Foto und Claim stehen jetzt in layouts/auth-screens.ts (AuthLayout als Layout-Route)
+// /** Foto für die linke Spalte (Reiseziel aus den Demodaten). */
+// const HERO: AuthHero = {
+//   imageUrl:
+//     'https://images.unsplash.com/photo-1533104816931-20fa691ff6ca?auto=format&fit=crop&w=1600&q=85',
+//   title: 'Amalfiküste',
+//   country: 'Italien',
+// };
 
 const DEFAULT_VALUES: RegisterFormValues = {
   firstName: '',
@@ -106,12 +107,13 @@ export function RegisterPage() {
 
   /* Render */
   return (
-    <AuthLayout
-      hero={HERO}
-      tone="coral"
-      claim="Drei Felder, dann planst du."
-      subline="Kostenlos für Schulungszwecke. Keine Kreditkarte."
-    >
+    <>
+      {/* <AuthLayout */}
+      {/* hero={HERO} */}
+      {/* tone="coral" */}
+      {/* claim="Drei Felder, dann planst du." */}
+      {/* subline="Kostenlos für Schulungszwecke. Keine Kreditkarte." */}
+      {/* > */}
       <div>
         <h1 className="font-display text-[44px] leading-none">Konto erstellen</h1>
         <p className="mt-3 text-[15px] text-ink-soft">
@@ -190,6 +192,7 @@ export function RegisterPage() {
           {isSubmitting ? 'Konto wird erstellt …' : 'Konto erstellen'}
         </button>
       </form>
-    </AuthLayout>
+      {/* </AuthLayout> */}
+    </>
   );
 }

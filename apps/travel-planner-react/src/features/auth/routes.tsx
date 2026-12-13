@@ -2,7 +2,7 @@
  * Auth-Routen – Login und Registrierung, ohne Header.
  *
  * @remarks
- * Die Seiten werden per `lazy` geladen und bringen ihr `AuthLayout` selbst mit.
+ * Das `AuthLayout` ist eine Layout-Route; die Seiten werden per `lazy` geladen.
  *
  * @workshop react-advanced
  */
@@ -10,18 +10,43 @@
 /* Imports */
 import type { RouteObject } from 'react-router';
 
+import { AuthLayout } from './layouts/AuthLayout';
+
 /* Routes */
+// Vor der Layout-Route: Seiten brachten ihr AuthLayout selbst mit
+// export const authRoutes: RouteObject[] = [
+//   {
+//     path: 'login',
+//     lazy: {
+//       Component: async () => (await import('./pages/LoginPage')).LoginPage,
+//     },
+//   },
+//   {
+//     path: 'register',
+//     lazy: {
+//       Component: async () => (await import('./pages/RegisterPage')).RegisterPage,
+//     },
+//   },
+// ];
+
+// AuthLayout als Layout-Route ohne eigenen Pfad (wie MainLayout): Login und
+// Registrierung werden in dessen <Outlet /> gerendert.
 export const authRoutes: RouteObject[] = [
   {
-    path: 'login',
-    lazy: {
-      Component: async () => (await import('./pages/LoginPage')).LoginPage,
-    },
-  },
-  {
-    path: 'register',
-    lazy: {
-      Component: async () => (await import('./pages/RegisterPage')).RegisterPage,
-    },
+    Component: AuthLayout,
+    children: [
+      {
+        path: 'login',
+        lazy: {
+          Component: async () => (await import('./pages/LoginPage')).LoginPage,
+        },
+      },
+      {
+        path: 'register',
+        lazy: {
+          Component: async () => (await import('./pages/RegisterPage')).RegisterPage,
+        },
+      },
+    ],
   },
 ];
