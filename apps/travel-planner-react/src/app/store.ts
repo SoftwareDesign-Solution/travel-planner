@@ -12,10 +12,12 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector } from 'react-redux';
 
-// Direkt aus dem Slice importieren, nicht über `@/features/destinations`:
-// Die index.ts exportiert auch die Seite, die den Store nutzt – das ergäbe einen
-// Import-Kreis („Cannot access 'destinationsReducer' before initialization“).
-import destinationsReducer from '@/features/destinations/store/destinations.slice';
+// Bis Phase 7 direkt aus dem Slice importiert: Die index.ts exportierte damals auch
+// die Seiten, die den Store nutzen – das ergab einen Import-Kreis („Cannot access
+// 'destinationsReducer' before initialization“). Seit die Seiten per `lazy` über die
+// Routen geladen werden, geht der Import wieder über die Barrel-Datei.
+// import destinationsReducer from '@/features/destinations/store/destinations.slice';
+import { destinationsReducer } from '@/features/destinations';
 
 /* Store */
 export const store = configureStore({

@@ -5,33 +5,52 @@
  * Alternative zum Data Mode in `router.tsx`. Aktiv ist der Data Mode
  * (`RouterProvider` in `main.tsx`); für den Declarative Mode in `main.tsx`
  * `<BrowserRouter><App /></BrowserRouter>` rendern. Vor dem Routing (Phase 7)
- * zeigte die App direkt die Katalogseite (auskommentiert).
+ * zeigte die App direkt die Katalogseite (auskommentiert). Die Seiten werden hier
+ * mit `React.lazy` und `<Suspense>` nachgeladen, nicht über die Barrel-Datei.
  */
 
 /* Imports */
 // Die Styles lädt jetzt main.tsx, damit sie in beiden Router-Varianten greifen
 // import './style.css';
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 
 // import { DestinationsPage } from '@/features/destinations/pages/DestinationsPage';
-import { DestinationDetailPage, DestinationsPage } from '@/features/destinations';
+// import { DestinationDetailPage, DestinationsPage } from '@/features/destinations';
+import { LoadingState } from '@/components/LoadingState';
 
 import { MainLayout } from './layouts/MainLayout';
 import { NotFoundPage } from './pages/NotFoundPage';
+
+/* Constants */
+
+// Lazy Loading im Declarative Mode: Seiten erst beim Aufruf laden
+const DestinationsPage = lazy(() =>
+  import('@/features/destinations/pages/DestinationsPage').then((module) => ({
+    default: module.DestinationsPage,
+  })),
+);
+const DestinationDetailPage = lazy(() =>
+  import('@/features/destinations/pages/DestinationDetailPage').then((module) => ({
+    default: module.DestinationDetailPage,
+  })),
+);
 
 /* Component */
 export function App() {
   /* Render */
   // return <DestinationsPage />;
   return (
-    <Routes>
-      <Route element={<MainLayout />}>
-        <Route index element={<Navigate to="/destinations" replace />} />
-        <Route path="destinations" element={<DestinationsPage />} />
-        <Route path="destinations/:slug" element={<DestinationDetailPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+    <Suspense fallback={<LoadingState message="Seite wird geladen …" />}>
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route index element={<Navigate to="/destinations" replace />} />
+          <Route path="destinations" element={<DestinationsPage />} />
+          <Route path="destinations/:slug" element={<DestinationDetailPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </Suspense>
   );
 }
 

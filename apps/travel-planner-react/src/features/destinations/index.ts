@@ -14,8 +14,13 @@
 export { DestinationList } from './components/DestinationList';
 
 /* Pages */
-export { DestinationDetailPage } from './pages/DestinationDetailPage';
-export { DestinationsPage } from './pages/DestinationsPage';
+// Seiten nicht mehr exportieren: Sie werden über die Routen per `lazy` geladen.
+// Ein statischer Export ergäbe den Import-Kreis Barrel → Seite → Store.
+// export { DestinationDetailPage } from './pages/DestinationDetailPage';
+// export { DestinationsPage } from './pages/DestinationsPage';
+
+/* Routes */
+export { destinationRoutes } from './routes';
 
 /* Services */
 export {
