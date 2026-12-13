@@ -5,19 +5,27 @@
  * Zeigt die gemerkten Reiseziele des angemeldeten Benutzers mit Lade-, Fehler-
  * und Leerzustand. Basics: Laden per `useEffect`/`useState` mit dem
  * Wishlist-Service (auskommentiert). Advanced: Redux Toolkit
- * (`wishlist.slice.ts`) und `DestinationList`.
+ * (`wishlist.slice.ts`) und `DestinationList`. Suche, Filter und Sortierung über
+ * dieselbe `DestinationFilters`-Komponente wie im Katalog.
  */
 
 /* Imports */
 // import { useEffect, useState } from 'react';
-import { useEffect } from 'react';
+// import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { useAppDispatch, useAppSelector } from '@/app/store';
 // import { EmptyState } from '@/components/EmptyState';
+import { DestinationFilters } from '@/components/DestinationFilters';
 import { selectCurrentUser } from '@/features/auth';
 import { DestinationList } from '@/features/destinations';
+import {
+  DEFAULT_DESTINATION_FILTER,
+  type DestinationFilter,
+} from '@/schemas/destination-filter.schema';
 import type { Wishlist } from '@/schemas/wishlist.schema';
+import { collectTags, filterDestinations } from '@/utils/filter-destinations';
 
 // import { getWishlist } from '../services/wishlist.service';
 import {
@@ -37,6 +45,9 @@ export function WishlistPage() {
   const status = useAppSelector(selectWishlistStatus);
   const error = useAppSelector(selectWishlistError);
 
+  /* State */
+  const [filter, setFilter] = useState<DestinationFilter>(DEFAULT_DESTINATION_FILTER);
+
   // /* State */
   // const [items, setItems] = useState<Wishlist[]>([]);
   // const [isLoading, setIsLoading] = useState(true);
@@ -46,6 +57,10 @@ export function WishlistPage() {
   /* Derived Values */
   // „idle“ zählt mit, damit vor dem ersten Abruf kein Leerzustand aufblitzt
   const isLoading = status === 'idle' || status === 'loading';
+  const visibleItems = useMemo(() => filterDestinations(items, filter), [items, filter]);
+  const availableTags = useMemo(() => collectTags(items), [items]);
+  // Leerzustand unterscheiden: leere Wishlist vs. keine Treffer für die Filter
+  const hasNoMatches = items.length > 0 && visibleItems.length === 0;
 
   /* Functions / Event Handlers */
   // function handleRetry() {
@@ -92,6 +107,23 @@ export function WishlistPage() {
   /* Render */
   return (
     <section className="page-container py-10">
+      <DestinationFilters
+        filter={filter}
+        onFilterChange={setFilter}
+        availableTags={availableTags}
+        heading={
+          <>
+            <h1 className="font-display text-4xl">Meine Wishlist</h1>
+            {user && (
+              <p className="mt-2 text-[15px] text-ink-soft">
+                Hallo {user.firstName}, hier sammelst du deine Reiseziele.
+              </p>
+            )}
+          </>
+        }
+      />
+
+      {/* Vor den Filtern: Überschrift ohne Filterleiste
       <header className="mb-8">
         <h1 className="font-display text-4xl">Meine Wishlist</h1>
         {user && (
@@ -100,6 +132,7 @@ export function WishlistPage() {
           </p>
         )}
       </header>
+      */}
 
       {/* Platzhalter bis zur Wishlist-Phase
       <EmptyState
@@ -114,18 +147,32 @@ export function WishlistPage() {
       */}
 
       <DestinationList
-        destinations={items}
+        destinations={visibleItems}
         isLoading={isLoading}
         error={error}
         onRetry={handleRetry}
         onOpen={handleOpen}
         errorTitle="Wishlist konnte nicht geladen werden"
-        emptyTitle="Deine Wishlist ist noch leer"
-        emptyDescription="Merke dir Reiseziele aus dem Katalog, um sie hier zu sammeln."
+        emptyTitle={hasNoMatches ? 'Keine passenden Einträge' : 'Deine Wishlist ist noch leer'}
+        emptyDescription={
+          hasNoMatches
+            ? 'Passe die Suche oder die Filter an, um mehr Einträge zu sehen.'
+            : 'Merke dir Reiseziele aus dem Katalog, um sie hier zu sammeln.'
+        }
         emptyAction={
-          <Link to="/destinations" className="btn-primary inline-block">
-            Ziele entdecken
-          </Link>
+          hasNoMatches ? (
+            <button
+              type="button"
+              onClick={() => setFilter(DEFAULT_DESTINATION_FILTER)}
+              className="btn-ghost cursor-pointer"
+            >
+              Filter zurücksetzen
+            </button>
+          ) : (
+            <Link to="/destinations" className="btn-primary inline-block">
+              Ziele entdecken
+            </Link>
+          )
         }
       />
     </section>
