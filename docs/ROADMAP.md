@@ -736,7 +736,7 @@ Ziel: Jedes Projekt besitzt eine eigene Filteroberfläche, wiederverwendbar zwis
 - [ ] Pure Filter- und Sortierfunktionen implementieren (React: `src/utils/filter-destinations.ts` mit `filterDestinations`, `sortDestinations`, `collectTags`; Tags UND-verknüpft; mit Tests) — `feat(<projekt>): add destination filtering utilities` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Suchfeld (Titel, Land, Beschreibung) — `feat(<projekt>): add destination text search` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Saisonfilter — `feat(<projekt>): add destination season filter` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
-- [ ] Tag-Filter — `feat(<projekt>): add destination tag filter`
+- [ ] Tag-Filter — `feat(<projekt>): add destination tag filter` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Sortierung nach Name und Preis — `feat(<projekt>): add destination sorting`
 - [ ] Umschaltung der Sortierrichtung — `feat(<projekt>): add sort direction control`
 - [ ] Filter-zurücksetzen-Funktion — `feat(<projekt>): add filter reset action`

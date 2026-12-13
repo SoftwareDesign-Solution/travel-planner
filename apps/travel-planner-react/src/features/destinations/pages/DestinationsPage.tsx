@@ -18,7 +18,7 @@ import {
   DEFAULT_DESTINATION_FILTER,
   type DestinationFilter,
 } from '@/schemas/destination-filter.schema';
-import { filterDestinations } from '@/utils/filter-destinations';
+import { collectTags, filterDestinations } from '@/utils/filter-destinations';
 
 // import { DestinationCard } from '@/components/DestinationCard';
 // import { EmptyState } from '@/components/EmptyState';
@@ -51,6 +51,7 @@ export function DestinationsPage() {
     () => filterDestinations(destinations, filter),
     [destinations, filter],
   );
+  const availableTags = useMemo(() => collectTags(destinations), [destinations]);
   // Leerzustand unterscheiden: keine Daten vs. keine Treffer für die Filter
   const hasNoMatches = destinations.length > 0 && visibleDestinations.length === 0;
 
@@ -67,6 +68,15 @@ export function DestinationsPage() {
     // Leerer Wert der Auswahl steht für „Alle Saisons“
     const season = value === '' ? null : (value as Season);
     setFilter((current) => ({ ...current, season }));
+  }
+
+  function handleTagToggle(tag: string) {
+    setFilter((current) => ({
+      ...current,
+      tags: current.tags.includes(tag)
+        ? current.tags.filter((selected) => selected !== tag)
+        : [...current.tags, tag],
+    }));
   }
 
   /* Effects */
@@ -155,6 +165,28 @@ export function DestinationsPage() {
           />
         </div>
       </header>
+
+      {availableTags.length > 0 && (
+        <ul className="mb-6 flex flex-wrap gap-2" aria-label="Nach Tags filtern">
+          {availableTags.map((tag) => {
+            const isSelected = filter.tags.includes(tag);
+            return (
+              <li key={tag}>
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => handleTagToggle(tag)}
+                  className={
+                    isSelected ? 'chip border-teal bg-teal-soft text-teal-ink' : 'chip'
+                  }
+                >
+                  {tag}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <DestinationList
         destinations={visibleDestinations}
