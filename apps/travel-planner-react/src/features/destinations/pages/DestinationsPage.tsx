@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 // import type { Destination } from '@/schemas/destination.schema';
 import { useAppDispatch, useAppSelector } from '@/app/store';
+import { type Season, SEASONS } from '@/schemas/destination.schema';
 import {
   DEFAULT_DESTINATION_FILTER,
   type DestinationFilter,
@@ -60,6 +61,12 @@ export function DestinationsPage() {
 
   function handleSearchChange(search: string) {
     setFilter((current) => ({ ...current, search }));
+  }
+
+  function handleSeasonChange(value: string) {
+    // Leerer Wert der Auswahl steht für „Alle Saisons“
+    const season = value === '' ? null : (value as Season);
+    setFilter((current) => ({ ...current, season }));
   }
 
   /* Effects */
@@ -117,7 +124,24 @@ export function DestinationsPage() {
           </p>
         </div>
 
-        <div className="w-full sm:w-64">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <label htmlFor="destination-season" className="sr-only">
+            Saison
+          </label>
+          <select
+            id="destination-season"
+            value={filter.season ?? ''}
+            onChange={(event) => handleSeasonChange(event.target.value)}
+            className="field cursor-pointer sm:w-48"
+          >
+            <option value="">Alle Saisons</option>
+            {SEASONS.map((season) => (
+              <option key={season} value={season}>
+                {season}
+              </option>
+            ))}
+          </select>
+
           <label htmlFor="destination-search" className="sr-only">
             Ziel suchen
           </label>
@@ -127,7 +151,7 @@ export function DestinationsPage() {
             value={filter.search}
             onChange={(event) => handleSearchChange(event.target.value)}
             placeholder="Ziel suchen"
-            className="field"
+            className="field sm:w-64"
           />
         </div>
       </header>
