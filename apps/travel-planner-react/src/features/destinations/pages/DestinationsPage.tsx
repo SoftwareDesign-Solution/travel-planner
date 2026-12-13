@@ -17,6 +17,9 @@ import { type Season, SEASONS } from '@/schemas/destination.schema';
 import {
   DEFAULT_DESTINATION_FILTER,
   type DestinationFilter,
+  SORT_FIELD_LABELS,
+  SORT_FIELDS,
+  type SortField,
 } from '@/schemas/destination-filter.schema';
 import { collectTags, filterDestinations } from '@/utils/filter-destinations';
 
@@ -68,6 +71,10 @@ export function DestinationsPage() {
     // Leerer Wert der Auswahl steht für „Alle Saisons“
     const season = value === '' ? null : (value as Season);
     setFilter((current) => ({ ...current, season }));
+  }
+
+  function handleSortFieldChange(sortField: SortField) {
+    setFilter((current) => ({ ...current, sortField }));
   }
 
   function handleTagToggle(tag: string) {
@@ -148,6 +155,22 @@ export function DestinationsPage() {
             {SEASONS.map((season) => (
               <option key={season} value={season}>
                 {season}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="destination-sort" className="sr-only">
+            Sortieren nach
+          </label>
+          <select
+            id="destination-sort"
+            value={filter.sortField}
+            onChange={(event) => handleSortFieldChange(event.target.value as SortField)}
+            className="field cursor-pointer sm:w-44"
+          >
+            {SORT_FIELDS.map((field) => (
+              <option key={field} value={field}>
+                Sortieren: {SORT_FIELD_LABELS[field]}
               </option>
             ))}
           </select>
