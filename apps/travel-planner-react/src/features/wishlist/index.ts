@@ -11,3 +11,12 @@
 
 /* Routes */
 export { wishlistRoutes } from './routes';
+
+/* Services */
+export {
+  addToWishlist,
+  getWishlist,
+  removeFromWishlist,
+  toWishlistEntry,
+  updateWishlistEntry,
+} from './services/wishlist.service';

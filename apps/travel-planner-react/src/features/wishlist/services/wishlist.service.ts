@@ -1,0 +1,104 @@
+/**
+ * Wishlist-Service – liest und ändert die Wishlist des angemeldeten Benutzers.
+ *
+ * @remarks
+ * Vertrag mit json-server-auth (`/wishlist*: 600`, nur eigene Einträge):
+ * - `GET /wishlist?userId=<id>` → `Wishlist[]`. Achtung: Ohne eigenen Eintrag
+ *   antwortet json-server-auth mit 403 statt mit einer leeren Liste; das wird
+ *   hier als leere Wishlist behandelt. Der Filter `userId` ist nötig, sonst
+ *   liefert der Server auch fremde Einträge.
+ * - `POST /wishlist` → 201 mit dem angelegten `Wishlist`-Eintrag; der Body muss
+ *   die `userId` des angemeldeten Benutzers enthalten.
+ * - `PATCH /wishlist/:id` → der geänderte `Wishlist`-Eintrag.
+ * - `DELETE /wishlist/:id` → leeres Objekt, die Funktion liefert nichts zurück.
+ *
+ * Antworten werden mit dem Wishlist-Schema geprüft. Das Token sendet der
+ * `apiClient` automatisch mit.
+ */
+
+/* Imports */
+import { z } from 'zod';
+
+import type { Destination } from '@/schemas/destination.schema';
+import {
+  type CreateWishlist,
+  type UpdateWishlist,
+  type Wishlist,
+  wishlistSchema,
+} from '@/schemas/wishlist.schema';
+import { ApiError, apiClient } from '@/services/api-client';
+import { API_ENDPOINTS } from '@/services/endpoints';
+
+/* Constants */
+const wishlistListSchema = z.array(wishlistSchema);
+
+/* Functions */
+
+/**
+ * Erzeugt aus einem Reiseziel einen neuen Wishlist-Eintrag (vollständige Kopie).
+ *
+ * @param destination - Reiseziel aus dem Katalog
+ * @param userId - ID des angemeldeten Benutzers
+ * @returns Eintrag ohne `id`, mit `destinationId` als Verweis auf den Katalog
+ */
+export function toWishlistEntry(destination: Destination, userId: number): CreateWishlist {
+  const { id, ...copy } = destination;
+  return { ...copy, destinationId: id, userId };
+}
+
+/**
+ * Lädt die Wishlist eines Benutzers.
+ *
+ * @param userId - ID des angemeldeten Benutzers
+ * @returns Einträge des Benutzers; leere Liste, wenn noch nichts gemerkt ist
+ */
+export async function getWishlist(userId: number): Promise<Wishlist[]> {
+  try {
+    const { data } = await apiClient.get<unknown>(API_ENDPOINTS.wishlist.list, {
+      params: { userId },
+    });
+    return wishlistListSchema.parse(data);
+  } catch (error) {
+    // json-server-auth: 403, solange der Benutzer keinen eigenen Eintrag hat
+    if (error instanceof ApiError && error.status === 403) {
+      return [];
+    }
+    throw error;
+  }
+}
+
+/**
+ * Merkt ein Reiseziel in der Wishlist.
+ *
+ * @param destination - Reiseziel aus dem Katalog
+ * @param userId - ID des angemeldeten Benutzers
+ * @returns Der angelegte Eintrag mit eigener `id`
+ */
+export async function addToWishlist(destination: Destination, userId: number): Promise<Wishlist> {
+  const { data } = await apiClient.post<unknown>(
+    API_ENDPOINTS.wishlist.list,
+    toWishlistEntry(destination, userId),
+  );
+  return wishlistSchema.parse(data);
+}
+
+/**
+ * Ändert einen Wishlist-Eintrag (nur die übergebenen Felder).
+ *
+ * @param id - ID des Eintrags
+ * @param changes - Geänderte Felder
+ * @returns Der geänderte Eintrag
+ */
+export async function updateWishlistEntry(id: number, changes: UpdateWishlist): Promise<Wishlist> {
+  const { data } = await apiClient.patch<unknown>(API_ENDPOINTS.wishlist.detail(id), changes);
+  return wishlistSchema.parse(data);
+}
+
+/**
+ * Entfernt einen Eintrag aus der Wishlist.
+ *
+ * @param id - ID des Eintrags
+ */
+export async function removeFromWishlist(id: number): Promise<void> {
+  await apiClient.delete(API_ENDPOINTS.wishlist.detail(id));
+}

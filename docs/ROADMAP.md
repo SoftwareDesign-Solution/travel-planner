@@ -788,7 +788,7 @@ Ziel: Benutzer können sich anmelden; Token und Benutzerinformationen werden kon
 
 Ziel: Angemeldete Benutzer verwalten ausschließlich ihre eigene Wishlist.
 
-- [ ] Wishlist-Servicevertrag und Mutationsantworten je Projekt definieren — `feat(<projekt>): define wishlist API contract`
+- [ ] Wishlist-Servicevertrag und Mutationsantworten je Projekt definieren (React: `features/wishlist/services/wishlist.service.ts` mit `getWishlist`, `addToWishlist`, `updateWishlistEntry`, `removeFromWishlist`, Antworten per Wishlist-Schema geprüft; json-server-auth liefert bei leerer Wishlist 403 statt `[]`)(<projekt>): define wishlist API contract` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Destination zur Wishlist hinzufügen — `feat(vue|react|nuxt|next): add destination to wishlist`
 - [ ] Persönliche Wishlist laden und anzeigen — `feat(vue|react|nuxt|next): add personal wishlist page`
 - [ ] Filterkomponente auf der Wishlist-Seite wiederverwenden — `feat(<projekt>): enable filtering on wishlist page`
