@@ -12,11 +12,11 @@ import { useEffect, useState } from 'react';
 
 import type { Destination } from '@/schemas/destination.schema';
 
-import { DestinationCard } from '@/components/DestinationCard';
-import { EmptyState } from '@/components/EmptyState';
-import { ErrorState } from '@/components/ErrorState';
-import { LoadingState } from '@/components/LoadingState';
-
+// import { DestinationCard } from '@/components/DestinationCard';
+// import { EmptyState } from '@/components/EmptyState';
+// import { ErrorState } from '@/components/ErrorState';
+// import { LoadingState } from '@/components/LoadingState';
+import { DestinationList } from '../components/DestinationList';
 import { getDestinations } from '../services/destination.service';
 
 /* Component */
@@ -67,6 +67,14 @@ export function DestinationsPage() {
         </p>
       </header>
 
+      <DestinationList
+        destinations={destinations}
+        isLoading={isLoading}
+        error={error}
+        onRetry={handleRetry}
+      />
+
+      {/*
       {isLoading ? (
         <LoadingState message="Reiseziele werden geladen …" />
       ) : error ? (
@@ -86,6 +94,7 @@ export function DestinationsPage() {
           ))}
         </ul>
       )}
+      */}
     </section>
   );
 }

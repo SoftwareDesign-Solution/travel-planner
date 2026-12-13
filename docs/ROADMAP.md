@@ -709,7 +709,7 @@ Ziel: Alle Frameworks zeigen dieselben Reisezieldaten, verwenden aber ihre jewei
 - [x] Destination-Service (`src/features/destinations/services/destination.service.ts` mit `getDestinations`, `getDestinationById`) — `feat(react): add destination API service`
 - [x] `DestinationCard` (`src/components/DestinationCard.tsx`, für Katalog und Wishlist, Aktionen über `actions`; mit Stories) — `feat(react): add destination card component`
 - [x] Destinations-Seite anbinden (`src/features/destinations/pages/DestinationsPage.tsx`, Laden per `useEffect` mit Lade-, Fehler- und Leerzustand; bis Phase 7 direkt in `App`) — `feat(react): display destinations from API`
-- [ ] (React Advanced) `DestinationList` mit Lade-, Fehler-, Leerzustand — `feat(react): add destination list`
+- [x] (React Advanced) `DestinationList` mit Lade-, Fehler-, Leerzustand (`src/features/destinations/components/DestinationList.tsx`, `@workshop react-advanced`; Basics-Stand in `DestinationsPage` auskommentiert) — `feat(react): add destination list`
 - [ ] (React Advanced) Redux Toolkit
 
 **Nuxt**
