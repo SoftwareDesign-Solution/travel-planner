@@ -12,8 +12,10 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector } from 'react-redux';
 
-// import destinationsReducer from '@/features/destinations/store/destinations.slice';
-import { destinationsReducer } from '@/features/destinations';
+// Direkt aus dem Slice importieren, nicht über `@/features/destinations`:
+// Die index.ts exportiert auch die Seite, die den Store nutzt – das ergäbe einen
+// Import-Kreis („Cannot access 'destinationsReducer' before initialization“).
+import destinationsReducer from '@/features/destinations/store/destinations.slice';
 
 /* Store */
 export const store = configureStore({
