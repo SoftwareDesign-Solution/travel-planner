@@ -11,6 +11,18 @@ import { z } from 'zod';
 
 /* Constants */
 
+/**
+ * Format eines Slugs (URL-Kennung) – in allen vier Apps identisch.
+ *
+ * @remarks
+ * Regeln: `<titel>-<ländercode>` mit ISO-3166-Ländercode in Kleinbuchstaben
+ * (z. B. `lissabon-pt`, `edinburgh-gb`); nur `a–z`, `0–9` und einzelne Bindestriche;
+ * Umlaute und ß werden umschrieben (`ü` → `ue`, `ß` → `ss`), Akzente entfallen
+ * (`í` → `i`); Leerzeichen werden zu Bindestrichen. Slugs werden in den
+ * Demodaten gepflegt und sind eindeutig.
+ */
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*-[a-z]{2}$/;
+
 /** Reisezeiten, nach denen gefiltert werden kann. */
 export const SEASONS = ['Frühling', 'Sommer', 'Herbst', 'Winter'] as const;
 
@@ -63,11 +75,12 @@ export const destinationDetailsSchema = z.object({
 /** Reiseziel aus dem Katalog. */
 export const destinationSchema = z.object({
   id: z.int().positive(),
-  /** URL-Kennung, z. B. „lissabon-pt“. */
+  /** URL-Kennung, z. B. „lissabon-pt“ (Regeln siehe {@link SLUG_PATTERN}). */
   slug: z
     .string()
     .trim()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    // .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    .regex(SLUG_PATTERN),
   title: z.string().trim().min(1),
   description: z.string().trim().min(1),
   country: z.string().trim().min(1),

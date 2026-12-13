@@ -17,7 +17,11 @@ export { DestinationList } from './components/DestinationList';
 export { DestinationsPage } from './pages/DestinationsPage';
 
 /* Services */
-export { getDestinationById, getDestinations } from './services/destination.service';
+export {
+  getDestinationById,
+  getDestinationBySlug,
+  getDestinations,
+} from './services/destination.service';
 
 /* Store */
 export {

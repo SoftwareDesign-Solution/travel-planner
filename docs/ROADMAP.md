@@ -749,7 +749,7 @@ Ziel: Jedes Projekt besitzt eine eigene Filteroberfläche, wiederverwendbar zwis
 
 Ziel: Jede Destination besitzt eine direkt aufrufbare Detailseite.
 
-- [ ] Identische Slug-Regeln definieren und Demodaten erweitern — `feat(<projekt>): add destination slugs`
+- [ ] Identische Slug-Regeln definieren und Demodaten erweitern (React: `SLUG_PATTERN` mit Regeln im Destination-Schema, `getDestinationBySlug` im Service; Demodaten hatten die Slugs bereits)(<projekt>): add destination slugs` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Vue Router: Detailroute — `feat(vue): add destination detail route`
 - [ ] React Router: Detailroute — `feat(react): add destination detail route`
 - [ ] (React Advanced) Barrel-Datei `features/<feature>/index.ts` exportiert Routen statt Seiten, Seiten per `lazy` laden (Code-Splitting); löst den Import-Kreis Barrel → Seite → Store, danach den direkten Slice-Import in `src/app/store.ts` prüfen — `refactor(react): lazy-load feature routes`
