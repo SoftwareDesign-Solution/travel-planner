@@ -9,6 +9,9 @@
  * @workshop react-advanced
  */
 
+/* Components */
+export { UserMenu } from './components/UserMenu';
+
 /* Routes */
 export { authRoutes } from './routes';
 

@@ -775,7 +775,7 @@ Ziel: Benutzer können sich anmelden; Token und Benutzerinformationen werden kon
 - [x] Auth-State in React mit Redux Toolkit (`features/auth/store/auth.slice.ts` mit `loginUser`, `registerUser`, `logoutUser` und Selektoren; Sitzung in `utils/auth-storage.ts` je nach „Angemeldet bleiben“ im `localStorage` oder `sessionStorage`; Token per Request-Interceptor im `apiClient`) — `feat(react): add Redux authentication slice`
 - [x] (React Advanced) Slices per `combineSlices` und `.inject()` registrieren, damit `src/app/store.ts` die Features nicht mehr importiert (Abhängigkeit umgedreht, kein Import-Kreis) (React: `rootReducer = combineSlices().withLazyLoadedSlices<LazyLoadedSlices>()` in `store.ts`, Slices mit `selectors` und `.injectInto(rootReducer)`, Typen per Module Augmentation) — `refactor(react): inject feature slices into store`
 - [ ] Nuxt-Authentifizierung SSR-sicher über Composable/Middleware — `feat(nuxt): add SSR-safe authentication state`
-- [ ] Abmelden und Benutzermenü — `feat(<projekt>): add user menu and logout`
+- [ ] Abmelden und Benutzermenü (React: `features/auth/components/UserMenu.tsx` mit Avatar-Initialen, Wishlist-Link und Abmelden; Header wechselt über `selectIsAuthenticated`) — `feat(<projekt>): add user menu and logout` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Geschützte Routen implementieren — `feat(<projekt>): protect authenticated routes`
 
 **Next.js-Sonderweg:** Sitzung serverseitig und cookie-basiert integrieren, mit handgeschriebenem Passwort-Hashing gegen die eigene DB (nicht json-server-auth) — `feat(next): add server-side authentication session`

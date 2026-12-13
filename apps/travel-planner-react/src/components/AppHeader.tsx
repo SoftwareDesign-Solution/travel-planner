@@ -3,12 +3,15 @@
  *
  * @remarks
  * Gleich für Katalog und Wishlist; nur der rechte Bereich wechselt mit dem
- * Login-Status. Bis Phase 8 sind beide Zustände sichtbar, die Bedingung
- * folgt mit der Authentifizierung.
+ * Login-Status: Angemeldet erscheinen „Ziel hinzufügen“ und das Benutzermenü,
+ * sonst Anmelden und Registrieren. Den Status liest der Header aus dem Auth-Slice.
  */
 
 /* Imports */
 import { Link, NavLink } from 'react-router';
+
+import { useAppSelector } from '@/app/store';
+import { selectCurrentUser, selectIsAuthenticated, UserMenu } from '@/features/auth';
 
 /* Constants */
 
@@ -28,6 +31,8 @@ function navLinkClassName({ isActive }: { isActive: boolean }) {
 /* Component */
 export function AppHeader() {
   /* Hooks (Store, Router, Formulare, Custom Hooks) */
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+  const user = useAppSelector(selectCurrentUser);
 
   /* State */
 
@@ -67,16 +72,20 @@ export function AppHeader() {
             {/* <a href="/wishlist" className="focus-ring rounded"> */}
             <NavLink to="/wishlist" className={navLinkClassName}>
               Meine Wishlist
-              <span className="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
-                Login nötig
-              </span>
+              {/* Hinweis nur ohne Anmeldung */}
+              {!isAuthenticated && (
+                <span className="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
+                  Login nötig
+                </span>
+              )}
             </NavLink>
             {/* </a> */}
           </nav>
         </div>
 
         <div className="flex items-center gap-2.5">
-          {/* Eingeloggt – Bedingung folgt in Phase 8 */}
+          {/* Vor dem Auth-State: beide Zustände gleichzeitig sichtbar
+          Eingeloggt:
           <>
             <button type="button" className="btn-primary">
               + Ziel hinzufügen
@@ -90,14 +99,8 @@ export function AppHeader() {
             </button>
           </>
 
-          {/* Ausgeloggt – Bedingung folgt in Phase 8 */}
+          Ausgeloggt:
           <>
-            {/* <button type="button" className="btn-ghost">
-              Anmelden
-            </button>
-            <button type="button" className="btn-primary">
-              Registrieren
-            </button> */}
             <Link to="/login" className="btn-ghost">
               Anmelden
             </Link>
@@ -105,6 +108,25 @@ export function AppHeader() {
               Registrieren
             </Link>
           </>
+          */}
+
+          {isAuthenticated && user ? (
+            <>
+              <button type="button" className="btn-primary">
+                + Ziel hinzufügen
+              </button>
+              <UserMenu user={user} />
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="btn-ghost">
+                Anmelden
+              </Link>
+              <Link to="/register" className="btn-primary">
+                Registrieren
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>
