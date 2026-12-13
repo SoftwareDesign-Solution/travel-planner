@@ -9,10 +9,15 @@
 
 /* Imports */
 // import { useEffect, useState } from 'react';
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 // import type { Destination } from '@/schemas/destination.schema';
 import { useAppDispatch, useAppSelector } from '@/app/store';
+import {
+  DEFAULT_DESTINATION_FILTER,
+  type DestinationFilter,
+} from '@/schemas/destination-filter.schema';
+import { filterDestinations } from '@/utils/filter-destinations';
 
 // import { DestinationCard } from '@/components/DestinationCard';
 // import { EmptyState } from '@/components/EmptyState';
@@ -35,13 +40,26 @@ export function DestinationsPage() {
   const status = useAppSelector(selectDestinationsStatus);
   const error = useAppSelector(selectDestinationsError);
 
+  /* State */
+  const [filter, setFilter] = useState<DestinationFilter>(DEFAULT_DESTINATION_FILTER);
+
   /* Derived Values */
   // „idle“ zählt mit, damit vor dem ersten Abruf kein Leerzustand aufblitzt
   const isLoading = status === 'idle' || status === 'loading';
+  const visibleDestinations = useMemo(
+    () => filterDestinations(destinations, filter),
+    [destinations, filter],
+  );
+  // Leerzustand unterscheiden: keine Daten vs. keine Treffer für die Filter
+  const hasNoMatches = destinations.length > 0 && visibleDestinations.length === 0;
 
   /* Functions / Event Handlers */
   function handleRetry() {
     void dispatch(fetchDestinations());
+  }
+
+  function handleSearchChange(search: string) {
+    setFilter((current) => ({ ...current, search }));
   }
 
   /* Effects */
@@ -91,18 +109,38 @@ export function DestinationsPage() {
   /* Render */
   return (
     <section className="page-container py-10">
-      <header className="mb-8">
-        <h1 className="font-display text-4xl">Reiseziele entdecken</h1>
-        <p className="mt-2 text-[15px] text-ink-soft">
-          Stöbern geht ohne Konto. Zum Speichern in der eigenen Wishlist meldest du dich an.
-        </p>
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h1 className="font-display text-4xl">Reiseziele entdecken</h1>
+          <p className="mt-2 text-[15px] text-ink-soft">
+            Stöbern geht ohne Konto. Zum Speichern in der eigenen Wishlist meldest du dich an.
+          </p>
+        </div>
+
+        <div className="w-full sm:w-64">
+          <label htmlFor="destination-search" className="sr-only">
+            Ziel suchen
+          </label>
+          <input
+            id="destination-search"
+            type="search"
+            value={filter.search}
+            onChange={(event) => handleSearchChange(event.target.value)}
+            placeholder="Ziel suchen"
+            className="field"
+          />
+        </div>
       </header>
 
       <DestinationList
-        destinations={destinations}
+        destinations={visibleDestinations}
         isLoading={isLoading}
         error={error}
         onRetry={handleRetry}
+        emptyTitle={hasNoMatches ? 'Keine passenden Reiseziele' : undefined}
+        emptyDescription={
+          hasNoMatches ? 'Passe die Suche oder die Filter an, um mehr Ziele zu sehen.' : undefined
+        }
       />
 
       {/*
