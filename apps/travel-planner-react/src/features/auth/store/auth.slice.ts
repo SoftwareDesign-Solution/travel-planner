@@ -130,6 +130,8 @@ declare module '@/app/store' {
 const injectedAuthSlice = authSlice.injectInto(rootReducer);
 
 export const { clearAuthError } = authSlice.actions;
+/** Wird beim Abmelden ausgelöst; andere Slices (z. B. Wishlist) setzen sich damit zurück. */
+export const { loggedOut } = authSlice.actions;
 
 /** Meldet ab: Sitzung im Speicher löschen und Zustand zurücksetzen. */
 export function logoutUser() {

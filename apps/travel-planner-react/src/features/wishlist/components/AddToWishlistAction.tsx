@@ -1,0 +1,53 @@
+/**
+ * AddToWishlistAction – Aktionszeile einer Katalogkarte: „Zur Wishlist“ bzw. „In deiner Wishlist“.
+ *
+ * @remarks
+ * Wird über `renderActions` der `DestinationList` bzw. `actions` der
+ * `DestinationCard` eingesetzt. Bereits gemerkte Reiseziele zeigen einen
+ * gesperrten Hinweis; während des Speicherns ist der Button gesperrt.
+ */
+
+/* Props */
+interface AddToWishlistActionProps {
+  /** Reiseziel ist schon in der Wishlist. */
+  added: boolean;
+  /** Speichern läuft gerade. */
+  pending?: boolean;
+  /** Name des Reiseziels für den Screenreader, z. B. „Kyoto“. */
+  title: string;
+  /** Wird beim Klick auf „Zur Wishlist“ aufgerufen. */
+  onAdd: () => void;
+}
+
+/* Component */
+export function AddToWishlistAction({
+  added,
+  pending = false,
+  title,
+  onAdd,
+}: AddToWishlistActionProps) {
+  /* Render */
+  if (added) {
+    return (
+      <button
+        type="button"
+        disabled
+        className="w-full rounded-lg border border-teal-line bg-teal-soft py-3 text-[13px] font-semibold text-teal-ink"
+      >
+        <span aria-hidden="true">✓ </span>In deiner Wishlist
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onAdd}
+      disabled={pending}
+      aria-label={`${title} zur Wishlist hinzufügen`}
+      className="btn-primary w-full cursor-pointer py-3 disabled:cursor-wait disabled:opacity-60"
+    >
+      {pending ? 'Wird gemerkt …' : '+ Zur Wishlist'}
+    </button>
+  );
+}

@@ -25,6 +25,7 @@ export {
   type AuthState,
   type AuthStatus,
   clearAuthError,
+  loggedOut,
   loginUser,
   logoutUser,
   registerUser,

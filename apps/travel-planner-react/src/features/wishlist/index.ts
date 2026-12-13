@@ -9,6 +9,9 @@
  * @workshop react-advanced
  */
 
+/* Components */
+export { AddToWishlistAction } from './components/AddToWishlistAction';
+
 /* Routes */
 export { wishlistRoutes } from './routes';
 
@@ -20,3 +23,18 @@ export {
   toWishlistEntry,
   updateWishlistEntry,
 } from './services/wishlist.service';
+
+/* Store */
+export {
+  addDestinationToWishlist,
+  clearWishlistError,
+  fetchWishlist,
+  selectIsAddPending,
+  selectPendingDestinationIds,
+  selectIsInWishlist,
+  selectWishlistError,
+  selectWishlistItems,
+  selectWishlistStatus,
+  type WishlistState,
+  type WishlistStatus,
+} from './store/wishlist.slice';

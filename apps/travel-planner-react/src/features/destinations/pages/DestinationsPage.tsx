@@ -4,7 +4,8 @@
  * @remarks
  * Lädt die Reiseziele und zeigt Lade-, Fehler- und Leerzustand. Basics: Laden
  * per `useEffect`/`useState` direkt in der Seite (auskommentiert). Advanced:
- * Redux Toolkit (`destinations.slice.ts`) und `DestinationList`. Filter kommen in Phase 6.
+ * Redux Toolkit (`destinations.slice.ts`) und `DestinationList`. Angemeldete Benutzer
+ * merken Reiseziele über „Zur Wishlist“ (Advanced: `wishlist.slice.ts`).
  */
 
 /* Imports */
@@ -19,6 +20,20 @@ import { useAppDispatch, useAppSelector } from '@/app/store';
 // import { ErrorState } from '@/components/ErrorState';
 // import { LoadingState } from '@/components/LoadingState';
 import { DestinationFilters } from '@/components/DestinationFilters';
+import { FormError } from '@/components/FormError';
+import { selectCurrentUser, selectIsAuthenticated } from '@/features/auth';
+import {
+  addDestinationToWishlist,
+  AddToWishlistAction,
+  fetchWishlist,
+  selectPendingDestinationIds,
+  selectWishlistError,
+  selectWishlistItems,
+  selectWishlistStatus,
+} from '@/features/wishlist';
+import type { Destination } from '@/schemas/destination.schema';
+// import type { Wishlist } from '@/schemas/wishlist.schema';
+// import { addToWishlist, getWishlist } from '@/features/wishlist/services/wishlist.service';
 // import { type Season, SEASONS } from '@/schemas/destination.schema';
 // import {
   // DEFAULT_DESTINATION_FILTER,
@@ -51,9 +66,19 @@ export function DestinationsPage() {
   const destinations = useAppSelector(selectDestinations);
   const status = useAppSelector(selectDestinationsStatus);
   const error = useAppSelector(selectDestinationsError);
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+  const user = useAppSelector(selectCurrentUser);
+  const wishlistItems = useAppSelector(selectWishlistItems);
+  const wishlistStatus = useAppSelector(selectWishlistStatus);
+  const wishlistError = useAppSelector(selectWishlistError);
+  const pendingIds = useAppSelector(selectPendingDestinationIds);
 
   /* State */
   const [filter, setFilter] = useState<DestinationFilter>(DEFAULT_DESTINATION_FILTER);
+  // Basics: Wishlist-Einträge und Fehler lokal statt im Store
+  // const [wishlistItems, setWishlistItems] = useState<Wishlist[]>([]);
+  // const [wishlistError, setWishlistError] = useState<string | null>(null);
+  // const [pendingIds, setPendingIds] = useState<number[]>([]);
 
   /* Derived Values */
   // „idle“ zählt mit, damit vor dem ersten Abruf kein Leerzustand aufblitzt
@@ -103,6 +128,30 @@ export function DestinationsPage() {
     setFilter(DEFAULT_DESTINATION_FILTER);
   }
 
+  function isInWishlist(destinationId: number) {
+    return wishlistItems.some((entry) => entry.destinationId === destinationId);
+  }
+
+  // Basics: Service direkt aufrufen und den lokalen Zustand ergänzen
+  // async function handleAddToWishlist(destination: Destination) {
+  //   if (!user) return;
+  //   setWishlistError(null);
+  //   setPendingIds((ids) => [...ids, destination.id]);
+  //   try {
+  //     const entry = await addToWishlist(destination, user.id);
+  //     setWishlistItems((items) => [...items, entry]);
+  //   } catch (err) {
+  //     setWishlistError(err instanceof Error ? err.message : String(err));
+  //   } finally {
+  //     setPendingIds((ids) => ids.filter((id) => id !== destination.id));
+  //   }
+  // }
+
+  function handleAddToWishlist(destination: Destination) {
+    if (!user) return;
+    void dispatch(addDestinationToWishlist({ destination, userId: user.id }));
+  }
+
   // function handleTagToggle(tag: string) {
   //   setFilter((current) => ({
   //     ...current,
@@ -119,6 +168,21 @@ export function DestinationsPage() {
       void dispatch(fetchDestinations());
     }
   }, [dispatch, status]);
+
+  // Basics: eigene Wishlist beim Öffnen laden
+  // useEffect(() => {
+  //   if (!user) return;
+  //   getWishlist(user.id)
+  //     .then(setWishlistItems)
+  //     .catch((err: unknown) => setWishlistError(err instanceof Error ? err.message : String(err)));
+  // }, [user]);
+
+  // Eigene Wishlist laden, damit die Karten „In deiner Wishlist“ zeigen können
+  useEffect(() => {
+    if (user && wishlistStatus === 'idle') {
+      void dispatch(fetchWishlist(user.id));
+    }
+  }, [dispatch, user, wishlistStatus]);
 
   // /* State */
   // const [destinations, setDestinations] = useState<Destination[]>([]);
@@ -275,12 +339,29 @@ export function DestinationsPage() {
       )}
       */}
 
+      <div className="mb-6 empty:hidden">
+        <FormError message={wishlistError} />
+      </div>
+
       <DestinationList
         destinations={visibleDestinations}
         isLoading={isLoading}
         error={error}
         onRetry={handleRetry}
         onOpen={(destination) => navigate(`/destinations/${destination.slug}`)}
+        // Merken nur mit Anmeldung; Gäste leitet ein späterer Schritt zum Login
+        renderActions={
+          isAuthenticated
+            ? (destination) => (
+                <AddToWishlistAction
+                  title={destination.title}
+                  added={isInWishlist(destination.id)}
+                  pending={pendingIds.includes(destination.id)}
+                  onAdd={() => handleAddToWishlist(destination)}
+                />
+              )
+            : undefined
+        }
         emptyTitle={hasNoMatches ? 'Keine passenden Reiseziele' : undefined}
         emptyDescription={
           hasNoMatches ? 'Passe die Suche oder die Filter an, um mehr Ziele zu sehen.' : undefined
