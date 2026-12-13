@@ -27,6 +27,13 @@ Die Modi bauen aufeinander auf (https://reactrouter.com/start/modes):
 - **Data Mode (bevorzugt im React-Workshop):** Routen außerhalb der Komponenten mit `createBrowserRouter`, gerendert über `RouterProvider`. Zusätzlich `loader`, `action`, Pending-States und `useFetcher`. Im Referenzprojekt aktiv (`src/app/router.tsx`).
 - **Framework Mode (Thema für React Advanced):** Vite-Plugin `@react-router/dev` mit Routen-Datei (`routes.ts` mit `index()`/`route()`), Route-Module mit `loader` und typisiertem `loaderData` (`./+types/...`), typsicheres `href`, automatisches Code-Splitting, wahlweise SPA, SSR oder statisches Rendering. Gut als Vergleich zu Next.js und Nuxt. Nicht im Referenzprojekt (anderes Build-Setup), sondern als eigene Demo bzw. eigener Abschnitt im Advanced-Workshop.
 
+### Geschützte Routen: Komponente oder Loader
+
+- **Im Referenzprojekt:** `ProtectedRoutes` (`features/auth/components/ProtectedRoutes.tsx`) als pfadlose Layout-Route. Ohne Sitzung `<Navigate to="/login" replace state={{ from }} />`, sonst `<Outlet />`. Funktioniert im Data und im Declarative Mode; nach dem Login führt `state.from` zurück zur ursprünglichen Seite.
+- **Vergleich im Data Mode:** Prüfung per `loader` an der geschützten Route, `throw redirect('/login?from=…')` ohne Sitzung. Der Loader läuft vor dem Rendern und vor dem Laden der Seitendaten, die Seite wird also gar nicht erst angezeigt.
+- **Haken am Loader:** Er liegt außerhalb von React und muss den Store direkt lesen (`store.getState()` bzw. Selektor), im Declarative Mode gibt es keine Loader. In React Router 7+ alternativ als `middleware` für mehrere Routen auf einmal.
+- **Wichtig für beide:** Clientseitiger Schutz ist nur Komfort. Die eigentliche Sicherheit liefert der Server (json-server-auth prüft das Token bei `/wishlist`).
+
 ### Slices selbst registrieren lassen (Redux Toolkit 2)
 
 - Der Store kennt die Features nicht mehr: `combineSlices` im Store, jeder Slice hängt sich per `.inject()` selbst ein.
