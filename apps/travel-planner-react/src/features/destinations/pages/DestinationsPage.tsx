@@ -56,6 +56,13 @@ export function DestinationsPage() {
     [destinations, filter],
   );
   const availableTags = useMemo(() => collectTags(destinations), [destinations]);
+  // Weicht der Filter vom Ausgangszustand ab, wird „Filter zurücksetzen“ angeboten
+  const hasActiveFilter =
+    filter.search.trim() !== '' ||
+    filter.season !== DEFAULT_DESTINATION_FILTER.season ||
+    filter.tags.length > 0 ||
+    filter.sortField !== DEFAULT_DESTINATION_FILTER.sortField ||
+    filter.sortDirection !== DEFAULT_DESTINATION_FILTER.sortDirection;
   // Leerzustand unterscheiden: keine Daten vs. keine Treffer für die Filter
   const hasNoMatches = destinations.length > 0 && visibleDestinations.length === 0;
 
@@ -83,6 +90,10 @@ export function DestinationsPage() {
       ...current,
       sortDirection: current.sortDirection === 'asc' ? 'desc' : 'asc',
     }));
+  }
+
+  function handleFilterReset() {
+    setFilter(DEFAULT_DESTINATION_FILTER);
   }
 
   function handleTagToggle(tag: string) {
@@ -208,25 +219,37 @@ export function DestinationsPage() {
       </header>
 
       {availableTags.length > 0 && (
-        <ul className="mb-6 flex flex-wrap gap-2" aria-label="Nach Tags filtern">
-          {availableTags.map((tag) => {
-            const isSelected = filter.tags.includes(tag);
-            return (
-              <li key={tag}>
-                <button
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => handleTagToggle(tag)}
-                  className={
-                    isSelected ? 'chip border-teal bg-teal-soft text-teal-ink' : 'chip'
-                  }
-                >
-                  {tag}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+          <ul className="flex flex-wrap gap-2" aria-label="Nach Tags filtern">
+            {availableTags.map((tag) => {
+              const isSelected = filter.tags.includes(tag);
+              return (
+                <li key={tag}>
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => handleTagToggle(tag)}
+                    className={
+                      isSelected ? 'chip border-teal bg-teal-soft text-teal-ink' : 'chip'
+                    }
+                  >
+                    {tag}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          {hasActiveFilter && (
+            <button
+              type="button"
+              onClick={handleFilterReset}
+              className="focus-ring shrink-0 cursor-pointer rounded py-1.5 text-[13px] font-medium text-teal-ink underline underline-offset-4 hover:text-teal-dark"
+            >
+              Filter zurücksetzen
+            </button>
+          )}
+        </div>
       )}
 
       <DestinationList
@@ -237,6 +260,13 @@ export function DestinationsPage() {
         emptyTitle={hasNoMatches ? 'Keine passenden Reiseziele' : undefined}
         emptyDescription={
           hasNoMatches ? 'Passe die Suche oder die Filter an, um mehr Ziele zu sehen.' : undefined
+        }
+        emptyAction={
+          hasNoMatches ? (
+            <button type="button" onClick={handleFilterReset} className="btn-ghost cursor-pointer">
+              Filter zurücksetzen
+            </button>
+          ) : undefined
         }
       />
 
