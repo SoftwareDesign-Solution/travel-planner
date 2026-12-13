@@ -587,7 +587,7 @@ Die Modelle entstehen direkt als Zod-Schema; der TypeScript-Typ wird per `z.infe
   ```
 
   Entscheidung vom 12.12.2026 (ersetzt `WishlistEntry`): Beim Hinzufügen wird die ausgewählte Destination komplett kopiert und bekommt eine eigene `id`; Änderungen an der Kopie betreffen den Katalog nicht. Eigene Einträge ohne Katalog-Bezug sind möglich (`destinationId` fehlt). json-server: normale Collection `/wishlist` mit CRUD je Eintrag, geschützt über `userId`. Postgres: eine Tabelle `wishlist` mit `user_id` (FK auf `users`) und optionalem `destination_id` (FK auf `destinations`, `ON DELETE SET NULL`).
-- [ ] Zod-Schemas zu allen schreibbaren Modellen ergänzen — `feat(<projekt>): add write-specific validation schemas` — Stand: React ☐ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Zod-Schemas zu allen schreibbaren Modellen ergänzen — `feat(<projekt>): add write-specific validation schemas` (Login/Registrierung folgen in Phase 8) — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Seasons, Sortierfelder und Sortierrichtungen typisieren — `feat(<projekt>): add destination filter constants` — Stand: React ◐ · Next.js ☐ · Vue ☐ · Nuxt ☐ (Seasons vorhanden)
 - [ ] Formatierungsfunktionen für Preis (`formatPrice`, z. B. „ab 749 €“) und Dauer (`formatDuration`, z. B. „5 Tage“, „7–10 Tage“) ergänzen — `feat(<projekt>): add travel data formatters` — Stand: React ☐ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Identische Destination-Demodaten ablegen (React/Vue: `mock-api/data.json`; Next.js/Nuxt: Seed-Daten) — `feat(<projekt>): add destination fixture data` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐

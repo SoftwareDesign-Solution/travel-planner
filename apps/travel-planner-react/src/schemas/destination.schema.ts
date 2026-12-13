@@ -83,6 +83,12 @@ export const destinationSchema = z.object({
   details: destinationDetailsSchema,
 });
 
+/** Eingaben beim Anlegen eines Reiseziels (die `id` vergibt die API). */
+export const createDestinationSchema = destinationSchema.omit({ id: true });
+
+/** Eingaben beim Bearbeiten eines Reiseziels (nur geänderte Felder). */
+export const updateDestinationSchema = createDestinationSchema.partial();
+
 /* Types */
 
 export type Season = z.infer<typeof seasonSchema>;
@@ -91,3 +97,5 @@ export type Coordinates = z.infer<typeof coordinatesSchema>;
 export type Highlight = z.infer<typeof highlightSchema>;
 export type DestinationDetails = z.infer<typeof destinationDetailsSchema>;
 export type Destination = z.infer<typeof destinationSchema>;
+export type CreateDestination = z.infer<typeof createDestinationSchema>;
+export type UpdateDestination = z.infer<typeof updateDestinationSchema>;

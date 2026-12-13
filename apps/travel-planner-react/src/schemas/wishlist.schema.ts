@@ -24,6 +24,21 @@ export const wishlistSchema = destinationSchema.extend({
   destinationId: z.int().positive().optional(),
 });
 
+/** Eingaben beim Hinzufügen zur Wishlist (die `id` vergibt die API). */
+export const createWishlistSchema = wishlistSchema.omit({ id: true });
+
+/**
+ * Eingaben beim Bearbeiten eines Wishlist-Eintrags (nur geänderte Felder).
+ *
+ * @remarks
+ * Besitzer (`userId`) und Katalog-Verweis (`destinationId`) sind nicht änderbar.
+ */
+export const updateWishlistSchema = createWishlistSchema
+  .omit({ destinationId: true, userId: true })
+  .partial();
+
 /* Types */
 
 export type Wishlist = z.infer<typeof wishlistSchema>;
+export type CreateWishlist = z.infer<typeof createWishlistSchema>;
+export type UpdateWishlist = z.infer<typeof updateWishlistSchema>;
