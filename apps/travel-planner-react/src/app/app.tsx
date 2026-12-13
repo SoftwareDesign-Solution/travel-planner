@@ -6,18 +6,20 @@
  * (`RouterProvider` in `main.tsx`); für den Declarative Mode in `main.tsx`
  * `<BrowserRouter><App /></BrowserRouter>` rendern. Vor dem Routing (Phase 7)
  * zeigte die App direkt die Katalogseite (auskommentiert). Die Seiten werden hier
- * mit `React.lazy` und `<Suspense>` nachgeladen, nicht über die Barrel-Datei.
+ * mit `React.lazy` nachgeladen, nicht über die Barrel-Datei. Die `<Suspense>`-Grenze
+ * dafür sitzt im `MainLayout` um das `<Outlet />`, damit der Header stehen bleibt.
  */
 
 /* Imports */
 // Die Styles lädt jetzt main.tsx, damit sie in beiden Router-Varianten greifen
 // import './style.css';
-import { lazy, Suspense } from 'react';
+// import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 
 // import { DestinationsPage } from '@/features/destinations/pages/DestinationsPage';
 // import { DestinationDetailPage, DestinationsPage } from '@/features/destinations';
-import { LoadingState } from '@/components/LoadingState';
+// import { LoadingState } from '@/components/LoadingState';
 
 import { MainLayout } from './layouts/MainLayout';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -41,7 +43,7 @@ export function App() {
   /* Render */
   // return <DestinationsPage />;
   return (
-    <Suspense fallback={<LoadingState message="Seite wird geladen …" />}>
+    // <Suspense fallback={<LoadingState message="Seite wird geladen …" />}>
       <Routes>
         <Route element={<MainLayout />}>
           <Route index element={<Navigate to="/destinations" replace />} />
@@ -50,7 +52,7 @@ export function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-    </Suspense>
+    // </Suspense>
   );
 }
 
