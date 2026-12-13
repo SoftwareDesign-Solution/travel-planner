@@ -29,6 +29,20 @@ const STATUS_MESSAGES: Record<number, string> = {
   500: 'Auf dem Server ist ein Fehler aufgetreten.',
 };
 
+/**
+ * Deutsche Übersetzungen bekannter Fehlertexte von json-server-auth.
+ * Haben Vorrang vor den allgemeinen Meldungen je Status.
+ */
+const SERVER_MESSAGES: Record<string, string> = {
+  'Email and password are required': 'Bitte gib E-Mail-Adresse und Passwort ein.',
+  'Email already exists': 'Für diese E-Mail-Adresse gibt es bereits ein Konto.',
+  'Cannot find user': 'E-Mail oder Passwort ist falsch.',
+  'Incorrect password': 'E-Mail oder Passwort ist falsch.',
+  'Password is too short': 'Das Passwort ist zu kurz.',
+  'Email format is invalid': 'Bitte gib eine gültige E-Mail-Adresse ein.',
+  'jwt expired': 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.',
+};
+
 /* Interfaces / Types */
 
 /** Einheitliches Fehlerformat aller API-Aufrufe. */
@@ -69,8 +83,17 @@ export function toApiError(error: unknown): ApiError {
     // json-server-auth liefert Fehlertexte als einfachen String im Body
     const serverMessage = typeof data === 'string' && data.trim() ? data : undefined;
 
+    // return new ApiError(
+    //   STATUS_MESSAGES[status] ?? serverMessage ?? `Unerwarteter Fehler (Status ${status}).`,
+    //   status,
+    // );
+    const translatedMessage = serverMessage ? SERVER_MESSAGES[serverMessage] : undefined;
+
     return new ApiError(
-      STATUS_MESSAGES[status] ?? serverMessage ?? `Unerwarteter Fehler (Status ${status}).`,
+      translatedMessage ??
+        STATUS_MESSAGES[status] ??
+        serverMessage ??
+        `Unerwarteter Fehler (Status ${status}).`,
       status,
     );
   }

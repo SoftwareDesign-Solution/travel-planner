@@ -10,7 +10,7 @@
 /* Imports */
 import { z } from 'zod';
 
-import { userSchema } from './user.schema';
+import { publicUserSchema, userSchema } from './user.schema';
 
 /* Schemas */
 
@@ -31,6 +31,13 @@ export const registerSchema = userSchema.omit({ id: true }).extend({
     .refine((accepted) => accepted, 'Bitte akzeptiere die Nutzungsbedingungen.'),
 });
 
+/** Antwort von `/login` und `/register` (json-server-auth). */
+export const authResponseSchema = z.object({
+  /** JWT, gültig 1 Stunde; enthält die Benutzer-ID als `sub`. */
+  accessToken: z.string().min(1),
+  user: publicUserSchema,
+});
+
 /* Types */
 
 /** Geprüfte Login-Daten (nach Trimmen/Kleinschreibung). */
@@ -42,3 +49,20 @@ export type LoginFormValues = z.input<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
 /** Rohwerte des Registrierungsformulars (für react-hook-form). */
 export type RegisterFormValues = z.input<typeof registerSchema>;
+
+/** Antwort von `/login` und `/register`. */
+export type AuthResponse = z.infer<typeof authResponseSchema>;
+
+/**
+ * Sitzung in der App: Token, Benutzer und Ablaufzeitpunkt.
+ *
+ * @remarks
+ * `expiresAt` stammt aus dem `exp` des Tokens (Millisekunden). Die Sitzung wird
+ * im Auth-State gehalten und je nach „Angemeldet bleiben“ im `localStorage`
+ * oder `sessionStorage` gespeichert.
+ */
+export interface AuthSession {
+  accessToken: string;
+  user: AuthResponse['user'];
+  expiresAt: number;
+}
