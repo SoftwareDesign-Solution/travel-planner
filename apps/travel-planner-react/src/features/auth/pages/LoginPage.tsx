@@ -13,7 +13,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 // import { useState } from 'react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 
 // import { AuthLayout, type AuthHero } from '@/app/layouts/AuthLayout';
 import { useAppDispatch, useAppSelector } from '@/app/store';
@@ -24,6 +24,7 @@ import { PasswordField } from '@/components/PasswordField';
 import { type LoginFormValues, loginSchema, type LoginValues } from '@/schemas/auth.schema';
 
 // import { login } from '../services/auth.service';
+import type { RedirectState } from '../components/ProtectedRoutes';
 import { clearAuthError, loginUser, selectAuthError } from '../store/auth.slice';
 
 /* Constants */
@@ -43,6 +44,7 @@ const DEFAULT_VALUES: LoginFormValues = { email: '', password: '', remember: fal
 export function LoginPage() {
   /* Hooks (Store, Router, Formulare, Custom Hooks) */
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useAppDispatch();
   const formError = useAppSelector(selectAuthError);
   const {
@@ -56,6 +58,10 @@ export function LoginPage() {
 
   // /* State */
   // const [formError, setFormError] = useState<string | null>(null);
+
+  /* Derived Values */
+  // Ziel nach erfolgreicher Anmeldung: ursprüngliche Seite oder Katalog
+  const redirectTo = (location.state as RedirectState | null)?.from ?? '/destinations';
 
   /* Functions / Event Handlers */
   // async function onSubmit(values: LoginValues) {
@@ -72,7 +78,9 @@ export function LoginPage() {
   async function onSubmit(values: LoginValues) {
     const result = await dispatch(loginUser(values));
     if (loginUser.fulfilled.match(result)) {
-      await navigate('/destinations');
+      // await navigate('/destinations');
+      // Zurück zur Seite, von der ProtectedRoutes umgeleitet hat
+      await navigate(redirectTo, { replace: true });
     }
   }
 
@@ -92,6 +100,8 @@ export function LoginPage() {
           Noch kein Konto?{' '}
           <Link
             to="/register"
+            // Umleitungsziel von ProtectedRoutes beim Wechsel zwischen Login und Registrierung behalten
+            state={location.state}
             className="focus-ring rounded text-coral underline decoration-coral/40 underline-offset-4"
           >
             Jetzt registrieren

@@ -13,7 +13,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 // import { useState } from 'react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 
 // import { AuthLayout, type AuthHero } from '@/app/layouts/AuthLayout';
 import { useAppDispatch, useAppSelector } from '@/app/store';
@@ -29,6 +29,7 @@ import {
 import { PASSWORD_STRENGTH_LABELS, passwordStrength } from '@/utils/password-strength';
 
 // import { register as registerAccount } from '../services/auth.service';
+import type { RedirectState } from '../components/ProtectedRoutes';
 import { clearAuthError, registerUser, selectAuthError } from '../store/auth.slice';
 
 /* Constants */
@@ -62,6 +63,7 @@ const STRENGTH_BARS = [
 export function RegisterPage() {
   /* Hooks (Store, Router, Formulare, Custom Hooks) */
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useAppDispatch();
   const formError = useAppSelector(selectAuthError);
   const {
@@ -78,6 +80,8 @@ export function RegisterPage() {
   // const [formError, setFormError] = useState<string | null>(null);
 
   /* Derived Values */
+  // Ziel nach erfolgreicher Anmeldung: ursprüngliche Seite oder Katalog
+  const redirectTo = (location.state as RedirectState | null)?.from ?? '/destinations';
   const strength = passwordStrength(watch('password'));
 
   /* Functions / Event Handlers */
@@ -95,7 +99,9 @@ export function RegisterPage() {
   async function onSubmit(values: RegisterValues) {
     const result = await dispatch(registerUser(values));
     if (registerUser.fulfilled.match(result)) {
-      await navigate('/destinations');
+      // await navigate('/destinations');
+      // Zurück zur Seite, von der ProtectedRoutes umgeleitet hat
+      await navigate(redirectTo, { replace: true });
     }
   }
 
@@ -120,6 +126,8 @@ export function RegisterPage() {
           Schon dabei?{' '}
           <Link
             to="/login"
+            // Umleitungsziel von ProtectedRoutes beim Wechsel zwischen Login und Registrierung behalten
+            state={location.state}
             className="focus-ring rounded text-coral underline decoration-coral/40 underline-offset-4"
           >
             Zum Login

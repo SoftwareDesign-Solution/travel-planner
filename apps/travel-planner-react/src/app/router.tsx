@@ -15,8 +15,9 @@ import { createBrowserRouter, Navigate } from 'react-router';
 
 // import { DestinationDetailPage, DestinationsPage } from '@/features/destinations';
 import { LoadingState } from '@/components/LoadingState';
-import { authRoutes } from '@/features/auth';
+import { authRoutes, ProtectedRoutes } from '@/features/auth';
 import { destinationRoutes } from '@/features/destinations';
+import { wishlistRoutes } from '@/features/wishlist';
 
 import { MainLayout } from './layouts/MainLayout';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -56,7 +57,9 @@ export const router = createBrowserRouter([
           // Startseite ist der Katalog
           { index: true, element: <Navigate to="/destinations" replace /> },
           ...destinationRoutes,
-          // Alle übrigen URLs (z. B. /wishlist bis zur Wishlist-Phase)
+          // Geschützt: ohne Anmeldung Umleitung zum Login
+          { Component: ProtectedRoutes, children: [...wishlistRoutes] },
+          // Alle übrigen URLs
           { path: '*', Component: NotFoundPage },
         ],
       },

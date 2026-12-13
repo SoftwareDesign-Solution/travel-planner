@@ -21,6 +21,7 @@ import { Navigate, Route, Routes } from 'react-router';
 // import { DestinationDetailPage, DestinationsPage } from '@/features/destinations';
 // import { LoadingState } from '@/components/LoadingState';
 
+import { ProtectedRoutes } from '@/features/auth/components/ProtectedRoutes';
 import { AuthLayout } from '@/features/auth/layouts/AuthLayout';
 
 import { MainLayout } from './layouts/MainLayout';
@@ -44,6 +45,11 @@ const RegisterPage = lazy(() =>
     default: module.RegisterPage,
   })),
 );
+const WishlistPage = lazy(() =>
+  import('@/features/wishlist/pages/WishlistPage').then((module) => ({
+    default: module.WishlistPage,
+  })),
+);
 const DestinationDetailPage = lazy(() =>
   import('@/features/destinations/pages/DestinationDetailPage').then((module) => ({
     default: module.DestinationDetailPage,
@@ -61,6 +67,10 @@ export function App() {
           <Route index element={<Navigate to="/destinations" replace />} />
           <Route path="destinations" element={<DestinationsPage />} />
           <Route path="destinations/:slug" element={<DestinationDetailPage />} />
+          {/* Geschützt: ohne Anmeldung Umleitung zum Login */}
+          <Route element={<ProtectedRoutes />}>
+            <Route path="wishlist" element={<WishlistPage />} />
+          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
         {/* Ohne Header: Login und Registrierung im AuthLayout */}
