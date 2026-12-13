@@ -525,7 +525,7 @@ Ziel: Der Workspace wird in einem neuen Repository von Grund auf angelegt, **all
 - [x] Nx-, Node- und pnpm-Versionen in der README dokumentieren (Abschnitt „Voraussetzungen“; pnpm zusätzlich über `packageManager` festgelegt) — `docs(workspace): add workspace setup and usage guide`
 - [x] Einheitliche Projektbezeichnungen prüfen; feste Dev-Ports sind nicht nötig, da React, Vue und Nuxt nicht parallel gestartet werden (Standardports bleiben: 4200 bzw. 3000 für Next.js)
 - [x] Generierten Nx-Beispielcode aus allen vier Apps entfernen — `chore(workspace): remove generated application examples`
-- [ ] `.editorconfig`, Formatierung und gemeinsame ESLint-Regeln einrichten — `chore(workspace): align formatting and linting rules`
+- [x] `.editorconfig`, Formatierung und gemeinsame ESLint-Regeln einrichten — `chore(workspace): align formatting and linting rules`
 - [x] Basis-README mit Zweck, Status „im Aufbau“, Architektur und Startbefehlen anlegen; wird nach jedem abgeschlossenen Durchlauf (React, Next.js, Vue, Nuxt) ergänzt — `docs(workspace): add workspace setup and usage guide`
 
 **Meilenstein:** Alle vier Apps starten im neuen Repository und zeigen jeweils eine reduzierte Startseite.
@@ -675,14 +675,13 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 Ziel: Die Apps sehen identisch aus, ohne eine frameworksübergreifende UI-Komponentenbibliothek einzuführen.
 
 - [x] Tailwind CSS 4 in allen vier Apps konfigurieren — `chore(<projekt>): configure Tailwind CSS` (in Phase 0 erledigt)
-- [ ] Gemeinsame Design-Tokens (`@theme`) und Utility-Klassen (`@utility`) je App definieren (siehe Setup-Befehle, Schritt 4) — `style(<projekt>): add Tailwind design tokens and utility classes` (aus Phase 0 verschoben)
+- [ ] Gemeinsame Design-Tokens (`@theme`) und Utility-Klassen (`@utility`) je App definieren (siehe Setup-Befehle, Schritt 4) — `style(<projekt>): add Tailwind design tokens and utility classes` (aus Phase 0 verschoben) — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] (React) Storybook einbinden, sobald die ersten Komponenten existieren: `pnpm exec nx add @nx/storybook` und `pnpm exec nx g @nx/storybook:configuration travel-planner-react` (Vite), Tailwind-Styles in `.storybook/preview` laden — `chore(react): add Storybook`
 - [ ] (React) Stories für die zentralen Komponenten anlegen (u. a. `DestinationCard`, `DestinationFilter`, Header, Formularfelder, Lade-/Fehler-/Leerzustände) — `docs(react): add component stories`
 
 **Storybook (Entscheidung vom 11.12.2026):** Der Storybook-Workshop nutzt den Travel Planner im **Advanced-Stand** und wird zunächst nur mit React angeboten → Storybook vorerst nur in `travel-planner-react`. Eine Vue-Variante ist möglich und wird im Vue-Durchlauf entschieden (gleiche Einbindung über `@nx/storybook` mit Vite). In allen anderen Workshop-Exporten werden `.storybook/` und `*.stories.*` automatisch entfernt.
 
-- [ ] Design-Tokens und globale Tailwind-Utility-Klassen (Buttons, Chips, Tags, Formularfelder, Fehlerzustände) — bereits in Phase 0 / Setup-Befehle Schritt 4 als Teil der Workspace-Bereinigung erledigt, siehe dort.
-- [ ] Globale Basisstile angleichen — `style(<projekt>): add global application styles`
+- [ ] Globale Basisstile angleichen — `style(<projekt>): add global application styles` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Responsive Seitenstruktur in `docs/design/responsive-layout.md` referenzieren (Breakpoints, max. Inhaltsbreite, Grid, Verhalten von Header/Filter/Karten; Referenz-Screenshots unter `docs/design/reference/`) — `docs(design): add responsive layout specification`
 - [ ] App-Header und Hauptnavigation umsetzen — `feat(<projekt>): add application shell`
 - [ ] Lade-, Fehler- und Leerzustände visuell umsetzen — `style(<projekt>): add state presentation patterns`
