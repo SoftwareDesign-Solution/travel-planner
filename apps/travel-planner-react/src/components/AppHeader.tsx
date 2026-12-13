@@ -92,12 +92,18 @@ export function AppHeader() {
 
           {/* Ausgeloggt – Bedingung folgt in Phase 8 */}
           <>
-            <button type="button" className="btn-ghost">
+            {/* <button type="button" className="btn-ghost">
               Anmelden
             </button>
             <button type="button" className="btn-primary">
               Registrieren
-            </button>
+            </button> */}
+            <Link to="/login" className="btn-ghost">
+              Anmelden
+            </Link>
+            <Link to="/register" className="btn-primary">
+              Registrieren
+            </Link>
           </>
         </div>
       </div>
