@@ -31,7 +31,11 @@ export function AppHeader() {
   return (
     <header className="flex items-center justify-between border-b border-line bg-white px-8 py-5">
       <div className="flex items-baseline gap-6">
-        <a href="/destinations" aria-label="Travel Planner – Startseite">
+        <a
+          href="/destinations"
+          aria-label="Travel Planner – Startseite"
+          className="focus-ring rounded"
+        >
           <span className="font-display text-2xl">
             Travel<span className="italic text-coral">Planner</span>
           </span>
@@ -41,8 +45,10 @@ export function AppHeader() {
           aria-label="Hauptnavigation"
           className="flex gap-5 text-sm font-medium text-ink-soft"
         >
-          <a href="/destinations">Ziele entdecken</a>
-          <a href="/wishlist">
+          <a href="/destinations" className="focus-ring rounded">
+            Ziele entdecken
+          </a>
+          <a href="/wishlist" className="focus-ring rounded">
             Meine Wishlist
             <span className="rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
               Login nötig

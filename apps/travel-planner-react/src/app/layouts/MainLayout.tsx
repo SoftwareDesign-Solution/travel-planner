@@ -36,8 +36,19 @@ export function MainLayout({ children }: MainLayoutProps) {
   /* Render */
   return (
     <div className="flex min-h-screen flex-col">
+      {/* Sprunglink für Tastaturnutzer: erst bei Fokus sichtbar */}
+      <a
+        href="#main-content"
+        className="btn-primary sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
+      >
+        Zum Inhalt springen
+      </a>
+
       <AppHeader />
-      <main className="flex-1">{children}</main>
+
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+        {children}
+      </main>
     </div>
   );
 }

@@ -32,11 +32,13 @@
   --color-error-line: oklch(0.78 0.1 25);
 
 }
+/* Sichtbarer Tastaturfokus für alle interaktiven Elemente (nur bei Tastaturbedienung, nicht beim Mausklick) */
+@utility focus-ring { @apply outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal; }
 @utility label-cap { @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-mute; }
 @utility field { @apply w-full rounded-lg border border-field bg-white px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal; }
-@utility btn-primary { @apply rounded-lg bg-coral px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-coral-deep; }
-@utility btn-ghost { @apply rounded-lg border border-field bg-white px-4 py-2.5 text-[13px] font-medium text-ink hover:border-ink-mute; }
-@utility chip { @apply cursor-pointer rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-ink hover:border-teal-line hover:text-teal-ink; }
+@utility btn-primary { @apply rounded-lg bg-coral px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-coral-deep focus-ring; }
+@utility btn-ghost { @apply rounded-lg border border-field bg-white px-4 py-2.5 text-[13px] font-medium text-ink hover:border-ink-mute focus-ring; }
+@utility chip { @apply cursor-pointer rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-ink hover:border-teal-line hover:text-teal-ink focus-ring; }
 @utility tag { @apply rounded-full bg-teal-soft px-2.5 py-1 text-[11.5px] font-medium text-teal-ink; }
 @utility slot { @apply flex items-center justify-center bg-[repeating-linear-gradient(135deg,var(--color-slot)_0_10px,var(--color-slot-alt)_10px_20px)]; }
 
@@ -47,10 +49,8 @@
    Reihenfolge in der Stylesheet-Quelle entscheidet bei Tailwind v4 @utility). */
 @utility field-error { @apply border-error bg-error-soft/40 focus:border-error; }
 @utility error-msg { @apply mt-1.5 flex items-center gap-1 text-[12.5px] font-medium text-error-deep; }
-@utility btn-primary { @apply rounded-lg bg-coral px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-coral-deep; }
-@utility btn-ghost { @apply rounded-lg border border-field bg-white px-4 py-2.5 text-[13px] font-medium text-ink hover:border-ink-mute; }
 /* Für Retry-Buttons in Fehler-Zuständen (Fetch-Fehler etc.) — gleiches Muster wie btn-primary, nur mit den Error-Farben. */
-@utility btn-error { @apply rounded-lg bg-error px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-error-deep; }
+@utility btn-error { @apply rounded-lg bg-error px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-error-deep focus-ring; }
 
 body {
     @apply bg-shell font-sans text-ink
