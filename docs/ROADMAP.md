@@ -765,7 +765,7 @@ Ziel: Jede Destination besitzt eine direkt aufrufbare Detailseite.
 
 Ziel: Benutzer können sich anmelden; Token und Benutzerinformationen werden kontrolliert verwaltet.
 
-- [ ] Login- und Registrierungsschemas je Projekt — `feat(<projekt>): add authentication schemas`
+- [ ] Login- und Registrierungsschemas je Projekt (React: `src/schemas/auth.schema.ts` mit `loginSchema`, `registerSchema` auf Basis des User-Schemas)(<projekt>): add authentication schemas` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Auth-API-Vertrag und Token-Modell je Projekt — `feat(<projekt>): define authentication contract`
 - [ ] Layout-Routing aufsplitten: `DefaultLayout` (Header + Content, für bestehende Seiten) und `AuthLayout` (nur Content, für Login/Registrierung) einführen — `feat(<projekt>): add auth layout without header`
 - [ ] Login-Seite in allen Apps — `feat(vue|react|nuxt|next): add login page`
