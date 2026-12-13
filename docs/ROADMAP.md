@@ -732,7 +732,7 @@ Ziel: Alle Frameworks zeigen dieselben Reisezieldaten, verwenden aber ihre jewei
 
 Ziel: Jedes Projekt besitzt eine eigene Filteroberfläche, wiederverwendbar zwischen Destination- und Wishlist-Seite. Verhalten und Gestaltung bleiben fachlich identisch.
 
-- [ ] Fachlich identisches Filtermodell definieren (Suchtext, Saison, Tags, Sortierfeld, Sortierrichtung) — `feat(<projekt>): define destination filter model`
+- [ ] Fachlich identisches Filtermodell definieren (Suchtext, Saison, Tags, Sortierfeld, Sortierrichtung) (React: `destinationFilterSchema`, `DestinationFilter` und `DEFAULT_DESTINATION_FILTER` in `src/schemas/destination-filter.schema.ts`) — `feat(<projekt>): define destination filter model` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Pure Filter- und Sortierfunktionen implementieren — `feat(<projekt>): add destination filtering utilities`
 - [ ] Suchfeld (Titel, Land, Beschreibung) — `feat(<projekt>): add destination text search`
 - [ ] Saisonfilter — `feat(<projekt>): add destination season filter`
