@@ -1,6 +1,7 @@
 import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 export default defineConfig(() => ({
@@ -15,6 +16,10 @@ export default defineConfig(() => ({
     host: 'localhost',
   },
   plugins: [react(), nxReadySignal(), tailwindcss()],
+  resolve: {
+    // Import-Alias `@/` → `src/` (gleicher Eintrag unter `paths` in den tsconfig-Dateien)
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
   // Uncomment this if you are using workers.
   // worker: {
   //  plugins: [],
