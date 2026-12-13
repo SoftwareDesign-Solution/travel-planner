@@ -17,6 +17,7 @@ import { type Season, SEASONS } from '@/schemas/destination.schema';
 import {
   DEFAULT_DESTINATION_FILTER,
   type DestinationFilter,
+  SORT_DIRECTION_LABELS,
   SORT_FIELD_LABELS,
   SORT_FIELDS,
   type SortField,
@@ -75,6 +76,13 @@ export function DestinationsPage() {
 
   function handleSortFieldChange(sortField: SortField) {
     setFilter((current) => ({ ...current, sortField }));
+  }
+
+  function handleSortDirectionToggle() {
+    setFilter((current) => ({
+      ...current,
+      sortDirection: current.sortDirection === 'asc' ? 'desc' : 'asc',
+    }));
   }
 
   function handleTagToggle(tag: string) {
@@ -174,6 +182,16 @@ export function DestinationsPage() {
               </option>
             ))}
           </select>
+
+          <button
+            type="button"
+            onClick={handleSortDirectionToggle}
+            aria-label={`Sortierrichtung: ${SORT_DIRECTION_LABELS[filter.sortDirection]}, umschalten`}
+            title={SORT_DIRECTION_LABELS[filter.sortDirection]}
+            className="btn-ghost cursor-pointer px-3.5"
+          >
+            <span aria-hidden="true">{filter.sortDirection === 'asc' ? '↑' : '↓'}</span>
+          </button>
 
           <label htmlFor="destination-search" className="sr-only">
             Ziel suchen
