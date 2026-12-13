@@ -8,7 +8,8 @@
 /* Imports */
 import './style.css';
 
-import { DestinationsPage } from '@/features/destinations/pages/DestinationsPage';
+// import { DestinationsPage } from '@/features/destinations/pages/DestinationsPage';
+import { DestinationsPage } from '@/features/destinations';
 
 /* Component */
 export function App() {

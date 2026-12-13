@@ -12,7 +12,8 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector } from 'react-redux';
 
-import destinationsReducer from '@/features/destinations/store/destinations.slice';
+// import destinationsReducer from '@/features/destinations/store/destinations.slice';
+import { destinationsReducer } from '@/features/destinations';
 
 /* Store */
 export const store = configureStore({

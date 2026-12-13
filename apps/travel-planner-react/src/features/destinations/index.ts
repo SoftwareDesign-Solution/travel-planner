@@ -1,0 +1,31 @@
+/**
+ * Destinations-Feature – öffentlicher Einstieg in den Feature-Ordner.
+ *
+ * @remarks
+ * Code außerhalb des Features importiert nur über diese Datei
+ * (`@/features/destinations`). Innerhalb des Features bleiben relative Imports.
+ * Nicht exportierte Dateien gelten als intern. Im Basics-Export entfällt die
+ * Datei; dort wird direkt aus den einzelnen Dateien importiert.
+ *
+ * @workshop react-advanced
+ */
+
+/* Components */
+export { DestinationList } from './components/DestinationList';
+
+/* Pages */
+export { DestinationsPage } from './pages/DestinationsPage';
+
+/* Services */
+export { getDestinationById, getDestinations } from './services/destination.service';
+
+/* Store */
+export {
+  default as destinationsReducer,
+  type DestinationsState,
+  fetchDestinations,
+  type LoadStatus,
+  selectDestinations,
+  selectDestinationsError,
+  selectDestinationsStatus,
+} from './store/destinations.slice';
