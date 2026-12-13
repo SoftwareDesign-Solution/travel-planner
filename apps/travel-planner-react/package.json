@@ -20,6 +20,11 @@
           ],
           "parallel": true
         }
+      },
+      "storybook": {
+        "options": {
+          "args": ["--port=6006"]
+        }
       }
     }
   },

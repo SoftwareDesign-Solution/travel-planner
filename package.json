@@ -5,7 +5,8 @@
   "scripts": {
     "dev:react": "nx run @travel-planner/travel-planner-react:dev:all",
     "dev:next": "nx run @travel-planner/travel-planner-next:dev",
-    "dev:nuxt": "nx run @travel-planner/travel-planner-nuxt:serve"
+    "dev:nuxt": "nx run @travel-planner/travel-planner-nuxt:serve",
+    "storybook:react": "nx run @travel-planner/travel-planner-react:storybook"
   },
   "private": true,
   "devDependencies": {
