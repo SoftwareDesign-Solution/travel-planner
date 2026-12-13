@@ -65,6 +65,12 @@ importers:
       '@nx/web':
         specifier: 24.1.1
         version: 24.1.1(330266c1da3621fd31bf3ae91243fb64)
+      '@storybook/addon-a11y':
+        specifier: ^11.0.5
+        version: 11.0.5(storybook@11.0.5(@types/react@19.3.3)(prettier@3.6.2)(react@19.3.1))
+      '@storybook/addon-docs':
+        specifier: ^11.0.5
+        version: 11.0.5(@types/react@19.3.3)(storybook@11.0.5(@types/react@19.3.3)(prettier@3.6.2)(react@19.3.1))
       '@storybook/addon-vitest':
         specifier: ^11.0.5
         version: 11.0.5(@vitest/browser-playwright@5.0.5)(@vitest/browser@5.0.5)(react@19.3.1)(storybook@11.0.5(@types/react@19.3.3)(prettier@3.6.2)(react@19.3.1))(vitest@5.0.5)
@@ -2026,6 +2032,12 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
+  '@mdx-js/react@3.1.1':
+    resolution: {integrity: sha512-f++rKLQgUVYDAtECQ6fn/is15GkEH9+nZPM3MS0RcxVqoTfawHvDlSCH7JbMhAM6uJ32v3eXLvLmLvjGu7PTQw==}
+    peerDependencies:
+      '@types/react': '>=16'
+      react: '>=16'
+
   '@napi-rs/nice-android-arm-eabi@1.1.1':
     resolution: {integrity: sha512-kjirL3N6TnRPv5iuHw36wnucNqXAO46dzK9oPb0wj076R5Xm8PfUVA9nAFB5ZNMmfJQJVKACAPd/Z2KYMppthw==}
     engines: {node: '>= 10'}
@@ -3630,6 +3642,20 @@ packages:
   '@standard-schema/utils@0.3.0':
     resolution: {integrity: sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g==}
 
+  '@storybook/addon-a11y@11.0.5':
+    resolution: {integrity: sha512-8jO/Y4x1JMP+gEIFRFx+dus85Iq1Jf/bPrdK8YvO3a1Hk/bhDBd2fR8cQX78kG3KeHMKNdaWCSA5Mw8n4KaMqQ==}
+    peerDependencies:
+      storybook: ^11.0.5
+
+  '@storybook/addon-docs@11.0.5':
+    resolution: {integrity: sha512-MANvB0OXJ2sqKGcdX9nDe9Q1rmjSrhg+iQAysaydPDSiKQrs0M0u6xS5hdwcgzBHZcmomlqy+EtrfC4riGKvZw==}
+    peerDependencies:
+      '@types/react': ^18.0.0 || ^19.0.0
+      storybook: ^11.0.5
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   '@storybook/addon-vitest@11.0.5':
     resolution: {integrity: sha512-ANsStCmNJu7fNRXvRPWS/wefB/YWmBhW7/nH9+U5Q7XZZJXd/qDR+PauusMz8d/bJiGSbUEH91eiVAD4Mqv2lg==}
     peerDependencies:
@@ -4038,6 +4064,9 @@ packages:
 
   '@types/lodash@4.17.28':
     resolution: {integrity: sha512-2iP9dTMtHQOGZq086o7CyIVz5h3hCS7xqG1dZg3hfbxqcB5/ZaFD+vOp9ebR8YlbCQr84OQjBiv/qgITjHSrYA==}
+
+  '@types/mdx@2.0.14':
+    resolution: {integrity: sha512-T48PeuJtvLosNTPVhfnIp3i/n3a4g4Bad7YCq5k64D4u7NwDrAotikQ+5+sjtUvBmxCMlbo3dVL+C2dP0rWHzg==}
 
   '@types/node@22.20.8':
     resolution: {integrity: sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA==}
@@ -11666,6 +11695,12 @@ snapshots:
       - encoding
       - supports-color
 
+  '@mdx-js/react@3.1.1(@types/react@19.3.3)(react@19.3.1)':
+    dependencies:
+      '@types/mdx': 2.0.14
+      '@types/react': 19.3.3
+      react: 19.3.1
+
   '@napi-rs/nice-android-arm-eabi@1.1.1':
     optional: true
 
@@ -13723,6 +13758,22 @@ snapshots:
 
   '@standard-schema/utils@0.3.0': {}
 
+  '@storybook/addon-a11y@11.0.5(storybook@11.0.5(@types/react@19.3.3)(prettier@3.6.2)(react@19.3.1))':
+    dependencies:
+      axe-core: 4.14.1
+      storybook: 11.0.5(@types/react@19.3.3)(prettier@3.6.2)(react@19.3.1)
+
+  '@storybook/addon-docs@11.0.5(@types/react@19.3.3)(storybook@11.0.5(@types/react@19.3.3)(prettier@3.6.2)(react@19.3.1))':
+    dependencies:
+      '@mdx-js/react': 3.1.1(@types/react@19.3.3)(react@19.3.1)
+      '@storybook/icons': 2.2.0(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      storybook: 11.0.5(@types/react@19.3.3)(prettier@3.6.2)(react@19.3.1)
+      unplugin: 2.3.11
+    optionalDependencies:
+      '@types/react': 19.3.3
+
   '@storybook/addon-vitest@11.0.5(@vitest/browser-playwright@5.0.5)(@vitest/browser@5.0.5)(react@19.3.1)(storybook@11.0.5(@types/react@19.3.3)(prettier@3.6.2)(react@19.3.1))(vitest@5.0.5)':
     dependencies:
       '@storybook/icons': 2.2.0(react@19.3.1)
@@ -14081,6 +14132,8 @@ snapshots:
   '@types/json5@0.0.29': {}
 
   '@types/lodash@4.17.28': {}
+
+  '@types/mdx@2.0.14': {}
 
   '@types/node@22.20.8':
     dependencies:

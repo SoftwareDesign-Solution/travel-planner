@@ -1,27 +1,23 @@
-import { fileURLToPath } from 'node:url';
-import { dirname } from 'node:path';
+/**
+ * Storybook-Hauptkonfiguration – Framework, Addons und Fundorte der Stories.
+ */
 
-import type { StorybookConfig } from '@storybook/react-vite';
+/* Imports */
+import { defineMain } from '@storybook/react-vite/node';
 
-const config: StorybookConfig = {
-  stories: ['../src/app/**/*.@(mdx|stories.@(js|jsx|ts|tsx))'],
-  addons: [getAbsolutePath('@storybook/addon-vitest')],
+export default defineMain({
+  // Stories liegen direkt neben ihren Komponenten (colocated)
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)'],
+  addons: [
+    '@storybook/addon-vitest',
+    '@storybook/addon-a11y',
+    '@storybook/addon-docs',
+  ],
   framework: {
-    name: getAbsolutePath('@storybook/react-vite'),
+    name: '@storybook/react-vite',
     options: {
-      builder: {
-        viteConfigPath: 'vite.config.mts',
-      },
+      // Dieselbe Vite-Konfiguration wie die App (u. a. Tailwind-Plugin)
+      builder: { viteConfigPath: 'vite.config.mts' },
     },
   },
-};
-
-function getAbsolutePath(value: string): any {
-  return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
-}
-
-export default config;
-
-// To customize your Vite configuration you can use the viteFinal field.
-// Check https://storybook.js.org/docs/react/builders/vite#configuration
-// and https://nx.dev/recipes/storybook/custom-builder-configs
+});
