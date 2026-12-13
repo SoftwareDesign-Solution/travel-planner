@@ -4,7 +4,7 @@
  * @remarks
  * Liest den Slug aus der URL (`/destinations/:slug`) und lädt das Reiseziel über
  * `getDestinationBySlug`. Zeigt Bild, Beschreibung, Eckdaten, Kosten und Highlights.
- * Die eigene „Nicht gefunden“-Ansicht folgt als nächster Schritt.
+ * Bei unbekanntem Slug (404) erscheint die „Nicht gefunden“-Ansicht.
  */
 
 /* Imports */
@@ -15,6 +15,8 @@ import type { Destination } from '@/schemas/destination.schema';
 
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
+import { NotFoundState } from '@/components/NotFoundState';
+import { ApiError } from '@/services/api-client';
 import { formatDuration } from '@/utils/format-duration';
 import { formatPrice } from '@/utils/format-price';
 
@@ -29,6 +31,8 @@ export function DestinationDetailPage() {
   const [destination, setDestination] = useState<Destination | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Eigener Zustand für 404: kein Fehler zum Wiederholen, sondern ein unbekannter Slug
+  const [isNotFound, setIsNotFound] = useState(false);
   // Erhöhen löst ein erneutes Laden aus („Erneut versuchen“)
   const [reloadCount, setReloadCount] = useState(0);
 
@@ -44,13 +48,20 @@ export function DestinationDetailPage() {
 
     setIsLoading(true);
     setError(null);
+    setIsNotFound(false);
 
     getDestinationBySlug(slug)
       .then((data) => {
         if (!ignore) setDestination(data);
       })
       .catch((err: unknown) => {
-        if (!ignore) setError(err instanceof Error ? err.message : String(err));
+        // if (!ignore) setError(err instanceof Error ? err.message : String(err));
+        if (ignore) return;
+        if (err instanceof ApiError && err.status === 404) {
+          setIsNotFound(true);
+          return;
+        }
+        setError(err instanceof Error ? err.message : String(err));
       })
       .finally(() => {
         if (!ignore) setIsLoading(false);
@@ -73,6 +84,11 @@ export function DestinationDetailPage() {
 
       {isLoading ? (
         <LoadingState message="Reiseziel wird geladen …" />
+      ) : isNotFound ? (
+        <NotFoundState
+          title="Reiseziel nicht gefunden"
+          description={`Zu „${slug}“ gibt es kein Reiseziel. Vielleicht hat sich die Adresse geändert.`}
+        />
       ) : error || !destination ? (
         <ErrorState
           title="Reiseziel konnte nicht geladen werden"

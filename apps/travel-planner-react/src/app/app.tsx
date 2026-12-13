@@ -17,6 +17,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { DestinationDetailPage, DestinationsPage } from '@/features/destinations';
 
 import { MainLayout } from './layouts/MainLayout';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 /* Component */
 export function App() {
@@ -28,6 +29,7 @@ export function App() {
         <Route index element={<Navigate to="/destinations" replace />} />
         <Route path="destinations" element={<DestinationsPage />} />
         <Route path="destinations/:slug" element={<DestinationDetailPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

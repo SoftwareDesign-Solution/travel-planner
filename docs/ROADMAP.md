@@ -755,7 +755,7 @@ Ziel: Jede Destination besitzt eine direkt aufrufbare Detailseite.
 - [ ] (React Advanced) Barrel-Datei `features/<feature>/index.ts` exportiert Routen statt Seiten, Seiten per `lazy` laden (Code-Splitting); löst den Import-Kreis Barrel → Seite → Store, danach den direkten Slice-Import in `src/app/store.ts` prüfen — `refactor(react): lazy-load feature routes`
 - [ ] Nuxt-Dateiroute `destinations/[slug].vue` — `feat(nuxt): add destination detail page`
 - [ ] Dynamische Next.js-Route `destinations/[slug]` — `feat(next): add destination detail page`
-- [ ] Nicht-gefundene Destinationen behandeln — `feat(<projekt>): add destination not-found state`
+- [ ] Nicht-gefundene Destinationen behandeln (React: `NotFoundState` bei 404 auf der Detailseite, Catch-all-Route `*` mit `NotFoundPage`)(<projekt>): add destination not-found state` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Seitentitel/SEO-Metadaten in Nuxt — `feat(nuxt): add destination SEO metadata`
 - [ ] `generateMetadata` in Next.js — `feat(next): add destination metadata generation`
 

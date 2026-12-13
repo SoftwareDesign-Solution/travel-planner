@@ -13,6 +13,7 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { DestinationDetailPage, DestinationsPage } from '@/features/destinations';
 
 import { MainLayout } from './layouts/MainLayout';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 /* Router */
 export const router = createBrowserRouter([
@@ -24,6 +25,8 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="/destinations" replace /> },
       { path: 'destinations', Component: DestinationsPage },
       { path: 'destinations/:slug', Component: DestinationDetailPage },
+      // Alle übrigen URLs (z. B. /wishlist bis Phase 8)
+      { path: '*', Component: NotFoundPage },
     ],
   },
 ]);
