@@ -8,12 +8,22 @@
  */
 
 /* Imports */
+import { Link, NavLink } from 'react-router';
 
 /* Constants */
 
 /* Interfaces / Types */
 
 /* Props */
+
+/* Functions */
+
+/** Klassen für Navigationslinks; der aktive Link bekommt den Unterstrich aus dem Entwurf. */
+function navLinkClassName({ isActive }: { isActive: boolean }) {
+  return isActive
+    ? 'focus-ring rounded-t border-b-2 border-coral pb-1 text-ink'
+    : 'focus-ring rounded border-b-2 border-transparent pb-1 hover:text-ink';
+}
 
 /* Component */
 export function AppHeader() {
@@ -32,29 +42,36 @@ export function AppHeader() {
     <header className="border-b border-line bg-white">
       <div className="page-container flex items-center justify-between py-5">
         <div className="flex items-baseline gap-6">
-          <a
+          {/* <a
             href="/destinations"
             aria-label="Travel Planner – Startseite"
             className="focus-ring rounded"
-          >
+          > */}
+          <Link to="/destinations" aria-label="Travel Planner – Startseite" className="focus-ring rounded">
             <span className="font-display text-2xl">
               Travel<span className="italic text-coral">Planner</span>
             </span>
-          </a>
+          </Link>
+          {/* </a> */}
 
           <nav
             aria-label="Hauptnavigation"
             className="flex gap-5 text-sm font-medium text-ink-soft"
           >
-            <a href="/destinations" className="focus-ring rounded">
+            {/* <a href="/destinations" className="focus-ring rounded">
               Ziele entdecken
-            </a>
-            <a href="/wishlist" className="focus-ring rounded">
+            </a> */}
+            <NavLink to="/destinations" className={navLinkClassName}>
+              Ziele entdecken
+            </NavLink>
+            {/* <a href="/wishlist" className="focus-ring rounded"> */}
+            <NavLink to="/wishlist" className={navLinkClassName}>
               Meine Wishlist
-              <span className="rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
+              <span className="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
                 Login nötig
               </span>
-            </a>
+            </NavLink>
+            {/* </a> */}
           </nav>
         </div>
 

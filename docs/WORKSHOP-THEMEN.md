@@ -19,6 +19,14 @@ Die Reihenfolge der Exporte in der Barrel-Datei zu ändern (Store zuerst) funkti
 - Danach prüfen, ob der direkte Slice-Import in `src/app/store.ts` wieder über die Barrel-Datei laufen kann.
 - ROADMAP: Phase 7, `refactor(react): lazy-load feature routes`.
 
+### React Router: die drei Modi
+
+Die Modi bauen aufeinander auf (https://reactrouter.com/start/modes):
+
+- **Declarative Mode:** `<BrowserRouter>` mit `<Routes>`/`<Route>`, Navigation über `<Link>`, `useNavigate`, `useLocation`. Keine Loader, Actions oder Pending-States. Im Referenzprojekt als Alternative in `App.tsx`.
+- **Data Mode (bevorzugt im React-Workshop):** Routen außerhalb der Komponenten mit `createBrowserRouter`, gerendert über `RouterProvider`. Zusätzlich `loader`, `action`, Pending-States und `useFetcher`. Im Referenzprojekt aktiv (`src/app/router.tsx`).
+- **Framework Mode (Thema für React Advanced):** Vite-Plugin `@react-router/dev` mit Routen-Datei (`routes.ts` mit `index()`/`route()`), Route-Module mit `loader` und typisiertem `loaderData` (`./+types/...`), typsicheres `href`, automatisches Code-Splitting, wahlweise SPA, SSR oder statisches Rendering. Gut als Vergleich zu Next.js und Nuxt. Nicht im Referenzprojekt (anderes Build-Setup), sondern als eigene Demo bzw. eigener Abschnitt im Advanced-Workshop.
+
 ### Slices selbst registrieren lassen (Redux Toolkit 2)
 
 - Der Store kennt die Features nicht mehr: `combineSlices` im Store, jeder Slice hängt sich per `.inject()` selbst ein.

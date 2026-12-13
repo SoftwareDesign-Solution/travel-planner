@@ -2,12 +2,13 @@
  * MainLayout – Seitenrahmen mit Header für Katalog, Detailseite und Wishlist.
  *
  * @remarks
- * Bis zur Einführung des Routings (Phase 7) wird der Seiteninhalt über
- * `children` übergeben; danach rendert das Layout die Seiten über `<Outlet />`.
+ * Layout-Route des Routers: Die aktuelle Seite wird über `<Outlet />` gerendert.
+ * Vor dem Routing (Phase 7) kam der Seiteninhalt über `children` (auskommentiert).
  */
 
 /* Imports */
-import type { ReactNode } from 'react';
+// import type { ReactNode } from 'react';
+import { Outlet } from 'react-router';
 
 import { AppHeader } from '../../components/AppHeader';
 
@@ -16,13 +17,14 @@ import { AppHeader } from '../../components/AppHeader';
 /* Interfaces / Types */
 
 /* Props */
-interface MainLayoutProps {
-  /** Seiteninhalt unterhalb des Headers. */
-  children: ReactNode;
-}
+// interface MainLayoutProps {
+//   /** Seiteninhalt unterhalb des Headers. */
+//   children: ReactNode;
+// }
 
 /* Component */
-export function MainLayout({ children }: MainLayoutProps) {
+// export function MainLayout({ children }: MainLayoutProps) {
+export function MainLayout() {
   /* Hooks (Store, Router, Formulare, Custom Hooks) */
 
   /* State */
@@ -47,7 +49,8 @@ export function MainLayout({ children }: MainLayoutProps) {
       <AppHeader />
 
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        {children}
+        {/* {children} */}
+        <Outlet />
       </main>
     </div>
   );

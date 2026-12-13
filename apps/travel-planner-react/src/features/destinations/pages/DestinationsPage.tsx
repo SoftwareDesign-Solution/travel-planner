@@ -10,6 +10,7 @@
 /* Imports */
 // import { useEffect, useState } from 'react';
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
 
 // import type { Destination } from '@/schemas/destination.schema';
 import { useAppDispatch, useAppSelector } from '@/app/store';
@@ -46,6 +47,7 @@ import {
 export function DestinationsPage() {
   /* Hooks (Store, Router, Formulare, Custom Hooks) */
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const destinations = useAppSelector(selectDestinations);
   const status = useAppSelector(selectDestinationsStatus);
   const error = useAppSelector(selectDestinationsError);
@@ -278,6 +280,7 @@ export function DestinationsPage() {
         isLoading={isLoading}
         error={error}
         onRetry={handleRetry}
+        onOpen={(destination) => navigate(`/destinations/${destination.slug}`)}
         emptyTitle={hasNoMatches ? 'Keine passenden Reiseziele' : undefined}
         emptyDescription={
           hasNoMatches ? 'Passe die Suche oder die Filter an, um mehr Ziele zu sehen.' : undefined

@@ -751,7 +751,7 @@ Ziel: Jede Destination besitzt eine direkt aufrufbare Detailseite.
 
 - [ ] Identische Slug-Regeln definieren und Demodaten erweitern (React: `SLUG_PATTERN` mit Regeln im Destination-Schema, `getDestinationBySlug` im Service; Demodaten hatten die Slugs bereits)(<projekt>): add destination slugs` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Vue Router: Detailroute — `feat(vue): add destination detail route`
-- [ ] React Router: Detailroute — `feat(react): add destination detail route`
+- [x] React Router: Detailroute (Data Mode mit `createBrowserRouter`/`RouterProvider` in `src/app/router.tsx`; Declarative Mode mit `<BrowserRouter>`/`<Routes>` als Alternative in `App.tsx`; `DestinationDetailPage` unter `/destinations/:slug`, `NavLink` im Header) — `feat(react): add destination detail route`
 - [ ] (React Advanced) Barrel-Datei `features/<feature>/index.ts` exportiert Routen statt Seiten, Seiten per `lazy` laden (Code-Splitting); löst den Import-Kreis Barrel → Seite → Store, danach den direkten Slice-Import in `src/app/store.ts` prüfen — `refactor(react): lazy-load feature routes`
 - [ ] Nuxt-Dateiroute `destinations/[slug].vue` — `feat(nuxt): add destination detail page`
 - [ ] Dynamische Next.js-Route `destinations/[slug]` — `feat(next): add destination detail page`

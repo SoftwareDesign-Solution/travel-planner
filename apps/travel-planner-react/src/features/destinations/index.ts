@@ -14,6 +14,7 @@
 export { DestinationList } from './components/DestinationList';
 
 /* Pages */
+export { DestinationDetailPage } from './pages/DestinationDetailPage';
 export { DestinationsPage } from './pages/DestinationsPage';
 
 /* Services */

@@ -1,9 +1,14 @@
 import { StrictMode } from 'react';
 import * as ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
+// import { BrowserRouter } from 'react-router';
+import { RouterProvider } from 'react-router';
 
-import App from './app/App';
-import { MainLayout } from './app/layouts/MainLayout';
+import './app/style.css';
+
+// import App from './app/App';
+// import { MainLayout } from './app/layouts/MainLayout';
+import { router } from './app/router';
 import { store } from './app/store';
 
 const root = ReactDOM.createRoot(
@@ -13,9 +18,18 @@ const root = ReactDOM.createRoot(
 root.render(
   <StrictMode>
     <Provider store={store}>
-      <MainLayout>
+      {/* Vor dem Routing (Phase 7) */}
+      {/* <MainLayout>
         <App />
-      </MainLayout>
+      </MainLayout> */}
+
+      {/* Declarative Mode: Routen als <Routes>/<Route> in App.tsx */}
+      {/* <BrowserRouter>
+        <App />
+      </BrowserRouter> */}
+
+      {/* Data Mode: Routen aus router.tsx (createBrowserRouter) */}
+      <RouterProvider router={router} />
     </Provider>
   </StrictMode>,
 );

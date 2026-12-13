@@ -36,6 +36,8 @@ interface DestinationListProps<T extends CardDestination & { id: number }> {
   emptyAction?: ReactNode;
   /** Optionale Aktionszeile je Karte. */
   renderActions?: (destination: T) => ReactNode;
+  /** Wird beim Klick auf den Kartentitel aufgerufen, z. B. zum Öffnen der Detailseite. */
+  onOpen?: (destination: T) => void;
 }
 
 /* Component */
@@ -49,6 +51,7 @@ export function DestinationList<T extends CardDestination & { id: number }>({
   emptyDescription,
   emptyAction,
   renderActions,
+  onOpen,
 }: DestinationListProps<T>) {
   /* Render */
   if (isLoading) {
@@ -67,7 +70,11 @@ export function DestinationList<T extends CardDestination & { id: number }>({
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {destinations.map((destination) => (
         <li key={destination.id} className="grid">
-          <DestinationCard destination={destination} actions={renderActions?.(destination)} />
+          <DestinationCard
+            destination={destination}
+            actions={renderActions?.(destination)}
+            onOpen={onOpen ? () => onOpen(destination) : undefined}
+          />
         </li>
       ))}
     </ul>
