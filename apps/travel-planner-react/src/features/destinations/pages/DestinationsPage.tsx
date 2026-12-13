@@ -13,21 +13,26 @@ import { useEffect, useMemo, useState } from 'react';
 
 // import type { Destination } from '@/schemas/destination.schema';
 import { useAppDispatch, useAppSelector } from '@/app/store';
-import { type Season, SEASONS } from '@/schemas/destination.schema';
-import {
-  DEFAULT_DESTINATION_FILTER,
-  type DestinationFilter,
-  SORT_DIRECTION_LABELS,
-  SORT_FIELD_LABELS,
-  SORT_FIELDS,
-  type SortField,
-} from '@/schemas/destination-filter.schema';
-import { collectTags, filterDestinations } from '@/utils/filter-destinations';
-
 // import { DestinationCard } from '@/components/DestinationCard';
 // import { EmptyState } from '@/components/EmptyState';
 // import { ErrorState } from '@/components/ErrorState';
 // import { LoadingState } from '@/components/LoadingState';
+import { DestinationFilters } from '@/components/DestinationFilters';
+// import { type Season, SEASONS } from '@/schemas/destination.schema';
+// import {
+  // DEFAULT_DESTINATION_FILTER,
+  // type DestinationFilter,
+  // SORT_DIRECTION_LABELS,
+  // SORT_FIELD_LABELS,
+  // SORT_FIELDS,
+  // type SortField,
+// } from '@/schemas/destination-filter.schema';
+import {
+  DEFAULT_DESTINATION_FILTER,
+  type DestinationFilter,
+} from '@/schemas/destination-filter.schema';
+import { collectTags, filterDestinations } from '@/utils/filter-destinations';
+
 import { DestinationList } from '../components/DestinationList';
 // import { getDestinations } from '../services/destination.service';
 import {
@@ -56,13 +61,13 @@ export function DestinationsPage() {
     [destinations, filter],
   );
   const availableTags = useMemo(() => collectTags(destinations), [destinations]);
-  // Weicht der Filter vom Ausgangszustand ab, wird „Filter zurücksetzen“ angeboten
-  const hasActiveFilter =
-    filter.search.trim() !== '' ||
-    filter.season !== DEFAULT_DESTINATION_FILTER.season ||
-    filter.tags.length > 0 ||
-    filter.sortField !== DEFAULT_DESTINATION_FILTER.sortField ||
-    filter.sortDirection !== DEFAULT_DESTINATION_FILTER.sortDirection;
+  // // Weicht der Filter vom Ausgangszustand ab, wird „Filter zurücksetzen“ angeboten
+  // const hasActiveFilter =
+  //   filter.search.trim() !== '' ||
+  //   filter.season !== DEFAULT_DESTINATION_FILTER.season ||
+  //   filter.tags.length > 0 ||
+  //   filter.sortField !== DEFAULT_DESTINATION_FILTER.sortField ||
+  //   filter.sortDirection !== DEFAULT_DESTINATION_FILTER.sortDirection;
   // Leerzustand unterscheiden: keine Daten vs. keine Treffer für die Filter
   const hasNoMatches = destinations.length > 0 && visibleDestinations.length === 0;
 
@@ -71,43 +76,43 @@ export function DestinationsPage() {
     void dispatch(fetchDestinations());
   }
 
-  function handleSearchChange(search: string) {
-    setFilter((current) => ({ ...current, search }));
-  }
+  // function handleSearchChange(search: string) {
+  //   setFilter((current) => ({ ...current, search }));
+  // }
 
-  function handleSeasonChange(value: string) {
-    // Leerer Wert der Auswahl steht für „Alle Saisons“
-    const season = value === '' ? null : (value as Season);
-    setFilter((current) => ({ ...current, season }));
-  }
+  // function handleSeasonChange(value: string) {
+  //   // Leerer Wert der Auswahl steht für „Alle Saisons“
+  //   const season = value === '' ? null : (value as Season);
+  //   setFilter((current) => ({ ...current, season }));
+  // }
 
-  function handleSortFieldChange(sortField: SortField) {
-    setFilter((current) => ({ ...current, sortField }));
-  }
+  // function handleSortFieldChange(sortField: SortField) {
+  //   setFilter((current) => ({ ...current, sortField }));
+  // }
 
-  function handleSortDirectionToggle() {
-    setFilter((current) => ({
-      ...current,
-      sortDirection: current.sortDirection === 'asc' ? 'desc' : 'asc',
-    }));
-  }
+  // function handleSortDirectionToggle() {
+  //   setFilter((current) => ({
+  //     ...current,
+  //     sortDirection: current.sortDirection === 'asc' ? 'desc' : 'asc',
+  //   }));
+  // }
 
   function handleFilterReset() {
     setFilter(DEFAULT_DESTINATION_FILTER);
   }
 
-  function handleTagToggle(tag: string) {
-    setFilter((current) => ({
-      ...current,
-      tags: current.tags.includes(tag)
-        ? current.tags.filter((selected) => selected !== tag)
-        : [...current.tags, tag],
-    }));
-  }
+  // function handleTagToggle(tag: string) {
+  //   setFilter((current) => ({
+  //     ...current,
+  //     tags: current.tags.includes(tag)
+  //       ? current.tags.filter((selected) => selected !== tag)
+  //       : [...current.tags, tag],
+  //   }));
+  // }
 
   /* Effects */
   useEffect(() => {
-    // Nur einmal laden; beim erneuten Öffnen der Seite bleiben die Daten im Store
+  //   Nur einmal laden; beim erneuten Öffnen der Seite bleiben die Daten im Store
     if (status === 'idle') {
       void dispatch(fetchDestinations());
     }
@@ -152,6 +157,21 @@ export function DestinationsPage() {
   /* Render */
   return (
     <section className="page-container py-10">
+      <DestinationFilters
+        filter={filter}
+        onFilterChange={setFilter}
+        availableTags={availableTags}
+        heading={
+          <>
+            <h1 className="font-display text-4xl">Reiseziele entdecken</h1>
+            <p className="mt-2 text-[15px] text-ink-soft">
+              Stöbern geht ohne Konto. Zum Speichern in der eigenen Wishlist meldest du dich an.
+            </p>
+          </>
+        }
+      />
+
+      {/*
       <header className="mb-8 flex flex-wrap items-end justify-between gap-6">
         <div>
           <h1 className="font-display text-4xl">Reiseziele entdecken</h1>
@@ -251,6 +271,7 @@ export function DestinationsPage() {
           )}
         </div>
       )}
+      */}
 
       <DestinationList
         destinations={visibleDestinations}
