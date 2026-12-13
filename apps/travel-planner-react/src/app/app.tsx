@@ -32,6 +32,11 @@ const DestinationsPage = lazy(() =>
     default: module.DestinationsPage,
   })),
 );
+const LoginPage = lazy(() =>
+  import('@/features/auth/pages/LoginPage').then((module) => ({
+    default: module.LoginPage,
+  })),
+);
 const DestinationDetailPage = lazy(() =>
   import('@/features/destinations/pages/DestinationDetailPage').then((module) => ({
     default: module.DestinationDetailPage,
@@ -51,7 +56,8 @@ export function App() {
           <Route path="destinations/:slug" element={<DestinationDetailPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
-        {/* Ohne Header: Login- und Registrierungsrouten folgen mit den Seiten */}
+        {/* Ohne Header: Login und Registrierung bringen ihr AuthLayout selbst mit */}
+        <Route path="login" element={<LoginPage />} />
       </Routes>
     // </Suspense>
   );

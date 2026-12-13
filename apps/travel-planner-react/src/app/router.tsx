@@ -15,6 +15,7 @@ import { createBrowserRouter, Navigate } from 'react-router';
 
 // import { DestinationDetailPage, DestinationsPage } from '@/features/destinations';
 import { LoadingState } from '@/components/LoadingState';
+import { authRoutes } from '@/features/auth';
 import { destinationRoutes } from '@/features/destinations';
 
 import { MainLayout } from './layouts/MainLayout';
@@ -59,7 +60,8 @@ export const router = createBrowserRouter([
           { path: '*', Component: NotFoundPage },
         ],
       },
-      // Ohne Header: Login- und Registrierungsrouten folgen mit den Seiten
+      // Ohne Header: Login und Registrierung bringen ihr AuthLayout selbst mit
+      ...authRoutes,
     ],
   },
 ]);

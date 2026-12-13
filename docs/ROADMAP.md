@@ -768,11 +768,11 @@ Ziel: Benutzer können sich anmelden; Token und Benutzerinformationen werden kon
 - [ ] Login- und Registrierungsschemas je Projekt (React: `src/schemas/auth.schema.ts` mit `loginSchema`, `registerSchema` auf Basis des User-Schemas)(<projekt>): add authentication schemas` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Auth-API-Vertrag und Token-Modell je Projekt (React: `authResponseSchema` und `AuthSession` mit `expiresAt` in `auth.schema.ts`, `features/auth/services/auth.service.ts` mit `login`/`register`, `utils/jwt.ts`, deutsche Fehlertexte von json-server-auth im `apiClient`)(<projekt>): define authentication contract` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Layout-Routing aufsplitten: `MainLayout` (Header + Content, für bestehende Seiten) und `AuthLayout` (nur Content, für Login/Registrierung) einführen (React: `src/app/layouts/AuthLayout.tsx` zweispaltig mit Foto, wird von den Auth-Seiten direkt genutzt; Router mit pfadloser `MainLayout`-Route, Auth-Routen daneben; `FormError` in `src/components`) — `feat(<projekt>): add auth layout without header` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
-- [ ] Login-Seite in allen Apps — `feat(vue|react|nuxt|next): add login page`
+- [ ] Login-Seite in allen Apps (React: `features/auth/pages/LoginPage.tsx` mit react-hook-form; Advanced über `loginUser`, Basics-Variante mit direktem Service-Aufruf auskommentiert; Felder `InputField`, `PasswordField`, `Checkbox` in `src/components`) — `feat(vue|react|nuxt|next): add login page` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Registrierung in allen Apps — `feat(vue|react|nuxt|next): add registration page`
 - [ ] Auth-State in Vue mit Pinia — `feat(vue): add Pinia authentication store`
 - [ ] (Vue Advanced) Login und Registrierung zusätzlich über Pinia Colada `useMutation` kapseln — `feat(vue): add Pinia Colada auth mutations`
-- [ ] Auth-State in React mit Redux Toolkit — `feat(react): add Redux authentication slice`
+- [x] Auth-State in React mit Redux Toolkit (`features/auth/store/auth.slice.ts` mit `loginUser`, `registerUser`, `logoutUser` und Selektoren; Sitzung in `utils/auth-storage.ts` je nach „Angemeldet bleiben“ im `localStorage` oder `sessionStorage`; Token per Request-Interceptor im `apiClient`) — `feat(react): add Redux authentication slice`
 - [ ] (React Advanced) Slices per `combineSlices` und `.inject()` registrieren, damit `src/app/store.ts` die Features nicht mehr importiert (Abhängigkeit umgedreht, kein Import-Kreis) — `refactor(react): inject feature slices into store`
 - [ ] Nuxt-Authentifizierung SSR-sicher über Composable/Middleware — `feat(nuxt): add SSR-safe authentication state`
 - [ ] Abmelden und Benutzermenü — `feat(<projekt>): add user menu and logout`

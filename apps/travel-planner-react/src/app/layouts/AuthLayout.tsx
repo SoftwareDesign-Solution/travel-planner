@@ -10,6 +10,7 @@
 
 /* Imports */
 import type { ReactNode } from 'react';
+
 import { Link } from 'react-router';
 
 /* Interfaces / Types */
@@ -61,7 +62,7 @@ export function AuthLayout({ hero, tone, claim, subline, children }: AuthLayoutP
           <span className={`italic ${isTeal ? 'text-coral-soft' : 'text-teal-soft'}`}>Planner</span>
         </Link>
 
-        <div className="relative max-w-[380px]">
+        <div className="relative max-w-95">
           <p className="font-display text-[42px] leading-[1.1] text-paper">{claim}</p>
           {subline && <p className="mt-3 text-[14px] leading-relaxed text-white/85">{subline}</p>}
           <p className="mt-6 font-mono text-[11.5px] text-white/75">
@@ -71,7 +72,7 @@ export function AuthLayout({ hero, tone, claim, subline, children }: AuthLayoutP
       </div>
 
       <div className="flex items-center justify-center p-8 md:p-12">
-        <div className="flex w-full max-w-[460px] flex-col gap-6">{children}</div>
+        <div className="flex w-full max-w-115 flex-col gap-6">{children}</div>
       </div>
     </main>
   );

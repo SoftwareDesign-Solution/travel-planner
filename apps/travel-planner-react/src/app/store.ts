@@ -17,11 +17,13 @@ import { useDispatch, useSelector } from 'react-redux';
 // 'destinationsReducer' before initialization“). Seit die Seiten per `lazy` über die
 // Routen geladen werden, geht der Import wieder über die Barrel-Datei.
 // import destinationsReducer from '@/features/destinations/store/destinations.slice';
+import { authReducer } from '@/features/auth';
 import { destinationsReducer } from '@/features/destinations';
 
 /* Store */
 export const store = configureStore({
   reducer: {
+    auth: authReducer,
     destinations: destinationsReducer,
   },
 });
