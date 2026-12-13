@@ -1,0 +1,165 @@
+{
+  // Vorlagen nach docs/TEMPLATE.md. Auslösen: Präfix tippen, dann Tab.
+
+  "TSDoc-Datei-Header": {
+    "scope": "typescript,typescriptreact,javascript,vue",
+    "prefix": "tsdoc-header",
+    "description": "TSDoc-Header für den Dateianfang",
+    "body": [
+      "/**",
+      " * ${1:${TM_FILENAME_BASE/(.*?)(\\..*)?$/${1:/pascalcase}/}} – ${2:Zweck in einem Satz}.",
+      " *",
+      " * @remarks",
+      " * ${3:Details}",
+      " */",
+      "$0"
+    ]
+  },
+
+  "TSDoc-Kommentar": {
+    "scope": "typescript,typescriptreact,javascript,vue",
+    "prefix": "tsdoc",
+    "description": "TSDoc-Kommentar für Funktion, Prop oder Typ",
+    "body": ["/** ${1:Beschreibung}. */"]
+  },
+
+  "Modul ohne UI": {
+    "scope": "typescript",
+    "prefix": "tp-module",
+    "description": "Service, Schema, Utils, Store, Hook/Composable",
+    "body": [
+      "/**",
+      " * ${1:${TM_FILENAME_BASE/(.*?)(\\..*)?$/${1:/pascalcase}/}} – ${2:Zweck in einem Satz}.",
+      " */",
+      "",
+      "/* Imports */",
+      "$0",
+      "",
+      "/* Constants */",
+      "",
+      "/* Interfaces / Types */",
+      "",
+      "/* Functions */",
+      ""
+    ]
+  },
+
+  "React-Komponente": {
+    "scope": "typescriptreact",
+    "prefix": "tp-component",
+    "description": "React-Komponente mit TSDoc-Header und Abschnitten",
+    "body": [
+      "/**",
+      " * ${1:${TM_FILENAME_BASE}} – ${2:Zweck in einem Satz}.",
+      " */",
+      "",
+      "/* Imports */",
+      "",
+      "/* Constants */",
+      "",
+      "/* Interfaces / Types */",
+      "",
+      "/* Props */",
+      "interface ${1}Props {",
+      "  /** ${3:Beschreibung}. */",
+      "  ${4:prop}: ${5:string}",
+      "}",
+      "",
+      "/* Component */",
+      "export function ${1}({ ${4} }: ${1}Props) {",
+      "  /* Hooks (Store, Router, Formulare, Custom Hooks) */",
+      "",
+      "  /* State */",
+      "",
+      "  /* Derived Values */",
+      "",
+      "  /* Functions / Event Handlers */",
+      "",
+      "  /* Effects */",
+      "",
+      "  /* Render */",
+      "  return (",
+      "    <${6:div}>",
+      "      $0",
+      "    </${6}>",
+      "  )",
+      "}",
+      ""
+    ]
+  },
+
+  "Vue-SFC": {
+    "scope": "vue",
+    "prefix": "tp-sfc",
+    "description": "Vue Single File Component mit TSDoc-Header und Abschnitten",
+    "body": [
+      "<script setup lang=\"ts\">",
+      "/**",
+      " * ${1:${TM_FILENAME_BASE}} – ${2:Zweck in einem Satz}.",
+      " */",
+      "",
+      "/* Imports */",
+      "",
+      "/* Constants */",
+      "",
+      "/* Interfaces / Types */",
+      "",
+      "/* Props */",
+      "",
+      "/* Models */",
+      "",
+      "/* Emits */",
+      "",
+      "/* Slots */",
+      "",
+      "/* Composables */",
+      "",
+      "/* State */",
+      "",
+      "/* Computed Properties */",
+      "",
+      "/* Functions */",
+      "",
+      "/* Watchers */",
+      "",
+      "/* Lifecycle Hooks */",
+      "",
+      "/* Expose */",
+      "</script>",
+      "",
+      "<template>",
+      "  <${3:div}>",
+      "    $0",
+      "  </${3}>",
+      "</template>",
+      ""
+    ]
+  },
+
+  "Workshop-Block": {
+    "scope": "typescript,typescriptreact,vue",
+    "prefix": "tp-workshop",
+    "description": "Kurs-Marker (Basics/Advanced)",
+    "body": [
+      "/** @workshop-begin ${1|react-advanced,react-basics,vue-advanced,vue-basics|} ${2:Beschreibung} */",
+      "$0",
+      "/** @workshop-end */"
+    ]
+  },
+
+  "Aufgaben-Block": {
+    "scope": "typescript,typescriptreact,vue",
+    "prefix": "tp-exercise",
+    "description": "Aufgaben-Marker mit Lösung und Starter",
+    "body": [
+      "/** @exercise-begin ${1:react-basics}/${2:01} ${3:Titel} */",
+      "/** @solution-start */",
+      "$TM_SELECTED_TEXT$0",
+      "/** @solution-end */",
+      "/** @exercise-starter",
+      "// TODO: Aufgabe ${2} – ${3}",
+      "*/",
+      "/** @exercise-end */"
+    ]
+  }
+}
