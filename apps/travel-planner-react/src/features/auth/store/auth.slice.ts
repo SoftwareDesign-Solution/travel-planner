@@ -13,6 +13,7 @@
 /* Imports */
 import { createAsyncThunk, createSlice, type WithSlice } from '@reduxjs/toolkit';
 
+import { sessionEnded } from '@/app/actions';
 import { type AppDispatch, rootReducer } from '@/app/store';
 import type { AuthSession, LoginValues, RegisterValues } from '@/schemas/auth.schema';
 
@@ -78,18 +79,26 @@ export const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    /** Setzt die Sitzung zurück; das Löschen im Speicher übernimmt `logoutUser`. */
-    loggedOut: (state) => {
-      state.session = null;
-      state.status = 'idle';
-      state.error = null;
-    },
+    // Ersetzt durch die App-Action `sessionEnded` (siehe extraReducers)
+    // /** Setzt die Sitzung zurück; das Löschen im Speicher übernimmt `logoutUser`. */
+    // loggedOut: (state) => {
+    //   state.session = null;
+    //   state.status = 'idle';
+    //   state.error = null;
+    // },
     /** Entfernt eine alte Fehlermeldung, z. B. beim Öffnen des Formulars. */
     clearAuthError: (state) => {
       state.error = null;
     },
   },
   extraReducers: (builder) => {
+    // Abmelden: Sitzung zurücksetzen; das Löschen im Speicher übernimmt `logoutUser`
+    builder.addCase(sessionEnded, (state) => {
+      state.session = null;
+      state.status = 'idle';
+      state.error = null;
+    });
+
     for (const thunk of [loginUser, registerUser]) {
       builder
         .addCase(thunk.pending, (state) => {
@@ -130,14 +139,16 @@ declare module '@/app/store' {
 const injectedAuthSlice = authSlice.injectInto(rootReducer);
 
 export const { clearAuthError } = authSlice.actions;
-/** Wird beim Abmelden ausgelöst; andere Slices (z. B. Wishlist) setzen sich damit zurück. */
-export const { loggedOut } = authSlice.actions;
+// /** Wird beim Abmelden ausgelöst; andere Slices (z. B. Wishlist) setzen sich damit zurück. */
+// export const { loggedOut } = authSlice.actions;
 
 /** Meldet ab: Sitzung im Speicher löschen und Zustand zurücksetzen. */
 export function logoutUser() {
   return (dispatch: AppDispatch) => {
     clearSession();
-    dispatch(authSlice.actions.loggedOut());
+    // dispatch(authSlice.actions.loggedOut());
+    // App-Action: Auth und alle anderen benutzerbezogenen Slices setzen sich zurück
+    dispatch(sessionEnded());
   };
 }
 

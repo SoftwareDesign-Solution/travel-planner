@@ -41,6 +41,73 @@ Die Modi bauen aufeinander auf (https://reactrouter.com/start/modes):
 - Sinnvoll ab dem zweiten Slice (Auth); für Einsteiger eher abstrakt, daher nur Advanced.
 - ROADMAP: Phase 8, `refactor(react): inject feature slices into store`.
 
+### Slices reagieren auf Ereignisse anderer Features (Abschnitt „State-Management mit Redux“)
+
+**Ausgangslage:** Beim Abmelden muss sich die Wishlist zurücksetzen, sonst sieht der nächste Benutzer am selben Rechner fremde Einträge. Der erste Stand importierte dafür die Action `loggedOut` direkt aus dem Auth-Feature:
+
+```ts
+// features/wishlist/store/wishlist.slice.ts
+import { loggedOut } from '@/features/auth';
+
+builder.addCase(loggedOut, () => initialState);
+```
+
+Das funktioniert, widerspricht aber dem Ziel der Feature-Ordner: Die Wishlist hängt jetzt vom Auth-Feature ab. Drei Wege, das zu lösen:
+
+#### 1. Action-Type als String
+
+`builder.addCase` akzeptiert statt eines Action Creators auch den Type als String (siehe https://redux.js.org/toolkit/api/createReducer#usage-with-the-builder-callback-notation).
+
+```ts
+builder.addCase('auth/loggedOut', () => initialState);
+```
+
+- Kein Import mehr zwischen den Features.
+- Die Kopplung ist aber nur versteckt: Wird der Reducer `loggedOut` umbenannt oder der Slice-Name geändert, setzt sich die Wishlist still nicht mehr zurück – kein Typfehler, kein Laufzeitfehler.
+- Ohne Action Creator gibt es keine Typinformation zur Payload. Bei `loggedOut` ohne Payload unkritisch, bei Actions mit Daten ein echter Nachteil.
+
+#### 2. Gemeinsame App-Action an neutraler Stelle (im Referenzprojekt umgesetzt)
+
+```ts
+// src/app/actions.ts
+export const sessionEnded = createAction('app/sessionEnded');
+
+// features/auth/store/auth.slice.ts
+builder.addCase(sessionEnded, (state) => {
+  state.session = null;
+});
+
+export function logoutUser() {
+  return (dispatch: AppDispatch) => {
+    clearSession();
+    dispatch(sessionEnded());
+  };
+}
+
+// features/wishlist/store/wishlist.slice.ts
+builder.addCase(sessionEnded, () => initialState);
+```
+
+- Beide Features hängen nur von `src/app` ab, nicht voneinander – `src/app` ist die gemeinsame Schicht (Store, Router, Layouts, App-Actions).
+- Typsicher; ein Umbenennen fällt sofort als Typfehler auf.
+- Der Name beschreibt ein Ereignis der App („Sitzung beendet“), nicht einen Reducer des Auth-Slices. Passt auch, wenn die Sitzung später automatisch abläuft.
+- Weitere benutzerbezogene Slices (z. B. Trips) reagieren einfach mit einem weiteren `addCase(sessionEnded, …)`.
+
+#### 3. Matcher
+
+```ts
+builder.addMatcher(
+  (action) => action.type === 'auth/loggedOut' || action.type === 'app/sessionEnded',
+  () => initialState,
+);
+```
+
+- Prüft Actions über eine eigene Funktion statt nur über den exakten Type; sinnvoll, wenn **mehrere** Actions denselben Reset auslösen sollen (z. B. Abmelden und Token abgelaufen).
+- Bei nur einer Action im Grunde Variante 1 mit mehr Schreibarbeit, ebenfalls ohne Typprüfung des Strings.
+- Reihenfolge: `addMatcher` muss nach allen `addCase`-Aufrufen stehen; passen mehrere Matcher, laufen alle nacheinander.
+
+**Merksatz für den Workshop:** Features kommunizieren über Ereignisse der App, nicht über die Interna anderer Features. Im Referenzprojekt stehen Ausgangslage und String-Variante auskommentiert im Wishlist-Slice, damit alle drei Stände gezeigt werden können.
+
 ## Nx-Workshop
 
 ### Nx-Bibliotheken pro Feature

@@ -4,8 +4,9 @@
  * @remarks
  * Lädt die Einträge des angemeldeten Benutzers und merkt neue Reiseziele vor.
  * `pendingDestinationIds` enthält Reiseziele, deren Hinzufügen gerade läuft,
- * damit der Button währenddessen gesperrt ist. Beim Abmelden wird der Zustand
- * zurückgesetzt, damit kein fremder Benutzer die Einträge sieht.
+ * damit der Button währenddessen gesperrt ist. Beim Abmelden (App-Action
+ * `sessionEnded`) wird der Zustand zurückgesetzt, damit kein fremder Benutzer die
+ * Einträge sieht – ohne Abhängigkeit zum Auth-Feature.
  *
  * @workshop react-advanced
  */
@@ -13,11 +14,13 @@
 /* Imports */
 import { createAsyncThunk, createSlice, type WithSlice } from '@reduxjs/toolkit';
 
+import { sessionEnded } from '@/app/actions';
 import { rootReducer } from '@/app/store';
 import type { Destination } from '@/schemas/destination.schema';
 import type { Wishlist } from '@/schemas/wishlist.schema';
 
-import { loggedOut } from '@/features/auth';
+// Ausgangslage: direkter Import aus dem Auth-Feature (Features voneinander abhängig)
+// import { loggedOut } from '@/features/auth';
 import { toApiError } from '@/services/api-client';
 
 import { addToWishlist, getWishlist } from '../services/wishlist.service';
@@ -116,7 +119,12 @@ export const wishlistSlice = createSlice({
         );
       })
       // Beim Abmelden alles verwerfen
-      .addCase(loggedOut, () => initialState);
+      // Ausgangslage: Action Creator aus dem Auth-Feature
+      // .addCase(loggedOut, () => initialState);
+      // Action-Type als String: entkoppelt nur scheinbar, ohne Typprüfung
+      // .addCase('auth/loggedOut', () => initialState);
+      // Aktiv: gemeinsame App-Action aus src/app (siehe docs/WORKSHOP-THEMEN.md)
+      .addCase(sessionEnded, () => initialState);
   },
   selectors: {
     selectWishlistItems: (state) => state.items,
