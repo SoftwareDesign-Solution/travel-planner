@@ -684,7 +684,7 @@ Ziel: Die Apps sehen identisch aus, ohne eine frameworksübergreifende UI-Kompon
 - [ ] Globale Basisstile angleichen — `style(<projekt>): add global application styles` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Responsive Seitenstruktur in `docs/design/responsive-layout.md` referenzieren (Breakpoints, max. Inhaltsbreite, Grid, Verhalten von Header/Filter/Karten; Referenz-Screenshots unter `docs/design/reference/`) — `docs(design): add responsive layout specification`
 - [ ] App-Header und Hauptnavigation umsetzen — `feat(<projekt>): add application shell`
-- [ ] Lade-, Fehler- und Leerzustände visuell umsetzen — `style(<projekt>): add state presentation patterns`
+- [ ] Lade-, Fehler- und Leerzustände visuell umsetzen (Komponenten `LoadingState`, `ErrorState` mit `onRetry`, `EmptyState` mit optionaler Aktion) — `style(<projekt>): add state presentation patterns` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Barrierefreie Fokuszustände und Tastaturbedienung prüfen — `fix(<projekt>): improve keyboard accessibility`
 
 **Meilenstein:** Vier leere Anwendungshüllen sind visuell identisch und responsiv.
