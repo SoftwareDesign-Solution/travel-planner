@@ -1,13 +1,19 @@
+/**
+ * App – Wurzelkomponente der Anwendung.
+ *
+ * @remarks
+ * Zeigt bis zum Routing (Phase 7) direkt die Katalogseite.
+ */
+
+/* Imports */
 import './style.css';
 
+import { DestinationsPage } from '@/features/destinations/pages/DestinationsPage';
+
+/* Component */
 export function App() {
-  return (
-    <div>
-      <h1 className="text-3xl font-bold text-coral-deep">
-        travel-planner-react
-      </h1>
-    </div>
-  );
+  /* Render */
+  return <DestinationsPage />;
 }
 
 export default App;

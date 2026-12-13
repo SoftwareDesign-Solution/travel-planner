@@ -73,15 +73,15 @@ export function DestinationCard({
           src={imageUrl}
           alt={`${title}, ${country}`}
           loading="lazy"
-          className="slot h-42.5 w-full object-cover"
+          className="slot aspect-video w-full object-cover"
         />
-        <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11.5px] font-semibold text-ink">
+        <span className="absolute right-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-white">
           {season}
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2.5 p-4.5">
-        <h3 className="font-display text-[22px] leading-tight">
+      <div className="flex flex-1 flex-col gap-2 p-4.5">
+        <h3 className="font-display text-xl leading-tight">
           {onOpen ? (
             <button
               type="button"

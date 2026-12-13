@@ -34,6 +34,8 @@
 }
 /* Sichtbarer Tastaturfokus für alle interaktiven Elemente (nur bei Tastaturbedienung, nicht beim Mausklick) */
 @utility focus-ring { @apply outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal; }
+/* Gemeinsame Inhaltsbreite für Header und Seiten, damit alles bündig steht */
+@utility page-container { @apply mx-auto w-full max-w-6xl px-8; }
 @utility label-cap { @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-mute; }
 @utility field { @apply w-full rounded-lg border border-field bg-white px-3.5 py-3 text-[15px] text-ink outline-none focus:border-teal; }
 @utility btn-primary { @apply rounded-lg bg-coral px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-coral-deep focus-ring; }
