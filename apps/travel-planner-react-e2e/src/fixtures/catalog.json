@@ -1,0 +1,13 @@
+{
+  "total": 12,
+  "lissabon": {
+    "id": 1,
+    "slug": "lissabon-pt",
+    "title": "Lissabon",
+    "country": "Portugal",
+    "season": "Frühling",
+    "price": 749
+  },
+  "cheapest": { "id": 9, "title": "Marrakesch", "price": 649 },
+  "mostExpensive": { "id": 11, "title": "Patagonien", "price": 3299 }
+}

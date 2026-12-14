@@ -1,0 +1,10 @@
+{
+  "title": "Hütte im Allgäu",
+  "country": "Deutschland",
+  "description": "Eigenes Ziel ohne Katalog-Bezug: ein paar Tage in den Bergen.",
+  "season": "Winter",
+  "tags": ["Berge", "Wandern"],
+  "price": 450,
+  "duration": 4,
+  "imageUrl": "https://example.com/huette-im-allgaeu.jpg"
+}

@@ -494,8 +494,8 @@ pnpm exec nx run-many -t lint typecheck test build
 
 | App | Nur API | App + API parallel | API-Port |
 | --- | --- | --- | --- |
-| React | `pnpm exec nx run @travel-planner/travel-planner-react:api` | `pnpm exec nx run @travel-planner/travel-planner-react:dev:all` | 3001 |
-| Vue | `pnpm exec nx run @travel-planner/travel-planner-vue:api` | `pnpm exec nx run @travel-planner/travel-planner-vue:dev:all` | 3002 |
+| React | `pnpm exec nx run @travel-planner/travel-planner-react:api` | `pnpm exec nx run @travel-planner/travel-planner-react:dev-all` | 3001 |
+| Vue | `pnpm exec nx run @travel-planner/travel-planner-vue:api` | `pnpm exec nx run @travel-planner/travel-planner-vue:dev-all` | 3002 |
 
 **Datenbank (Next.js, Nuxt)**: Start-Befehle (Docker-Postgres, Migrationen, Seed) werden hier ergänzt, sobald sie in Phase 3 eingerichtet sind.
 
@@ -614,7 +614,7 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 - [ ] Öffentlichen Lesezugriff auf `/destinations` konfigurieren — `feat(<projekt>): expose public destination endpoints`
 - [ ] Schreibenden Zugriff auf Wishlist und Trips schützen — `feat(<projekt>): protect personal data endpoints`
 - [ ] Benutzerbezogene Wishlist-Daten sicherstellen — `feat(<projekt>): scope wishlist entries to authenticated users`
-- [ ] Nx-Targets `api` und `dev:all` im `nx`-Block der App-`package.json` ergänzen (React: API-Port 3001, Vue: API-Port 3002) — `chore(<projekt>): add mock API and combined dev targets`
+- [ ] Nx-Targets `api` und `dev-all` im `nx`-Block der App-`package.json` ergänzen (React: API-Port 3001, Vue: API-Port 3002) — `chore(<projekt>): add mock API and combined dev targets`
 
   ```json
   {
@@ -622,13 +622,17 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
     "nx": {
       "targets": {
         "api": {
+          "continuous": true,
+          "readyWhen": { "port": 3002 },
           "executor": "nx:run-commands",
           "options": {
             "command": "json-server-auth --watch mock-api/data.json --routes mock-api/routes.json --port 3002",
             "cwd": "apps/travel-planner-vue"
           }
         },
-        "dev:all": {
+        "dev-all": {
+          "continuous": true,
+          "readyWhen": { "url": "http://localhost:4200" },
           "executor": "nx:run-commands",
           "options": {
             "commands": [
@@ -643,7 +647,8 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
   }
   ```
 
-  - `dev:all` statt `dev`, weil das Vite-Plugin bereits ein Target `dev` erzeugt.
+  - `dev-all` statt `dev`, weil das Vite-Plugin bereits ein Target `dev` erzeugt. Bindestrich statt Doppelpunkt: Nx liest `projekt:ziel:konfiguration`, ein Befehl `nx run app:dev:all` wird z. B. im Cypress-Webserver als Ziel `dev` mit Konfiguration `all` erkannt.
+  - `continuous: true` und `readyWhen`: Nx lässt die Targets dauerhaft laufen und erkennt, wann sie bereit sind (wichtig, wenn E2E-Tests sie als Abhängigkeit starten). Für einen E2E-Lauf ohne laufenden Dev-Server zusätzlich `preview-all` analog mit `preview` (Port 4300).
   - Targets im `nx`-Block der App-`package.json`, keine eigene `project.json`.
   - Beim Export werden daraus normale Scripts in der `package.json` des Workshop-Projekts (z. B. `dev`, `api`).
 - [ ] Unterschiedliche Standardports für den parallelen Workspace-Betrieb festlegen — `chore(<projekt>): configure local development ports`
@@ -855,7 +860,7 @@ Ziel: Fachlogik, zentrale Komponenten und kritische Benutzerabläufe sind abgesi
 
 **Cypress E2E**
 
-- [ ] Gleichartige Cypress-Kommandos und Fixtures je E2E-Projekt — `test(<projekt>): add Cypress commands and fixtures`
+- [ ] Gleichartige Cypress-Kommandos und Fixtures je E2E-Projekt (gleiche Namen und Signaturen in allen vier Projekten: `cy.createUser`, `cy.login` (per API, mit `cy.session`), `cy.loginViaUi`, `cy.addToWishlist`, `cy.createWishlistEntry`; Page Objects in `app.po.ts`; Fixtures `users.json`, `catalog.json`, `wishlist-entry.json`; neuer Benutzer je Test statt Datenbank-Reset; Cypress-Bordmittel statt Testing Library; Mock-API-URL über `expose.apiUrl`, Webserver startet App und Mock-API) — `test(<projekt>): add Cypress commands and fixtures` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Öffentliche Destination-Ansicht — `test(e2e): cover public destination browsing`
 - [ ] Registrierung und Login — `test(e2e): cover authentication workflow`
 - [ ] Wishlist-Ablauf — `test(e2e): cover personal wishlist workflow`

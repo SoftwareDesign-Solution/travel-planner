@@ -5,17 +5,39 @@
   "nx": {
     "targets": {
       "api": {
+        "continuous": true,
+        "readyWhen": {
+          "port": 3001
+        },
         "executor": "nx:run-commands",
         "options": {
           "command": "json-server-auth --watch mock-api/data.json --routes mock-api/routes.json --port 3001",
           "cwd": "apps/travel-planner-react"
         }
       },
-      "dev:all": {
+      "dev-all": {
+        "continuous": true,
+        "readyWhen": {
+          "url": "http://localhost:4200"
+        },
         "executor": "nx:run-commands",
         "options": {
           "commands": [
             "pnpm exec nx run @travel-planner/travel-planner-react:serve",
+            "pnpm exec nx run @travel-planner/travel-planner-react:api"
+          ],
+          "parallel": true
+        }
+      },
+      "preview-all": {
+        "continuous": true,
+        "readyWhen": {
+          "url": "http://localhost:4300"
+        },
+        "executor": "nx:run-commands",
+        "options": {
+          "commands": [
+            "pnpm exec nx run @travel-planner/travel-planner-react:preview",
             "pnpm exec nx run @travel-planner/travel-planner-react:api"
           ],
           "parallel": true
