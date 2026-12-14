@@ -2,6 +2,56 @@
   "name": "@travel-planner/travel-planner-vue",
   "version": "0.0.1",
   "private": true,
+  "nx": {
+    "targets": {
+      "api": {
+        "continuous": true,
+        "readyWhen": {
+          "port": 3001
+        },
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "json-server-auth mock-api/data.json --routes mock-api/routes.json --port 3001",
+          "cwd": "apps/travel-planner-vue"
+        }
+      },
+      "dev-all": {
+        "continuous": true,
+        "readyWhen": {
+          "url": "http://localhost:4200"
+        },
+        "executor": "nx:run-commands",
+        "options": {
+          "commands": [
+            "pnpm exec nx run @travel-planner/travel-planner-vue:serve",
+            "pnpm exec nx run @travel-planner/travel-planner-vue:api"
+          ],
+          "parallel": true
+        }
+      },
+      "preview-all": {
+        "continuous": true,
+        "readyWhen": {
+          "url": "http://localhost:4300"
+        },
+        "executor": "nx:run-commands",
+        "options": {
+          "commands": [
+            "pnpm exec nx run @travel-planner/travel-planner-vue:preview",
+            "pnpm exec nx run @travel-planner/travel-planner-vue:api"
+          ],
+          "parallel": true
+        }
+      },
+      "storybook": {
+        "options": {
+          "args": [
+            "--port=6006"
+          ]
+        }
+      }
+    }
+  },
   "dependencies": {
     "@pinia/colada": "^2.0.2",
     "@vuehookform/core": "^0.7.0",
