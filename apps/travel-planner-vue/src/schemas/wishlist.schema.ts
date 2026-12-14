@@ -1,0 +1,130 @@
+/**
+ * Wishlist-Schema – gemerktes Reiseziel eines Benutzers.
+ *
+ * @remarks
+ * Flaches Modell: ein Datensatz pro gemerktem Reiseziel. Beim Hinzufügen wird
+ * die ausgewählte Destination vollständig kopiert und bekommt eine eigene `id`;
+ * Änderungen an der Kopie betreffen den Katalog nicht. `destinationId` verweist
+ * optional auf das Reiseziel im Katalog (z. B. zur Duplikat-Erkennung) und
+ * fehlt bei eigenen Einträgen. Eigene Einträge haben außerdem weder `slug` noch
+ * `details` (keine Detailseite); beides ist daher optional.
+ *
+ * Für Formulare gibt es {@link wishlistFormSchema} mit den Feldern der Karte.
+ */
+
+/* Imports */
+import { z } from 'zod';
+
+import { destinationDetailsSchema, destinationSchema, seasonSchema } from './destination.schema';
+
+/* Schemas */
+
+/** Eintrag der Wishlist, wie er in `mock-api/data.json` (`wishlist`) gespeichert wird. */
+export const wishlistSchema = destinationSchema.extend({
+  /** Besitzer des Eintrags (von json-server-auth für den Zugriffsschutz genutzt). */
+  userId: z.int().positive(),
+  /** Verweis auf das Reiseziel im Katalog, fehlt bei eigenen Einträgen. */
+  destinationId: z.int().positive().optional(),
+  /** Nur bei Kopien aus dem Katalog; eigene Einträge haben keine Detailseite. */
+  slug: destinationSchema.shape.slug.optional(),
+  /** Nur bei Kopien aus dem Katalog; eigene Einträge haben keine Zusatzinformationen. */
+  details: destinationDetailsSchema.optional(),
+});
+
+/** Eingaben beim Hinzufügen zur Wishlist (die `id` vergibt die API). */
+export const createWishlistSchema = wishlistSchema.omit({ id: true });
+
+/**
+ * Eingaben beim Bearbeiten eines Wishlist-Eintrags (nur geänderte Felder).
+ *
+ * @remarks
+ * Besitzer (`userId`) und Katalog-Verweis (`destinationId`) sind nicht änderbar.
+ */
+export const updateWishlistSchema = createWishlistSchema
+  .omit({ destinationId: true, userId: true })
+  .partial();
+
+/** Höchstanzahl an Tags je Eintrag. */
+export const WISHLIST_MAX_TAGS = 8;
+
+/**
+ * Formular zum Anlegen und Bearbeiten eines Wishlist-Eintrags.
+ *
+ * @remarks
+ * Enthält nur die Felder der Karte. Tags werden als kommagetrennter Text
+ * eingegeben und zu einer Liste umgewandelt. Zahlenfelder kommen aus
+ * react-hook-form als Zahl (`valueAsNumber`); leere Eingaben sind `NaN` bzw.
+ * bei der Höchstdauer `undefined`.
+ */
+export const wishlistFormSchema = z
+  .object({
+    title: z.string().trim().min(1, 'Bitte gib einen Titel ein.'),
+    country: z.string().trim().min(1, 'Bitte gib ein Land ein.'),
+    description: z
+      .string()
+      .trim()
+      .min(10, 'Die Beschreibung muss mindestens 10 Zeichen lang sein.')
+      .max(500, 'Die Beschreibung darf höchstens 500 Zeichen lang sein.'),
+    season: seasonSchema,
+    tags: z
+      .string()
+      .transform((value) =>
+        [...new Set(value.split(',').map((tag) => tag.trim()).filter(Boolean))],
+      )
+      .pipe(
+        z.array(z.string()).max(WISHLIST_MAX_TAGS, `Höchstens ${WISHLIST_MAX_TAGS} Tags.`),
+      ),
+    price: z
+      .number({ error: 'Bitte gib einen Preis ein.' })
+      .nonnegative('Der Preis darf nicht negativ sein.'),
+    duration: z
+      .int({ error: 'Bitte gib die Dauer in ganzen Tagen ein.' })
+      .positive('Die Dauer muss mindestens 1 Tag betragen.'),
+    durationMax: z
+      .int({ error: 'Bitte gib die Höchstdauer in ganzen Tagen ein.' })
+      .positive('Die Höchstdauer muss mindestens 1 Tag betragen.')
+      .optional(),
+    imageUrl: z.url('Bitte gib eine gültige Bild-URL ein (https://…).'),
+  })
+  .refine((entry) => entry.durationMax === undefined || entry.durationMax > entry.duration, {
+    path: ['durationMax'],
+    message: 'Die Höchstdauer muss länger als die Dauer sein.',
+    // Ohne `when` liefe die Prüfung erst, wenn ALLE Felder gültig sind – der Hinweis
+    // käme dann erst ganz am Ende. So reicht es, dass Dauer und Höchstdauer gültig sind.
+    when: (payload) =>
+      payload.issues.every(
+        (issue) => issue.path?.[0] !== 'duration' && issue.path?.[0] !== 'durationMax',
+      ),
+  });
+
+/* Types */
+
+export type Wishlist = z.infer<typeof wishlistSchema>;
+export type CreateWishlist = z.infer<typeof createWishlistSchema>;
+export type UpdateWishlist = z.infer<typeof updateWishlistSchema>;
+/** Geprüfte Formularwerte (Tags als Liste). */
+export type WishlistFormValues = z.infer<typeof wishlistFormSchema>;
+/** Rohwerte des Formulars für react-hook-form (Tags als Text). */
+export type WishlistFormInput = z.input<typeof wishlistFormSchema>;
+
+/* Functions */
+
+/**
+ * Bereitet einen Eintrag als Startwerte für das Bearbeiten-Formular auf.
+ *
+ * @param entry - Vorhandener Wishlist-Eintrag
+ * @returns Formularwerte mit Tags als kommagetrenntem Text
+ */
+export function toWishlistFormInput(entry: Wishlist): WishlistFormInput {
+  return {
+    title: entry.title,
+    country: entry.country,
+    description: entry.description,
+    season: entry.season,
+    tags: entry.tags.join(', '),
+    price: entry.price,
+    duration: entry.duration,
+    durationMax: entry.durationMax,
+    imageUrl: entry.imageUrl,
+  };
+}

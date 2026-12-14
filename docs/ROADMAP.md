@@ -576,7 +576,7 @@ Die Modelle entstehen direkt als Zod-Schema; der TypeScript-Typ wird per `z.infe
 
 - [ ] `Destination`-Modell in allen vier Projekten definieren (`id`, `slug`, `title`, `description`, `country`, `season`, `tags`, `price` als Startpreis in Euro, `duration` in Tagen, optional `durationMax` bei Spannen, `imageUrl`, `details` mit `flightTime`, `language`, `monthlyRatings`, `priceDescription`, `costs`, `coordinates`, `highlights`, `similarDestinationIds`) — `feat(<projekt>): define destination schema` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
 - [ ] `User`-Modell für die Authentifizierung in allen vier Projekten definieren (`id`, `firstName`, `lastName`, `email`, `password`; zusätzlich `publicUserSchema` ohne Passwort) — `feat(<projekt>): define user schema` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
-- [ ] `Wishlist`-Modell **flach** definieren: ein Datensatz pro gemerktem Reiseziel als vollständige Kopie der Destination plus `userId` und optionalem `destinationId` (Verweis auf den Katalog, z. B. zur Duplikat-Erkennung) — `feat(<projekt>): define wishlist schema` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] `Wishlist`-Modell **flach** definieren: ein Datensatz pro gemerktem Reiseziel als vollständige Kopie der Destination plus `userId` und optionalem `destinationId` (Verweis auf den Katalog, z. B. zur Duplikat-Erkennung) — `feat(<projekt>): define wishlist schema` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
 
   ```ts
   const wishlistSchema = destinationSchema.extend({
