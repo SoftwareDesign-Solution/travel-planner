@@ -22,6 +22,7 @@ import { Navigate, Route, Routes } from 'react-router';
 // import { LoadingState } from '@/components/LoadingState';
 import { ProtectedRoutes } from '@/features/auth/components/ProtectedRoutes';
 import { AuthLayout } from '@/features/auth/layouts/AuthLayout';
+import { LogoutPage } from '@/features/auth/pages/LogoutPage';
 
 import { MainLayout } from './layouts/MainLayout';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -79,6 +80,9 @@ export function App() {
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
         </Route>
+        {/* Abmelden als Route: außerhalb von ProtectedRoutes, ohne Layout. Direkt
+            importiert statt per lazy, weil hier keine <Suspense>-Grenze greift. */}
+        <Route path="logout" element={<LogoutPage />} />
       </Routes>
     // </Suspense>
   );

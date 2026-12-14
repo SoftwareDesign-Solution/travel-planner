@@ -212,9 +212,16 @@ Dieselbe Komponente lässt sich auf drei Wegen testen – im Referenzprojekt sin
 
 ### Was erst der E2E-Test findet: Abmelden auf geschützten Seiten
 
-Beispiel aus dem Referenzprojekt (14.12.2026): Abmelden auf `/wishlist` landete auf dem Login statt im Katalog. `handleLogout` löschte erst die Sitzung und navigierte dann – `ProtectedRoutes` reagierte auf das Abmelden schneller und leitete zum Login um. Komponententests von `UserMenu` und `ProtectedRoutes` sehen das nicht, weil jede Komponente für sich korrekt ist; erst `auth.cy.ts` mit echten Routen hat den Fehler gezeigt.
+Beispiel aus dem Referenzprojekt (14.12.2026): Abmelden auf `/wishlist` landete auf dem Login statt im Katalog. Komponententests von `UserMenu` und `ProtectedRoutes` sehen das nicht, weil jede Komponente für sich korrekt ist; erst `auth.cy.ts` und `wishlist.cy.ts` mit echten Routen haben den Fehler gezeigt.
 
-- Lösung: erst navigieren (`await navigate('/destinations')`), dann abmelden.
-- Merksatz: Komponententests prüfen Bausteine, E2E-Tests das Zusammenspiel – Reihenfolgen zwischen State und Routing fallen erst im Ganzen auf.
+Lösungsversuche in der Reihenfolge, wie sie im Projekt passiert sind – gut als Diskussion im Workshop:
 
-**Ort im Code:** `features/auth/components/UserMenu.tsx` (`handleLogout`), Test in `apps/travel-planner-react-e2e/src/e2e/auth.cy.ts` („beendet die Sitzung über das Konto-Menü“).
+1. **Erst abmelden, dann navigieren** (Ausgangsstand): Das Abmelden ist ein synchrones Redux-Update, `ProtectedRoutes` rendert sofort neu und leitet per `<Navigate>` zum Login.
+2. **Erst navigieren, dann abmelden**, auch mit `navigate('/destinations', { flushSync: true })` (wirkt nur mit `RouterProvider` aus `react-router/dom`): im Browser nachgestellt, trotzdem ruft das `<Navigate>` aus `ProtectedRoutes` danach `/login` auf. Die Reihenfolge von Router- und Store-Updates lässt sich so nicht verlässlich steuern.
+3. **Abmelden als eigene Route `/logout`** (Lösung): „Abmelden“ navigiert nur zu `/logout`. Die Route liegt außerhalb von `ProtectedRoutes`; `LogoutPage` meldet im `useEffect` ab und rendert `<Navigate to="/destinations" replace />`. Ist `/logout` gerendert, ist die geschützte Seite sicher verlassen.
+
+- Merksatz: Komponententests prüfen Bausteine, E2E-Tests das Zusammenspiel – Abhängigkeiten zwischen State und Routing fallen erst im Ganzen auf.
+- Ausblick Framework Mode: Abmelden als Route mit `action` (Formular mit `method="post"`), Weiterleitung per `redirect()`.
+- Nebenbefund beim Debuggen: Vite und Tailwind beobachteten `mock-api/data.json`; jeder Schreibzugriff der Mock-API löste CSS-Updates bzw. Neuladen im Browser aus und machte die Tests zusätzlich unzuverlässig (`server.watch.ignored`, `@source not`).
+
+**Ort im Code:** `features/auth/pages/LogoutPage.tsx`, Route in `features/auth/routes.tsx` (Declarative Mode: `app/App.tsx`), `UserMenu.tsx` (`handleLogout`, frühere Varianten auskommentiert). Tests: `auth.cy.ts` („beendet die Sitzung über das Konto-Menü“), `wishlist.cy.ts` („zeigt nach einem Benutzerwechsel nur die eigene Wishlist“).

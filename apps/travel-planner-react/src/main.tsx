@@ -2,7 +2,10 @@ import { StrictMode } from 'react';
 import * as ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
 // import { BrowserRouter } from 'react-router';
-import { RouterProvider } from 'react-router';
+// import { RouterProvider } from 'react-router';
+// Aus `react-router/dom`: empfohlene Variante für Browser-Apps, nur sie kennt
+// `ReactDOM.flushSync` (Option `flushSync` bei `navigate`)
+import { RouterProvider } from 'react-router/dom';
 
 import './app/style.css';
 // import App from './app/App';
