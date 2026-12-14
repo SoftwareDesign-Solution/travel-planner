@@ -38,3 +38,6 @@ export const getSearchField = () => cy.get('input[type="search"]');
 
 /** Umschalter der Sortierrichtung (Name ändert sich mit der Richtung). */
 export const getSortDirectionToggle = () => cy.get('button[aria-label^="Sortierrichtung"]');
+
+/** Geöffneter Dialog (natives `<dialog>` mit `showModal()`). */
+export const getDialog = () => cy.get('dialog[open]');
