@@ -26,6 +26,7 @@ import {
   type CreateWishlist,
   type UpdateWishlist,
   type Wishlist,
+  type WishlistFormValues,
   wishlistSchema,
 } from '@/schemas/wishlist.schema';
 import { apiClient, ApiError } from '@/services/api-client';
@@ -109,6 +110,25 @@ export async function addToWishlist(destination: Destination, userId: number): P
     API_ENDPOINTS.wishlist.list,
     toWishlistEntry(destination, userId),
   );
+  return wishlistSchema.parse(data);
+}
+
+/**
+ * Legt einen eigenen Eintrag ohne Katalog-Bezug an (über „Ziel hinzufügen“).
+ *
+ * @param values - Geprüfte Formularwerte
+ * @param userId - ID des angemeldeten Benutzers
+ * @returns Der angelegte Eintrag mit eigener `id`
+ */
+export async function createOwnWishlistEntry(
+  values: WishlistFormValues,
+  userId: number,
+): Promise<Wishlist> {
+  // Ohne destinationId, slug und details: eigene Einträge haben keine Detailseite
+  const { data } = await apiClient.post<unknown>(API_ENDPOINTS.wishlist.list, {
+    ...values,
+    userId,
+  });
   return wishlistSchema.parse(data);
 }
 

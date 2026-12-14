@@ -5,13 +5,16 @@
  * Gleich für Katalog und Wishlist; nur der rechte Bereich wechselt mit dem
  * Login-Status: Angemeldet erscheinen „Ziel hinzufügen“ und das Benutzermenü,
  * sonst Anmelden und Registrieren. Den Status liest der Header aus dem Auth-Slice.
+ * „Ziel hinzufügen“ öffnet das Modal für eigene Wishlist-Einträge.
  */
 
 /* Imports */
+import { useState } from 'react';
 import { Link, NavLink } from 'react-router';
 
 import { useAppSelector } from '@/app/store';
 import { selectCurrentUser, selectIsAuthenticated, UserMenu } from '@/features/auth';
+import { AddWishlistEntryDialog } from '@/features/wishlist';
 
 /* Constants */
 
@@ -35,6 +38,7 @@ export function AppHeader() {
   const user = useAppSelector(selectCurrentUser);
 
   /* State */
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
   /* Derived Values */
 
@@ -112,10 +116,21 @@ export function AppHeader() {
 
           {isAuthenticated && user ? (
             <>
-              <button type="button" className="btn-primary">
+              {/* <button type="button" className="btn-primary">
+                + Ziel hinzufügen
+              </button> */}
+              <button
+                type="button"
+                onClick={() => setIsAddDialogOpen(true)}
+                className="btn-primary cursor-pointer"
+              >
                 + Ziel hinzufügen
               </button>
               <UserMenu user={user} />
+              <AddWishlistEntryDialog
+                open={isAddDialogOpen}
+                onClose={() => setIsAddDialogOpen(false)}
+              />
             </>
           ) : (
             <>

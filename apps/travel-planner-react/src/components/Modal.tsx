@@ -1,0 +1,88 @@
+/**
+ * Modal – barrierefreier Dialog auf Basis des nativen `<dialog>`-Elements.
+ *
+ * @remarks
+ * `showModal()` übernimmt, was ein eigener Dialog sonst mühsam nachbauen muss:
+ * Fokus bleibt im Dialog, Escape schließt, der Hintergrund ist für Tastatur und
+ * Screenreader gesperrt, das Element liegt im Top Layer über allem. Geschlossen
+ * wird über `onClose` (Escape, Schließen-Button, Klick auf den Hintergrund). Der
+ * Inhalt wird nur bei geöffnetem Dialog gerendert, damit Formulare jedes Mal leer
+ * starten.
+ *
+ * Advanced: Der Dialog wird per `createPortal` direkt in `document.body`
+ * gerendert (Basics-Variante ohne Portal auskommentiert, siehe unten).
+ */
+
+/* Imports */
+import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
+
+/* Props */
+export interface ModalProps {
+  /** Dialog geöffnet. */
+  open: boolean;
+  /** Wird beim Schließen aufgerufen (Escape, Schließen-Button, Hintergrund). */
+  onClose: () => void;
+  /** Überschrift, zugleich zugänglicher Name des Dialogs. */
+  title: string;
+  /** Inhalt, z. B. ein Formular. */
+  children: ReactNode;
+}
+
+/* Component */
+export function Modal({ open, onClose, title, children }: ModalProps) {
+  /* Hooks (Store, Router, Formulare, Custom Hooks) */
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+
+  /* Effects */
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    // Den nativen Dialog mit dem React-Zustand abgleichen
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  /* Render */
+  const dialog = (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      // Escape löst `cancel` und danach `close` aus; beides landet hier
+      onClose={onClose}
+      // Klick auf den abgedunkelten Hintergrund trifft das <dialog> selbst
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="m-auto w-[min(640px,calc(100vw-2rem))] max-h-[calc(100vh-2rem)] rounded-xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/50"
+    >
+      <div className="flex items-center justify-between border-b border-line px-6 py-5">
+        <h2 id={titleId} className="font-display text-3xl">
+          {title}
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Dialog schließen"
+          className="focus-ring grid size-9 cursor-pointer place-items-center rounded-full text-xl text-ink-mute hover:bg-shell hover:text-ink"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <div className="px-6 py-6">{open && children}</div>
+    </dialog>
+  );
+
+  // Basics: Dialog dort rendern, wo die Komponente steht. Funktioniert, weil
+  // showModal() den Dialog ohnehin in den Top Layer über alle Inhalte legt.
+  // return dialog;
+
+  // Advanced: per Portal direkt in <body> rendern. Der Dialog hängt so nicht
+  // mehr im DOM des Headers (CSS wie overflow, transform oder z-index der
+  // Eltern wirkt nicht), React-Events und Context laufen aber weiter über den
+  // React-Baum – z. B. erreicht ein Klick im Dialog Handler am AppHeader.
+  return createPortal(dialog, document.body);
+}

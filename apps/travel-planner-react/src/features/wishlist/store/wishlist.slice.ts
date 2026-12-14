@@ -17,7 +17,7 @@
 import { createAsyncThunk, createSlice, type WithSlice } from '@reduxjs/toolkit';
 
 import type { Destination } from '@/schemas/destination.schema';
-import type { Wishlist } from '@/schemas/wishlist.schema';
+import type { Wishlist, WishlistFormValues } from '@/schemas/wishlist.schema';
 
 import { sessionEnded } from '@/app/actions';
 import { rootReducer, type RootState } from '@/app/store';
@@ -25,7 +25,12 @@ import { rootReducer, type RootState } from '@/app/store';
 // import { loggedOut } from '@/features/auth';
 import { toApiError } from '@/services/api-client';
 
-import { addToWishlist, getWishlist, removeFromWishlist } from '../services/wishlist.service';
+import {
+  addToWishlist,
+  createOwnWishlistEntry,
+  getWishlist,
+  removeFromWishlist,
+} from '../services/wishlist.service';
 
 /* Interfaces / Types */
 
@@ -40,6 +45,8 @@ export interface WishlistState {
   error: string | null;
   /** Fehler beim Merken eines Reiseziels (getrennt, damit er keinen Ladefehler vortäuscht). */
   addError: string | null;
+  /** Fehler beim Anlegen eines eigenen Eintrags (Formular „Ziel hinzufügen“). */
+  createError: string | null;
   /** Fehler beim Entfernen eines Eintrags. */
   removeError: string | null;
   /** Wishlist-Einträge (eigene IDs), deren Entfernen gerade läuft. */
@@ -54,6 +61,7 @@ const initialState: WishlistState = {
   status: 'idle',
   error: null,
   addError: null,
+  createError: null,
   removeError: null,
   pendingRemoveIds: [],
   pendingDestinationIds: [],
@@ -98,6 +106,19 @@ export const addDestinationToWishlist = createAsyncThunk<
     },
   },
 );
+
+/** Legt einen eigenen Eintrag ohne Katalog-Bezug an. */
+export const createWishlistEntry = createAsyncThunk<
+  Wishlist,
+  { values: WishlistFormValues; userId: number },
+  { rejectValue: string }
+>('wishlist/create', async ({ values, userId }, { rejectWithValue }) => {
+  try {
+    return await createOwnWishlistEntry(values, userId);
+  } catch (error) {
+    return rejectWithValue(toApiError(error).message);
+  }
+});
 
 /** Entfernt einen Eintrag aus der Wishlist (Wishlist-ID, nicht Katalog-ID). */
 export const removeWishlistEntry = createAsyncThunk<number, number, { rejectValue: string }>(
@@ -156,6 +177,15 @@ export const wishlistSlice = createSlice({
           (id) => id !== action.meta.arg.destination.id,
         );
       })
+      .addCase(createWishlistEntry.pending, (state) => {
+        state.createError = null;
+      })
+      .addCase(createWishlistEntry.fulfilled, (state, action) => {
+        state.items.push(action.payload);
+      })
+      .addCase(createWishlistEntry.rejected, (state, action) => {
+        state.createError = action.payload ?? 'Ein unerwarteter Fehler ist aufgetreten.';
+      })
       .addCase(removeWishlistEntry.pending, (state, action) => {
         state.removeError = null;
         state.pendingRemoveIds.push(action.meta.arg);
@@ -183,6 +213,7 @@ export const wishlistSlice = createSlice({
     selectWishlistAddError: (state) => state.addError,
     selectPendingDestinationIds: (state) => state.pendingDestinationIds,
     selectWishlistRemoveError: (state) => state.removeError,
+    selectWishlistCreateError: (state) => state.createError,
     selectPendingRemoveIds: (state) => state.pendingRemoveIds,
     /** Ist das Reiseziel (Katalog-ID) schon gemerkt? */
     selectIsInWishlist: (state, destinationId: number) =>
@@ -216,6 +247,7 @@ export const {
   selectWishlistAddError,
   selectPendingDestinationIds,
   selectWishlistRemoveError,
+  selectWishlistCreateError,
   selectPendingRemoveIds,
   selectIsInWishlist,
   selectIsAddPending,

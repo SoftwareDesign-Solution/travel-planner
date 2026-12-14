@@ -108,6 +108,37 @@ builder.addMatcher(
 
 **Merksatz für den Workshop:** Features kommunizieren über Ereignisse der App, nicht über die Interna anderer Features. Im Referenzprojekt stehen Ausgangslage und String-Variante auskommentiert im Wishlist-Slice, damit alle drei Stände gezeigt werden können.
 
+### Modals: natives `<dialog>`, `createPortal` und Modal als Route
+
+**Im Referenzprojekt:** `components/Modal.tsx` nutzt das native `<dialog>` mit `showModal()`. Der Browser übernimmt Fokusfalle, Escape, das Sperren des Hintergrunds (für Tastatur und Screenreader) und das Stapeln im Top Layer – Dinge, die ein selbstgebautes `div`-Modal oft falsch macht. Geöffnet wird „Ziel hinzufügen“ über den Header.
+
+**`createPortal` (React Advanced):**
+
+```tsx
+import { createPortal } from 'react-dom';
+
+const dialog = <dialog ref={dialogRef}>…</dialog>;
+
+// Basics: Dialog dort rendern, wo die Komponente steht
+// return dialog;
+
+// Advanced: direkt in <body> rendern
+return createPortal(dialog, document.body);
+```
+
+- Der Dialog hängt im DOM unter `<body>` statt im Header; CSS der Eltern (z. B. `overflow: hidden`, `transform`, `z-index`) wirkt nicht mehr.
+- Im **React-Baum** bleibt der Dialog dort, wo er gerendert wird: Context (Store, Router) funktioniert, und Events blubbern über React-Eltern, nicht über DOM-Eltern – ein Klick im Dialog erreicht `onClick` am Header-Container, obwohl der Dialog im DOM gar nicht darin liegt. Guter Moment für eine Live-Demo.
+- Mit `showModal()` ist ein Portal fürs Stapeln eigentlich nicht nötig (Top Layer). Unverzichtbar ist es bei Tooltips, Popovern und Dropdowns ohne `<dialog>` oder in Containern mit `overflow: hidden`.
+- Tests: Inhalte im Portal liegen außerhalb des Story-/Test-Containers; in Storybook-Play-Funktionen daher über `screen` statt `canvas` suchen (siehe `Modal.stories.tsx`).
+
+**Modal als Route (Vergleich):** Statt Zustand per `useState` bekommt das Formular eine eigene URL (`/wishlist/new`). Beim Öffnen merkt sich der Link die aktuelle Seite:
+
+```tsx
+<Link to="/wishlist/new" state={{ backgroundLocation: location }}>+ Ziel hinzufügen</Link>
+```
+
+Der Router rendert die Seiten dann mit `backgroundLocation` und zusätzlich die Modal-Route darüber. Vorteile: teilbare URL, „Zurück“ im Browser schließt das Modal, ein Reload zeigt das Formular als eigene Seite. Nachteil: deutlich mehr Router-Logik (zwei `<Routes>` bzw. Layout-Routen mit Bedingung) – daher nur als Vergleich im Advanced-Workshop.
+
 ## Ideen für Erweiterungen
 
 ### Eigene Ziele mit KI anreichern
