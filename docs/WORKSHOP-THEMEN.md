@@ -108,6 +108,18 @@ builder.addMatcher(
 
 **Merksatz für den Workshop:** Features kommunizieren über Ereignisse der App, nicht über die Interna anderer Features. Im Referenzprojekt stehen Ausgangslage und String-Variante auskommentiert im Wishlist-Slice, damit alle drei Stände gezeigt werden können.
 
+## Ideen für Erweiterungen
+
+### Eigene Ziele mit KI anreichern
+
+Eigene Wishlist-Einträge (über „+ Ziel hinzufügen“) haben nur die Felder der Karte, aber keine `details` (Flugzeit, Sprache, beste Reisemonate, Kosten, Koordinaten, Highlights) – Entscheidung vom 14.12.2026. Eine KI könnte diese Details aus Titel und Land vorschlagen:
+
+- Button „Details mit KI ergänzen“ am eigenen Eintrag; die KI liefert ein Objekt passend zu `destinationDetailsSchema`.
+- Die Antwort wird mit Zod geprüft, bevor sie gespeichert wird (KI-Antworten sind nicht verlässlich strukturiert) – Structured Output / JSON-Schema aus dem Zod-Schema erzeugen (`z.toJSONSchema`).
+- Der Benutzer sieht den Vorschlag und bestätigt ihn, statt dass er automatisch übernommen wird; Werte wie Kosten als „Schätzung“ kennzeichnen.
+- Den API-Schlüssel nie im Browser: Aufruf über einen Server (Nuxt-Server-Route bzw. Next.js Server Action / Route Handler); in React und Vue bräuchte es dafür ein eigenes kleines Backend.
+- Passt daher eher zu Nuxt und Next.js oder als eigenes Workshop-Modul „KI in Web-Apps“; mit eigenen Einträgen bekäme der Eintrag danach auch eine Detailseite.
+
 ## Nx-Workshop
 
 ### Nx-Bibliotheken pro Feature

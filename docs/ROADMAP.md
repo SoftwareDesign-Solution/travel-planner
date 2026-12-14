@@ -756,6 +756,7 @@ Ziel: Jede Destination besitzt eine direkt aufrufbare Detailseite.
 - [ ] Nuxt-Dateiroute `destinations/[slug].vue` — `feat(nuxt): add destination detail page`
 - [ ] Dynamische Next.js-Route `destinations/[slug]` — `feat(next): add destination detail page`
 - [ ] Nicht-gefundene Destinationen behandeln (React: `NotFoundState` bei 404 auf der Detailseite, Catch-all-Route `*` mit `NotFoundPage`)(<projekt>): add destination not-found state` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Detailseite an das Mockup angleichen (Badge und Tags über dem Titel, Faktenleiste Saison/Dauer/Flugzeit/Sprache, Balkendiagramm „Beste Reisezeit“ aus `monthlyRatings`, Highlights im Format 4:3, „Ähnliche Ziele“ aus `similarDestinationIds`, rechte Spalte mit Richtwert, Kostenliste und „Zur Wishlist“, Karte mit Koordinaten; klären: Mockup sagt „speichert nach dem Login automatisch“, entschieden war kein automatisches Merken) — `feat(<projekt>): align destination detail page with mockup`
 - [ ] Seitentitel/SEO-Metadaten in Nuxt — `feat(nuxt): add destination SEO metadata`
 - [ ] `generateMetadata` in Next.js — `feat(next): add destination metadata generation`
 
@@ -807,7 +808,7 @@ Ziel: Formulare demonstrieren die jeweils typische Formularbibliothek und Zod-Va
 - [x] Rollen-/Berechtigungskonzept für Destination-Änderungen je Projekt festlegen — `docs(<projekt>): define destination write permissions`
 
   **Entscheidung vom 14.12.2026 (alle vier Projekte):** Der Katalog (`destinations`) bleibt für alle nur lesbar; es gibt keine Rollen. Die Formulare dieser Phase arbeiten auf der **eigenen Wishlist**: „Anlegen“ = eigener Eintrag ohne Katalog-Bezug (`destinationId` fehlt, Einstieg über „+ Ziel hinzufügen“ im Header), „Bearbeiten“ = eigene Kopie ändern (Katalog bleibt unberührt), „Löschen“ = Eintrag entfernen. Jeder ändert nur eigene Einträge (json-server-auth `600` bzw. `user_id`-Prüfung in Nuxt/Next.js). Die folgenden Punkte „Destination anlegen/bearbeiten/löschen“ sind entsprechend als Wishlist-Eintrag zu lesen; Validierung über `createWishlistSchema`/`updateWishlistSchema`.
-- [ ] Destination-Formularschema vervollständigen — `feat(<projekt>): complete destination form schema`
+- [ ] Destination-Formularschema vervollständigen (React: `wishlistFormSchema` in `wishlist.schema.ts` mit den Feldern der Karte, Tags als kommagetrennter Text, Höchstdauer > Dauer, deutsche Meldungen; `slug` und `details` bei Wishlist-Einträgen optional – Entscheidung vom 14.12.2026; `toWishlistFormInput` für Startwerte) — `feat(<projekt>): complete destination form schema` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Wiederverwendbare Formularfelder und Fehlermeldungen bauen — `feat(vue|react|nuxt|next): add destination form fields`
 - [ ] Destination anlegen — `feat(vue|react|nuxt): add destination creation form` / `feat(next): add destination creation action`
 - [ ] Destination bearbeiten — `feat(vue|react|nuxt): add destination editing` / `feat(next): add destination editing action`
