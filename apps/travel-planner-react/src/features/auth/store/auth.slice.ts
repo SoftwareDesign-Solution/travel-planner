@@ -13,10 +13,10 @@
 /* Imports */
 import { createAsyncThunk, createSlice, type WithSlice } from '@reduxjs/toolkit';
 
-import { sessionEnded } from '@/app/actions';
-import { type AppDispatch, rootReducer } from '@/app/store';
 import type { AuthSession, LoginValues, RegisterValues } from '@/schemas/auth.schema';
 
+import { sessionEnded } from '@/app/actions';
+import { type AppDispatch, rootReducer } from '@/app/store';
 import { toApiError } from '@/services/api-client';
 import { clearSession, loadSession, saveSession } from '@/utils/auth-storage';
 import { isExpired } from '@/utils/jwt';
@@ -131,8 +131,8 @@ export const authSlice = createSlice({
 
 // Typen: RootState kennt ab jetzt den Schlüssel `auth`
 declare module '@/app/store' {
-  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  interface LazyLoadedSlices extends WithSlice<typeof authSlice> {}
+   
+  type LazyLoadedSlices = WithSlice<typeof authSlice>
 }
 
 /** Slice im Wurzel-Reducer registrieren, sobald diese Datei importiert wird. */

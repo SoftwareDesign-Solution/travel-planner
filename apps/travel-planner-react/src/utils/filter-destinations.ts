@@ -7,12 +7,12 @@
  */
 
 /* Imports */
-import type { Destination } from '@/schemas/destination.schema';
 import type {
   DestinationFilter,
   SortDirection,
   SortField,
 } from '@/schemas/destination-filter.schema';
+import type { Destination } from '@/schemas/destination.schema';
 
 /* Interfaces / Types */
 

@@ -14,11 +14,11 @@
 /* Imports */
 import { createAsyncThunk, createSlice, type WithSlice } from '@reduxjs/toolkit';
 
-import { sessionEnded } from '@/app/actions';
-import { rootReducer } from '@/app/store';
 import type { Destination } from '@/schemas/destination.schema';
 import type { Wishlist } from '@/schemas/wishlist.schema';
 
+import { sessionEnded } from '@/app/actions';
+import { rootReducer } from '@/app/store';
 // Ausgangslage: direkter Import aus dem Auth-Feature (Features voneinander abhängig)
 // import { loggedOut } from '@/features/auth';
 import { toApiError } from '@/services/api-client';
@@ -147,8 +147,8 @@ export const { clearWishlistError } = wishlistSlice.actions;
 
 // Typen: RootState kennt ab jetzt den Schlüssel `wishlist`
 declare module '@/app/store' {
-  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  interface LazyLoadedSlices extends WithSlice<typeof wishlistSlice> {}
+   
+  type LazyLoadedSlices = WithSlice<typeof wishlistSlice>
 }
 
 /** Slice im Wurzel-Reducer registrieren, sobald diese Datei importiert wird. */

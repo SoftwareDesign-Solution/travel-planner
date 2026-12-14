@@ -20,7 +20,6 @@ import { Navigate, Route, Routes } from 'react-router';
 // import { DestinationsPage } from '@/features/destinations/pages/DestinationsPage';
 // import { DestinationDetailPage, DestinationsPage } from '@/features/destinations';
 // import { LoadingState } from '@/components/LoadingState';
-
 import { ProtectedRoutes } from '@/features/auth/components/ProtectedRoutes';
 import { AuthLayout } from '@/features/auth/layouts/AuthLayout';
 

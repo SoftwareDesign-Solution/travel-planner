@@ -5,7 +5,6 @@ import { Provider } from 'react-redux';
 import { RouterProvider } from 'react-router';
 
 import './app/style.css';
-
 // import App from './app/App';
 // import { MainLayout } from './app/layouts/MainLayout';
 import { router } from './app/router';

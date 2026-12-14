@@ -20,13 +20,14 @@
 import { z } from 'zod';
 
 import type { Destination } from '@/schemas/destination.schema';
+
 import {
   type CreateWishlist,
   type UpdateWishlist,
   type Wishlist,
   wishlistSchema,
 } from '@/schemas/wishlist.schema';
-import { ApiError, apiClient } from '@/services/api-client';
+import { apiClient, ApiError } from '@/services/api-client';
 import { API_ENDPOINTS } from '@/services/endpoints';
 
 /* Constants */

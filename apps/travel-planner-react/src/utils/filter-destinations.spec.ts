@@ -7,8 +7,8 @@ import { DEFAULT_DESTINATION_FILTER } from '@/schemas/destination-filter.schema'
 
 import {
   collectTags,
-  filterDestinations,
   type FilterableDestination,
+  filterDestinations,
   matchesSearch,
   matchesTags,
   sortDestinations,

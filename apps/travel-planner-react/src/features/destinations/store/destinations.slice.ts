@@ -12,9 +12,9 @@
 /* Imports */
 import { createAsyncThunk, createSlice, type WithSlice } from '@reduxjs/toolkit';
 
-import { rootReducer, type RootState } from '@/app/store';
 import type { Destination } from '@/schemas/destination.schema';
 
+import { rootReducer, type RootState } from '@/app/store';
 import { toApiError } from '@/services/api-client';
 
 import { getDestinations } from '../services/destination.service';
@@ -91,8 +91,8 @@ export const destinationsSlice = createSlice({
 
 // Typen: RootState kennt ab jetzt den Schlüssel `destinations`
 declare module '@/app/store' {
-  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  interface LazyLoadedSlices extends WithSlice<typeof destinationsSlice> {}
+   
+  type LazyLoadedSlices = WithSlice<typeof destinationsSlice>
 }
 
 /** Slice im Wurzel-Reducer registrieren, sobald diese Datei importiert wird. */

@@ -12,8 +12,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
-import { useAppDispatch } from '@/app/store';
 import type { PublicUser } from '@/schemas/user.schema';
+
+import { useAppDispatch } from '@/app/store';
 
 import { logoutUser } from '../store/auth.slice';
 

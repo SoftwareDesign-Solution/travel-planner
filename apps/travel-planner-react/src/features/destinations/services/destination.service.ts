@@ -10,7 +10,7 @@
 /* Imports */
 import type { Destination } from '@/schemas/destination.schema';
 
-import { ApiError, apiClient } from '@/services/api-client';
+import { apiClient, ApiError } from '@/services/api-client';
 import { API_ENDPOINTS } from '@/services/endpoints';
 
 /* Functions */

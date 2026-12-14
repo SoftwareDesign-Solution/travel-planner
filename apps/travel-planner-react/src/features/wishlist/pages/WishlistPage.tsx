@@ -15,6 +15,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
+import type { Wishlist } from '@/schemas/wishlist.schema';
+
 import { useAppDispatch, useAppSelector } from '@/app/store';
 // import { EmptyState } from '@/components/EmptyState';
 import { DestinationFilters } from '@/components/DestinationFilters';
@@ -24,7 +26,6 @@ import {
   DEFAULT_DESTINATION_FILTER,
   type DestinationFilter,
 } from '@/schemas/destination-filter.schema';
-import type { Wishlist } from '@/schemas/wishlist.schema';
 import { collectTags, filterDestinations } from '@/utils/filter-destinations';
 
 // import { getWishlist } from '../services/wishlist.service';

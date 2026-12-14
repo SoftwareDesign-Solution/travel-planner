@@ -10,7 +10,7 @@
  */
 
 /* Components */
-export { type RedirectState, ProtectedRoutes } from './components/ProtectedRoutes';
+export { ProtectedRoutes, type RedirectState } from './components/ProtectedRoutes';
 export { UserMenu } from './components/UserMenu';
 
 /* Routes */

@@ -10,7 +10,6 @@
 /* Imports */
 import { type ReactNode, useId } from 'react';
 
-import { type Season, SEASONS } from '@/schemas/destination.schema';
 import {
   DEFAULT_DESTINATION_FILTER,
   type DestinationFilter,
@@ -19,6 +18,7 @@ import {
   SORT_FIELDS,
   type SortField,
 } from '@/schemas/destination-filter.schema';
+import { type Season, SEASONS } from '@/schemas/destination.schema';
 
 /* Props */
 interface DestinationFiltersProps {

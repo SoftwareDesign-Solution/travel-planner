@@ -4,6 +4,7 @@
 
 /* Imports */
 import type { Destination } from '@/schemas/destination.schema';
+
 import { createWishlistSchema } from '@/schemas/wishlist.schema';
 
 import { toWishlistEntry } from './wishlist.service';

@@ -30,6 +30,7 @@ import { PASSWORD_STRENGTH_LABELS, passwordStrength } from '@/utils/password-str
 
 // import { register as registerAccount } from '../services/auth.service';
 import type { RedirectState } from '../components/ProtectedRoutes';
+
 import { clearAuthError, registerUser, selectAuthError } from '../store/auth.slice';
 
 /* Constants */

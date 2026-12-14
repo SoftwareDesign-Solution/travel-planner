@@ -13,6 +13,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 
+import type { Destination } from '@/schemas/destination.schema';
+
 // import type { Destination } from '@/schemas/destination.schema';
 import { useAppDispatch, useAppSelector } from '@/app/store';
 // import { DestinationCard } from '@/components/DestinationCard';
@@ -31,7 +33,6 @@ import {
   selectWishlistItems,
   selectWishlistStatus,
 } from '@/features/wishlist';
-import type { Destination } from '@/schemas/destination.schema';
 // import type { Wishlist } from '@/schemas/wishlist.schema';
 // import { addToWishlist, getWishlist } from '@/features/wishlist/services/wishlist.service';
 // import { type Season, SEASONS } from '@/schemas/destination.schema';

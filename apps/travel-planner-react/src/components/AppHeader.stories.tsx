@@ -8,9 +8,10 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router';
 import { expect } from 'storybook/test';
 
+import type { AuthSession } from '@/schemas/auth.schema';
+
 import { rootReducer } from '@/app/store';
 import { loginUser } from '@/features/auth';
-import type { AuthSession } from '@/schemas/auth.schema';
 
 import preview from '../../.storybook/preview';
 import { AppHeader } from './AppHeader';

@@ -10,8 +10,8 @@
 
 /* Imports */
 import {
-  type AuthSession,
   authResponseSchema,
+  type AuthSession,
   type LoginValues,
   type RegisterValues,
 } from '@/schemas/auth.schema';
