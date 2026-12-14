@@ -1,5 +1,7 @@
 /**
  * DestinationFilters-Stories – Filterleiste mit Saison, Sortierung, Suche und Tag-Chips.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */

@@ -14,7 +14,7 @@ import type { ReactNode } from 'react';
 /* Interfaces / Types */
 
 /* Props */
-interface EmptyStateProps {
+export interface EmptyStateProps {
   /** Überschrift, z. B. „Deine Wishlist ist noch leer“. */
   title: string;
   /** Optionaler Erklärtext. */

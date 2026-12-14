@@ -21,7 +21,7 @@ import {
 import { type Season, SEASONS } from '@/schemas/destination.schema';
 
 /* Props */
-interface DestinationFiltersProps {
+export interface DestinationFiltersProps {
   /** Aktueller Filterzustand. */
   filter: DestinationFilter;
   /** Wird mit dem neuen Filterzustand aufgerufen. */

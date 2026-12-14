@@ -1,5 +1,7 @@
 /**
  * DestinationList-Stories – Raster mit Lade-, Fehler- und Leerzustand.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */

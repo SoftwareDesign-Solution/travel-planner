@@ -1,5 +1,7 @@
 /**
  * NotFoundState-Stories – Hinweis für unbekannte Seiten und Einträge.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */

@@ -1,5 +1,7 @@
 /**
  * PasswordField-Stories – Passwortfeld mit „zeigen / verbergen“.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */

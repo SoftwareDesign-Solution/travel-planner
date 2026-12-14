@@ -12,7 +12,7 @@
 /* Interfaces / Types */
 
 /* Props */
-interface LoadingStateProps {
+export interface LoadingStateProps {
   /** Angezeigter Text, z. B. „Reiseziele werden geladen …“. */
   message?: string;
 }

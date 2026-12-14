@@ -1,5 +1,7 @@
 /**
  * ErrorState-Stories – Fehlermeldung, wenn Daten nicht geladen werden konnten.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */

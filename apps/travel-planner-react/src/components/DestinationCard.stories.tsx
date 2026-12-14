@@ -1,5 +1,7 @@
 /**
  * DestinationCard-Stories – Karte eines Reiseziels für Katalog und Wishlist.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */

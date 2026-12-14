@@ -1,5 +1,7 @@
 /**
  * FormError-Stories – formularweiter Fehler.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */

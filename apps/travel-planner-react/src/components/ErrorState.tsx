@@ -13,7 +13,7 @@
 /* Interfaces / Types */
 
 /* Props */
-interface ErrorStateProps {
+export interface ErrorStateProps {
   /** Überschrift, z. B. „Reiseziele konnten nicht geladen werden“. */
   title: string;
   /** Optionale Detailmeldung, z. B. die Fehlermeldung der API. */

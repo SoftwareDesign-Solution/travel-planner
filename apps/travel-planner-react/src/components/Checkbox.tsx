@@ -10,7 +10,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 
 /* Props */
-type CheckboxProps = Omit<ComponentProps<'input'>, 'type'> & {
+export type CheckboxProps = Omit<ComponentProps<'input'>, 'type'> & {
   /** Beschriftung neben dem Kästchen, darf Links enthalten. */
   children: ReactNode;
 };

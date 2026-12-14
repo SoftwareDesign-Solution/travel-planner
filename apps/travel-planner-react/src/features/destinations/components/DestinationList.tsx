@@ -18,7 +18,7 @@ import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 
 /* Props */
-interface DestinationListProps<T extends CardDestination & { id: number }> {
+export interface DestinationListProps<T extends CardDestination & { id: number }> {
   /** Anzuzeigende Reiseziele bzw. Wishlist-Einträge. */
   destinations: T[];
   /** Daten werden gerade geladen. */

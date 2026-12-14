@@ -11,7 +11,7 @@
 import { Link } from 'react-router';
 
 /* Props */
-interface NotFoundStateProps {
+export interface NotFoundStateProps {
   /** Überschrift, z. B. „Reiseziel nicht gefunden“. */
   title: string;
   /** Optionaler Erklärtext. */

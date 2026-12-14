@@ -1,5 +1,7 @@
 /**
  * UserMenu-Stories – Avatar mit Aufklappmenü für angemeldete Benutzer.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */

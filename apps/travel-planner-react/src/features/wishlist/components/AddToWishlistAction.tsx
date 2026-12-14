@@ -10,7 +10,7 @@
  */
 
 /* Props */
-interface AddToWishlistActionProps {
+export interface AddToWishlistActionProps {
   /** Reiseziel ist schon in der Wishlist. */
   added: boolean;
   /** Speichern läuft gerade. */

@@ -1,5 +1,7 @@
 /**
  * EditDeleteActions-Stories – Bearbeiten und Löschen mit Rückfrage.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */

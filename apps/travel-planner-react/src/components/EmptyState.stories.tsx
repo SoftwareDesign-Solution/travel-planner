@@ -1,5 +1,7 @@
 /**
  * EmptyState-Stories – Hinweis, wenn nichts anzuzeigen ist.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */

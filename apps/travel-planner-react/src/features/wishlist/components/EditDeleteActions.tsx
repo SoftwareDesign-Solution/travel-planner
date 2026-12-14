@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /* Props */
-interface EditDeleteActionsProps {
+export interface EditDeleteActionsProps {
   /** Name des Eintrags für den Screenreader, z. B. „Kyoto“. */
   title: string;
   /** Bearbeiten; fehlt er, ist der Button gesperrt. */

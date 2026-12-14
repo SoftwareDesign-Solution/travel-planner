@@ -7,7 +7,7 @@
  */
 
 /* Props */
-interface FormErrorProps {
+export interface FormErrorProps {
   /** Anzuzeigende Meldung; leer = nichts anzeigen. */
   message?: string | null;
 }

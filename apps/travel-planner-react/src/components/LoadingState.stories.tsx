@@ -1,5 +1,7 @@
 /**
  * LoadingState-Stories – Hinweis, solange Daten geladen werden.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */

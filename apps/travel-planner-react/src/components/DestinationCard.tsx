@@ -33,7 +33,7 @@ export type CardDestination = Pick<
 >;
 
 /* Props */
-interface DestinationCardProps {
+export interface DestinationCardProps {
   /** Anzuzeigendes Reiseziel bzw. Wishlist-Eintrag. */
   destination: CardDestination;
   /** Aktionszeile – Katalog: Hinzufügen-Button, Wishlist: Bearbeiten/Löschen. */

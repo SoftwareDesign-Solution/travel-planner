@@ -1,5 +1,7 @@
 /**
  * Checkbox-Stories – Kontrollkästchen mit Beschriftung.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */

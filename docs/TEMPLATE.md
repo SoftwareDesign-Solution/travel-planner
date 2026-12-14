@@ -125,7 +125,8 @@ import { formatPrice } from '@/utils/format-price'
 /* Interfaces / Types */
 
 /* Props */
-interface DestinationCardProps {
+// Exportiert, damit Stories die Props benennen können (composite/declaration, sonst TS4023)
+export interface DestinationCardProps {
   /** Anzuzeigendes Reiseziel. */
   destination: Destination
   /** Aktionszeile unter dem Karteninhalt (max. zwei Buttons). */

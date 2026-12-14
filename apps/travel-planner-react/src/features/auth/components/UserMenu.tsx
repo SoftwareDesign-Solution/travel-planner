@@ -19,7 +19,7 @@ import { useAppDispatch } from '@/app/store';
 import { logoutUser } from '../store/auth.slice';
 
 /* Props */
-interface UserMenuProps {
+export interface UserMenuProps {
   /** Angemeldeter Benutzer. */
   user: PublicUser;
 }

@@ -1,5 +1,7 @@
 /**
  * InputField-Stories – Textfeld mit Label und Fehlermeldung.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */

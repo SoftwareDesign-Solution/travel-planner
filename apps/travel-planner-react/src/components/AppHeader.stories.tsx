@@ -1,5 +1,7 @@
 /**
  * AppHeader-Stories – Kopfzeile mit Logo, Hauptnavigation und Konto-Bereich.
+ *
+ * @workshop storybook-react
  */
 
 /* Imports */
