@@ -6,7 +6,8 @@
  * und Leerzustand. Basics: Laden per `useEffect`/`useState` mit dem
  * Wishlist-Service (auskommentiert). Advanced: Redux Toolkit
  * (`wishlist.slice.ts`) und `DestinationList`. Suche, Filter und Sortierung über
- * dieselbe `DestinationFilters`-Komponente wie im Katalog.
+ * dieselbe `DestinationFilters`-Komponente wie im Katalog. Jede Karte hat
+ * „Bearbeiten“ (ab Phase 10) und „Löschen“ mit Rückfrage.
  */
 
 /* Imports */
@@ -20,6 +21,7 @@ import type { Wishlist } from '@/schemas/wishlist.schema';
 import { useAppDispatch, useAppSelector } from '@/app/store';
 // import { EmptyState } from '@/components/EmptyState';
 import { DestinationFilters } from '@/components/DestinationFilters';
+import { FormError } from '@/components/FormError';
 import { selectCurrentUser } from '@/features/auth';
 import { DestinationList } from '@/features/destinations';
 import {
@@ -28,11 +30,16 @@ import {
 } from '@/schemas/destination-filter.schema';
 import { collectTags, filterDestinations } from '@/utils/filter-destinations';
 
+import { EditDeleteActions } from '../components/EditDeleteActions';
+// import { getWishlist, removeFromWishlist } from '../services/wishlist.service';
 // import { getWishlist } from '../services/wishlist.service';
 import {
   fetchWishlist,
+  removeWishlistEntry,
+  selectPendingRemoveIds,
   selectWishlistError,
   selectWishlistItems,
+  selectWishlistRemoveError,
   selectWishlistStatus,
 } from '../store/wishlist.slice';
 
@@ -45,6 +52,8 @@ export function WishlistPage() {
   const items = useAppSelector(selectWishlistItems);
   const status = useAppSelector(selectWishlistStatus);
   const error = useAppSelector(selectWishlistError);
+  const removeError = useAppSelector(selectWishlistRemoveError);
+  const pendingRemoveIds = useAppSelector(selectPendingRemoveIds);
 
   /* State */
   const [filter, setFilter] = useState<DestinationFilter>(DEFAULT_DESTINATION_FILTER);
@@ -70,6 +79,22 @@ export function WishlistPage() {
 
   function handleRetry() {
     if (user) void dispatch(fetchWishlist(user.id));
+  }
+
+  // Basics: Service direkt aufrufen und den Eintrag lokal entfernen
+  // const [removeError, setRemoveError] = useState<string | null>(null);
+  // async function handleRemove(entry: Wishlist) {
+  //   setRemoveError(null);
+  //   try {
+  //     await removeFromWishlist(entry.id);
+  //     setItems((current) => current.filter((item) => item.id !== entry.id));
+  //   } catch (err) {
+  //     setRemoveError(err instanceof Error ? err.message : String(err));
+  //   }
+  // }
+
+  function handleRemove(entry: Wishlist) {
+    void dispatch(removeWishlistEntry(entry.id));
   }
 
   /** Kopien aus dem Katalog öffnen die Detailseite; eigene Einträge haben keine. */
@@ -147,12 +172,23 @@ export function WishlistPage() {
       />
       */}
 
+      <div className="mb-6 empty:hidden">
+        <FormError message={removeError} />
+      </div>
+
       <DestinationList
         destinations={visibleItems}
         isLoading={isLoading}
         error={error}
         onRetry={handleRetry}
         onOpen={handleOpen}
+        renderActions={(entry) => (
+          <EditDeleteActions
+            title={entry.title}
+            deleting={pendingRemoveIds.includes(entry.id)}
+            onDelete={() => handleRemove(entry)}
+          />
+        )}
         errorTitle="Wishlist konnte nicht geladen werden"
         emptyTitle={hasNoMatches ? 'Keine passenden Einträge' : 'Deine Wishlist ist noch leer'}
         emptyDescription={

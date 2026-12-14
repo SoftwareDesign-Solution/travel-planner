@@ -11,6 +11,7 @@
 
 /* Components */
 export { AddToWishlistAction } from './components/AddToWishlistAction';
+export { EditDeleteActions } from './components/EditDeleteActions';
 
 /* Routes */
 export { wishlistRoutes } from './routes';
@@ -29,12 +30,15 @@ export {
   addDestinationToWishlist,
   clearWishlistError,
   fetchWishlist,
+  removeWishlistEntry,
   selectIsAddPending,
   selectIsInWishlist,
   selectPendingDestinationIds,
+  selectPendingRemoveIds,
   selectWishlistAddError,
   selectWishlistError,
   selectWishlistItems,
+  selectWishlistRemoveError,
   selectWishlistStatus,
   type WishlistState,
   type WishlistStatus,

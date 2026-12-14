@@ -2,7 +2,9 @@
  * Wishlist-Slice – Redux-Zustand der persönlichen Wishlist.
  *
  * @remarks
- * Lädt die Einträge des angemeldeten Benutzers und merkt neue Reiseziele vor.
+ * Lädt die Einträge des angemeldeten Benutzers, merkt neue Reiseziele vor und
+ * entfernt Einträge. `pendingRemoveIds` sperrt die Löschen-Buttons, solange
+ * die Anfrage läuft.
  * `pendingDestinationIds` enthält Reiseziele, deren Hinzufügen gerade läuft,
  * damit der Button währenddessen gesperrt ist. Beim Abmelden (App-Action
  * `sessionEnded`) wird der Zustand zurückgesetzt, damit kein fremder Benutzer die
@@ -23,7 +25,7 @@ import { rootReducer } from '@/app/store';
 // import { loggedOut } from '@/features/auth';
 import { toApiError } from '@/services/api-client';
 
-import { addToWishlist, getWishlist } from '../services/wishlist.service';
+import { addToWishlist, getWishlist, removeFromWishlist } from '../services/wishlist.service';
 
 /* Interfaces / Types */
 
@@ -38,6 +40,10 @@ export interface WishlistState {
   error: string | null;
   /** Fehler beim Merken eines Reiseziels (getrennt, damit er keinen Ladefehler vortäuscht). */
   addError: string | null;
+  /** Fehler beim Entfernen eines Eintrags. */
+  removeError: string | null;
+  /** Wishlist-Einträge (eigene IDs), deren Entfernen gerade läuft. */
+  pendingRemoveIds: number[];
   /** Reiseziele (Katalog-IDs), deren Hinzufügen gerade läuft. */
   pendingDestinationIds: number[];
 }
@@ -48,6 +54,8 @@ const initialState: WishlistState = {
   status: 'idle',
   error: null,
   addError: null,
+  removeError: null,
+  pendingRemoveIds: [],
   pendingDestinationIds: [],
 };
 
@@ -77,6 +85,19 @@ export const addDestinationToWishlist = createAsyncThunk<
     return rejectWithValue(toApiError(error).message);
   }
 });
+
+/** Entfernt einen Eintrag aus der Wishlist (Wishlist-ID, nicht Katalog-ID). */
+export const removeWishlistEntry = createAsyncThunk<number, number, { rejectValue: string }>(
+  'wishlist/remove',
+  async (id, { rejectWithValue }) => {
+    try {
+      await removeFromWishlist(id);
+      return id;
+    } catch (error) {
+      return rejectWithValue(toApiError(error).message);
+    }
+  },
+);
 
 /* Slice */
 export const wishlistSlice = createSlice({
@@ -118,6 +139,18 @@ export const wishlistSlice = createSlice({
           (id) => id !== action.meta.arg.destination.id,
         );
       })
+      .addCase(removeWishlistEntry.pending, (state, action) => {
+        state.removeError = null;
+        state.pendingRemoveIds.push(action.meta.arg);
+      })
+      .addCase(removeWishlistEntry.fulfilled, (state, action) => {
+        state.items = state.items.filter((entry) => entry.id !== action.payload);
+        state.pendingRemoveIds = state.pendingRemoveIds.filter((id) => id !== action.payload);
+      })
+      .addCase(removeWishlistEntry.rejected, (state, action) => {
+        state.removeError = action.payload ?? 'Ein unerwarteter Fehler ist aufgetreten.';
+        state.pendingRemoveIds = state.pendingRemoveIds.filter((id) => id !== action.meta.arg);
+      })
       // Beim Abmelden alles verwerfen
       // Ausgangslage: Action Creator aus dem Auth-Feature
       // .addCase(loggedOut, () => initialState);
@@ -132,6 +165,8 @@ export const wishlistSlice = createSlice({
     selectWishlistError: (state) => state.error,
     selectWishlistAddError: (state) => state.addError,
     selectPendingDestinationIds: (state) => state.pendingDestinationIds,
+    selectWishlistRemoveError: (state) => state.removeError,
+    selectPendingRemoveIds: (state) => state.pendingRemoveIds,
     /** Ist das Reiseziel (Katalog-ID) schon gemerkt? */
     selectIsInWishlist: (state, destinationId: number) =>
       state.items.some((entry) => entry.destinationId === destinationId),
@@ -147,8 +182,10 @@ export const { clearWishlistError } = wishlistSlice.actions;
 
 // Typen: RootState kennt ab jetzt den Schlüssel `wishlist`
 declare module '@/app/store' {
-   
-  type LazyLoadedSlices = WithSlice<typeof wishlistSlice>
+  // Muss ein `interface` bleiben: Nur Interfaces lassen sich per Declaration Merging
+  // erweitern. `eslint --fix` würde es sonst in einen `type` umwandeln – das bricht RootState.
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type, @typescript-eslint/no-empty-interface
+  interface LazyLoadedSlices extends WithSlice<typeof wishlistSlice> {}
 }
 
 /** Slice im Wurzel-Reducer registrieren, sobald diese Datei importiert wird. */
@@ -161,6 +198,8 @@ export const {
   selectWishlistError,
   selectWishlistAddError,
   selectPendingDestinationIds,
+  selectWishlistRemoveError,
+  selectPendingRemoveIds,
   selectIsInWishlist,
   selectIsAddPending,
 } = injectedWishlistSlice.selectors;
