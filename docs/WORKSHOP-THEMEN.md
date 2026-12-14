@@ -196,3 +196,25 @@ Die E2E-Specs im Referenzprojekt finden Elemente bewusst nur mit Cypress-Bordmit
 - Gegenüberstellung im Workshop: dieselbe Spec einmal mit Bordmitteln, einmal mit Testing Library; dazu `data-testid` als dritte Variante und wann sie sinnvoll ist (Elemente ohne sichtbaren Text oder Rolle).
 
 **Ort im Code:** `apps/travel-planner-react-e2e/src/support/commands.ts` und `app.po.ts` (Bordmittel-Variante).
+
+### Komponententests: Testing Library, Storybook oder Cypress
+
+Dieselbe Komponente lässt sich auf drei Wegen testen – im Referenzprojekt sind die ersten beiden umgesetzt, Cypress-Komponententests folgen später (ROADMAP Phase 12):
+
+| | React Testing Library (Vitest) | Storybook-Play-Tests | Cypress-Komponententests |
+| --- | --- | --- | --- |
+| Umgebung | jsdom (simuliert) | echter Browser | echter Browser |
+| Stärke | sehr schnell, läuft überall | Test ist zugleich Dokumentation | gleiche Befehle wie E2E, Zeitreise-Debugging im Runner |
+| Grenze | fehlende Browser-APIs nachbauen (z. B. `showModal` in `test-setup.ts`) | an Storys gebunden | langsamer, eigene Konfiguration |
+
+- Einrichtung: `component: { devServer: { framework: 'react', bundler: 'vite' } }` in der Cypress-Config, eigene Support-Datei mit `cy.mount`; Nx legt das Target `component-test` an (in `nx.json` schon vorgesehen).
+- Gute Kandidaten: `DestinationFilters`, `EditDeleteActions`, `Modal` (natives `<dialog>` ohne Polyfill).
+
+### Was erst der E2E-Test findet: Abmelden auf geschützten Seiten
+
+Beispiel aus dem Referenzprojekt (14.12.2026): Abmelden auf `/wishlist` landete auf dem Login statt im Katalog. `handleLogout` löschte erst die Sitzung und navigierte dann – `ProtectedRoutes` reagierte auf das Abmelden schneller und leitete zum Login um. Komponententests von `UserMenu` und `ProtectedRoutes` sehen das nicht, weil jede Komponente für sich korrekt ist; erst `auth.cy.ts` mit echten Routen hat den Fehler gezeigt.
+
+- Lösung: erst navigieren (`await navigate('/destinations')`), dann abmelden.
+- Merksatz: Komponententests prüfen Bausteine, E2E-Tests das Zusammenspiel – Reihenfolgen zwischen State und Routing fallen erst im Ganzen auf.
+
+**Ort im Code:** `features/auth/components/UserMenu.tsx` (`handleLogout`), Test in `apps/travel-planner-react-e2e/src/e2e/auth.cy.ts` („beendet die Sitzung über das Konto-Menü“).
