@@ -820,6 +820,8 @@ Ziel: Formulare demonstrieren die jeweils typische Formularbibliothek und Zod-Va
 
 ## Phase 11 – Reiseplanung als erweiterte Ausbaustufe
 
+> **Optionale Ausbaustufe** (Entscheidung vom 14.12.2026): wird erst nach Abschluss aller vier Apps umgesetzt, dann für alle gemeinsam. Beim ersten Durchlauf je App bewusst überspringen. Mockup steht noch aus.
+
 Ziel: Der Unterschied zwischen einem Reiseziel und einer konkreten geplanten Reise wird sichtbar.
 
 - [ ] `Trip`-Modell in allen vier Projekten definieren (referenziert ein Reiseziel, ergänzt `startDate`, `endDate`, `notes`, `userId`; erst hier eingeführt, da Destinationen/Wishlist vorher ohne Reiseplanung funktionieren) — `feat(<projekt>): define planned trip domain model`
