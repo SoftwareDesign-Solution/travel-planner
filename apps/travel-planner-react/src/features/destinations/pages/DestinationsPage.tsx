@@ -11,7 +11,7 @@
 /* Imports */
 // import { useEffect, useState } from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import type { Destination } from '@/schemas/destination.schema';
 
@@ -23,7 +23,7 @@ import { useAppDispatch, useAppSelector } from '@/app/store';
 // import { LoadingState } from '@/components/LoadingState';
 import { DestinationFilters } from '@/components/DestinationFilters';
 import { FormError } from '@/components/FormError';
-import { selectCurrentUser, selectIsAuthenticated } from '@/features/auth';
+import { type RedirectState, selectCurrentUser, selectIsAuthenticated } from '@/features/auth';
 import {
   addDestinationToWishlist,
   AddToWishlistAction,
@@ -64,6 +64,7 @@ export function DestinationsPage() {
   /* Hooks (Store, Router, Formulare, Custom Hooks) */
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const destinations = useAppSelector(selectDestinations);
   const status = useAppSelector(selectDestinationsStatus);
   const error = useAppSelector(selectDestinationsError);
@@ -147,6 +148,12 @@ export function DestinationsPage() {
   //     setPendingIds((ids) => ids.filter((id) => id !== destination.id));
   //   }
   // }
+
+  /** Gäste zum Login schicken; danach geht es hierher zurück. */
+  function redirectToLogin() {
+    const state: RedirectState = { from: `${location.pathname}${location.search}` };
+    void navigate('/login', { state });
+  }
 
   function handleAddToWishlist(destination: Destination) {
     if (!user) return;
@@ -350,20 +357,35 @@ export function DestinationsPage() {
         error={error}
         onRetry={handleRetry}
         onOpen={(destination) => navigate(`/destinations/${destination.slug}`)}
-        // Merken nur mit Anmeldung; Gäste leitet ein späterer Schritt zum Login
-        renderActions={
-          isAuthenticated
-            ? (destination) => (
-                <AddToWishlistAction
-                  title={destination.title}
-                  added={isInWishlist(destination.id)}
-                  pending={pendingIds.includes(destination.id)}
-                  // Erst klickbar, wenn feststeht, ob das Ziel schon gemerkt ist
-                  disabled={wishlistStatus === 'idle' || wishlistStatus === 'loading'}
-                  onAdd={() => handleAddToWishlist(destination)}
-                />
-              )
-            : undefined
+        // Vor der Gäste-Weiterleitung: „Zur Wishlist“ nur mit Anmeldung
+        // renderActions={
+        //   isAuthenticated
+        //     ? (destination) => (
+        //         <AddToWishlistAction
+        //           title={destination.title}
+        //           added={isInWishlist(destination.id)}
+        //           pending={pendingIds.includes(destination.id)}
+        //           // Erst klickbar, wenn feststeht, ob das Ziel schon gemerkt ist
+        //           disabled={wishlistStatus === 'idle' || wishlistStatus === 'loading'}
+        //           onAdd={() => handleAddToWishlist(destination)}
+        //         />
+        //       )
+        //     : undefined
+        // }
+        // „Zur Wishlist“ für alle; Gäste landen beim Klick auf dem Login
+        renderActions={(destination) =>
+          isAuthenticated ? (
+            <AddToWishlistAction
+              title={destination.title}
+              added={isInWishlist(destination.id)}
+              pending={pendingIds.includes(destination.id)}
+              // Erst klickbar, wenn feststeht, ob das Ziel schon gemerkt ist
+              disabled={wishlistStatus === 'idle' || wishlistStatus === 'loading'}
+              onAdd={() => handleAddToWishlist(destination)}
+            />
+          ) : (
+            <AddToWishlistAction title={destination.title} added={false} onAdd={redirectToLogin} />
+          )
         }
         emptyTitle={hasNoMatches ? 'Keine passenden Reiseziele' : undefined}
         emptyDescription={
