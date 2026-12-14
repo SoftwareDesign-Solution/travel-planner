@@ -804,7 +804,9 @@ Ziel: Angemeldete Benutzer verwalten ausschließlich ihre eigene Wishlist.
 
 Ziel: Formulare demonstrieren die jeweils typische Formularbibliothek und Zod-Validierung.
 
-- [ ] Rollen-/Berechtigungskonzept für Destination-Änderungen je Projekt festlegen — `docs(<projekt>): define destination write permissions`
+- [x] Rollen-/Berechtigungskonzept für Destination-Änderungen je Projekt festlegen — `docs(<projekt>): define destination write permissions`
+
+  **Entscheidung vom 14.12.2026 (alle vier Projekte):** Der Katalog (`destinations`) bleibt für alle nur lesbar; es gibt keine Rollen. Die Formulare dieser Phase arbeiten auf der **eigenen Wishlist**: „Anlegen“ = eigener Eintrag ohne Katalog-Bezug (`destinationId` fehlt, Einstieg über „+ Ziel hinzufügen“ im Header), „Bearbeiten“ = eigene Kopie ändern (Katalog bleibt unberührt), „Löschen“ = Eintrag entfernen. Jeder ändert nur eigene Einträge (json-server-auth `600` bzw. `user_id`-Prüfung in Nuxt/Next.js). Die folgenden Punkte „Destination anlegen/bearbeiten/löschen“ sind entsprechend als Wishlist-Eintrag zu lesen; Validierung über `createWishlistSchema`/`updateWishlistSchema`.
 - [ ] Destination-Formularschema vervollständigen — `feat(<projekt>): complete destination form schema`
 - [ ] Wiederverwendbare Formularfelder und Fehlermeldungen bauen — `feat(vue|react|nuxt|next): add destination form fields`
 - [ ] Destination anlegen — `feat(vue|react|nuxt): add destination creation form` / `feat(next): add destination creation action`
@@ -1015,6 +1017,7 @@ Die vier Anwendungen sollen fachlich denselben Zustand erreichen. Gemeinsamer An
 - [x] **Workshop-Aufgaben:** Über Aufgaben-Marker (`@exercise-begin`/`@solution-start`/`@exercise-starter`) im fertigen Code statt über Git-Tags; Marker werden erst gesetzt, wenn eine App vollständig lauffähig ist — Entscheidung vom 11.12.2026.
 - [x] **Storybook:** Storybook-Workshop basiert auf React Advanced, Storybook zunächst nur in `travel-planner-react` (ab Phase 4), eigenes Repo `travel-planner-storybook` — Entscheidung vom 11.12.2026.
 - [ ] **Storybook für Vue:** Ob der Storybook-Workshop zusätzlich mit Vue angeboten wird und Storybook damit auch in `travel-planner-vue` kommt — im Vue-Durchlauf entscheiden.
+- [x] **Schreibrechte:** Katalog nur lesbar, keine Rollen; Anlegen, Bearbeiten und Löschen betreffen ausschließlich eigene Wishlist-Einträge (alle Projekte) — Entscheidung vom 14.12.2026.
 - [x] **Stylesheets:** CSS statt SCSS in allen Apps (Tailwind 4 ist nicht für Sass ausgelegt) — Entscheidung vom 12.12.2026.
 - [x] **Abhängigkeiten je App:** Laufzeit- und App-Pakete liegen in der `package.json` der jeweiligen App (`--filter`), im Root nur Workspace-Tooling (inkl. `nuxt` für `@nx/nuxt`) — Entscheidung vom 12.12.2026.
 - [x] **Router-Versionen:** React nutzt `react-router` (aktuelle Hauptversion statt `react-router-dom@6` aus dem Generator), Vue nutzt Vue Router 5 — Entscheidung vom 12.12.2026.
