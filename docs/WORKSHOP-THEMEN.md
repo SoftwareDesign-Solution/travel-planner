@@ -183,3 +183,16 @@ Eigene Wishlist-Einträge (über „+ Ziel hinzufügen“) haben nur die Felder 
 - `@nx/enforce-module-boundaries` prüft die Grenzen über Tags (z. B. `type:feature`, `type:data-access`, `scope:destinations`).
 - Echte Modulgrenzen statt Konvention; Verstöße meldet ESLint.
 - Für den Travel Planner selbst zu viel und gegen die Entscheidung „Apps teilen keinen Code“ – daher nur als Thema im Nx-Workshop, nicht im Referenzprojekt.
+
+## Cypress-Workshop
+
+### Testing Library für Cypress
+
+Die E2E-Specs im Referenzprojekt finden Elemente bewusst nur mit Cypress-Bordmitteln (`cy.contains`, Attribut-Selektoren wie `[aria-label="Lissabon löschen"]`) – Entscheidung vom 14.12.2026, keine zusätzliche Abhängigkeit. Als Workshop-Thema lohnt der Vergleich mit `@testing-library/cypress`:
+
+- Gleiche Abfragen wie in den Komponententests mit der React Testing Library: `cy.findByRole('button', { name: 'Lissabon löschen' })`, `cy.findByLabelText('E-Mail')`.
+- Sucht wie Nutzer und Screenreader (Rolle und zugänglicher Name) statt über CSS-Struktur; fehlende Labels fallen dadurch früh auf.
+- Einrichtung: Paket installieren, `import '@testing-library/cypress/add-commands'` in `support/e2e.ts`, Typen über `"types": ["cypress", "@testing-library/cypress"]`.
+- Gegenüberstellung im Workshop: dieselbe Spec einmal mit Bordmitteln, einmal mit Testing Library; dazu `data-testid` als dritte Variante und wann sie sinnvoll ist (Elemente ohne sichtbaren Text oder Rolle).
+
+**Ort im Code:** `apps/travel-planner-react-e2e/src/support/commands.ts` und `app.po.ts` (Bordmittel-Variante).
