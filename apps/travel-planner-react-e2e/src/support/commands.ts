@@ -17,6 +17,9 @@
  * @see https://on.cypress.io/custom-commands
  */
 
+/* Imports */
+import { SESSION_STORAGE_KEY } from './constants';
+
 /* Interfaces / Types */
 
 /** Benutzerdaten für die Registrierung (Fixture `users.json`). */
@@ -90,11 +93,6 @@ declare global {
     }
   }
 }
-
-/* Constants */
-
-/** Speicherschlüssel der Sitzung (siehe `src/utils/auth-storage.ts` der App). */
-const SESSION_STORAGE_KEY = 'travel-planner.session';
 
 /* Functions */
 
