@@ -704,7 +704,7 @@ Ziel: Alle Frameworks zeigen dieselben Reisezieldaten, verwenden aber ihre jewei
 
 **Vue**
 
-- [ ] Destination-Service mit Axios — `feat(vue): add destination API service`
+- [x] Destination-Service mit Axios — `feat(vue): add destination API service`
 - [ ] `DestinationCard` — `feat(vue): add destination card component`
 - [ ] Destinations-Seite anbinden — `feat(vue): display destinations from API`
 - [ ] (Vue Advanced) Destinations- und Wishlist-Abruf zusätzlich über Pinia Colada `useQuery` kapseln — `feat(vue): add Pinia Colada queries for destinations and wishlist`
