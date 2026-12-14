@@ -626,7 +626,7 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
           "readyWhen": { "port": 3002 },
           "executor": "nx:run-commands",
           "options": {
-            "command": "json-server-auth --watch mock-api/data.json --routes mock-api/routes.json --port 3002",
+            "command": "json-server-auth mock-api/data.json --routes mock-api/routes.json --port 3002",
             "cwd": "apps/travel-planner-vue"
           }
         },
@@ -649,6 +649,7 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 
   - `dev-all` statt `dev`, weil das Vite-Plugin bereits ein Target `dev` erzeugt. Bindestrich statt Doppelpunkt: Nx liest `projekt:ziel:konfiguration`, ein Befehl `nx run app:dev:all` wird z. B. im Cypress-Webserver als Ziel `dev` mit Konfiguration `all` erkannt.
   - `continuous: true` und `readyWhen`: Nx lässt die Targets dauerhaft laufen und erkennt, wann sie bereit sind (wichtig, wenn E2E-Tests sie als Abhängigkeit starten). Für einen E2E-Lauf ohne laufenden Dev-Server zusätzlich `preview-all` analog mit `preview` (Port 4300).
+  - Kein `--watch` bei `json-server-auth`: Bei schnell aufeinanderfolgenden Schreibzugriffen (E2E-Tests) liest json-server mit `--watch` teils einen älteren Stand von `data.json` ein und verliert z. B. gerade registrierte Benutzer. Gespeichert wird trotzdem; nach Änderungen von Hand an `data.json` die API neu starten.
   - Targets im `nx`-Block der App-`package.json`, keine eigene `project.json`.
   - Beim Export werden daraus normale Scripts in der `package.json` des Workshop-Projekts (z. B. `dev`, `api`).
 - [ ] Unterschiedliche Standardports für den parallelen Workspace-Betrieb festlegen — `chore(<projekt>): configure local development ports`

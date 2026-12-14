@@ -11,7 +11,7 @@
         },
         "executor": "nx:run-commands",
         "options": {
-          "command": "json-server-auth --watch mock-api/data.json --routes mock-api/routes.json --port 3001",
+          "command": "json-server-auth mock-api/data.json --routes mock-api/routes.json --port 3001",
           "cwd": "apps/travel-planner-react"
         }
       },
