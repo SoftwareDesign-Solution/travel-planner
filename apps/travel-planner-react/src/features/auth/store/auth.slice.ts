@@ -131,8 +131,10 @@ export const authSlice = createSlice({
 
 // Typen: RootState kennt ab jetzt den Schlüssel `auth`
 declare module '@/app/store' {
-   
-  type LazyLoadedSlices = WithSlice<typeof authSlice>
+  // Muss ein `interface` bleiben: Nur Interfaces lassen sich per Declaration Merging
+  // erweitern. `eslint --fix` würde es sonst in einen `type` umwandeln – das bricht RootState.
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type, @typescript-eslint/no-empty-interface
+  interface LazyLoadedSlices extends WithSlice<typeof authSlice> {}
 }
 
 /** Slice im Wurzel-Reducer registrieren, sobald diese Datei importiert wird. */
