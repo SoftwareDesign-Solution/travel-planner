@@ -163,6 +163,17 @@ JSON.stringify({ price: 999, durationMax: undefined }); // '{"price":999}'
 
 **Ort im Code:** `wishlist.service.ts` (`replaceWishlistEntry`), Test in `wishlist.slice.spec.ts` („entfernt eine geleerte Höchstdauer“).
 
+### Randnotiz: Link oder Button mit `onOpen`
+
+Vermutlich kein eigenes Workshop-Thema, eher Hintergrund für Rückfragen. Im Referenzprojekt war der Kartentitel zuerst ein Button mit `onOpen`, der per `navigate()` zur Detailseite führte (14.12.2026 auf Link umgestellt).
+
+- **Link** (`<Link to>`): richtige Semantik für Navigation – Mittelklick, „In neuem Tab öffnen“, Link kopieren, Screenreader sagt „Link“. Dafür hängt die Komponente von React Router ab (Tests und Storys brauchen einen `MemoryRouter`).
+- **Button mit `onOpen`**: reine Anzeige-Komponente ohne Router, die Seite entscheidet über die Navigation. Passt für Aktionen (Dialog öffnen, auswählen), nicht für Seitenwechsel.
+- Faustregel: Führt der Klick zu einer anderen Adresse, ist es ein Link; ändert er etwas auf der Seite, ein Button.
+- Aufgefallen ist es durch den E2E-Test: Eigene Wishlist-Einträge hatten einen klickbaren Titel, der nichts tat. Lösung: `DestinationList` bekommt `getLink(entry)`; liefert es `undefined`, bleibt der Titel Text.
+
+**Ort im Code:** `components/DestinationCard.tsx` (`to`, frühere `onOpen`-Variante auskommentiert), `features/destinations/components/DestinationList.tsx` (`getLink`).
+
 ## Ideen für Erweiterungen
 
 ### Eigene Ziele mit KI anreichern
