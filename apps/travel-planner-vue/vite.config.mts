@@ -1,8 +1,8 @@
-/// <reference types='vitest' />
-import { defineConfig } from 'vite';
-import vue from '@vitejs/plugin-vue';
 import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin';
 import tailwindcss from '@tailwindcss/vite';
+import vue from '@vitejs/plugin-vue';
+/// <reference types='vitest' />
+import { defineConfig } from 'vite';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
@@ -10,6 +10,11 @@ export default defineConfig(() => ({
   server: {
     port: 4200,
     host: 'localhost',
+    // Mock-API-Daten nicht beobachten: json-server schreibt bei jeder Änderung
+    // (Registrieren, Wishlist) in data.json – sonst reagiert Vite darauf
+    watch: {
+      ignored: ['**/mock-api/**'],
+    },
   },
   preview: {
     port: 4300,
