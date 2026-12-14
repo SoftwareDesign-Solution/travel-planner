@@ -139,6 +139,30 @@ return createPortal(dialog, document.body);
 
 Der Router rendert die Seiten dann mit `backgroundLocation` und zusätzlich die Modal-Route darüber. Vorteile: teilbare URL, „Zurück“ im Browser schließt das Modal, ein Reload zeigt das Formular als eigene Seite. Nachteil: deutlich mehr Router-Logik (zwei `<Routes>` bzw. Layout-Routen mit Bedingung) – daher nur als Vergleich im Advanced-Workshop.
 
+### `PATCH` oder `PUT`: geleerte Felder beim Bearbeiten
+
+**Beobachtung:** Im Bearbeiten-Formular wird die optionale Höchstdauer gelöscht, gespeichert – und nach einem Reload steht der alte Wert wieder da. Am Formular sieht alles richtig aus, der Fehler zeigt sich erst in den Daten.
+
+**Ursache:** Ein geleertes optionales Feld ist im Formularwert `undefined`. `JSON.stringify` lässt `undefined` weg, das Feld wird also gar nicht gesendet:
+
+```ts
+JSON.stringify({ price: 999, durationMax: undefined }); // '{"price":999}'
+```
+
+- `PATCH /wishlist/42` ändert nur die gesendeten Felder → `durationMax` bleibt auf dem Server unverändert.
+- `PUT /wishlist/42` ersetzt den ganzen Eintrag → was nicht gesendet wird, ist danach weg.
+
+**Lösung im Referenzprojekt:** Bearbeiten per `PUT` mit dem vollständigen Eintrag (`replaceWishlistEntry({ ...entry, ...values })`); json-server-auth verlangt dabei ohnehin die `userId` im Body. `updateWishlistEntry` (`PATCH`) bleibt für echte Teil-Änderungen, z. B. „nur den Preis anpassen“.
+
+**Alternativen zum Besprechen:**
+
+- Bei `PATCH` das Feld ausdrücklich auf `null` setzen – dann muss das Schema `nullable()` erlauben und die App überall mit `null` statt `undefined` rechnen.
+- JSON Merge Patch (RFC 7386): `null` bedeutet dort „Feld entfernen“ – sauber, aber der Server muss es unterstützen (json-server tut das nicht).
+
+**Merksatz:** `PATCH` = „ändere diese Felder“, `PUT` = „so sieht der Datensatz jetzt aus“. Wer ein Formular mit optionalen Feldern speichert, muss entscheiden, was ein leeres Feld bedeuten soll.
+
+**Ort im Code:** `wishlist.service.ts` (`replaceWishlistEntry`), Test in `wishlist.slice.spec.ts` („entfernt eine geleerte Höchstdauer“).
+
 ## Ideen für Erweiterungen
 
 ### Eigene Ziele mit KI anreichern
