@@ -70,7 +70,11 @@ describe('DestinationsPage – Suche, Filter und Sortierung', () => {
   it('zeigt alle Reiseziele nach Name sortiert', async () => {
     await setup();
 
-    expect(visibleTitles()).toEqual(['Edinburgh, Testland', 'Kreta, Testland', 'Lissabon, Testland']);
+    expect(visibleTitles()).toEqual([
+      'Edinburgh, Testland',
+      'Kreta, Testland',
+      'Lissabon, Testland',
+    ]);
   });
 
   it('filtert per Suche, Saison und Tag', async () => {
@@ -94,7 +98,11 @@ describe('DestinationsPage – Suche, Filter und Sortierung', () => {
     await user.selectOptions(screen.getByRole('combobox', { name: 'Sortieren nach' }), 'price');
     await user.click(screen.getByRole('button', { name: /Sortierrichtung/ }));
 
-    expect(visibleTitles()).toEqual(['Kreta, Testland', 'Lissabon, Testland', 'Edinburgh, Testland']);
+    expect(visibleTitles()).toEqual([
+      'Kreta, Testland',
+      'Lissabon, Testland',
+      'Edinburgh, Testland',
+    ]);
   });
 
   it('zeigt ohne Treffer den Leerzustand und setzt die Filter zurück', async () => {
