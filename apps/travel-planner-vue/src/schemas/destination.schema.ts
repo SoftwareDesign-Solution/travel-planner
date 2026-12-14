@@ -102,6 +102,22 @@ export const createDestinationSchema = destinationSchema.omit({ id: true });
 /** Eingaben beim Bearbeiten eines Reiseziels (nur geänderte Felder). */
 export const updateDestinationSchema = createDestinationSchema.partial();
 
+/**
+ * Felder, die eine `DestinationCard` anzeigt – gemeinsamer Nenner von Reiseziel und
+ * Wishlist-Eintrag (dort sind z. B. `slug` und `details` optional).
+ */
+export const cardDestinationSchema = destinationSchema.pick({
+  country: true,
+  description: true,
+  duration: true,
+  durationMax: true,
+  imageUrl: true,
+  price: true,
+  season: true,
+  tags: true,
+  title: true,
+});
+
 /* Types */
 
 export type Season = z.infer<typeof seasonSchema>;
@@ -112,3 +128,4 @@ export type DestinationDetails = z.infer<typeof destinationDetailsSchema>;
 export type Destination = z.infer<typeof destinationSchema>;
 export type CreateDestination = z.infer<typeof createDestinationSchema>;
 export type UpdateDestination = z.infer<typeof updateDestinationSchema>;
+export type CardDestination = z.infer<typeof cardDestinationSchema>;
