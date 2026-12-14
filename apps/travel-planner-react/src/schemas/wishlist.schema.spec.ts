@@ -28,6 +28,18 @@ describe('wishlistFormSchema', () => {
     expect(result.error?.issues[0]?.message).toBe('Bitte gib einen Preis ein.');
   });
 
+  it('prüft die Höchstdauer auch, wenn andere Felder noch leer sind', () => {
+    const result = wishlistFormSchema.safeParse({
+      ...validInput,
+      title: '',
+      duration: 7,
+      durationMax: 5,
+    });
+    const paths = result.error?.issues.map((issue) => issue.path[0]);
+    expect(paths).toContain('title');
+    expect(paths).toContain('durationMax');
+  });
+
   it('verlangt eine Höchstdauer über der Dauer', () => {
     const result = wishlistFormSchema.safeParse({ ...validInput, durationMax: 5 });
     expect(result.error?.issues[0]?.path).toEqual(['durationMax']);

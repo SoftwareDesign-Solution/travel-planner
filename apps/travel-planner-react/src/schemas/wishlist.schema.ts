@@ -89,6 +89,12 @@ export const wishlistFormSchema = z
   .refine((entry) => entry.durationMax === undefined || entry.durationMax > entry.duration, {
     path: ['durationMax'],
     message: 'Die Höchstdauer muss länger als die Dauer sein.',
+    // Ohne `when` liefe die Prüfung erst, wenn ALLE Felder gültig sind – der Hinweis
+    // käme dann erst ganz am Ende. So reicht es, dass Dauer und Höchstdauer gültig sind.
+    when: (payload) =>
+      payload.issues.every(
+        (issue) => issue.path?.[0] !== 'duration' && issue.path?.[0] !== 'durationMax',
+      ),
   });
 
 /* Types */
