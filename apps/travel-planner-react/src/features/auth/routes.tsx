@@ -30,8 +30,15 @@ import { AuthLayout } from './layouts/AuthLayout';
 // ];
 
 // AuthLayout als Layout-Route ohne eigenen Pfad (wie MainLayout): Login und
-// Registrierung werden in dessen <Outlet /> gerendert.
+// Registrierung werden in dessen <Outlet /> gerendert. `/logout` steht daneben:
+// ohne Layout, meldet ab und leitet zum Katalog weiter.
 export const authRoutes: RouteObject[] = [
+  {
+    path: 'logout',
+    lazy: {
+      Component: async () => (await import('./pages/LogoutPage')).LogoutPage,
+    },
+  },
   {
     Component: AuthLayout,
     children: [

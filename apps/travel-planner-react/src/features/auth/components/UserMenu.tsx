@@ -4,8 +4,8 @@
  * @remarks
  * Disclosure-Muster: Der Avatar-Button steuert über `aria-expanded` eine Liste
  * mit Links. Schließt bei Escape (Fokus zurück auf den Button), bei Klick
- * außerhalb und nach Auswahl eines Eintrags. Abmelden löscht die Sitzung und
- * führt zum Katalog.
+ * außerhalb und nach Auswahl eines Eintrags. „Abmelden“ führt zur Route
+ * `/logout` (`LogoutPage`), die die Sitzung löscht und zum Katalog weiterleitet.
  */
 
 /* Imports */
@@ -14,9 +14,9 @@ import { Link, useNavigate } from 'react-router';
 
 import type { PublicUser } from '@/schemas/user.schema';
 
-import { useAppDispatch } from '@/app/store';
+// import { useAppDispatch } from '@/app/store';
 
-import { logoutUser } from '../store/auth.slice';
+// import { logoutUser } from '../store/auth.slice';
 
 /* Props */
 export interface UserMenuProps {
@@ -34,7 +34,7 @@ function getInitials({ firstName, lastName }: PublicUser): string {
 /* Component */
 export function UserMenu({ user }: UserMenuProps) {
   /* Hooks (Store, Router, Formulare, Custom Hooks) */
-  const dispatch = useAppDispatch();
+  // const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const menuId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -54,12 +54,19 @@ export function UserMenu({ user }: UserMenuProps) {
   //   await navigate('/destinations');
   // }
 
-  // Erst die Seite verlassen, dann abmelden: Sonst greift auf geschützten Seiten
-  // (z. B. /wishlist) zuerst `ProtectedRoutes` und leitet zum Login statt zum Katalog.
+  // Erst die Seite verlassen, dann abmelden – reicht nicht: Auf geschützten Seiten
+  // (z. B. /wishlist) leitet `ProtectedRoutes` trotzdem zum Login um.
+  // async function handleLogout() {
+  //   close();
+  //   await navigate('/destinations', { flushSync: true });
+  //   dispatch(logoutUser());
+  // }
+
+  // Abmelden als eigene Route: `/logout` liegt außerhalb von `ProtectedRoutes`
+  // und meldet erst ab, wenn die geschützte Seite verlassen ist
   async function handleLogout() {
     close();
-    await navigate('/destinations');
-    dispatch(logoutUser());
+    await navigate('/logout');
   }
 
   /* Effects */
