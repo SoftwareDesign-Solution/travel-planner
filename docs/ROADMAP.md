@@ -861,7 +861,7 @@ Ziel: Fachlogik, zentrale Komponenten und kritische Benutzerabläufe sind abgesi
 **Cypress E2E**
 
 - [ ] Gleichartige Cypress-Kommandos und Fixtures je E2E-Projekt (gleiche Namen und Signaturen in allen vier Projekten: `cy.createUser`, `cy.login` (per API, mit `cy.session`), `cy.loginViaUi`, `cy.addToWishlist`, `cy.createWishlistEntry`; Page Objects in `app.po.ts`; Fixtures `users.json`, `catalog.json`, `wishlist-entry.json`; neuer Benutzer je Test statt Datenbank-Reset; Cypress-Bordmittel statt Testing Library; Mock-API-URL über `expose.apiUrl`, Webserver startet App und Mock-API) — `test(<projekt>): add Cypress commands and fixtures` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
-- [ ] Öffentliche Destination-Ansicht — `test(e2e): cover public destination browsing`
+- [ ] Öffentliche Destination-Ansicht (React: `destinations.cy.ts` – Katalog mit allen Zielen, Suche, Saison- und Tag-Filter, Sortierung nach Preis in beide Richtungen, Leerzustand mit Zurücksetzen; Detailseite per Klick und per Direktaufruf, „Ähnliche Ziele“, unbekannter Slug; Gäste landen bei „Zur Wishlist“ und `/wishlist` auf dem Login; erwartete Werte aus `catalog.json`) — `test(e2e): cover public destination browsing` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Registrierung und Login — `test(e2e): cover authentication workflow`
 - [ ] Wishlist-Ablauf — `test(e2e): cover personal wishlist workflow`
 - [ ] Destination-CRUD — `test(e2e): cover destination management workflow`

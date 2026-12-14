@@ -9,5 +9,7 @@
     "price": 749
   },
   "cheapest": { "id": 9, "title": "Marrakesch", "price": 649 },
-  "mostExpensive": { "id": 11, "title": "Patagonien", "price": 3299 }
+  "mostExpensive": { "id": 11, "title": "Patagonien", "price": 3299 },
+  "bySeason": { "Sommer": 4 },
+  "byTag": { "Städtereise": 5 }
 }

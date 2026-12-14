@@ -22,3 +22,19 @@ export const getCards = () => cy.get('article');
 /** Konto-Menü des angemeldeten Benutzers im Header. */
 export const getAccountMenu = (firstName: string, lastName: string) =>
   cy.get(`[aria-label="Konto von ${firstName} ${lastName}"]`);
+
+/**
+ * Formularfeld anhand seines Labels, auch wenn das Label nur für Screenreader
+ * sichtbar ist (`sr-only`). Sucht das Label und folgt dessen `for`-Attribut.
+ */
+export const getField = (label: string) =>
+  cy
+    .contains('label', label)
+    .invoke('attr', 'for')
+    .then((id) => cy.get(`[id="${id}"]`));
+
+/** Suchfeld der Filterleiste. */
+export const getSearchField = () => cy.get('input[type="search"]');
+
+/** Umschalter der Sortierrichtung (Name ändert sich mit der Richtung). */
+export const getSortDirectionToggle = () => cy.get('button[aria-label^="Sortierrichtung"]');
