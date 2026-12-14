@@ -48,10 +48,18 @@ export function UserMenu({ user }: UserMenuProps) {
     setIsOpen(false);
   }
 
+  // async function handleLogout() {
+  //   close();
+  //   dispatch(logoutUser());
+  //   await navigate('/destinations');
+  // }
+
+  // Erst die Seite verlassen, dann abmelden: Sonst greift auf geschützten Seiten
+  // (z. B. /wishlist) zuerst `ProtectedRoutes` und leitet zum Login statt zum Katalog.
   async function handleLogout() {
     close();
-    dispatch(logoutUser());
     await navigate('/destinations');
+    dispatch(logoutUser());
   }
 
   /* Effects */
