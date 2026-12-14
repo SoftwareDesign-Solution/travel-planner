@@ -3,29 +3,46 @@
  *
  * @remarks
  * Liest den Slug aus der URL (`/destinations/:slug`) und lädt das Reiseziel über
- * `getDestinationBySlug`. Zeigt Bild, Beschreibung, Eckdaten, Kosten und Highlights.
- * Bei unbekanntem Slug (404) erscheint die „Nicht gefunden“-Ansicht.
+ * `getDestinationBySlug`. Aufbau nach Mockup: Bild, Saison und Tags, Titel,
+ * Beschreibung, Faktenleiste, „Beste Reisezeit“, Höhepunkte und ähnliche Ziele;
+ * rechts Richtwert mit Kosten und „Zur Wishlist“ sowie die Lage. Bei unbekanntem
+ * Slug (404) erscheint die „Nicht gefunden“-Ansicht.
  */
 
 /* Imports */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import type { Destination } from '@/schemas/destination.schema';
 
+import { useAppDispatch, useAppSelector } from '@/app/store';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 import { NotFoundState } from '@/components/NotFoundState';
+import { AddToWishlistAction, useWishlistAction } from '@/features/wishlist';
 import { ApiError } from '@/services/api-client';
+import { formatCoordinates } from '@/utils/format-coordinates';
 import { formatDuration } from '@/utils/format-duration';
 import { formatPrice } from '@/utils/format-price';
 
+import { MonthlyRatingChart } from '../components/MonthlyRatingChart';
+import { SimilarDestinations } from '../components/SimilarDestinations';
 import { getDestinationBySlug } from '../services/destination.service';
+import {
+  fetchDestinations,
+  selectDestinations,
+  selectDestinationsStatus,
+} from '../store/destinations.slice';
 
 /* Component */
 export function DestinationDetailPage() {
   /* Hooks (Store, Router, Formulare, Custom Hooks) */
   const { slug = '' } = useParams();
+  const dispatch = useAppDispatch();
+  // Katalog aus dem Store, um „Ähnliche Ziele“ ohne weitere Anfragen aufzulösen
+  const allDestinations = useAppSelector(selectDestinations);
+  const catalogStatus = useAppSelector(selectDestinationsStatus);
+  const { isAuthenticated, getActionProps } = useWishlistAction();
 
   /* State */
   const [destination, setDestination] = useState<Destination | null>(null);
@@ -35,6 +52,15 @@ export function DestinationDetailPage() {
   const [isNotFound, setIsNotFound] = useState(false);
   // Erhöhen löst ein erneutes Laden aus („Erneut versuchen“)
   const [reloadCount, setReloadCount] = useState(0);
+
+  /* Derived Values */
+  const similarDestinations = useMemo(
+    () =>
+      (destination?.details.similarDestinationIds ?? [])
+        .map((id) => allDestinations.find((candidate) => candidate.id === id))
+        .filter((candidate): candidate is Destination => candidate !== undefined),
+    [destination, allDestinations],
+  );
 
   /* Functions / Event Handlers */
   function handleRetry() {
@@ -72,6 +98,11 @@ export function DestinationDetailPage() {
     };
   }, [slug, reloadCount]);
 
+  useEffect(() => {
+    // Katalog nachladen, falls die Detailseite direkt aufgerufen wurde
+    if (catalogStatus === 'idle') void dispatch(fetchDestinations());
+  }, [dispatch, catalogStatus]);
+
   /* Render */
   return (
     <section className="page-container py-10">
@@ -96,6 +127,8 @@ export function DestinationDetailPage() {
           onRetry={handleRetry}
         />
       ) : (
+        <>
+        {/* Vor dem Mockup-Abgleich
         <article>
           <div className="relative overflow-hidden rounded-xl border border-line">
             <img
@@ -175,6 +208,128 @@ export function DestinationDetailPage() {
             </aside>
           </div>
         </article>
+        */}
+
+        <article>
+          <img
+            src={destination.imageUrl}
+            alt={`${destination.title}, ${destination.country}`}
+            className="slot aspect-[21/9] w-full rounded-xl border border-line object-cover"
+          />
+
+          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
+            <div className="min-w-0">
+              <ul className="flex flex-wrap items-center gap-1.5" aria-label="Saison und Tags">
+                <li className="rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-white">
+                  {destination.season}
+                </li>
+                {destination.tags.map((tag) => (
+                  <li key={tag} className="tag">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+
+              <h1 className="mt-3 font-display text-5xl leading-tight">
+                {destination.title}, {destination.country}
+              </h1>
+              <p className="mt-3 max-w-[62ch] text-[16px] leading-relaxed text-ink-soft">
+                {destination.description}
+              </p>
+
+              <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-white sm:grid-cols-4">
+                {[
+                  ['Beste Saison', destination.season],
+                  ['Dauer', formatDuration(destination.duration, destination.durationMax)],
+                  ['Flugzeit', destination.details.flightTime],
+                  ['Sprache', destination.details.language],
+                ].map(([label, value]) => (
+                  <div key={label} className="border-line px-4 py-3.5 not-last:border-r">
+                    <dt className="label-cap">{label}</dt>
+                    <dd className="mt-1 font-display text-xl">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <h2 className="mt-10 font-display text-3xl">Beste Reisezeit</h2>
+              <div className="mt-4">
+                <MonthlyRatingChart ratings={destination.details.monthlyRatings} />
+              </div>
+
+              <h2 className="mt-10 font-display text-3xl">Höhepunkte</h2>
+              <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+                {destination.details.highlights.map((highlight) => (
+                  <li
+                    key={highlight.title}
+                    className="overflow-hidden rounded-xl border border-line bg-white"
+                  >
+                    <img
+                      src={highlight.imageUrl}
+                      alt={highlight.title}
+                      loading="lazy"
+                      className="slot aspect-[4/3] w-full object-cover"
+                    />
+                    <div className="p-4">
+                      <h3 className="text-[15px] font-semibold">{highlight.title}</h3>
+                      <p className="mt-1 text-[13.5px] text-ink-soft">{highlight.description}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              {similarDestinations.length > 0 && (
+                <>
+                  <h2 className="mt-10 font-display text-3xl">Ähnliche Ziele</h2>
+                  <div className="mt-4">
+                    <SimilarDestinations destinations={similarDestinations} />
+                  </div>
+                </>
+              )}
+            </div>
+
+            <aside className="flex h-fit flex-col gap-4">
+              <section className="rounded-xl border border-line bg-white p-6">
+                <h2 className="label-cap">Richtwert pro Person</h2>
+                <p className="mt-1 font-display text-4xl">
+                  {formatPrice(destination.price, { from: true })}
+                </p>
+                <p className="mt-1 text-[13.5px] text-ink-soft">
+                  {destination.details.priceDescription}
+                </p>
+
+                <dl className="mt-5 space-y-2.5 border-t border-line/60 pt-5 text-[13.5px]">
+                  {destination.details.costs.map((cost) => (
+                    <div key={cost.label} className="flex justify-between gap-4">
+                      <dt className="text-ink-soft">{cost.label}</dt>
+                      <dd className="font-mono">{cost.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <div className="mt-6">
+                  <AddToWishlistAction {...getActionProps(destination)} />
+                </div>
+                {!isAuthenticated && (
+                  <p className="mt-3 text-center text-[12.5px] text-ink-mute">
+                    Nicht angemeldet – der Klick führt zum Login und danach hierher zurück.
+                  </p>
+                )}
+              </section>
+
+              <section className="overflow-hidden rounded-xl border border-line bg-white">
+                <h2 className="sr-only">Lage</h2>
+                {/* Platzhalter, bis eine Karte eingebunden wird */}
+                <div className="slot aspect-[16/10] font-mono text-[12px] text-ink-soft">
+                  Karte – Lage {destination.title}
+                </div>
+                <p className="px-4 py-3 font-mono text-[13px]">
+                  {formatCoordinates(destination.details.coordinates)}
+                </p>
+              </section>
+            </aside>
+          </div>
+        </article>
+        </>
       )}
     </section>
   );

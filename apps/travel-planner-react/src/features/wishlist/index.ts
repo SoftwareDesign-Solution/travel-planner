@@ -15,6 +15,9 @@ export { AddWishlistEntryDialog } from './components/AddWishlistEntryDialog';
 export { EditDeleteActions } from './components/EditDeleteActions';
 export { EditWishlistEntryDialog } from './components/EditWishlistEntryDialog';
 
+/* Hooks */
+export { useWishlistAction } from './hooks/useWishlistAction';
+
 /* Routes */
 export { wishlistRoutes } from './routes';
 
