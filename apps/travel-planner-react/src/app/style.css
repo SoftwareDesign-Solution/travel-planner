@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Mock-API-Daten nicht nach Klassen durchsuchen: data.json ändert sich zur Laufzeit
+   (json-server), jede Änderung würde das CSS neu erzeugen und an den Browser schicken. */
+@source not "../../mock-api";
+
 @theme {
   --font-sans: "Public Sans", system-ui, sans-serif;
   --font-display: "Instrument Serif", serif;

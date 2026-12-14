@@ -10,6 +10,11 @@ export default defineConfig(() => ({
   server: {
     port: 4200,
     host: 'localhost',
+    // Mock-API-Daten nicht beobachten: json-server schreibt bei jeder Änderung
+    // (Registrieren, Wishlist) in data.json – sonst reagiert Vite darauf
+    watch: {
+      ignored: ['**/mock-api/**'],
+    },
   },
   preview: {
     port: 4300,
