@@ -30,6 +30,7 @@ import {
   createOwnWishlistEntry,
   getWishlist,
   removeFromWishlist,
+  replaceWishlistEntry,
 } from '../services/wishlist.service';
 
 /* Interfaces / Types */
@@ -47,6 +48,8 @@ export interface WishlistState {
   addError: string | null;
   /** Fehler beim Anlegen eines eigenen Eintrags (Formular „Ziel hinzufügen“). */
   createError: string | null;
+  /** Fehler beim Bearbeiten eines Eintrags. */
+  editError: string | null;
   /** Fehler beim Entfernen eines Eintrags. */
   removeError: string | null;
   /** Wishlist-Einträge (eigene IDs), deren Entfernen gerade läuft. */
@@ -62,6 +65,7 @@ const initialState: WishlistState = {
   error: null,
   addError: null,
   createError: null,
+  editError: null,
   removeError: null,
   pendingRemoveIds: [],
   pendingDestinationIds: [],
@@ -115,6 +119,21 @@ export const createWishlistEntry = createAsyncThunk<
 >('wishlist/create', async ({ values, userId }, { rejectWithValue }) => {
   try {
     return await createOwnWishlistEntry(values, userId);
+  } catch (error) {
+    return rejectWithValue(toApiError(error).message);
+  }
+});
+
+/** Speichert die Formularwerte eines vorhandenen Eintrags. */
+export const editWishlistEntry = createAsyncThunk<
+  Wishlist,
+  { entry: Wishlist; values: WishlistFormValues },
+  { rejectValue: string }
+>('wishlist/edit', async ({ entry, values }, { rejectWithValue }) => {
+  try {
+    // Formularwerte überschreiben den Eintrag; eine geleerte Höchstdauer
+    // (undefined) fällt beim Senden weg
+    return await replaceWishlistEntry({ ...entry, ...values });
   } catch (error) {
     return rejectWithValue(toApiError(error).message);
   }
@@ -186,6 +205,16 @@ export const wishlistSlice = createSlice({
       .addCase(createWishlistEntry.rejected, (state, action) => {
         state.createError = action.payload ?? 'Ein unerwarteter Fehler ist aufgetreten.';
       })
+      .addCase(editWishlistEntry.pending, (state) => {
+        state.editError = null;
+      })
+      .addCase(editWishlistEntry.fulfilled, (state, action) => {
+        const index = state.items.findIndex((entry) => entry.id === action.payload.id);
+        if (index !== -1) state.items[index] = action.payload;
+      })
+      .addCase(editWishlistEntry.rejected, (state, action) => {
+        state.editError = action.payload ?? 'Ein unerwarteter Fehler ist aufgetreten.';
+      })
       .addCase(removeWishlistEntry.pending, (state, action) => {
         state.removeError = null;
         state.pendingRemoveIds.push(action.meta.arg);
@@ -214,6 +243,7 @@ export const wishlistSlice = createSlice({
     selectPendingDestinationIds: (state) => state.pendingDestinationIds,
     selectWishlistRemoveError: (state) => state.removeError,
     selectWishlistCreateError: (state) => state.createError,
+    selectWishlistEditError: (state) => state.editError,
     selectPendingRemoveIds: (state) => state.pendingRemoveIds,
     /** Ist das Reiseziel (Katalog-ID) schon gemerkt? */
     selectIsInWishlist: (state, destinationId: number) =>
@@ -248,6 +278,7 @@ export const {
   selectPendingDestinationIds,
   selectWishlistRemoveError,
   selectWishlistCreateError,
+  selectWishlistEditError,
   selectPendingRemoveIds,
   selectIsInWishlist,
   selectIsAddPending,

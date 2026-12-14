@@ -7,7 +7,7 @@
  * Wishlist-Service (auskommentiert). Advanced: Redux Toolkit
  * (`wishlist.slice.ts`) und `DestinationList`. Suche, Filter und Sortierung über
  * dieselbe `DestinationFilters`-Komponente wie im Katalog. Jede Karte hat
- * „Bearbeiten“ (ab Phase 10) und „Löschen“ mit Rückfrage.
+ * „Bearbeiten“ (Modal mit dem Formular) und „Löschen“ mit Rückfrage.
  */
 
 /* Imports */
@@ -31,6 +31,7 @@ import {
 import { collectTags, filterDestinations } from '@/utils/filter-destinations';
 
 import { EditDeleteActions } from '../components/EditDeleteActions';
+import { EditWishlistEntryDialog } from '../components/EditWishlistEntryDialog';
 // import { getWishlist, removeFromWishlist } from '../services/wishlist.service';
 // import { getWishlist } from '../services/wishlist.service';
 import {
@@ -57,6 +58,8 @@ export function WishlistPage() {
 
   /* State */
   const [filter, setFilter] = useState<DestinationFilter>(DEFAULT_DESTINATION_FILTER);
+  // Eintrag im Bearbeiten-Dialog; null = Dialog geschlossen
+  const [editingEntry, setEditingEntry] = useState<Wishlist | null>(null);
 
   // /* State */
   // const [items, setItems] = useState<Wishlist[]>([]);
@@ -185,6 +188,7 @@ export function WishlistPage() {
         renderActions={(entry) => (
           <EditDeleteActions
             title={entry.title}
+            onEdit={() => setEditingEntry(entry)}
             deleting={pendingRemoveIds.includes(entry.id)}
             onDelete={() => handleRemove(entry)}
           />
@@ -212,6 +216,8 @@ export function WishlistPage() {
           )
         }
       />
+
+      <EditWishlistEntryDialog entry={editingEntry} onClose={() => setEditingEntry(null)} />
     </section>
   );
 }

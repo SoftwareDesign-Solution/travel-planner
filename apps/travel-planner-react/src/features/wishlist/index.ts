@@ -13,6 +13,7 @@
 export { AddToWishlistAction } from './components/AddToWishlistAction';
 export { AddWishlistEntryDialog } from './components/AddWishlistEntryDialog';
 export { EditDeleteActions } from './components/EditDeleteActions';
+export { EditWishlistEntryDialog } from './components/EditWishlistEntryDialog';
 
 /* Routes */
 export { wishlistRoutes } from './routes';
@@ -23,6 +24,7 @@ export {
   createOwnWishlistEntry,
   getWishlist,
   removeFromWishlist,
+  replaceWishlistEntry,
   toWishlistEntry,
   updateWishlistEntry,
 } from './services/wishlist.service';
@@ -32,6 +34,7 @@ export {
   addDestinationToWishlist,
   clearWishlistError,
   createWishlistEntry,
+  editWishlistEntry,
   fetchWishlist,
   removeWishlistEntry,
   selectIsAddPending,
@@ -40,6 +43,7 @@ export {
   selectPendingRemoveIds,
   selectWishlistAddError,
   selectWishlistCreateError,
+  selectWishlistEditError,
   selectWishlistError,
   selectWishlistItems,
   selectWishlistRemoveError,

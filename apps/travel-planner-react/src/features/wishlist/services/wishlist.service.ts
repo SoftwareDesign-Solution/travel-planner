@@ -11,6 +11,7 @@
  *   die `userId` des angemeldeten Benutzers enthalten. json-server kennt keine
  *   eindeutigen Felder, daher prüft `addToWishlist` vorher selbst auf Duplikate.
  * - `PATCH /wishlist/:id` → der geänderte `Wishlist`-Eintrag.
+ * - `PUT /wishlist/:id` → der ersetzte Eintrag (Bearbeiten-Formular).
  * - `DELETE /wishlist/:id` → leeres Objekt, die Funktion liefert nichts zurück.
  *
  * Antworten werden mit dem Wishlist-Schema geprüft. Das Token sendet der
@@ -141,6 +142,23 @@ export async function createOwnWishlistEntry(
  */
 export async function updateWishlistEntry(id: number, changes: UpdateWishlist): Promise<Wishlist> {
   const { data } = await apiClient.patch<unknown>(API_ENDPOINTS.wishlist.detail(id), changes);
+  return wishlistSchema.parse(data);
+}
+
+/**
+ * Ersetzt einen Wishlist-Eintrag vollständig (Bearbeiten-Formular).
+ *
+ * @remarks
+ * `PUT` statt `PATCH`: Nur so verschwindet ein geleertes optionales Feld wie
+ * `durationMax` wirklich (bei `PATCH` bleibt der alte Wert stehen, weil
+ * `undefined` nicht mitgeschickt wird). json-server-auth verlangt die `userId`
+ * im Body – sie ist im vollständigen Eintrag enthalten.
+ *
+ * @param entry - Vollständiger, geänderter Eintrag
+ * @returns Der gespeicherte Eintrag
+ */
+export async function replaceWishlistEntry(entry: Wishlist): Promise<Wishlist> {
+  const { data } = await apiClient.put<unknown>(API_ENDPOINTS.wishlist.detail(entry.id), entry);
   return wishlistSchema.parse(data);
 }
 

@@ -11,7 +11,12 @@ import { rootReducer } from '@/app/store';
 import { apiClient } from '@/services/api-client';
 
 import { toWishlistEntry } from '../services/wishlist.service';
-import { addDestinationToWishlist, fetchWishlist, selectWishlistItems } from './wishlist.slice';
+import {
+  addDestinationToWishlist,
+  editWishlistEntry,
+  fetchWishlist,
+  selectWishlistItems,
+} from './wishlist.slice';
 
 /* Constants */
 const destination = { id: 4, title: 'Kyoto' } as Destination;
@@ -45,5 +50,46 @@ describe('addDestinationToWishlist', () => {
     );
 
     expect(selectWishlistItems(store.getState())).toHaveLength(1);
+  });
+});
+
+describe('editWishlistEntry', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('ersetzt den Eintrag per PUT und entfernt eine geleerte Höchstdauer', async () => {
+    const store = configureStore({ reducer: rootReducer });
+    // Eigener Eintrag mit allen Pflichtfeldern (ohne slug und details)
+    const entry = {
+      id: 42,
+      userId: 7,
+      title: 'Gardasee',
+      country: 'Italien',
+      description: 'Segeln, Radfahren und Eis.',
+      season: 'Sommer' as const,
+      tags: ['See'],
+      price: 690,
+      duration: 7,
+      durationMax: 10,
+      imageUrl: 'https://example.com/garda.jpg',
+    };
+    store.dispatch(fetchWishlist.fulfilled([entry], 'test', 7));
+    const put = vi
+      .spyOn(apiClient, 'put')
+      // Server-Antwort wie json-server: der gesendete Body als JSON
+      .mockImplementation(async (_url, body) => ({ data: JSON.parse(JSON.stringify(body)) }));
+
+    const { id: _id, userId: _userId, ...values } = entry;
+    await store.dispatch(
+      editWishlistEntry({ entry, values: { ...values, price: 999, durationMax: undefined } }),
+    );
+
+    // JSON.stringify lässt `undefined` weg – genau das passiert beim Senden
+    const sent = JSON.parse(JSON.stringify(put.mock.calls[0]?.[1]));
+    expect(sent).not.toHaveProperty('durationMax');
+    const [saved] = selectWishlistItems(store.getState());
+    expect(saved?.price).toBe(999);
+    expect(saved).not.toHaveProperty('durationMax');
   });
 });
