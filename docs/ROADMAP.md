@@ -842,9 +842,9 @@ Ziel: Fachlogik, zentrale Komponenten und kritische Benutzerabläufe sind abgesi
 
 **Unit Tests**
 
-- [ ] Filter- und Sortierfunktionen — `test(<projekt>): cover destination filtering utilities`
-- [ ] Zod-Schemas — `test(<projekt>): cover domain validation schemas`
-- [ ] Auth-Stores/Slices — `test(<projekt>): cover authentication state`
+- [ ] Filter- und Sortierfunktionen (React: bereits in Phase 6 mit `filter-destinations.spec.ts`, 9 Tests) — `test(<projekt>): cover destination filtering utilities` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Zod-Schemas (React: Specs für Destination (Slugs), User, Auth und Wishlist-Formular; `mock-data.spec.ts` prüft alle Demodaten gegen das Schema, eindeutige IDs/Slugs und gültige `similarDestinationIds`) — `test(<projekt>): cover domain validation schemas` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Auth-Stores/Slices (React: `auth.slice.spec.ts` – Login mit/ohne „Angemeldet bleiben“, gesendete Felder, deutsche Fehlermeldung, Registrierung, Abmelden, Sitzung nach Reload wiederherstellen bzw. abgelaufene verwerfen; dazu `auth-storage.spec.ts` und `jwt.spec.ts` aus Phase 8) — `test(<projekt>): cover authentication state` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Formularvalidierung je Framework — `test(<projekt>): cover destination forms`
 
 **Komponenten- und Integrationstests**
