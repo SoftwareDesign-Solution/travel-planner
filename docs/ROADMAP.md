@@ -849,7 +849,7 @@ Ziel: Fachlogik, zentrale Komponenten und kritische Benutzerabläufe sind abgesi
 
 **Komponenten- und Integrationstests**
 
-- [ ] Destination Card und Liste — `test(<projekt>): cover destination presentation`
+- [ ] Destination Card und Liste (React: Storybook-Play-Tests in `DestinationCard.stories.tsx`/`DestinationList.stories.tsx` und React Testing Library in `DestinationCard.spec.tsx` (Formatierung, Tags, `onOpen`, Aktionen) und `DestinationList.spec.tsx` (Laden, Fehler mit Retry, Leerzustand, Aktionen je Eintrag, `onOpen`)) — `test(<projekt>): cover destination presentation` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Suche, Filter und Sortierung — `test(<projekt>): cover destination filters`
 - [ ] Wishlist-Mutationen — `test(<projekt>): cover wishlist interactions`
 
