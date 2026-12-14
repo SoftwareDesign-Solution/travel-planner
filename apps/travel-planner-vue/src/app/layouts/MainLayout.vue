@@ -14,7 +14,16 @@ import AppHeader from '@/components/AppHeader.vue';
 
 <template>
   <div class="flex min-h-screen flex-col">
+    <!-- Sprunglink für Tastaturnutzer: erst bei Fokus sichtbar -->
+    <a
+      href="#main-content"
+      class="btn-primary sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
+    >
+      Zum Inhalt springen
+    </a>
+
     <AppHeader />
+    
     <main class="flex-1">
       <slot />
     </main>

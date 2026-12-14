@@ -26,8 +26,16 @@
         aria-label="Hauptnavigation"
         className="flex gap-5 text-sm font-medium text-ink-soft"
       >
-        <a href="/destinations">Ziele entdecken</a>
-        <a href="/wishlist">
+        <a
+          href="/destinations"
+          class="focus-ring rounded"
+        >
+          Ziele entdecken
+        </a>
+        <a
+          href="/wishlist"
+          class="focus-ring rounded"
+        >
           Meine Wishlist
           <span className="rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
             Login nötig
