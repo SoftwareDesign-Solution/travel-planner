@@ -20,7 +20,7 @@ import type { Destination } from '@/schemas/destination.schema';
 import type { Wishlist } from '@/schemas/wishlist.schema';
 
 import { sessionEnded } from '@/app/actions';
-import { rootReducer } from '@/app/store';
+import { rootReducer, type RootState } from '@/app/store';
 // Ausgangslage: direkter Import aus dem Auth-Feature (Features voneinander abhängig)
 // import { loggedOut } from '@/features/auth';
 import { toApiError } from '@/services/api-client';
@@ -78,13 +78,26 @@ export const addDestinationToWishlist = createAsyncThunk<
   Wishlist,
   { destination: Destination; userId: number },
   { rejectValue: string }
->('wishlist/add', async ({ destination, userId }, { rejectWithValue }) => {
-  try {
-    return await addToWishlist(destination, userId);
-  } catch (error) {
-    return rejectWithValue(toApiError(error).message);
-  }
-});
+>(
+  'wishlist/add',
+  async ({ destination, userId }, { rejectWithValue }) => {
+    try {
+      return await addToWishlist(destination, userId);
+    } catch (error) {
+      return rejectWithValue(toApiError(error).message);
+    }
+  },
+  {
+    // Doppelte Einträge verhindern: nicht starten, wenn das Reiseziel schon gemerkt
+    // ist oder gerade gespeichert wird (z. B. Doppelklick)
+    condition: ({ destination }, { getState }) => {
+      const state = getState() as RootState;
+      return (
+        !selectIsInWishlist(state, destination.id) && !selectIsAddPending(state, destination.id)
+      );
+    },
+  },
+);
 
 /** Entfernt einen Eintrag aus der Wishlist (Wishlist-ID, nicht Katalog-ID). */
 export const removeWishlistEntry = createAsyncThunk<number, number, { rejectValue: string }>(
@@ -128,7 +141,11 @@ export const wishlistSlice = createSlice({
         state.pendingDestinationIds.push(action.meta.arg.destination.id);
       })
       .addCase(addDestinationToWishlist.fulfilled, (state, action) => {
-        state.items.push(action.payload);
+        // state.items.push(action.payload);
+        // Der Service kann einen schon vorhandenen Eintrag liefern – nicht doppelt aufnehmen
+        if (!state.items.some((entry) => entry.id === action.payload.id)) {
+          state.items.push(action.payload);
+        }
         state.pendingDestinationIds = state.pendingDestinationIds.filter(
           (id) => id !== action.meta.arg.destination.id,
         );

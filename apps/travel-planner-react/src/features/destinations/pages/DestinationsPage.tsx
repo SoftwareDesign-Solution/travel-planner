@@ -358,6 +358,8 @@ export function DestinationsPage() {
                   title={destination.title}
                   added={isInWishlist(destination.id)}
                   pending={pendingIds.includes(destination.id)}
+                  // Erst klickbar, wenn feststeht, ob das Ziel schon gemerkt ist
+                  disabled={wishlistStatus === 'idle' || wishlistStatus === 'loading'}
                   onAdd={() => handleAddToWishlist(destination)}
                 />
               )

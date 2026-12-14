@@ -4,7 +4,9 @@
  * @remarks
  * Wird über `renderActions` der `DestinationList` bzw. `actions` der
  * `DestinationCard` eingesetzt. Bereits gemerkte Reiseziele zeigen einen
- * gesperrten Hinweis; während des Speicherns ist der Button gesperrt.
+ * gesperrten Hinweis; während des Speicherns ist der Button gesperrt. Mit
+ * `disabled` bleibt er gesperrt, solange noch unklar ist, ob das Ziel schon
+ * gemerkt ist (Wishlist lädt noch).
  */
 
 /* Props */
@@ -13,6 +15,8 @@ interface AddToWishlistActionProps {
   added: boolean;
   /** Speichern läuft gerade. */
   pending?: boolean;
+  /** Vorübergehend gesperrt, z. B. solange die Wishlist noch lädt. */
+  disabled?: boolean;
   /** Name des Reiseziels für den Screenreader, z. B. „Kyoto“. */
   title: string;
   /** Wird beim Klick auf „Zur Wishlist“ aufgerufen. */
@@ -23,6 +27,7 @@ interface AddToWishlistActionProps {
 export function AddToWishlistAction({
   added,
   pending = false,
+  disabled = false,
   title,
   onAdd,
 }: AddToWishlistActionProps) {
@@ -43,7 +48,8 @@ export function AddToWishlistAction({
     <button
       type="button"
       onClick={onAdd}
-      disabled={pending}
+      // disabled={pending}
+      disabled={pending || disabled}
       aria-label={`${title} zur Wishlist hinzufügen`}
       className="btn-primary w-full cursor-pointer py-3 disabled:cursor-wait disabled:opacity-60"
     >

@@ -8,7 +8,8 @@
  *   hier als leere Wishlist behandelt. Der Filter `userId` ist nötig, sonst
  *   liefert der Server auch fremde Einträge.
  * - `POST /wishlist` → 201 mit dem angelegten `Wishlist`-Eintrag; der Body muss
- *   die `userId` des angemeldeten Benutzers enthalten.
+ *   die `userId` des angemeldeten Benutzers enthalten. json-server kennt keine
+ *   eindeutigen Felder, daher prüft `addToWishlist` vorher selbst auf Duplikate.
  * - `PATCH /wishlist/:id` → der geänderte `Wishlist`-Eintrag.
  * - `DELETE /wishlist/:id` → leeres Objekt, die Funktion liefert nichts zurück.
  *
@@ -73,9 +74,37 @@ export async function getWishlist(userId: number): Promise<Wishlist[]> {
  *
  * @param destination - Reiseziel aus dem Katalog
  * @param userId - ID des angemeldeten Benutzers
- * @returns Der angelegte Eintrag mit eigener `id`
+ * @returns Der angelegte Eintrag mit eigener `id` oder der schon vorhandene Eintrag
  */
+/**
+ * Sucht einen vorhandenen Eintrag des Benutzers für ein Reiseziel aus dem Katalog.
+ *
+ * @param destinationId - ID des Reiseziels im Katalog
+ * @param userId - ID des angemeldeten Benutzers
+ * @returns Vorhandener Eintrag oder `null`
+ */
+export async function findWishlistEntry(
+  destinationId: number,
+  userId: number,
+): Promise<Wishlist | null> {
+  try {
+    const { data } = await apiClient.get<unknown>(API_ENDPOINTS.wishlist.list, {
+      params: { userId, destinationId },
+    });
+    return wishlistListSchema.parse(data)[0] ?? null;
+  } catch (error) {
+    // json-server-auth: 403, solange der Benutzer keinen eigenen Eintrag hat
+    if (error instanceof ApiError && error.status === 403) return null;
+    throw error;
+  }
+}
+
 export async function addToWishlist(destination: Destination, userId: number): Promise<Wishlist> {
+  // Doppelte Einträge verhindern: Ist das Reiseziel schon gemerkt (z. B. aus einem
+  // zweiten Tab), den vorhandenen Eintrag zurückgeben statt einen neuen anzulegen
+  const existing = await findWishlistEntry(destination.id, userId);
+  if (existing) return existing;
+
   const { data } = await apiClient.post<unknown>(
     API_ENDPOINTS.wishlist.list,
     toWishlistEntry(destination, userId),

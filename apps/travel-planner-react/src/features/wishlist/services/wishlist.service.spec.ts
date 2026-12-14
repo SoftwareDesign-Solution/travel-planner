@@ -1,5 +1,5 @@
 /**
- * Tests für die reinen Hilfsfunktionen des Wishlist-Service.
+ * Tests für den Wishlist-Service (Hilfsfunktionen und Duplikat-Schutz).
  */
 
 /* Imports */
@@ -7,7 +7,9 @@ import type { Destination } from '@/schemas/destination.schema';
 
 import { createWishlistSchema } from '@/schemas/wishlist.schema';
 
-import { toWishlistEntry } from './wishlist.service';
+import { apiClient } from '@/services/api-client';
+
+import { addToWishlist, toWishlistEntry } from './wishlist.service';
 
 /* Constants */
 const destination: Destination = {
@@ -46,5 +48,29 @@ describe('toWishlistEntry', () => {
 
   it('erfüllt das Schema für neue Wishlist-Einträge', () => {
     expect(createWishlistSchema.safeParse(toWishlistEntry(destination, 7)).success).toBe(true);
+  });
+});
+
+describe('addToWishlist', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('legt keinen zweiten Eintrag an, wenn das Reiseziel schon gemerkt ist', async () => {
+    const existing = { ...toWishlistEntry(destination, 7), id: 42 };
+    vi.spyOn(apiClient, 'get').mockResolvedValue({ data: [existing] });
+    const post = vi.spyOn(apiClient, 'post');
+
+    await expect(addToWishlist(destination, 7)).resolves.toEqual(existing);
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it('legt einen neuen Eintrag an, wenn das Reiseziel noch fehlt', async () => {
+    const created = { ...toWishlistEntry(destination, 7), id: 43 };
+    vi.spyOn(apiClient, 'get').mockResolvedValue({ data: [] });
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: created });
+
+    await expect(addToWishlist(destination, 7)).resolves.toEqual(created);
+    expect(post).toHaveBeenCalledOnce();
   });
 });
