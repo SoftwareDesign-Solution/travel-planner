@@ -4,7 +4,8 @@
 
 /* Imports */
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+// import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 
 import { type CardDestination, DestinationCard } from './DestinationCard';
 
@@ -49,14 +50,26 @@ describe('DestinationCard', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(4);
   });
 
-  it('macht den Titel nur mit `onOpen` zum Button', async () => {
-    const onOpen = vi.fn();
-    const { rerender } = render(<DestinationCard destination={kyoto} />);
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  // Vor der Umstellung auf Links (`to` statt `onOpen`)
+  // it('macht den Titel nur mit `onOpen` zum Button', async () => {
+  //   const onOpen = vi.fn();
+  //   const { rerender } = render(<DestinationCard destination={kyoto} />);
+  //   expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  //
+  //   rerender(<DestinationCard destination={kyoto} onOpen={onOpen} />);
+  //   await userEvent.click(screen.getByRole('button', { name: 'Kyoto, Japan' }));
+  //   expect(onOpen).toHaveBeenCalledOnce();
+  // });
 
-    rerender(<DestinationCard destination={kyoto} onOpen={onOpen} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Kyoto, Japan' }));
-    expect(onOpen).toHaveBeenCalledOnce();
+  it('macht den Titel nur mit `to` zum Link', () => {
+    const { rerender } = render(<DestinationCard destination={kyoto} />, { wrapper: MemoryRouter });
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+
+    rerender(<DestinationCard destination={kyoto} to="/destinations/kyoto-jp" />);
+    expect(screen.getByRole('link', { name: 'Kyoto, Japan' })).toHaveAttribute(
+      'href',
+      '/destinations/kyoto-jp',
+    );
   });
 
   it('rendert die übergebene Aktionszeile', () => {

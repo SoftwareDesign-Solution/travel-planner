@@ -110,7 +110,7 @@ describe('Öffentliche Destination-Ansicht', () => {
       const { lissabon } = this['catalog'] as Catalog;
 
       cy.visit('/destinations');
-      getCard(lissabon.title).find('h3 button').click();
+      getCard(lissabon.title).find('h3 a').click();
 
       cy.location('pathname').should('eq', `/destinations/${lissabon.slug}`);
       getHeading().should('contain', `${lissabon.title}, ${lissabon.country}`);

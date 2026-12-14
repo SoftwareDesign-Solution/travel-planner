@@ -14,7 +14,8 @@
 // import { useEffect, useState } from 'react';
 // import { useEffect } from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+// import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
 import type { Wishlist } from '@/schemas/wishlist.schema';
 
@@ -48,7 +49,7 @@ import {
 export function WishlistPage() {
   /* Hooks (Store, Router, Formulare, Custom Hooks) */
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const user = useAppSelector(selectCurrentUser);
   const items = useAppSelector(selectWishlistItems);
   const status = useAppSelector(selectWishlistStatus);
@@ -100,10 +101,10 @@ export function WishlistPage() {
     void dispatch(removeWishlistEntry(entry.id));
   }
 
-  /** Kopien aus dem Katalog öffnen die Detailseite; eigene Einträge haben keine. */
-  function handleOpen(entry: Wishlist) {
-    if (entry.destinationId) void navigate(`/destinations/${entry.slug}`);
-  }
+  // /** Kopien aus dem Katalog öffnen die Detailseite; eigene Einträge haben keine. */
+  // function handleOpen(entry: Wishlist) {
+  //   if (entry.destinationId) void navigate(`/destinations/${entry.slug}`);
+  // }
 
   /* Effects */
   // useEffect(() => {
@@ -184,7 +185,9 @@ export function WishlistPage() {
         isLoading={isLoading}
         error={error}
         onRetry={handleRetry}
-        onOpen={handleOpen}
+        // onOpen={handleOpen}
+        // Nur Kopien aus dem Katalog haben eine Detailseite; eigene Einträge ohne Link
+        getLink={(entry) => (entry.destinationId ? `/destinations/${entry.slug}` : undefined)}
         renderActions={(entry) => (
           <EditDeleteActions
             title={entry.title}

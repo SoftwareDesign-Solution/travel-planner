@@ -5,7 +5,9 @@
  */
 
 /* Imports */
-import { expect, fn } from 'storybook/test';
+import { MemoryRouter } from 'react-router';
+// import { expect, fn } from 'storybook/test';
+import { expect } from 'storybook/test';
 
 import preview from '../../.storybook/preview';
 import { type CardDestination, DestinationCard } from './DestinationCard';
@@ -29,10 +31,13 @@ const meta = preview.meta({
   component: DestinationCard,
   args: { destination: lissabon },
   decorators: [
+    // Router für den Titel-Link (`to`)
     (Story) => (
-      <div className="max-w-[340px]">
-        <Story />
-      </div>
+      <MemoryRouter>
+        <div className="max-w-[340px]">
+          <Story />
+        </div>
+      </MemoryRouter>
     ),
   ],
 });
@@ -55,12 +60,24 @@ export const DurationRange = meta.story({
   },
 });
 
-/** @summary Klickbarer Titel über `onOpen`. */
-export const Clickable = meta.story({
-  args: { onOpen: fn() },
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: /Lissabon/ }));
-    await expect(args.onOpen).toHaveBeenCalledOnce();
+// Vor der Umstellung auf Links (`to` statt `onOpen`)
+// /** @summary Klickbarer Titel über `onOpen`. */
+// export const Clickable = meta.story({
+//   args: { onOpen: fn() },
+//   play: async ({ args, canvas, userEvent }) => {
+//     await userEvent.click(canvas.getByRole('button', { name: /Lissabon/ }));
+//     await expect(args.onOpen).toHaveBeenCalledOnce();
+//   },
+// });
+
+/** @summary Titel als Link über `to`, z. B. auf die Detailseite. */
+export const Linked = meta.story({
+  args: { to: '/destinations/lissabon-pt' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: /Lissabon/ })).toHaveAttribute(
+      'href',
+      '/destinations/lissabon-pt',
+    );
   },
 });
 

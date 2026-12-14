@@ -36,8 +36,10 @@ export interface DestinationListProps<T extends CardDestination & { id: number }
   emptyAction?: ReactNode;
   /** Optionale Aktionszeile je Karte. */
   renderActions?: (destination: T) => ReactNode;
-  /** Wird beim Klick auf den Kartentitel aufgerufen, z. B. zum Öffnen der Detailseite. */
-  onOpen?: (destination: T) => void;
+  // /** Wird beim Klick auf den Kartentitel aufgerufen, z. B. zum Öffnen der Detailseite. */
+  // onOpen?: (destination: T) => void;
+  /** Link-Ziel des Kartentitels je Eintrag; `undefined` = Titel ohne Link. */
+  getLink?: (destination: T) => string | undefined;
 }
 
 /* Component */
@@ -51,7 +53,8 @@ export function DestinationList<T extends CardDestination & { id: number }>({
   emptyDescription,
   emptyAction,
   renderActions,
-  onOpen,
+  // onOpen,
+  getLink,
 }: DestinationListProps<T>) {
   /* Render */
   if (isLoading) {
@@ -73,7 +76,8 @@ export function DestinationList<T extends CardDestination & { id: number }>({
           <DestinationCard
             destination={destination}
             actions={renderActions?.(destination)}
-            onOpen={onOpen ? () => onOpen(destination) : undefined}
+            // onOpen={onOpen ? () => onOpen(destination) : undefined}
+            to={getLink?.(destination)}
           />
         </li>
       ))}

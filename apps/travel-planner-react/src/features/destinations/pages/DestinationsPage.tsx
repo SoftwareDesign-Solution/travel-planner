@@ -356,7 +356,8 @@ export function DestinationsPage() {
         isLoading={isLoading}
         error={error}
         onRetry={handleRetry}
-        onOpen={(destination) => navigate(`/destinations/${destination.slug}`)}
+        // onOpen={(destination) => navigate(`/destinations/${destination.slug}`)}
+        getLink={(destination) => `/destinations/${destination.slug}`}
         // Vor der Gäste-Weiterleitung: „Zur Wishlist“ nur mit Anmeldung
         // renderActions={
         //   isAuthenticated

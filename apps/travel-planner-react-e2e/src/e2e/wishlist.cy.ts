@@ -85,7 +85,7 @@ describe('Wishlist-Ablauf', () => {
 
     cy.addToWishlist(user, lissabon.id);
     cy.visit('/wishlist');
-    getCard(lissabon.title).find('h3 button').click();
+    getCard(lissabon.title).find('h3 a').click();
 
     cy.location('pathname').should('eq', `/destinations/${lissabon.slug}`);
     cy.contains('button', 'In deiner Wishlist').should('be.visible');

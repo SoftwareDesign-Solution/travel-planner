@@ -5,6 +5,7 @@
 /* Imports */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 
 import type { CardDestination } from '@/components/DestinationCard';
 
@@ -81,13 +82,33 @@ describe('DestinationList', () => {
     expect(screen.getByRole('button', { name: 'Porto merken' })).toBeVisible();
   });
 
-  it('übergibt beim Öffnen den angeklickten Eintrag', async () => {
-    const onOpen = vi.fn();
+  // Vor der Umstellung auf Links (`getLink` statt `onOpen`)
+  // it('übergibt beim Öffnen den angeklickten Eintrag', async () => {
+  //   const onOpen = vi.fn();
+  //   render(
+  //     <DestinationList destinations={items} isLoading={false} error={null} onOpen={onOpen} />,
+  //   );
+  //
+  //   await userEvent.click(screen.getByRole('button', { name: 'Porto, Portugal' }));
+  //   expect(onOpen).toHaveBeenCalledWith(items[1]);
+  // });
+
+  it('verlinkt die Titel über `getLink`, ohne Ziel bleibt der Titel Text', () => {
     render(
-      <DestinationList destinations={items} isLoading={false} error={null} onOpen={onOpen} />,
+      <DestinationList
+        destinations={items}
+        isLoading={false}
+        error={null}
+        getLink={(item) => (item.id === 1 ? `/destinations/${item.id}` : undefined)}
+      />,
+      { wrapper: MemoryRouter },
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Porto, Portugal' }));
-    expect(onOpen).toHaveBeenCalledWith(items[1]);
+    expect(screen.getByRole('link', { name: 'Lissabon, Portugal' })).toHaveAttribute(
+      'href',
+      '/destinations/1',
+    );
+    expect(screen.queryByRole('link', { name: 'Porto, Portugal' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Porto, Portugal' })).toBeVisible();
   });
 });

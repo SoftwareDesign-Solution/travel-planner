@@ -4,12 +4,14 @@
  * @remarks
  * Eine Komponente für beide Listen: Der Katalog übergibt den „Zur Wishlist“-Button,
  * die Wishlist „Bearbeiten“/„Löschen“ über `actions`. Preis und Dauer werden über
- * `formatPrice` und `formatDuration` formatiert. `onOpen` macht den Titel klickbar
- * (Detailseite ab Phase 7).
+ * `formatPrice` und `formatDuration` formatiert. `to` macht den Titel zum Link,
+ * z. B. auf die Detailseite; ohne `to` bleibt er Text (eigene Wishlist-Einträge).
  */
 
 /* Imports */
 import type { ReactNode } from 'react';
+
+import { Link } from 'react-router';
 
 import type { Destination } from '@/schemas/destination.schema';
 
@@ -42,8 +44,10 @@ export interface DestinationCardProps {
   showSeasonInMeta?: boolean;
   /** Maximale Anzahl angezeigter Tags. */
   maxTags?: number;
-  /** Macht den Titel klickbar, z. B. zum Öffnen der Detailseite. */
-  onOpen?: () => void;
+  // /** Macht den Titel klickbar, z. B. zum Öffnen der Detailseite. */
+  // onOpen?: () => void;
+  /** Ziel des Titel-Links, z. B. die Detailseite; ohne Angabe ist der Titel Text. */
+  to?: string;
 }
 
 /* Component */
@@ -52,7 +56,8 @@ export function DestinationCard({
   actions,
   showSeasonInMeta = false,
   maxTags = 3,
-  onOpen,
+  // onOpen,
+  to,
 }: DestinationCardProps) {
   /* Derived Values */
   const { title, country, description, season, tags, price, duration, durationMax, imageUrl } =
@@ -82,6 +87,8 @@ export function DestinationCard({
 
       <div className="flex flex-1 flex-col gap-2 p-4.5">
         <h3 className="font-display text-xl leading-tight">
+          {/* Vorher: Button mit onOpen – navigiert, ist aber kein Link (kein
+              Mittelklick, kein „In neuem Tab öffnen“)
           {onOpen ? (
             <button
               type="button"
@@ -90,6 +97,16 @@ export function DestinationCard({
             >
               {heading}
             </button>
+          ) : (
+            heading
+          )} */}
+          {to ? (
+            <Link
+              to={to}
+              className="focus-ring rounded hover:underline hover:decoration-line hover:underline-offset-4"
+            >
+              {heading}
+            </Link>
           ) : (
             heading
           )}
