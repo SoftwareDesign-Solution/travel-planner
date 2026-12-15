@@ -7,14 +7,17 @@
  * ist Layout-Route und rendert die Seiten über `<RouterView />`. Die Seiten werden
  * per `() => import()` erst bei Bedarf geladen (Code-Splitting). Login und
  * Registrierung liegen außerhalb des `MainLayout` (ohne Header) im `AuthLayout`
- * des Auth-Features (`authRoutes`).
+ * des Auth-Features (`authRoutes`). Routen mit `meta.requiresAuth` (z. B.
+ * `/wishlist`) schützt der globale `authGuard`.
  */
 
 /* Imports */
 import { createRouter, createWebHistory } from 'vue-router';
 
 import MainLayout from '@/app/layouts/MainLayout.vue';
+import { authGuard } from '@/features/auth/guards/auth.guard';
 import { authRoutes } from '@/features/auth/routes';
+import { wishlistRoutes } from '@/features/wishlist/routes';
 
 /* Router */
 export const router = createRouter({
@@ -36,6 +39,8 @@ export const router = createRouter({
           name: 'destination-detail',
           component: () => import('@/features/destinations/pages/DestinationDetailPage.vue'),
         },
+        // Geschützt (`meta.requiresAuth`): ohne Anmeldung Umleitung zum Login
+        ...wishlistRoutes,
         // Catch-all: alle übrigen Adressen (React: `path: '*'`). Vue Router sortiert nach
         // Genauigkeit, feste Pfade (auch /login im AuthLayout) gewinnen immer
         {
@@ -49,3 +54,7 @@ export const router = createRouter({
     ...authRoutes,
   ],
 });
+
+/* Guards */
+// Vor jeder Navigation: geschützte Routen nur mit Anmeldung
+router.beforeEach(authGuard);

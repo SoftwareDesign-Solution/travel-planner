@@ -15,7 +15,7 @@ import { useForm } from '@vuehookform/core';
 // import { storeToRefs } from 'pinia';
 // import { computed, ref } from 'vue';
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import Checkbox from '@/components/Checkbox.vue';
 import FormError from '@/components/FormError.vue';
@@ -26,6 +26,7 @@ import { toErrorMessage } from '@/utils/form-errors';
 import { PASSWORD_STRENGTH_LABELS, passwordStrength } from '@/utils/password-strength';
 
 // import { register as registerUser } from '../services/auth.service';
+import { getRedirectTarget } from '../guards/auth.guard';
 import { useRegisterMutation } from '../mutations/auth.mutations';
 // import { useAuthStore } from '../store/auth.store';
 
@@ -40,6 +41,7 @@ const STRENGTH_BARS = [
 ] as const;
 
 /* Composables */
+const route = useRoute();
 const router = useRouter();
 const { register, handleSubmit, formState, watch } = useForm({
   schema: registerSchema,
@@ -58,6 +60,8 @@ const { mutateAsync: registerUser, error } = useRegisterMutation();
 // const { error: formError } = storeToRefs(authStore);
 
 /* Computed Properties */
+/** Ziel nach Erfolg: vom Auth-Guard übergebene Adresse oder der Katalog. */
+const redirectTo = computed(() => getRedirectTarget(route.query));
 /** Fehlermeldung vom Server aus der Mutation, z. B. „E-Mail oder Passwort ist falsch.“. */
 const formError = computed(() => error.value?.message ?? null);
 const errors = computed(() => formState.value.errors);
@@ -98,7 +102,9 @@ async function onSubmit(values: RegisterValues) {
   const data = registerSchema.parse(values);
   try {
     await registerUser(data);
-    await router.replace('/destinations');
+    // await router.replace('/destinations');
+    // Zurück zur Seite, von der der Auth-Guard umgeleitet hat
+    await router.replace(redirectTo.value);
   } catch {
     // `mutateAsync` wirft bei Fehlern; die Meldung zeigt `error` der Mutation
   }
@@ -119,8 +125,9 @@ const submit = handleSubmit(onSubmit);
     </h1>
     <p class="mt-3 text-[15px] text-ink-soft">
       Schon dabei?
+      <!-- Umleitungsziel des Auth-Guards beim Wechsel zwischen Login und Registrierung behalten -->
       <RouterLink
-        to="/login"
+        :to="{ path: '/login', query: route.query }"
         class="focus-ring rounded text-coral underline decoration-coral/40 underline-offset-4"
       >
         Zum Login
