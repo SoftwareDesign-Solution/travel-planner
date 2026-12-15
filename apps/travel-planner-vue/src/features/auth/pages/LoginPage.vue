@@ -5,13 +5,14 @@
  * @remarks
  * Formular mit Vue Hook Form (`useForm`, React: react-hook-form) und
  * `loginSchema` (Zod). Fehler vom Server erscheinen als `FormError` über den
- * Feldern. Die Anmeldung läuft über den Pinia-Store (`useAuthStore`), der die
- * Sitzung speichert und die Fehlermeldung hält.
+ * Feldern. Basics: Anmeldung über den Pinia-Store (`useAuthStore`). Advanced:
+ * Anmeldung über die Pinia-Colada-Mutation `useLoginMutation`, die nach Erfolg
+ * die Sitzung an den Store übergibt.
  */
 
 /* Imports */
 import { useForm } from '@vuehookform/core';
-import { storeToRefs } from 'pinia';
+// import { storeToRefs } from 'pinia';
 // import { computed, ref } from 'vue';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
@@ -24,7 +25,8 @@ import { loginSchema, type LoginValues } from '@/schemas/auth.schema';
 import { toErrorMessage } from '@/utils/form-errors';
 
 // import { login } from '../services/auth.service';
-import { useAuthStore } from '../store/auth.store';
+import { useLoginMutation } from '../mutations/auth.mutations';
+// import { useAuthStore } from '../store/auth.store';
 
 /* Composables */
 const router = useRouter();
@@ -32,15 +34,19 @@ const { register, handleSubmit, formState } = useForm({
   schema: loginSchema,
   defaultValues: { email: '', password: '', remember: false },
 });
-const authStore = useAuthStore();
+// const authStore = useAuthStore();
+/** Advanced: Anfrage, Lade- und Fehlerzustand über Pinia Colada. */
+const { mutateAsync: loginUser, error } = useLoginMutation();
 
 /* State */
 // /** Fehlermeldung vom Server, z. B. „E-Mail oder Passwort ist falsch.“. */
 // const formError = ref<string | null>(null);
-/** Fehlermeldung vom Server aus dem Store; `storeToRefs` hält sie reaktiv. */
-const { error: formError } = storeToRefs(authStore);
+// /** Fehlermeldung vom Server aus dem Store; `storeToRefs` hält sie reaktiv. */
+// const { error: formError } = storeToRefs(authStore);
 
 /* Computed Properties */
+/** Fehlermeldung vom Server aus der Mutation, z. B. „E-Mail oder Passwort ist falsch.“. */
+const formError = computed(() => error.value?.message ?? null);
 const errors = computed(() => formState.value.errors);
 const isSubmitting = computed(() => formState.value.isSubmitting);
 
@@ -61,22 +67,35 @@ const isSubmitting = computed(() => formState.value.isSubmitting);
 //   }
 // }
 
-/** Meldet über den Store an und führt zum Katalog; Fehler hält der Store. */
+// /** Meldet über den Store an und führt zum Katalog; Fehler hält der Store. */
+// async function onSubmit(values: LoginValues) {
+//   // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst
+//   // `parse` wendet die Umformungen an (E-Mail getrimmt und kleingeschrieben)
+//   const data = loginSchema.parse(values);
+//   if (await authStore.loginUser(data)) {
+//     await router.replace('/destinations');
+//   }
+// }
+
+/** Meldet über die Mutation an und führt zum Katalog; Fehler hält die Mutation. */
 async function onSubmit(values: LoginValues) {
   // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst
   // `parse` wendet die Umformungen an (E-Mail getrimmt und kleingeschrieben)
   const data = loginSchema.parse(values);
-  if (await authStore.loginUser(data)) {
+  try {
+    await loginUser(data);
     await router.replace('/destinations');
+  } catch {
+    // `mutateAsync` wirft bei Fehlern; die Meldung zeigt `error` der Mutation
   }
 }
 
 /** Submit-Handler: prüft mit dem Schema und ruft bei Erfolg `onSubmit` auf. */
 const submit = handleSubmit(onSubmit);
 
-/* Lifecycle */
-// Alte Fehlermeldung (z. B. von der Registrierung) nicht mitnehmen
-authStore.clearError();
+// /* Lifecycle */
+// // Alte Fehlermeldung (z. B. von der Registrierung) nicht mitnehmen
+// authStore.clearError();
 </script>
 
 <template>
