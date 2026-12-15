@@ -104,6 +104,36 @@ const formattedPrice = computed(() => formatPrice(props.destination.price))
 </template>
 ```
 
+```ts
+/* Imports */
+
+/* Constants */
+
+/* Interfaces / Types */
+
+/* Props */
+
+/* Models */
+
+/* Emits */
+
+/* Slots */
+
+/* Composables */
+
+/* State */
+
+/* Computed Properties */
+
+/* Functions */
+
+/* Watchers */
+
+/* Lifecycle Hooks */
+
+/* Expose */
+```
+
 ## React – Komponente
 
 ```tsx
