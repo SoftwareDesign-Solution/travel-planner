@@ -5,11 +5,22 @@
  * @remarks
  * Gleich für Katalog und Wishlist; nur der rechte Bereich wechselt mit dem
  * Login-Status: Angemeldet erscheinen „Ziel hinzufügen“ und das Benutzermenü,
- * sonst Anmelden und Registrieren. Den Status liest der Header aus dem Auth-Slice.
+ * sonst Anmelden und Registrieren. Den Status liest der Header aus dem Auth-Store
+ * (`useAuthStore`).
  * „Ziel hinzufügen“ öffnet das Modal für eigene Wishlist-Einträge. Logo und
  * Hauptnavigation sind `RouterLink`s; der aktive Eintrag ist unterstrichen
  * (React: `NavLink`).
  */
+
+/* Imports */
+import { storeToRefs } from 'pinia';
+
+import UserMenu from '@/features/auth/components/UserMenu.vue';
+import { useAuthStore } from '@/features/auth/store/auth.store';
+
+/* Composables */
+// `storeToRefs` hält Getter wie `isAuthenticated` beim Destrukturieren reaktiv
+const { isAuthenticated, currentUser } = storeToRefs(useAuthStore());
 
 /* Functions */
 
@@ -95,7 +106,11 @@ function navLinkClass(isActive: boolean): string {
               @click="navigate"
             >
               Meine Wishlist
-              <span class="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
+              <!-- Hinweis nur ohne Anmeldung -->
+              <span
+                v-if="!isAuthenticated"
+                class="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute"
+              >
                 Login nötig
               </span>
             </a>
@@ -104,7 +119,8 @@ function navLinkClass(isActive: boolean): string {
       </div>
 
       <div class="flex items-center gap-2.5">
-        <!-- Eingeloggt – Bedingung folgt in Phase 8 -->
+        <!-- Vor dem Auth-State: beide Zustände gleichzeitig sichtbar
+        Eingeloggt:
         <button
           type="button"
           class="btn-primary"
@@ -119,7 +135,20 @@ function navLinkClass(isActive: boolean): string {
           TP
         </button>
 
-        <!-- Ausgeloggt – Bedingung folgt in Phase 8 -->
+        Ausgeloggt (vor den Auth-Seiten: Buttons ohne Ziel, siehe unten):
+        <RouterLink
+          to="/login"
+          class="btn-ghost"
+        >
+          Anmelden
+        </RouterLink>
+        <RouterLink
+          to="/register"
+          class="btn-primary"
+        >
+          Registrieren
+        </RouterLink>
+        -->
         <!-- Vor den Auth-Seiten: Buttons ohne Ziel
         <button
           type="button"
@@ -134,18 +163,31 @@ function navLinkClass(isActive: boolean): string {
           Registrieren
         </button>
         -->
-        <RouterLink
-          to="/login"
-          class="btn-ghost"
-        >
-          Anmelden
-        </RouterLink>
-        <RouterLink
-          to="/register"
-          class="btn-primary"
-        >
-          Registrieren
-        </RouterLink>
+
+        <template v-if="isAuthenticated && currentUser">
+          <!-- Öffnet später das Modal für eigene Wishlist-Einträge -->
+          <button
+            type="button"
+            class="btn-primary"
+          >
+            + Ziel hinzufügen
+          </button>
+          <UserMenu :user="currentUser" />
+        </template>
+        <template v-else>
+          <RouterLink
+            to="/login"
+            class="btn-ghost"
+          >
+            Anmelden
+          </RouterLink>
+          <RouterLink
+            to="/register"
+            class="btn-primary"
+          >
+            Registrieren
+          </RouterLink>
+        </template>
       </div>
     </div>
   </header>
