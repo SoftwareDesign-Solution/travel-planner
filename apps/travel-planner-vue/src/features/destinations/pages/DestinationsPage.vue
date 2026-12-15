@@ -25,6 +25,9 @@ import { computed, ref } from 'vue'
 import {
   DEFAULT_DESTINATION_FILTER,
   type DestinationFilter,
+  SORT_FIELD_LABELS,
+  SORT_FIELDS,
+  type SortField,
 } from '@/schemas/destination-filter.schema'
 import { SEASONS } from '@/schemas/destination.schema'
 import { collectTags, filterDestinations } from '@/utils/filter-destinations'
@@ -185,19 +188,40 @@ function toggleTag(tag: string) {
           </option>
         </select>
 
-        <div class="sm:w-64">
-          <label
-            for="destination-search"
-            class="sr-only"
-          >Ziel suchen</label>
-          <input
-            id="destination-search"
-            v-model="filter.search"
-            type="search"
-            placeholder="Ziel suchen"
-            class="field"
+        <label
+          for="destination-sort"
+          className="sr-only"
+        >
+          Sortieren nach
+        </label>
+
+        <select
+          id="destination-sort"
+          v-model="filter.sortField"
+          class="field cursor-pointer sm:w-44"
+        >
+          {SORT_FIELDS.map((field) => (
+          <option
+            v-for="field in SORT_FIELDS"
+            :key="field"
+            :value="field"
           >
-        </div>
+            Sortieren: {{ SORT_FIELD_LABELS[field] }}
+          </option>
+          ))}
+        </select>
+
+        <label
+          for="destination-search"
+          class="sr-only"
+        >Ziel suchen</label>
+        <input
+          id="destination-search"
+          v-model="filter.search"
+          type="search"
+          placeholder="Ziel suchen"
+          class="field"
+        >
       </div>
     </header>
 
