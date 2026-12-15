@@ -1,6 +1,24 @@
 <script setup lang="ts">
+import DestinationCard from '@/components/DestinationCard.vue';
+import EmptyState from '@/components/EmptyState.vue';
+import ErrorState from '@/components/ErrorState.vue';
+import LoadingState from '@/components/LoadingState.vue';
+import DestinationsPage from '@/features/destinations/pages/DestinationsPage.vue';
+import { CardDestination } from '@/schemas/destination.schema.js';
+
 import MainLayout from './layouts/MainLayout.vue';
 
+const destination: CardDestination = {
+  title: 'Paris',
+  description: 'Die Stadt der Liebe',
+  imageUrl: "https://images.unsplash.com/photo-1506377585622-bedcbb027afc?auto=format&fit=crop&w=1600&q=85",
+  tags: ['Romantik', 'Kultur', 'Essen'],
+  duration: 5,
+  durationMax: 7,
+  price: 1200,
+  country: 'Frankreich',
+  season: 'Frühling'
+};
 </script>
 
 <script setup lang="ts">
@@ -8,10 +26,6 @@ import MainLayout from './layouts/MainLayout.vue';
 
 <template>
   <MainLayout>
-    <div>
-      <h1 class="text-3xl font-bold text-coral-deep">
-        travel-planner-vue
-      </h1>
-    </div>
+    <DestinationsPage />
   </MainLayout>
 </template>

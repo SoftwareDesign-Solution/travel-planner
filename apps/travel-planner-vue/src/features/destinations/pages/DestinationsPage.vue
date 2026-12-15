@@ -3,22 +3,24 @@
  * DestinationsPage – Katalogseite „Reiseziele entdecken“ mit allen Reisezielen.
  *
  * @remarks
- * Zeigt Lade-, Fehler- und Leerzustand. Basics: Laden mit `onMounted` und `ref`
- * (auskommentiert). Advanced: `useDestinationsQuery` (Pinia Colada) mit
- * gemeinsamem Cache unter dem Key `['destinations']`. Filter kommen in Phase 6.
+ * Zeigt Lade-, Fehler- und Leerzustand. Basics: Laden mit `onMounted` und `ref`,
+ * Zustände direkt im Template (auskommentiert). Advanced: `useDestinationsQuery`
+ * (Pinia Colada) mit gemeinsamem Cache unter dem Key `['destinations']` und
+ * `DestinationList` für die Zustandsanzeige. Filter kommen in Phase 6.
  */
 
 /* Imports */
 //import { useQuery } from '@pinia/colada'
 //import { onMounted, ref } from 'vue'
 
-import DestinationCard from '@/components/DestinationCard.vue'
-import EmptyState from '@/components/EmptyState.vue'
-import ErrorState from '@/components/ErrorState.vue'
-import LoadingState from '@/components/LoadingState.vue'
+//import DestinationCard from '@/components/DestinationCard.vue'
+//import EmptyState from '@/components/EmptyState.vue'
+//import ErrorState from '@/components/ErrorState.vue'
+//import LoadingState from '@/components/LoadingState.vue'
 //import { type Destination } from '@/schemas/destination.schema'
 //import { getDestinations } from '@/services/destination.service'
 
+import DestinationList from '../components/DestinationList.vue'
 import { useDestinationsQuery } from '../queries/destinations.query'
 
 /* Constants */
@@ -107,6 +109,7 @@ const {
       </p>
     </header>
 
+    <!-- Basics: Zustände direkt in der Seite
     <LoadingState
       v-if="isPending"
       message="Reiseziele werden geladen …"
@@ -137,5 +140,15 @@ const {
         <DestinationCard :destination="destination" />
       </li>
     </ul>
+    -->
+
+    <DestinationList
+      :destinations="destinations"
+      :is-loading="isPending"
+      :error="error?.message ?? null"
+      empty-title="Keine Reiseziele gefunden"
+      empty-description="Es sind aktuell keine Reiseziele verfügbar. Bitte versuche es später erneut."
+      @retry="loadDestinations()"
+    />
   </section>
 </template>

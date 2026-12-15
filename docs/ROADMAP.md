@@ -708,7 +708,7 @@ Ziel: Alle Frameworks zeigen dieselben Reisezieldaten, verwenden aber ihre jewei
 - [x] `DestinationCard` — `feat(vue): add destination card component`
 - [x] Destinations-Seite anbinden — `feat(vue): display destinations from API`
 - [x] (Vue Advanced) Destinations- und Wishlist-Abruf zusätzlich über Pinia Colada `useQuery` kapseln — `feat(vue): add Pinia Colada queries for destinations and wishlist`
-- [ ] (Vue Advanced) `DestinationList` mit Lade-, Fehler-, Leerzustand — `feat(vue): add destination list`
+- [x] (Vue Advanced) `DestinationList` mit Lade-, Fehler-, Leerzustand (`src/features/destinations/components/DestinationList.vue`, `@workshop vue-advanced`; generische Komponente, Scoped Slot `actions`, Slot `empty-action`, Event `retry`, `getLink`; Basics-Stand in `DestinationsPage` auskommentiert) — `feat(vue): add destination list`
 
 **React**
 
