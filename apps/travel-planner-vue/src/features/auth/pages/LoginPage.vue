@@ -5,13 +5,15 @@
  * @remarks
  * Formular mit Vue Hook Form (`useForm`, React: react-hook-form) und
  * `loginSchema` (Zod). Fehler vom Server erscheinen als `FormError` über den
- * Feldern. Basics: direkter Aufruf des Auth-Service mit lokalem Fehlerzustand;
- * die Sitzung wird noch nicht gespeichert (folgt mit dem Pinia-Store).
+ * Feldern. Die Anmeldung läuft über den Pinia-Store (`useAuthStore`), der die
+ * Sitzung speichert und die Fehlermeldung hält.
  */
 
 /* Imports */
 import { useForm } from '@vuehookform/core';
-import { computed, ref } from 'vue';
+import { storeToRefs } from 'pinia';
+// import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import Checkbox from '@/components/Checkbox.vue';
@@ -21,7 +23,8 @@ import PasswordField from '@/components/PasswordField.vue';
 import { loginSchema, type LoginValues } from '@/schemas/auth.schema';
 import { toErrorMessage } from '@/utils/form-errors';
 
-import { login } from '../services/auth.service';
+// import { login } from '../services/auth.service';
+import { useAuthStore } from '../store/auth.store';
 
 /* Composables */
 const router = useRouter();
@@ -29,10 +32,13 @@ const { register, handleSubmit, formState } = useForm({
   schema: loginSchema,
   defaultValues: { email: '', password: '', remember: false },
 });
+const authStore = useAuthStore();
 
 /* State */
-/** Fehlermeldung vom Server, z. B. „E-Mail oder Passwort ist falsch.“. */
-const formError = ref<string | null>(null);
+// /** Fehlermeldung vom Server, z. B. „E-Mail oder Passwort ist falsch.“. */
+// const formError = ref<string | null>(null);
+/** Fehlermeldung vom Server aus dem Store; `storeToRefs` hält sie reaktiv. */
+const { error: formError } = storeToRefs(authStore);
 
 /* Computed Properties */
 const errors = computed(() => formState.value.errors);
@@ -40,23 +46,37 @@ const isSubmitting = computed(() => formState.value.isSubmitting);
 
 /* Functions */
 
-/** Meldet an und führt zum Katalog; Fehler erscheinen über dem Formular. */
+// /** Meldet an und führt zum Katalog; Fehler erscheinen über dem Formular. */
+// async function onSubmit(values: LoginValues) {
+//   formError.value = null;
+//   try {
+//     // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst
+//     // `parse` wendet die Umformungen an (E-Mail getrimmt und kleingeschrieben)
+//     const data = loginSchema.parse(values);
+//     // Basics: Service direkt aufrufen; die Sitzung wird noch nicht gespeichert
+//     await login(data);
+//     await router.replace('/destinations');
+//   } catch (error) {
+//     formError.value = error instanceof Error ? error.message : String(error);
+//   }
+// }
+
+/** Meldet über den Store an und führt zum Katalog; Fehler hält der Store. */
 async function onSubmit(values: LoginValues) {
-  formError.value = null;
-  try {
-    // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst
-    // `parse` wendet die Umformungen an (E-Mail getrimmt und kleingeschrieben)
-    const data = loginSchema.parse(values);
-    // Basics: Service direkt aufrufen; die Sitzung wird noch nicht gespeichert
-    await login(data);
+  // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst
+  // `parse` wendet die Umformungen an (E-Mail getrimmt und kleingeschrieben)
+  const data = loginSchema.parse(values);
+  if (await authStore.loginUser(data)) {
     await router.replace('/destinations');
-  } catch (error) {
-    formError.value = error instanceof Error ? error.message : String(error);
   }
 }
 
 /** Submit-Handler: prüft mit dem Schema und ruft bei Erfolg `onSubmit` auf. */
 const submit = handleSubmit(onSubmit);
+
+/* Lifecycle */
+// Alte Fehlermeldung (z. B. von der Registrierung) nicht mitnehmen
+authStore.clearError();
 </script>
 
 <template>

@@ -4,12 +4,14 @@
  * @remarks
  * Feature-Services (z. B. `destination.service.ts`) nutzen ausschließlich diese
  * Instanz und pflegen die Basis-URL nicht selbst. Fehler werden zentral in einen
- * {@link ApiError} mit deutscher Meldung umgewandelt. Das Mitsenden des
- * Auth-Tokens folgt in Phase 8.
+ * {@link ApiError} mit deutscher Meldung umgewandelt. Ein Request-Interceptor
+ * sendet das Access-Token der gespeicherten Sitzung als `Authorization`-Header mit.
  */
 
 /* Imports */
 import axios, { AxiosError } from 'axios';
+
+import { loadSession } from '@/utils/auth-storage';
 
 /* Constants */
 
@@ -83,6 +85,16 @@ export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
   timeout: REQUEST_TIMEOUT,
+});
+
+// Token aus dem Speicher statt aus dem Store lesen: vermeidet einen Import-Zyklus
+// (Store → Service → apiClient → Store) und funktioniert auch ohne aktive Pinia
+apiClient.interceptors.request.use((config) => {
+  const session = loadSession();
+  if (session) {
+    config.headers.Authorization = `Bearer ${session.accessToken}`;
+  }
+  return config;
 });
 
 apiClient.interceptors.response.use(

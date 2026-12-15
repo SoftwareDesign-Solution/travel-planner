@@ -5,14 +5,15 @@
  * @remarks
  * Formular mit Vue Hook Form und `registerSchema` (Zod). Unter dem Passwort
  * zeigt eine Leiste die geschätzte Stärke (`passwordStrength`, beobachtet über
- * `watch('password')`). Basics: direkter Aufruf des Auth-Service mit lokalem
- * Fehlerzustand; die Sitzung wird noch nicht gespeichert (folgt mit dem
- * Pinia-Store).
+ * `watch('password')`). Die Registrierung läuft über den Pinia-Store
+ * (`useAuthStore`), der die Sitzung speichert und die Fehlermeldung hält.
  */
 
 /* Imports */
 import { useForm } from '@vuehookform/core';
-import { computed, ref } from 'vue';
+import { storeToRefs } from 'pinia';
+// import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import Checkbox from '@/components/Checkbox.vue';
@@ -23,7 +24,8 @@ import { type RegisterValues, registerSchema } from '@/schemas/auth.schema';
 import { toErrorMessage } from '@/utils/form-errors';
 import { PASSWORD_STRENGTH_LABELS, passwordStrength } from '@/utils/password-strength';
 
-import { register as registerUser } from '../services/auth.service';
+// import { register as registerUser } from '../services/auth.service';
+import { useAuthStore } from '../store/auth.store';
 
 /* Constants */
 
@@ -43,10 +45,13 @@ const { register, handleSubmit, formState, watch } = useForm({
 });
 /** Aktuelles Passwort für die Stärke-Anzeige (React: `watch('password')`). */
 const password = watch('password');
+const authStore = useAuthStore();
 
 /* State */
-/** Fehlermeldung vom Server, z. B. „Für diese E-Mail-Adresse gibt es bereits ein Konto.“. */
-const formError = ref<string | null>(null);
+// /** Fehlermeldung vom Server, z. B. „Für diese E-Mail-Adresse gibt es bereits ein Konto.“. */
+// const formError = ref<string | null>(null);
+/** Fehlermeldung vom Server aus dem Store; `storeToRefs` hält sie reaktiv. */
+const { error: formError } = storeToRefs(authStore);
 
 /* Computed Properties */
 const errors = computed(() => formState.value.errors);
@@ -55,23 +60,37 @@ const strength = computed(() => passwordStrength(password.value ?? ''));
 
 /* Functions */
 
-/** Registriert, meldet damit direkt an und führt zum Katalog. */
+// /** Registriert, meldet damit direkt an und führt zum Katalog. */
+// async function onSubmit(values: RegisterValues) {
+//   formError.value = null;
+//   try {
+//     // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst
+//     // `parse` wendet die Umformungen an (Namen getrimmt, E-Mail kleingeschrieben)
+//     const data = registerSchema.parse(values);
+//     // Basics: Service direkt aufrufen; die Sitzung wird noch nicht gespeichert
+//     await registerUser(data);
+//     await router.replace('/destinations');
+//   } catch (error) {
+//     formError.value = error instanceof Error ? error.message : String(error);
+//   }
+// }
+
+/** Registriert über den Store, meldet damit direkt an und führt zum Katalog. */
 async function onSubmit(values: RegisterValues) {
-  formError.value = null;
-  try {
-    // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst
-    // `parse` wendet die Umformungen an (Namen getrimmt, E-Mail kleingeschrieben)
-    const data = registerSchema.parse(values);
-    // Basics: Service direkt aufrufen; die Sitzung wird noch nicht gespeichert
-    await registerUser(data);
+  // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst
+  // `parse` wendet die Umformungen an (Namen getrimmt, E-Mail kleingeschrieben)
+  const data = registerSchema.parse(values);
+  if (await authStore.registerUser(data)) {
     await router.replace('/destinations');
-  } catch (error) {
-    formError.value = error instanceof Error ? error.message : String(error);
   }
 }
 
 /** Submit-Handler: prüft mit dem Schema und ruft bei Erfolg `onSubmit` auf. */
 const submit = handleSubmit(onSubmit);
+
+/* Lifecycle */
+// Alte Fehlermeldung (z. B. vom Login) nicht mitnehmen
+authStore.clearError();
 </script>
 
 <template>
