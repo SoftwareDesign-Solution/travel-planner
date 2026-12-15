@@ -120,6 +120,7 @@ function navLinkClass(isActive: boolean): string {
         </button>
 
         <!-- Ausgeloggt – Bedingung folgt in Phase 8 -->
+        <!-- Vor den Auth-Seiten: Buttons ohne Ziel
         <button
           type="button"
           class="btn-ghost"
@@ -132,6 +133,19 @@ function navLinkClass(isActive: boolean): string {
         >
           Registrieren
         </button>
+        -->
+        <RouterLink
+          to="/login"
+          class="btn-ghost"
+        >
+          Anmelden
+        </RouterLink>
+        <RouterLink
+          to="/register"
+          class="btn-primary"
+        >
+          Registrieren
+        </RouterLink>
       </div>
     </div>
   </header>
