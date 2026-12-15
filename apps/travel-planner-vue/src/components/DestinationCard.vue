@@ -90,15 +90,7 @@ const visibleTags = computed(() => props.destination.tags.slice(0, props.maxTags
 
     <div class="flex flex-1 flex-col gap-2 p-4.5">
       <h3 class="font-display text-xl leading-tight">
-        <!-- Ab dem Routing (Phase 7): RouterLink statt <a>, sonst lädt der Klick die ganze Seite neu
-        <RouterLink
-          v-if="to"
-          :to="to"
-          class="focus-ring rounded hover:underline hover:decoration-line hover:underline-offset-4"
-        >
-          {{ destination.title }}<span class="text-ink-mute">, {{ destination.country }}</span>
-        </RouterLink>
-        -->
+        <!-- Vor dem Routing: normales <a> (lädt beim Klick die ganze Seite neu)
         <a
           v-if="to"
           :href="to"
@@ -106,6 +98,14 @@ const visibleTags = computed(() => props.destination.tags.slice(0, props.maxTags
         >
           {{ destination.title }}<span class="text-ink-mute">, {{ destination.country }}</span>
         </a>
+        -->
+        <RouterLink
+          v-if="to"
+          :to="to"
+          class="focus-ring rounded hover:underline hover:decoration-line hover:underline-offset-4"
+        >
+          {{ destination.title }}<span class="text-ink-mute">, {{ destination.country }}</span>
+        </RouterLink>
         <template v-else>
           {{ destination.title }}<span class="text-ink-mute">, {{ destination.country }}</span>
         </template>

@@ -3,9 +3,9 @@
  * MainLayout – Seitenrahmen mit Header für Katalog, Detailseite und Wishlist.
  *
  * @remarks
- * Rendert den Seiteninhalt über den Standard-Slot unter dem Header. Ab dem
- * Routing (Phase 7) wird das Layout zur Layout-Route, die die aktuelle Seite
- * über `<RouterView />` rendert.
+ * Layout-Route des Routers: Die aktuelle Seite wird über `<RouterView />` unter
+ * dem Header gerendert (React: `<Outlet />`). Vor dem Routing kam der Inhalt über
+ * den Standard-Slot (auskommentiert).
  */
 
 /* Imports */
@@ -24,8 +24,16 @@ import AppHeader from '@/components/AppHeader.vue';
 
     <AppHeader />
     
+    <!-- Vor dem Routing: Inhalt über den Standard-Slot
     <main class="flex-1">
       <slot />
+    </main>
+    -->
+    <main
+      id="main-content"
+      class="flex-1"
+    >
+      <RouterView />
     </main>
   </div>
 </template>

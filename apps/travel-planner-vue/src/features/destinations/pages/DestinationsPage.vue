@@ -290,6 +290,7 @@ const availableTags = computed(() =>
     </div>
     -->
 
+    <!-- Vor der Angleichung ans Mockup: Überschrift über den Slot `heading`
     <DestinationFilters
       v-model="filter"
       :available-tags="availableTags"
@@ -303,6 +304,20 @@ const availableTags = computed(() =>
         </p>
       </template>
     </DestinationFilters>
+    -->
+    <header class="mb-8">
+      <h1 class="font-display text-4xl">
+        Reiseziele entdecken
+      </h1>
+      <p class="mt-2 text-[15px] text-ink-soft">
+        Stöbern geht ohne Konto. Zum Speichern in der eigenen Wishlist meldest du dich an.
+      </p>
+    </header>
+
+    <DestinationFilters
+      v-model="filter"
+      :available-tags="availableTags"
+    />
 
     <!-- Basics: Zustände direkt in der Seite
     <LoadingState
@@ -339,6 +354,7 @@ const availableTags = computed(() =>
 
     <DestinationList
       :destinations="visibleDestinations"
+      :get-link="(destination) => `/destinations/${destination.slug}`"
       :is-loading="isPending"
       :error="error?.message ?? null"
       :empty-title="hasNoMatches ? 'Keine passenden Reiseziele' : 'Keine Reiseziele gefunden'"

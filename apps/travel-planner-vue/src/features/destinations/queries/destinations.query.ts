@@ -12,9 +12,13 @@
  */
 
 /* Imports */
-import { defineQuery } from '@pinia/colada';
+import { defineQuery, useQuery } from '@pinia/colada';
+import { type MaybeRefOrGetter, toValue } from 'vue';
 
-import { getDestinations } from '@/features/destinations/services/destination.service';
+import {
+  getDestinationBySlug,
+  getDestinations,
+} from '@/features/destinations/services/destination.service';
 
 /* Queries */
 
@@ -38,3 +42,29 @@ export const useDestinationsQuery = defineQuery({
   // Ladefunktion aus dem Service; wird bei Bedarf von Pinia Colada aufgerufen
   query: getDestinations,
 });
+
+/**
+ * Query für ein einzelnes Reiseziel über seinen Slug (Detailseite).
+ *
+ * @remarks
+ * Kein `defineQuery`, weil der Slug von außen kommt: Der Key ist eine Funktion,
+ * damit die Query bei einem anderen Slug (z. B. über „Ähnliche Ziele“) automatisch
+ * neu lädt. Unter `['destinations', slug]` liegt jedes Reiseziel im selben Cache
+ * wie die Liste, Mutationen können also beide über `['destinations']` invalidieren.
+ *
+ * @param slug - Slug als Wert, Ref oder Getter, z. B. `() => route.params.slug`
+ *
+ * @example
+ * ```ts
+ * const route = useRoute();
+ * const { data: destination, error, isPending } = useDestinationBySlugQuery(
+ *   () => String(route.params.slug),
+ * );
+ * ```
+ */
+export function useDestinationBySlugQuery(slug: MaybeRefOrGetter<string>) {
+  return useQuery({
+    key: () => ['destinations', toValue(slug)],
+    query: () => getDestinationBySlug(toValue(slug)),
+  });
+}
