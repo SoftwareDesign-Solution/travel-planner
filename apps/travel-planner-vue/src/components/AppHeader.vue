@@ -11,68 +11,70 @@
 </script>
 
 <template>
-  <header className="flex items-center justify-between border-b border-line bg-white px-8 py-5">
-    <div className="flex items-baseline gap-6">
-      <a
-        href="/destinations"
-        aria-label="Travel Planner – Startseite"
-      >
-        <span className="font-display text-2xl">
-          Travel<span className="italic text-coral">Planner</span>
-        </span>
-      </a>
-
-      <nav
-        aria-label="Hauptnavigation"
-        className="flex gap-5 text-sm font-medium text-ink-soft"
-      >
+  <header className="border-b border-line bg-white">
+    <div className="page-container flex items-center justify-between py-5">
+      <div className="flex items-baseline gap-6">
         <a
           href="/destinations"
-          class="focus-ring rounded"
+          aria-label="Travel Planner – Startseite"
         >
-          Ziele entdecken
-        </a>
-        <a
-          href="/wishlist"
-          class="focus-ring rounded"
-        >
-          Meine Wishlist
-          <span className="rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
-            Login nötig
+          <span className="font-display text-2xl">
+            Travel<span className="italic text-coral">Planner</span>
           </span>
         </a>
-      </nav>
-    </div>
 
-    <div className="flex items-center gap-2.5">
-      <!-- Eingeloggt – Bedingung folgt in Phase 8 -->
-      <button
-        type="button"
-        className="btn-primary"
-      >
-        + Ziel hinzufügen
-      </button>
-      <button
-        type="button"
-        aria-label="Konto"
-        className="grid size-9 place-items-center rounded-full bg-teal-soft text-xs font-semibold text-teal-ink"
-      >
-        TP
-      </button>
+        <nav
+          aria-label="Hauptnavigation"
+          className="flex gap-5 text-sm font-medium text-ink-soft"
+        >
+          <a
+            href="/destinations"
+            class="focus-ring rounded"
+          >
+            Ziele entdecken
+          </a>
+          <a
+            href="/wishlist"
+            class="focus-ring rounded"
+          >
+            Meine Wishlist
+            <span className="rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
+              Login nötig
+            </span>
+          </a>
+        </nav>
+      </div>
 
-      <!-- Ausgeloggt – Bedingung folgt in Phase 8 -->
-      <button
-        type="button"
-        className="btn-ghost"
-      >
-        Anmelden
-      </button>
-      <button
-        type="button"
-        className="btn-primary"
-      >
-        Registrieren
-      </button>
+      <div className="flex items-center gap-2.5">
+        <!-- Eingeloggt – Bedingung folgt in Phase 8 -->
+        <button
+          type="button"
+          className="btn-primary"
+        >
+          + Ziel hinzufügen
+        </button>
+        <button
+          type="button"
+          aria-label="Konto"
+          className="grid size-9 place-items-center rounded-full bg-teal-soft text-xs font-semibold text-teal-ink"
+        >
+          TP
+        </button>
+
+        <!-- Ausgeloggt – Bedingung folgt in Phase 8 -->
+        <button
+          type="button"
+          className="btn-ghost"
+        >
+          Anmelden
+        </button>
+        <button
+          type="button"
+          className="btn-primary"
+        >
+          Registrieren
+        </button>
+      </div>
     </div>
   </header>
 </template>
