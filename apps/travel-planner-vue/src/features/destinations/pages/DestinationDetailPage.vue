@@ -9,7 +9,8 @@
  * (`MonthlyRatingChart`), Höhepunkte im Format 4:3 und „Ähnliche Ziele“
  * (`SimilarDestinations`, aufgelöst aus dem Katalog-Cache); rechts Richtwert,
  * Kostenliste und Karte mit Koordinaten. „Zur Wishlist“ ist bis Phase 9 ein
- * Platzhalter, „Nicht gefunden“ folgt als eigener Schritt.
+ * Platzhalter. Antwortet die API mit 404 (unbekannter Slug), erscheint
+ * `NotFoundState` statt der Fehlermeldung.
  */
 
 /* Imports */
@@ -20,6 +21,8 @@ import type { Destination } from '@/schemas/destination.schema';
 
 import ErrorState from '@/components/ErrorState.vue';
 import LoadingState from '@/components/LoadingState.vue';
+import NotFoundState from '@/components/NotFoundState.vue';
+import { ApiError } from '@/services/api-client';
 import { formatCoordinates } from '@/utils/format-coordinates';
 import { formatDuration } from '@/utils/format-duration';
 import { formatPrice } from '@/utils/format-price';
@@ -38,6 +41,9 @@ const { data: destination, error, isPending, refetch } = useDestinationBySlugQue
 const { data: allDestinations } = useDestinationsQuery();
 
 /* Computed Properties */
+
+/** Unbekannter Slug: Die API meldet 404, das ist kein Fehler zum Wiederholen. */
+const isNotFound = computed(() => error.value instanceof ApiError && error.value.status === 404);
 
 /** Ähnliche Ziele aus `similarDestinationIds`, in der dort angegebenen Reihenfolge. */
 const similarDestinations = computed(() =>
@@ -74,6 +80,12 @@ const facts = computed(() =>
     <LoadingState
       v-if="isPending"
       message="Reiseziel wird geladen …"
+    />
+
+    <NotFoundState
+      v-else-if="isNotFound"
+      title="Reiseziel nicht gefunden"
+      :description="`Zu „${route.params.slug}“ gibt es kein Reiseziel. Vielleicht hat sich die Adresse geändert.`"
     />
 
     <ErrorState

@@ -33,6 +33,12 @@ export const router = createRouter({
           name: 'destination-detail',
           component: () => import('@/features/destinations/pages/DestinationDetailPage.vue'),
         },
+        // Catch-all: alle übrigen Adressen (React: `path: '*'`); muss als letzte Route stehen
+        {
+          path: ':pathMatch(.*)*',
+          name: 'not-found',
+          component: () => import('@/app/pages/NotFoundPage.vue'),
+        },
       ],
     },
   ],
