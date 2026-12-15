@@ -7,8 +7,8 @@
  * Zustände direkt im Template (auskommentiert). Advanced: `useDestinationsQuery`
  * (Pinia Colada) mit gemeinsamem Cache unter dem Key `['destinations']` und
  * `DestinationList` für die Zustandsanzeige. Das Suchfeld filtert nach Titel, Land
- * und Beschreibung (`filterDestinations`); ohne Treffer zeigt die Liste einen
- * eigenen Leerzustand.
+ * und Beschreibung, dazu Saison- und Tag-Filter (`filterDestinations`, Tags
+ * UND-verknüpft); ohne Treffer zeigt die Liste einen eigenen Leerzustand.
  */
 
 /* Imports */
@@ -27,7 +27,7 @@ import {
   type DestinationFilter,
 } from '@/schemas/destination-filter.schema'
 import { SEASONS } from '@/schemas/destination.schema'
-import { filterDestinations } from '@/utils/filter-destinations'
+import { collectTags, filterDestinations } from '@/utils/filter-destinations'
 
 import DestinationList from '../components/DestinationList.vue'
 import { useDestinationsQuery } from '../queries/destinations.query'
@@ -71,16 +71,45 @@ const filter = ref<DestinationFilter>({ ...DEFAULT_DESTINATION_FILTER })
 //const isLoading = ref<boolean>(true)
 
 /* Computed Properties */
-// Vor dem ersten Laden bleibt es `undefined`, damit die Liste den Ladezustand zeigt
+/**
+ * Reiseziele nach Suche, Saison und Tags gefiltert und sortiert. Vor dem ersten
+ * Laden `undefined`, damit die Liste den Ladezustand zeigt.
+ */
 const visibleDestinations = computed(() =>
   destinations.value ? filterDestinations(destinations.value, filter.value) : undefined,
 )
-// Leerzustand unterscheiden: keine Daten vs. keine Treffer für die Suche
+
+/**
+ * Es gibt Reiseziele, aber keine passt zu den Filtern – unterscheidet den
+ * Leerzustand „keine Treffer“ von „keine Daten“.
+ */
 const hasNoMatches = computed(
   () => (destinations.value?.length ?? 0) > 0 && visibleDestinations.value?.length === 0,
 )
 
+/**
+ * Alle Tags der geladenen Reiseziele, alphabetisch und ohne Doppelte – für die
+ * Tag-Chips. Aus allen Zielen statt nur den gefilterten, damit gewählte Tags nicht
+ * verschwinden; vor dem ersten Laden leer.
+ */
+const availableTags = computed(() =>
+  destinations.value ? collectTags(destinations.value) : [],
+)
+
 /* Functions */
+
+/** Ist der Tag ausgewählt? */
+function isSelected(tag: string): boolean {
+  return filter.value.tags.includes(tag)
+}
+
+/** Tag an- bzw. abwählen (UND-Verknüpfung in `filterDestinations`). */
+function toggleTag(tag: string) {
+  filter.value.tags = isSelected(tag)
+    ? filter.value.tags.filter((selected) => selected !== tag)
+    : [...filter.value.tags, tag]
+}
+
 //const loadDestinations = async () => {
 //    
 //    isLoading.value = true
@@ -171,6 +200,26 @@ const hasNoMatches = computed(
         </div>
       </div>
     </header>
+
+    <ul
+      v-if="availableTags.length > 0"
+      class="mb-6 flex flex-wrap gap-2"
+      aria-label="Nach Tags filtern"
+    >
+      <li
+        v-for="tag in availableTags"
+        :key="tag"
+      >
+        <button
+          type="button"
+          :aria-pressed="isSelected(tag)"
+          :class="isSelected(tag) ? 'chip border-teal bg-teal-soft text-teal-ink' : 'chip'"
+          @click="toggleTag(tag)"
+        >
+          {{ tag }}
+        </button>
+      </li>
+    </ul>
 
     <!-- Basics: Zustände direkt in der Seite
     <LoadingState
