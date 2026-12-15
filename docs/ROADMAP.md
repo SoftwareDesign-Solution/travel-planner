@@ -738,8 +738,8 @@ Ziel: Alle Frameworks zeigen dieselben Reisezieldaten, verwenden aber ihre jewei
 
 Ziel: Jedes Projekt besitzt eine eigene Filteroberfläche, wiederverwendbar zwischen Destination- und Wishlist-Seite. Verhalten und Gestaltung bleiben fachlich identisch.
 
-- [ ] Fachlich identisches Filtermodell definieren (Suchtext, Saison, Tags, Sortierfeld, Sortierrichtung) (React: `destinationFilterSchema`, `DestinationFilter` und `DEFAULT_DESTINATION_FILTER` in `src/schemas/destination-filter.schema.ts`) — `feat(<projekt>): define destination filter model` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
-- [ ] Pure Filter- und Sortierfunktionen implementieren (React: `src/utils/filter-destinations.ts` mit `filterDestinations`, `sortDestinations`, `collectTags`; Tags UND-verknüpft; mit Tests) — `feat(<projekt>): add destination filtering utilities` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Fachlich identisches Filtermodell definieren (Suchtext, Saison, Tags, Sortierfeld, Sortierrichtung) (React: `destinationFilterSchema`, `DestinationFilter` und `DEFAULT_DESTINATION_FILTER` in `src/schemas/destination-filter.schema.ts`) — `feat(<projekt>): define destination filter model` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
+- [ ] Pure Filter- und Sortierfunktionen implementieren (React: `src/utils/filter-destinations.ts` mit `filterDestinations`, `sortDestinations`, `collectTags`; Tags UND-verknüpft; mit Tests) — `feat(<projekt>): add destination filtering utilities` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
 - [ ] Suchfeld (Titel, Land, Beschreibung) — `feat(<projekt>): add destination text search` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Saisonfilter — `feat(<projekt>): add destination season filter` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Tag-Filter — `feat(<projekt>): add destination tag filter` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
