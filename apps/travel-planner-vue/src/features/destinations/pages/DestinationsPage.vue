@@ -6,12 +6,15 @@
  * Zeigt Lade-, Fehler- und Leerzustand. Basics: Laden mit `onMounted` und `ref`,
  * Zustände direkt im Template (auskommentiert). Advanced: `useDestinationsQuery`
  * (Pinia Colada) mit gemeinsamem Cache unter dem Key `['destinations']` und
- * `DestinationList` für die Zustandsanzeige. Filter kommen in Phase 6.
+ * `DestinationList` für die Zustandsanzeige. Das Suchfeld filtert nach Titel, Land
+ * und Beschreibung (`filterDestinations`); ohne Treffer zeigt die Liste einen
+ * eigenen Leerzustand.
  */
 
 /* Imports */
 //import { useQuery } from '@pinia/colada'
 //import { onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 
 //import DestinationCard from '@/components/DestinationCard.vue'
 //import EmptyState from '@/components/EmptyState.vue'
@@ -19,6 +22,11 @@
 //import LoadingState from '@/components/LoadingState.vue'
 //import { type Destination } from '@/schemas/destination.schema'
 //import { getDestinations } from '@/services/destination.service'
+import {
+  DEFAULT_DESTINATION_FILTER,
+  type DestinationFilter,
+} from '@/schemas/destination-filter.schema'
+import { filterDestinations } from '@/utils/filter-destinations'
 
 import DestinationList from '../components/DestinationList.vue'
 import { useDestinationsQuery } from '../queries/destinations.query'
@@ -54,11 +62,22 @@ const {
 } = useDestinationsQuery();
 
 /* State */
+// Kopie, damit Eingaben die Standardwerte nicht verändern
+const filter = ref<DestinationFilter>({ ...DEFAULT_DESTINATION_FILTER })
+
 //const destinations = ref<Destination[]>([])
 //const error = ref<string | null>(null)
 //const isLoading = ref<boolean>(true)
 
 /* Computed Properties */
+// Vor dem ersten Laden bleibt es `undefined`, damit die Liste den Ladezustand zeigt
+const visibleDestinations = computed(() =>
+  destinations.value ? filterDestinations(destinations.value, filter.value) : undefined,
+)
+// Leerzustand unterscheiden: keine Daten vs. keine Treffer für die Suche
+const hasNoMatches = computed(
+  () => (destinations.value?.length ?? 0) > 0 && visibleDestinations.value?.length === 0,
+)
 
 /* Functions */
 //const loadDestinations = async () => {
@@ -100,13 +119,26 @@ const {
 
 <template>
   <section class="page-container py-10">
-    <header class="mb-8">
-      <h1 class="font-display text-4xl">
-        Reiseziele entdecken
-      </h1>
-      <p class="mt-2 text-[15px] text-ink-soft">
-        Stöbern geht ohne Konto. Zum Speichern in der eigenen Wishlist meldest du dich an.
-      </p>
+    <header class="mb-8 flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <h1 class="font-display text-4xl">
+          Reiseziele entdecken
+        </h1>
+        <p class="mt-2 text-[15px] text-ink-soft">
+          Stöbern geht ohne Konto. Zum Speichern in der eigenen Wishlist meldest du dich an.
+        </p>
+      </div>
+
+      <div class="w-full sm:w-64">
+        <label for="destination-search" class="sr-only">Ziel suchen</label>
+        <input
+          id="destination-search"
+          v-model="filter.search"
+          type="search"
+          placeholder="Ziel suchen"
+          class="field"
+        >
+      </div>
     </header>
 
     <!-- Basics: Zustände direkt in der Seite
@@ -143,11 +175,15 @@ const {
     -->
 
     <DestinationList
-      :destinations="destinations"
+      :destinations="visibleDestinations"
       :is-loading="isPending"
       :error="error?.message ?? null"
-      empty-title="Keine Reiseziele gefunden"
-      empty-description="Es sind aktuell keine Reiseziele verfügbar. Bitte versuche es später erneut."
+      :empty-title="hasNoMatches ? 'Keine passenden Reiseziele' : 'Keine Reiseziele gefunden'"
+      :empty-description="
+        hasNoMatches
+          ? 'Passe die Suche oder die Filter an, um mehr Ziele zu sehen.'
+          : 'Es sind aktuell keine Reiseziele verfügbar. Bitte versuche es später erneut.'
+      "
       @retry="loadDestinations()"
     />
   </section>
