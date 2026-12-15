@@ -14,7 +14,7 @@
 /* Imports */
 import { defineQuery } from '@pinia/colada';
 
-import { getDestinations } from '@/services/destination.service';
+import { getDestinations } from '@/features/destinations/services/destination.service';
 
 /* Queries */
 
