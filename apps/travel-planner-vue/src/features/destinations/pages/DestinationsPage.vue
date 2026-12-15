@@ -3,20 +3,23 @@
  * DestinationsPage – Katalogseite „Reiseziele entdecken“ mit allen Reisezielen.
  *
  * @remarks
- * Lädt die Reiseziele über den Destination-Service und zeigt Lade-, Fehler- und
- * Leerzustand. Das Laden mit `onMounted` ist der Basics-Stand; Pinia Colada und
- * `DestinationList` folgen für Advanced. Filter kommen in Phase 6.
+ * Zeigt Lade-, Fehler- und Leerzustand. Basics: Laden mit `onMounted` und `ref`
+ * (auskommentiert). Advanced: `useDestinationsQuery` (Pinia Colada) mit
+ * gemeinsamem Cache unter dem Key `['destinations']`. Filter kommen in Phase 6.
  */
 
 /* Imports */
-import { onMounted, ref } from 'vue'
+//import { useQuery } from '@pinia/colada'
+//import { onMounted, ref } from 'vue'
 
 import DestinationCard from '@/components/DestinationCard.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorState from '@/components/ErrorState.vue'
 import LoadingState from '@/components/LoadingState.vue'
-import { type Destination } from '@/schemas/destination.schema'
-import { getDestinations } from '@/services/destination.service'
+//import { type Destination } from '@/schemas/destination.schema'
+//import { getDestinations } from '@/services/destination.service'
+
+import { useDestinationsQuery } from '../queries/destinations.query'
 
 /* Constants */
 
@@ -31,48 +34,64 @@ import { getDestinations } from '@/services/destination.service'
 /* Slots */
 
 /* Composables */
+//const {
+//    state: destinations,
+//    error,
+//    isPending,
+//    refetch: loadDestinations,
+//} = useQuery({
+//    key: ['destinations'],
+//    query: getDestinations,
+//});
+
+const { 
+    data: destinations, 
+    error, 
+    isPending, 
+    refetch: loadDestinations
+} = useDestinationsQuery();
 
 /* State */
-const destinations = ref<Destination[]>([])
-const error = ref<string | null>(null)
-const isLoading = ref<boolean>(true)
+//const destinations = ref<Destination[]>([])
+//const error = ref<string | null>(null)
+//const isLoading = ref<boolean>(true)
 
 /* Computed Properties */
 
 /* Functions */
-const loadDestinations = async () => {
-    
-    isLoading.value = true
-    error.value = null
-
-    getDestinations()
-        .then((data) => {
-            destinations.value = data
-        })
-        .catch((err) => {
-            error.value = err.message || 'Fehler beim Laden der Reiseziele'
-        })
-        .finally(() => {
-            isLoading.value = false
-        })
-    
-    /*
-    try {
-        destinations.value = await getDestinations();
-    } catch (err) {
-        error.value = err instanceof Error ? err.message : 'Fehler beim Laden der Reiseziele';
-    } finally {
-        isLoading.value = false;
-    }
-    */
-
-}
+//const loadDestinations = async () => {
+//    
+//    isLoading.value = true
+//    error.value = null
+//
+//    getDestinations()
+//        .then((data) => {
+//            destinations.value = data
+//        })
+//        .catch((err) => {
+//            error.value = err.message || 'Fehler beim Laden der Reiseziele'
+//        })
+//        .finally(() => {
+//            isLoading.value = false
+//        })
+//    
+//    /*
+//    try {
+//        destinations.value = await getDestinations();
+//    } catch (err) {
+//        error.value = err instanceof Error ? err.message : 'Fehler beim Laden der Reiseziele';
+//    } finally {
+//        isLoading.value = false;
+//    }
+//    */
+//
+//}
 /* Watchers */
 
 /* Lifecycle Hooks */
-onMounted(() => {
-    void loadDestinations()
-})
+//onMounted(() => {
+//    void loadDestinations()
+//})
 
 /* Expose */
 </script>
@@ -89,19 +108,19 @@ onMounted(() => {
     </header>
 
     <LoadingState
-      v-if="isLoading"
+      v-if="isPending"
       message="Reiseziele werden geladen …"
     />
 
     <ErrorState
       v-else-if="error"
       title="Reiseziele konnten nicht geladen werden"
-      :message="error"
+      :message="error.message"
       @retry="loadDestinations"
     />
 
     <EmptyState
-      v-else-if="destinations.length === 0"
+      v-else-if="destinations?.length === 0"
       title="Keine Reiseziele gefunden"
       description="Es sind aktuell keine Reiseziele verfügbar. Bitte versuche es später erneut."
     />
