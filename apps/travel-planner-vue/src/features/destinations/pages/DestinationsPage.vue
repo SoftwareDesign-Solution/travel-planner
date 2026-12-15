@@ -25,6 +25,7 @@ import { computed, ref } from 'vue'
 import {
   DEFAULT_DESTINATION_FILTER,
   type DestinationFilter,
+  SORT_DIRECTION_LABELS,
   SORT_FIELD_LABELS,
   SORT_FIELDS,
   type SortField,
@@ -99,6 +100,15 @@ const availableTags = computed(() =>
   destinations.value ? collectTags(destinations.value) : [],
 )
 
+const hasActiveFilter = computed(
+  () =>
+    filter.value.search !== DEFAULT_DESTINATION_FILTER.search ||
+    filter.value.season !== DEFAULT_DESTINATION_FILTER.season ||
+    filter.value.sortField !== DEFAULT_DESTINATION_FILTER.sortField ||
+    filter.value.sortDirection !== DEFAULT_DESTINATION_FILTER.sortDirection ||
+    filter.value.tags.length > 0,
+);
+
 /* Functions */
 
 /** Ist der Tag ausgewählt? */
@@ -111,6 +121,11 @@ function toggleTag(tag: string) {
   filter.value.tags = isSelected(tag)
     ? filter.value.tags.filter((selected) => selected !== tag)
     : [...filter.value.tags, tag]
+}
+
+/** Sortierrichtung zwischen auf- und absteigend umschalten. */
+function toggleSortDirection() {
+  filter.value.sortDirection = filter.value.sortDirection === 'asc' ? 'desc' : 'asc'
 }
 
 //const loadDestinations = async () => {
@@ -190,7 +205,7 @@ function toggleTag(tag: string) {
 
         <label
           for="destination-sort"
-          className="sr-only"
+          class="sr-only"
         >
           Sortieren nach
         </label>
@@ -200,7 +215,6 @@ function toggleTag(tag: string) {
           v-model="filter.sortField"
           class="field cursor-pointer sm:w-44"
         >
-          {SORT_FIELDS.map((field) => (
           <option
             v-for="field in SORT_FIELDS"
             :key="field"
@@ -208,8 +222,17 @@ function toggleTag(tag: string) {
           >
             Sortieren: {{ SORT_FIELD_LABELS[field] }}
           </option>
-          ))}
         </select>
+
+        <button
+          type="button"
+          :aria-label="`Sortierrichtung: ${SORT_DIRECTION_LABELS[filter.sortDirection]}, umschalten`"
+          :title="SORT_DIRECTION_LABELS[filter.sortDirection]"
+          class="btn-ghost cursor-pointer px-3.5"
+          @click="toggleSortDirection"
+        >
+          <span aria-hidden="true">{{ filter.sortDirection === 'asc' ? '↑' : '↓' }}</span>
+        </button>
 
         <label
           for="destination-search"
@@ -225,25 +248,36 @@ function toggleTag(tag: string) {
       </div>
     </header>
 
-    <ul
-      v-if="availableTags.length > 0"
-      class="mb-6 flex flex-wrap gap-2"
-      aria-label="Nach Tags filtern"
-    >
-      <li
-        v-for="tag in availableTags"
-        :key="tag"
+    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <ul
+        v-if="availableTags.length > 0"
+        class="mb-6 flex flex-wrap gap-2"
+        aria-label="Nach Tags filtern"
       >
-        <button
-          type="button"
-          :aria-pressed="isSelected(tag)"
-          :class="isSelected(tag) ? 'chip border-teal bg-teal-soft text-teal-ink' : 'chip'"
-          @click="toggleTag(tag)"
+        <li
+          v-for="tag in availableTags"
+          :key="tag"
         >
-          {{ tag }}
-        </button>
-      </li>
-    </ul>
+          <button
+            type="button"
+            :aria-pressed="isSelected(tag)"
+            :class="isSelected(tag) ? 'chip border-teal bg-teal-soft text-teal-ink' : 'chip'"
+            @click="toggleTag(tag)"
+          >
+            {{ tag }}
+          </button>
+        </li>
+      </ul>
+
+      <button
+        v-if="hasActiveFilter"
+        type="button"
+        class="focus-ring shrink-0 cursor-pointer rounded py-1.5 text-[13px] font-medium text-teal-ink underline underline-offset-4 hover:text-teal-dark"
+        @click="filter = { ...DEFAULT_DESTINATION_FILTER }"
+      >
+        Filter zurücksetzen
+      </button>
+    </div>
 
     <!-- Basics: Zustände direkt in der Seite
     <LoadingState

@@ -744,8 +744,8 @@ Ziel: Jedes Projekt besitzt eine eigene Filteroberfläche, wiederverwendbar zwis
 - [ ] Saisonfilter — `feat(<projekt>): add destination season filter` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
 - [ ] Tag-Filter — `feat(<projekt>): add destination tag filter` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
 - [ ] Sortierung nach Name und Preis — `feat(<projekt>): add destination sorting` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
-- [ ] Umschaltung der Sortierrichtung — `feat(<projekt>): add sort direction control` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
-- [ ] Filter-zurücksetzen-Funktion — `feat(<projekt>): add filter reset action` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Umschaltung der Sortierrichtung — `feat(<projekt>): add sort direction control` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
+- [ ] Filter-zurücksetzen-Funktion — `feat(<projekt>): add filter reset action` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
 - [ ] Filter als wiederverwendbare Framework-Komponente auslagern (React: `src/components/DestinationFilters.tsx`, kontrolliert über `filter`/`onFilterChange`, Überschrift über `heading`) — `refactor(<projekt>): extract reusable destination filters` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Filterzustand optional mit URL-Parametern synchronisieren — Nuxt: `feat(nuxt): synchronize filters with route query`; Next.js: `feat(next): synchronize filters with search params`
 
