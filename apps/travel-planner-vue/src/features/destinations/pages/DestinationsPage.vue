@@ -26,6 +26,7 @@ import {
   DEFAULT_DESTINATION_FILTER,
   type DestinationFilter,
 } from '@/schemas/destination-filter.schema'
+import { SEASONS } from '@/schemas/destination.schema'
 import { filterDestinations } from '@/utils/filter-destinations'
 
 import DestinationList from '../components/DestinationList.vue'
@@ -107,6 +108,7 @@ const hasNoMatches = computed(
 //    */
 //
 //}
+
 /* Watchers */
 
 /* Lifecycle Hooks */
@@ -129,15 +131,44 @@ const hasNoMatches = computed(
         </p>
       </div>
 
-      <div class="w-full sm:w-64">
-        <label for="destination-search" class="sr-only">Ziel suchen</label>
-        <input
-          id="destination-search"
-          v-model="filter.search"
-          type="search"
-          placeholder="Ziel suchen"
-          class="field"
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <label
+          for="destination-season"
+          class="sr-only"
         >
+          Saison
+        </label>
+        <!-- v-model mit :value="null": „Alle Saisons“ setzt direkt null, ohne Umwandlung -->
+        <select
+          id="destination-season"
+          v-model="filter.season"
+          class="field cursor-pointer sm:w-48"
+        >
+          <option :value="null">
+            Alle Saisons
+          </option>
+          <option
+            v-for="season in SEASONS"
+            :key="season"
+            :value="season"
+          >
+            {{ season }}
+          </option>
+        </select>
+
+        <div class="sm:w-64">
+          <label
+            for="destination-search"
+            class="sr-only"
+          >Ziel suchen</label>
+          <input
+            id="destination-search"
+            v-model="filter.search"
+            type="search"
+            placeholder="Ziel suchen"
+            class="field"
+          >
+        </div>
       </div>
     </header>
 
