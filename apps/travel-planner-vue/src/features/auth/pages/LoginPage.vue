@@ -1,14 +1,66 @@
 <script setup lang="ts">
 /**
- * LoginPage – Anmeldung unter `/login` im `AuthLayout`.
+ * LoginPage – Anmeldung mit E-Mail und Passwort unter `/login`.
  *
  * @remarks
- * Platzhalter für das Layout-Routing; das Formular folgt im Punkt „Login-Seite“.
+ * Formular mit Vue Hook Form (`useForm`, React: react-hook-form) und
+ * `loginSchema` (Zod). Fehler vom Server erscheinen als `FormError` über den
+ * Feldern. Basics: direkter Aufruf des Auth-Service mit lokalem Fehlerzustand;
+ * die Sitzung wird noch nicht gespeichert (folgt mit dem Pinia-Store).
  */
+
+/* Imports */
+import { useForm } from '@vuehookform/core';
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+import Checkbox from '@/components/Checkbox.vue';
+import FormError from '@/components/FormError.vue';
+import InputField from '@/components/InputField.vue';
+import PasswordField from '@/components/PasswordField.vue';
+import { type LoginValues, loginSchema } from '@/schemas/auth.schema';
+import { toErrorMessage } from '@/utils/form-errors';
+
+import { login } from '../services/auth.service';
+
+/* Composables */
+const router = useRouter();
+const { register, handleSubmit, formState } = useForm({
+  schema: loginSchema,
+  defaultValues: { email: '', password: '', remember: false },
+});
+
+/* State */
+/** Fehlermeldung vom Server, z. B. „E-Mail oder Passwort ist falsch.“. */
+const formError = ref<string | null>(null);
+
+/* Computed Properties */
+const errors = computed(() => formState.value.errors);
+const isSubmitting = computed(() => formState.value.isSubmitting);
+
+/* Functions */
+
+/** Meldet an und führt zum Katalog; Fehler erscheinen über dem Formular. */
+async function onSubmit(values: LoginValues) {
+  formError.value = null;
+  try {
+    // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst
+    // `parse` wendet die Umformungen an (E-Mail getrimmt und kleingeschrieben)
+    const data = loginSchema.parse(values);
+    // Basics: Service direkt aufrufen; die Sitzung wird noch nicht gespeichert
+    await login(data);
+    await router.replace('/destinations');
+  } catch (error) {
+    formError.value = error instanceof Error ? error.message : String(error);
+  }
+}
+
+/** Submit-Handler: prüft mit dem Schema und ruft bei Erfolg `onSubmit` auf. */
+const submit = handleSubmit(onSubmit);
 </script>
 
 <template>
-  <header>
+  <div>
     <h1 class="font-display text-[44px] leading-none">
       Willkommen zurück
     </h1>
@@ -21,5 +73,40 @@
         Jetzt registrieren
       </RouterLink>
     </p>
-  </header>
+  </div>
+
+  <form
+    class="flex flex-col gap-6"
+    novalidate
+    @submit="submit"
+  >
+    <FormError :message="formError" />
+
+    <InputField
+      label="E-Mail"
+      type="email"
+      autocomplete="email"
+      :error="toErrorMessage(errors.email)"
+      v-bind="register('email')"
+    />
+
+    <PasswordField
+      label="Passwort"
+      autocomplete="current-password"
+      :error="toErrorMessage(errors.password)"
+      v-bind="register('password')"
+    />
+
+    <Checkbox v-bind="register('remember')">
+      Angemeldet bleiben
+    </Checkbox>
+
+    <button
+      type="submit"
+      :disabled="isSubmitting"
+      class="btn-primary cursor-pointer py-4 text-[15px] disabled:opacity-60"
+    >
+      {{ isSubmitting ? 'Wird angemeldet …' : 'Anmelden' }}
+    </button>
+  </form>
 </template>
