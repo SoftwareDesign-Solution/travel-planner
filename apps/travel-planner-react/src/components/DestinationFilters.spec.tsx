@@ -44,9 +44,9 @@ describe('DestinationFilters', () => {
   it('meldet Suchtext, Saison und Sortierfeld', async () => {
     const { onChange, user } = setup();
 
-    await user.type(screen.getByRole('searchbox', { name: 'Ziel suchen' }), 'Lis');
+    await user.type(screen.getByRole('searchbox', { name: 'Suche' }), 'Lis');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Saison' }), 'Winter');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Sortieren nach' }), 'price');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Sortierung' }), 'price');
 
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ search: 'Lis', season: 'Winter', sortField: 'price' }),

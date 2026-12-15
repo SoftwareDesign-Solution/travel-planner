@@ -20,7 +20,8 @@ const meta = preview.meta({
     filter: DEFAULT_DESTINATION_FILTER,
     onFilterChange: fn(),
     availableTags: ['Kultur', 'Kulinarik', 'Meer', 'Natur', 'Städtereise', 'Strand'],
-    heading: <h1 className="font-display text-4xl">Reiseziele entdecken</h1>,
+    // Vor der Angleichung ans Mockup: Überschrift über `heading`
+    // heading: <h1 className="font-display text-4xl">Reiseziele entdecken</h1>,
   },
   // Kontrollierte Komponente: Zustand im Story-Render halten, damit sie bedienbar ist
   render: function Render(args) {
@@ -63,7 +64,7 @@ export const SelectTagAndReset = meta.story({
 /** @summary Suchtext, Saison und Sortierrichtung ändern. */
 export const SearchSeasonAndSort = meta.story({
   play: async ({ args, canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole('searchbox', { name: 'Ziel suchen' }), 'Lis');
+    await userEvent.type(canvas.getByRole('searchbox', { name: 'Suche' }), 'Lis');
     await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Saison' }), 'Sommer');
     await userEvent.click(canvas.getByRole('button', { name: /Sortierrichtung/ }));
 

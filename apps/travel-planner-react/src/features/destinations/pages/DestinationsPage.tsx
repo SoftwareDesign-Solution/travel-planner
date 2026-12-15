@@ -231,18 +231,26 @@ export function DestinationsPage() {
   /* Render */
   return (
     <section className="page-container py-10">
+      <header className="mb-8">
+        <h1 className="font-display text-4xl">Reiseziele entdecken</h1>
+        <p className="mt-2 text-[15px] text-ink-soft">
+          Stöbern geht ohne Konto. Zum Speichern in der eigenen Wishlist meldest du dich an.
+        </p>
+      </header>
+
       <DestinationFilters
         filter={filter}
         onFilterChange={setFilter}
         availableTags={availableTags}
-        heading={
-          <>
-            <h1 className="font-display text-4xl">Reiseziele entdecken</h1>
-            <p className="mt-2 text-[15px] text-ink-soft">
-              Stöbern geht ohne Konto. Zum Speichern in der eigenen Wishlist meldest du dich an.
-            </p>
-          </>
-        }
+        // Vor der Angleichung ans Mockup: Überschrift über `heading` neben den Filtern
+        // heading={
+        //   <>
+        //     <h1 className="font-display text-4xl">Reiseziele entdecken</h1>
+        //     <p className="mt-2 text-[15px] text-ink-soft">
+        //       Stöbern geht ohne Konto. Zum Speichern in der eigenen Wishlist meldest du dich an.
+        //     </p>
+        //   </>
+        // }
       />
 
       {/*

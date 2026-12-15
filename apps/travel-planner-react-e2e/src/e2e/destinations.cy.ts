@@ -83,7 +83,7 @@ describe('Öffentliche Destination-Ansicht', () => {
     it('sortiert nach Preis in beide Richtungen', function () {
       const { cheapest, mostExpensive } = this['catalog'] as Catalog;
 
-      getField('Sortieren nach').select('price');
+      getField('Sortierung').select('price');
       getCards().first().should('contain', cheapest.title);
 
       getSortDirectionToggle().click();

@@ -80,10 +80,10 @@ describe('DestinationsPage – Suche, Filter und Sortierung', () => {
   it('filtert per Suche, Saison und Tag', async () => {
     const { user } = await setup();
 
-    await user.type(screen.getByRole('searchbox', { name: 'Ziel suchen' }), 'lis');
+    await user.type(screen.getByRole('searchbox', { name: 'Suche' }), 'lis');
     expect(visibleTitles()).toEqual(['Lissabon, Testland']);
 
-    await user.clear(screen.getByRole('searchbox', { name: 'Ziel suchen' }));
+    await user.clear(screen.getByRole('searchbox', { name: 'Suche' }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Saison' }), 'Sommer');
     expect(visibleTitles()).toEqual(['Kreta, Testland']);
 
@@ -95,7 +95,7 @@ describe('DestinationsPage – Suche, Filter und Sortierung', () => {
   it('sortiert nach Preis absteigend', async () => {
     const { user } = await setup();
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Sortieren nach' }), 'price');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Sortierung' }), 'price');
     await user.click(screen.getByRole('button', { name: /Sortierrichtung/ }));
 
     expect(visibleTitles()).toEqual([
@@ -108,7 +108,7 @@ describe('DestinationsPage – Suche, Filter und Sortierung', () => {
   it('zeigt ohne Treffer den Leerzustand und setzt die Filter zurück', async () => {
     const { user } = await setup();
 
-    await user.type(screen.getByRole('searchbox', { name: 'Ziel suchen' }), 'Atlantis');
+    await user.type(screen.getByRole('searchbox', { name: 'Suche' }), 'Atlantis');
     expect(screen.getByRole('heading', { name: 'Keine passenden Reiseziele' })).toBeVisible();
 
     // Zwei Reset-Buttons (Filterleiste und Leerzustand); der im Leerzustand reicht
@@ -116,6 +116,6 @@ describe('DestinationsPage – Suche, Filter und Sortierung', () => {
     await user.click(resetInEmptyState!);
 
     expect(visibleTitles()).toHaveLength(3);
-    expect(screen.getByRole('searchbox', { name: 'Ziel suchen' })).toHaveValue('');
+    expect(screen.getByRole('searchbox', { name: 'Suche' })).toHaveValue('');
   });
 });

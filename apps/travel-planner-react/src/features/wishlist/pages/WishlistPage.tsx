@@ -137,20 +137,30 @@ export function WishlistPage() {
   /* Render */
   return (
     <section className="page-container py-10">
+      <header className="mb-8">
+        <h1 className="font-display text-4xl">Meine Wishlist</h1>
+        {user && (
+          <p className="mt-2 text-[15px] text-ink-soft">
+            Hallo {user.firstName}, hier sammelst du deine Reiseziele.
+          </p>
+        )}
+      </header>
+
       <DestinationFilters
         filter={filter}
         onFilterChange={setFilter}
         availableTags={availableTags}
-        heading={
-          <>
-            <h1 className="font-display text-4xl">Meine Wishlist</h1>
-            {user && (
-              <p className="mt-2 text-[15px] text-ink-soft">
-                Hallo {user.firstName}, hier sammelst du deine Reiseziele.
-              </p>
-            )}
-          </>
-        }
+        // Vor der Angleichung ans Mockup: Überschrift über `heading` neben den Filtern
+        // heading={
+        //   <>
+        //     <h1 className="font-display text-4xl">Meine Wishlist</h1>
+        //     {user && (
+        //       <p className="mt-2 text-[15px] text-ink-soft">
+        //         Hallo {user.firstName}, hier sammelst du deine Reiseziele.
+        //       </p>
+        //     )}
+        //   </>
+        // }
       />
 
       {/* Vor den Filtern: Überschrift ohne Filterleiste
