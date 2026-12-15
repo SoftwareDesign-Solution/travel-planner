@@ -8,7 +8,9 @@
  * (Pinia Colada) mit gemeinsamem Cache unter dem Key `['destinations']` und
  * `DestinationList` für die Zustandsanzeige. Das Suchfeld filtert nach Titel, Land
  * und Beschreibung, dazu Saison- und Tag-Filter (`filterDestinations`, Tags
- * UND-verknüpft); ohne Treffer zeigt die Liste einen eigenen Leerzustand.
+ * UND-verknüpft); ohne Treffer zeigt die Liste einen eigenen Leerzustand. Die
+ * Bedienelemente stecken in `DestinationFilters` (gebunden über `v-model`), die
+ * Seite hält nur den Filterzustand.
  */
 
 /* Imports */
@@ -22,15 +24,21 @@ import { computed, ref } from 'vue'
 //import LoadingState from '@/components/LoadingState.vue'
 //import { type Destination } from '@/schemas/destination.schema'
 //import { getDestinations } from '@/services/destination.service'
+// Vor dem Auslagern in DestinationFilters
+//import {
+//  DEFAULT_DESTINATION_FILTER,
+//  type DestinationFilter,
+//  SORT_DIRECTION_LABELS,
+//  SORT_FIELD_LABELS,
+//  SORT_FIELDS,
+//  type SortField,
+//} from '@/schemas/destination-filter.schema'
+//import { SEASONS } from '@/schemas/destination.schema'
+import DestinationFilters from '@/components/DestinationFilters.vue'
 import {
   DEFAULT_DESTINATION_FILTER,
   type DestinationFilter,
-  SORT_DIRECTION_LABELS,
-  SORT_FIELD_LABELS,
-  SORT_FIELDS,
-  type SortField,
 } from '@/schemas/destination-filter.schema'
-import { SEASONS } from '@/schemas/destination.schema'
 import { collectTags, filterDestinations } from '@/utils/filter-destinations'
 
 import DestinationList from '../components/DestinationList.vue'
@@ -100,33 +108,35 @@ const availableTags = computed(() =>
   destinations.value ? collectTags(destinations.value) : [],
 )
 
-const hasActiveFilter = computed(
-  () =>
-    filter.value.search !== DEFAULT_DESTINATION_FILTER.search ||
-    filter.value.season !== DEFAULT_DESTINATION_FILTER.season ||
-    filter.value.sortField !== DEFAULT_DESTINATION_FILTER.sortField ||
-    filter.value.sortDirection !== DEFAULT_DESTINATION_FILTER.sortDirection ||
-    filter.value.tags.length > 0,
-);
+// Vor dem Auslagern: jetzt in DestinationFilters
+//const hasActiveFilter = computed(
+//  () =>
+//    filter.value.search !== DEFAULT_DESTINATION_FILTER.search ||
+//    filter.value.season !== DEFAULT_DESTINATION_FILTER.season ||
+//    filter.value.sortField !== DEFAULT_DESTINATION_FILTER.sortField ||
+//    filter.value.sortDirection !== DEFAULT_DESTINATION_FILTER.sortDirection ||
+//    filter.value.tags.length > 0,
+//);
 
 /* Functions */
 
-/** Ist der Tag ausgewählt? */
-function isSelected(tag: string): boolean {
-  return filter.value.tags.includes(tag)
-}
-
-/** Tag an- bzw. abwählen (UND-Verknüpfung in `filterDestinations`). */
-function toggleTag(tag: string) {
-  filter.value.tags = isSelected(tag)
-    ? filter.value.tags.filter((selected) => selected !== tag)
-    : [...filter.value.tags, tag]
-}
-
-/** Sortierrichtung zwischen auf- und absteigend umschalten. */
-function toggleSortDirection() {
-  filter.value.sortDirection = filter.value.sortDirection === 'asc' ? 'desc' : 'asc'
-}
+// Vor dem Auslagern: jetzt in DestinationFilters
+///** Ist der Tag ausgewählt? */
+//function isSelected(tag: string): boolean {
+//  return filter.value.tags.includes(tag)
+//}
+//
+///** Tag an- bzw. abwählen (UND-Verknüpfung in `filterDestinations`). */
+//function toggleTag(tag: string) {
+//  filter.value.tags = isSelected(tag)
+//    ? filter.value.tags.filter((selected) => selected !== tag)
+//    : [...filter.value.tags, tag]
+//}
+//
+///** Sortierrichtung zwischen auf- und absteigend umschalten. */
+//function toggleSortDirection() {
+//  filter.value.sortDirection = filter.value.sortDirection === 'asc' ? 'desc' : 'asc'
+//}
 
 //const loadDestinations = async () => {
 //    
@@ -168,6 +178,7 @@ function toggleSortDirection() {
 
 <template>
   <section class="page-container py-10">
+    <!-- Vor dem Auslagern in DestinationFilters
     <header class="mb-8 flex flex-wrap items-end justify-between gap-6">
       <div>
         <h1 class="font-display text-4xl">
@@ -185,7 +196,6 @@ function toggleSortDirection() {
         >
           Saison
         </label>
-        <!-- v-model mit :value="null": „Alle Saisons“ setzt direkt null, ohne Umwandlung -->
         <select
           id="destination-season"
           v-model="filter.season"
@@ -278,6 +288,21 @@ function toggleSortDirection() {
         Filter zurücksetzen
       </button>
     </div>
+    -->
+
+    <DestinationFilters
+      v-model="filter"
+      :available-tags="availableTags"
+    >
+      <template #heading>
+        <h1 class="font-display text-4xl">
+          Reiseziele entdecken
+        </h1>
+        <p class="mt-2 text-[15px] text-ink-soft">
+          Stöbern geht ohne Konto. Zum Speichern in der eigenen Wishlist meldest du dich an.
+        </p>
+      </template>
+    </DestinationFilters>
 
     <!-- Basics: Zustände direkt in der Seite
     <LoadingState
