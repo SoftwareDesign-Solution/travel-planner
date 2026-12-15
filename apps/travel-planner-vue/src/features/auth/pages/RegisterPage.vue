@@ -1,25 +1,171 @@
 <script setup lang="ts">
 /**
- * RegisterPage – Registrierung unter `/register` im `AuthLayout`.
+ * RegisterPage – Registrierung unter `/register`.
  *
  * @remarks
- * Platzhalter für das Layout-Routing; das Formular folgt im Punkt „Registrierung“.
+ * Formular mit Vue Hook Form und `registerSchema` (Zod). Unter dem Passwort
+ * zeigt eine Leiste die geschätzte Stärke (`passwordStrength`, beobachtet über
+ * `watch('password')`). Basics: direkter Aufruf des Auth-Service mit lokalem
+ * Fehlerzustand; die Sitzung wird noch nicht gespeichert (folgt mit dem
+ * Pinia-Store).
  */
+
+/* Imports */
+import { useForm } from '@vuehookform/core';
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+import Checkbox from '@/components/Checkbox.vue';
+import FormError from '@/components/FormError.vue';
+import InputField from '@/components/InputField.vue';
+import PasswordField from '@/components/PasswordField.vue';
+import { type RegisterValues, registerSchema } from '@/schemas/auth.schema';
+import { toErrorMessage } from '@/utils/form-errors';
+import { PASSWORD_STRENGTH_LABELS, passwordStrength } from '@/utils/password-strength';
+
+import { register as registerUser } from '../services/auth.service';
+
+/* Constants */
+
+/** Farben der drei Balken je Stärke-Stufe. */
+const STRENGTH_BARS = [
+  ['bg-line', 'bg-line', 'bg-line'],
+  ['bg-coral', 'bg-line', 'bg-line'],
+  ['bg-coral', 'bg-teal', 'bg-line'],
+  ['bg-coral', 'bg-teal', 'bg-teal'],
+] as const;
+
+/* Composables */
+const router = useRouter();
+const { register, handleSubmit, formState, watch } = useForm({
+  schema: registerSchema,
+  defaultValues: { firstName: '', lastName: '', email: '', password: '', acceptTerms: false },
+});
+/** Aktuelles Passwort für die Stärke-Anzeige (React: `watch('password')`). */
+const password = watch('password');
+
+/* State */
+/** Fehlermeldung vom Server, z. B. „Für diese E-Mail-Adresse gibt es bereits ein Konto.“. */
+const formError = ref<string | null>(null);
+
+/* Computed Properties */
+const errors = computed(() => formState.value.errors);
+const isSubmitting = computed(() => formState.value.isSubmitting);
+const strength = computed(() => passwordStrength(password.value ?? ''));
+
+/* Functions */
+
+/** Registriert, meldet damit direkt an und führt zum Katalog. */
+async function onSubmit(values: RegisterValues) {
+  formError.value = null;
+  try {
+    // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst
+    // `parse` wendet die Umformungen an (Namen getrimmt, E-Mail kleingeschrieben)
+    const data = registerSchema.parse(values);
+    // Basics: Service direkt aufrufen; die Sitzung wird noch nicht gespeichert
+    await registerUser(data);
+    await router.replace('/destinations');
+  } catch (error) {
+    formError.value = error instanceof Error ? error.message : String(error);
+  }
+}
+
+/** Submit-Handler: prüft mit dem Schema und ruft bei Erfolg `onSubmit` auf. */
+const submit = handleSubmit(onSubmit);
 </script>
 
 <template>
-  <header>
+  <div>
     <h1 class="font-display text-[44px] leading-none">
       Konto erstellen
     </h1>
     <p class="mt-3 text-[15px] text-ink-soft">
-      Schon registriert?
+      Schon dabei?
       <RouterLink
         to="/login"
         class="focus-ring rounded text-coral underline decoration-coral/40 underline-offset-4"
       >
-        Anmelden
+        Zum Login
       </RouterLink>
     </p>
-  </header>
+  </div>
+
+  <form
+    class="flex flex-col gap-5"
+    novalidate
+    @submit="submit"
+  >
+    <FormError :message="formError" />
+
+    <div class="grid grid-cols-2 gap-3.5">
+      <InputField
+        label="Vorname"
+        autocomplete="given-name"
+        :error="toErrorMessage(errors.firstName)"
+        v-bind="register('firstName')"
+      />
+      <InputField
+        label="Nachname"
+        autocomplete="family-name"
+        :error="toErrorMessage(errors.lastName)"
+        v-bind="register('lastName')"
+      />
+    </div>
+
+    <InputField
+      label="E-Mail"
+      type="email"
+      autocomplete="email"
+      :error="toErrorMessage(errors.email)"
+      v-bind="register('email')"
+    />
+
+    <PasswordField
+      label="Passwort"
+      autocomplete="new-password"
+      :error="toErrorMessage(errors.password)"
+      v-bind="register('password')"
+    >
+      <template #hint>
+        <div
+          class="mt-1 flex items-center gap-2.5"
+          aria-live="polite"
+        >
+          <span
+            v-for="(color, index) in STRENGTH_BARS[strength]"
+            :key="index"
+            class="h-1 flex-1 rounded"
+            :class="color"
+          />
+          <span class="w-12 font-mono text-[11px] text-ink-soft">
+            {{ PASSWORD_STRENGTH_LABELS[strength] }}
+          </span>
+        </div>
+      </template>
+    </PasswordField>
+
+    <div>
+      <Checkbox
+        :aria-invalid="errors.acceptTerms ? true : undefined"
+        v-bind="register('acceptTerms')"
+      >
+        Ich akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung.
+      </Checkbox>
+      <p
+        v-if="errors.acceptTerms"
+        role="alert"
+        class="error-msg"
+      >
+        <span aria-hidden="true">!</span> {{ toErrorMessage(errors.acceptTerms) }}
+      </p>
+    </div>
+
+    <button
+      type="submit"
+      :disabled="isSubmitting"
+      class="focus-ring cursor-pointer rounded-lg bg-ink py-4 text-[15px] font-semibold text-white hover:bg-ink/90 disabled:opacity-60"
+    >
+      {{ isSubmitting ? 'Konto wird erstellt …' : 'Konto erstellen' }}
+    </button>
+  </form>
 </template>
