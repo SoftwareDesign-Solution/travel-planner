@@ -9,12 +9,58 @@
 
 /* Imports */
 import { storeToRefs } from 'pinia';
+import { onMounted, ref } from 'vue';
 
 import EmptyState from '@/components/EmptyState.vue';
 import { useAuthStore } from '@/features/auth/store/auth.store';
+import { Wishlist } from '@/schemas/wishlist.schema';
+
+import { getWishlist } from '../services/wishlist.service';
+
+/* Constants */
+
+/* Interfaces / Types */
+
+/* Props */
+
+/* Models */
+
+/* Emits */
+
+/* Slots */
 
 /* Composables */
 const { currentUser } = storeToRefs(useAuthStore());
+
+/* State */
+const destinations = ref<Wishlist[]>([])
+const error = ref<string | null>(null)
+const isLoading = ref<boolean>(true)
+
+/* Computed Properties */
+
+/* Functions */
+
+/* Watchers */
+
+/* Lifecycle Hooks */
+onMounted(() => {
+  isLoading.value = true;
+  error.value = null;
+  getWishlist(currentUser.value?.id || 0)
+    .then((data) => {
+      destinations.value = data;
+    })
+    .catch((err) => {
+      console.error('Error fetching wishlist:', err);
+      error.value = 'Fehler beim Laden der Wishlist.';
+    })
+    .finally(() => {
+      isLoading.value = false;
+    });
+});
+
+/* Expose */
 </script>
 
 <template>

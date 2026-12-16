@@ -10,13 +10,17 @@
  * und Beschreibung, dazu Saison- und Tag-Filter (`filterDestinations`, Tags
  * UND-verknüpft); ohne Treffer zeigt die Liste einen eigenen Leerzustand. Die
  * Bedienelemente stecken in `DestinationFilters` (gebunden über `v-model`), die
- * Seite hält nur den Filterzustand.
+ * Seite hält nur den Filterzustand. Angemeldete Benutzer merken Reiseziele über
+ * „Zur Wishlist“ (`AddToWishlistAction` im Slot `actions`); den Zustand hält der
+ * Wishlist-Store (Basics: lokaler Zustand mit direktem Service-Aufruf, auskommentiert).
  */
 
 /* Imports */
 //import { useQuery } from '@pinia/colada'
 //import { onMounted, ref } from 'vue'
-import { computed, ref } from 'vue'
+import { storeToRefs } from 'pinia'
+//import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 //import DestinationCard from '@/components/DestinationCard.vue'
 //import EmptyState from '@/components/EmptyState.vue'
@@ -35,6 +39,14 @@ import { computed, ref } from 'vue'
 //} from '@/schemas/destination-filter.schema'
 //import { SEASONS } from '@/schemas/destination.schema'
 import DestinationFilters from '@/components/DestinationFilters.vue'
+import FormError from '@/components/FormError.vue'
+import { useAuthStore } from '@/features/auth/store/auth.store'
+// Basics: Wishlist ohne Store
+//import { addToWishlist, getWishlist } from '@/features/wishlist/services/wishlist.service'
+//import type { Wishlist } from '@/schemas/wishlist.schema'
+import AddToWishlistAction from '@/features/wishlist/components/AddToWishlistAction.vue'
+import { useWishlistStore } from '@/features/wishlist/store/wishlist.store'
+import type { Destination } from '@/schemas/destination.schema'
 import {
   DEFAULT_DESTINATION_FILTER,
   type DestinationFilter,
@@ -74,6 +86,10 @@ const {
     refetch: loadDestinations
 } = useDestinationsQuery();
 
+const { isAuthenticated, currentUser } = storeToRefs(useAuthStore())
+const wishlistStore = useWishlistStore()
+const { error: wishlistError, status: wishlistStatus } = storeToRefs(wishlistStore)
+
 /* State */
 // Kopie, damit Eingaben die Standardwerte nicht verändern
 const filter = ref<DestinationFilter>({ ...DEFAULT_DESTINATION_FILTER })
@@ -81,6 +97,11 @@ const filter = ref<DestinationFilter>({ ...DEFAULT_DESTINATION_FILTER })
 //const destinations = ref<Destination[]>([])
 //const error = ref<string | null>(null)
 //const isLoading = ref<boolean>(true)
+
+// Basics: Wishlist-Einträge und Fehler lokal statt im Store
+//const wishlistItems = ref<Wishlist[]>([])
+//const wishlistError = ref<string | null>(null)
+//const pendingIds = ref<number[]>([])
 
 /* Computed Properties */
 /**
@@ -119,6 +140,27 @@ const availableTags = computed(() =>
 //);
 
 /* Functions */
+
+// Basics: Service direkt aufrufen und den lokalen Zustand ergänzen
+//async function handleAddToWishlist(destination: Destination) {
+//  if (!currentUser.value) return
+//  wishlistError.value = null
+//  pendingIds.value = [...pendingIds.value, destination.id]
+//  try {
+//    const entry = await addToWishlist(destination, currentUser.value.id)
+//    wishlistItems.value = [...wishlistItems.value, entry]
+//  } catch (err) {
+//    wishlistError.value = err instanceof Error ? err.message : String(err)
+//  } finally {
+//    pendingIds.value = pendingIds.value.filter((id) => id !== destination.id)
+//  }
+//}
+
+/** Merkt ein Reiseziel für den angemeldeten Benutzer. */
+function handleAddToWishlist(destination: Destination) {
+  if (!currentUser.value) return
+  void wishlistStore.addDestinationToWishlist(destination, currentUser.value.id)
+}
 
 // Vor dem Auslagern: jetzt in DestinationFilters
 ///** Ist der Tag ausgewählt? */
@@ -167,6 +209,33 @@ const availableTags = computed(() =>
 //}
 
 /* Watchers */
+
+// Basics: eigene Wishlist laden, sobald ein Benutzer angemeldet ist
+//watch(
+//  currentUser,
+//  (user) => {
+//    wishlistItems.value = []
+//    if (!user) return
+//    getWishlist(user.id)
+//      .then((items) => (wishlistItems.value = items))
+//      .catch((err: unknown) => {
+//        wishlistError.value = err instanceof Error ? err.message : String(err)
+//      })
+//  },
+//  { immediate: true },
+//)
+
+// Eigene Wishlist laden, damit die Karten „In deiner Wishlist“ zeigen können.
+// `idle` gilt auch nach Abmelden oder Benutzerwechsel (Store setzt sich zurück)
+watch(
+  [() => currentUser.value?.id, wishlistStatus],
+  ([userId, status]) => {
+    if (userId !== undefined && status === 'idle') {
+      void wishlistStore.fetchWishlist(userId)
+    }
+  },
+  { immediate: true },
+)
 
 /* Lifecycle Hooks */
 //onMounted(() => {
@@ -352,6 +421,10 @@ const availableTags = computed(() =>
     </ul>
     -->
 
+    <div class="mb-6 empty:hidden">
+      <FormError :message="wishlistError" />
+    </div>
+
     <DestinationList
       :destinations="visibleDestinations"
       :get-link="(destination) => `/destinations/${destination.slug}`"
@@ -364,6 +437,27 @@ const availableTags = computed(() =>
           : 'Es sind aktuell keine Reiseziele verfügbar. Bitte versuche es später erneut.'
       "
       @retry="loadDestinations()"
-    />
+    >
+      <!-- Merken nur mit Anmeldung; Gäste leitet ein späterer Schritt zum Login -->
+      <template
+        v-if="isAuthenticated"
+        #actions="{ destination }"
+      >
+        <!-- Basics:
+        <AddToWishlistAction
+          :title="destination.title"
+          :added="wishlistItems.some((entry) => entry.destinationId === destination.id)"
+          :pending="pendingIds.includes(destination.id)"
+          @add="handleAddToWishlist(destination)"
+        />
+        -->
+        <AddToWishlistAction
+          :title="destination.title"
+          :added="wishlistStore.isInWishlist(destination.id)"
+          :pending="wishlistStore.isAddPending(destination.id)"
+          @add="handleAddToWishlist(destination)"
+        />
+      </template>
+    </DestinationList>
   </section>
 </template>
