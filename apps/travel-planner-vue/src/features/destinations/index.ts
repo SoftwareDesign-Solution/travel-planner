@@ -12,7 +12,8 @@
  */
 
 /* Components */
-export { default as DestinationList } from './components/DestinationList.vue';
+// Jetzt gemeinsam genutzt (Katalog und Wishlist): `@/components/DestinationList.vue`
+// export { default as DestinationList } from './components/DestinationList.vue';
 
 /* Pages */
 // Seiten nicht exportieren: Der Router lädt sie per `() => import()` (Code-Splitting).

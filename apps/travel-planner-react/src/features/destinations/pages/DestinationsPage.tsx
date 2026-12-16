@@ -50,7 +50,8 @@ import {
 } from '@/schemas/destination-filter.schema';
 import { collectTags, filterDestinations } from '@/utils/filter-destinations';
 
-import { DestinationList } from '../components/DestinationList';
+import { DestinationList } from '@/components/DestinationList';
+// import { DestinationList } from '../components/DestinationList';
 // import { getDestinations } from '../services/destination.service';
 import {
   fetchDestinations,

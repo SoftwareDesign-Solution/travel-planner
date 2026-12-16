@@ -708,14 +708,14 @@ Ziel: Alle Frameworks zeigen dieselben Reisezieldaten, verwenden aber ihre jewei
 - [x] `DestinationCard` — `feat(vue): add destination card component`
 - [x] Destinations-Seite anbinden — `feat(vue): display destinations from API`
 - [x] (Vue Advanced) Destinations- und Wishlist-Abruf zusätzlich über Pinia Colada `useQuery` kapseln — `feat(vue): add Pinia Colada queries for destinations and wishlist`
-- [x] (Vue Advanced) `DestinationList` mit Lade-, Fehler-, Leerzustand (`src/features/destinations/components/DestinationList.vue`, `@workshop vue-advanced`; generische Komponente, Scoped Slot `actions`, Slot `empty-action`, Event `retry`, `getLink`; Basics-Stand in `DestinationsPage` auskommentiert) — `feat(vue): add destination list`
+- [x] (Vue Advanced) `DestinationList` mit Lade-, Fehler-, Leerzustand (`src/features/destinations/components/DestinationList.vue`, inzwischen `src/components/DestinationList.vue`, `@workshop vue-advanced`; generische Komponente, Scoped Slot `actions`, Slot `empty-action`, Event `retry`, `getLink`; Basics-Stand in `DestinationsPage` auskommentiert) — `feat(vue): add destination list`
 
 **React**
 
 - [x] Destination-Service (`src/features/destinations/services/destination.service.ts` mit `getDestinations`, `getDestinationById`) — `feat(react): add destination API service`
 - [x] `DestinationCard` (`src/components/DestinationCard.tsx`, für Katalog und Wishlist, Aktionen über `actions`; mit Stories) — `feat(react): add destination card component`
 - [x] Destinations-Seite anbinden (`src/features/destinations/pages/DestinationsPage.tsx`, Laden per `useEffect` mit Lade-, Fehler- und Leerzustand; bis Phase 7 direkt in `App`) — `feat(react): display destinations from API`
-- [x] (React Advanced) `DestinationList` mit Lade-, Fehler-, Leerzustand (`src/features/destinations/components/DestinationList.tsx`, `@workshop react-advanced`; Basics-Stand in `DestinationsPage` auskommentiert) — `feat(react): add destination list`
+- [x] (React Advanced) `DestinationList` mit Lade-, Fehler-, Leerzustand (`src/features/destinations/components/DestinationList.tsx`, inzwischen `src/components/DestinationList.tsx`, `@workshop react-advanced`; Basics-Stand in `DestinationsPage` auskommentiert) — `feat(react): add destination list`
 - [x] (React Advanced) Redux Toolkit: Store mit typisierten Hooks (`src/app/store.ts`), `destinations.slice.ts` mit `fetchDestinations` (`createAsyncThunk`) und Selektoren, `Provider` in `main.tsx`; Basics-Stand in `DestinationsPage` auskommentiert — `feat(react): load destinations with Redux Toolkit`
 
 **Nuxt**

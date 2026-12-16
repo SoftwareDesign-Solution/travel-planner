@@ -7,7 +7,7 @@
 /* Imports */
 import { expect, fn } from 'storybook/test';
 
-import preview from '../../../../.storybook/preview';
+import preview from '../../.storybook/preview';
 import { DestinationList } from './DestinationList';
 
 /* Constants */

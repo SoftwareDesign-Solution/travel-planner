@@ -11,7 +11,8 @@
  */
 
 /* Components */
-export { DestinationList } from './components/DestinationList';
+// Jetzt gemeinsam genutzt (Katalog und Wishlist): `@/components/DestinationList`
+// export { DestinationList } from './components/DestinationList';
 
 /* Pages */
 // Seiten nicht mehr exportieren: Sie werden über die Routen per `lazy` geladen.

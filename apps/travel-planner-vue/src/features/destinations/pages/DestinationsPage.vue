@@ -55,7 +55,8 @@ import {
 } from '@/schemas/destination-filter.schema'
 import { collectTags, filterDestinations } from '@/utils/filter-destinations'
 
-import DestinationList from '../components/DestinationList.vue'
+//import DestinationList from '../components/DestinationList.vue'
+import DestinationList from '@/components/DestinationList.vue'
 import { useDestinationsQuery } from '../queries/destinations.query'
 
 /* Constants */

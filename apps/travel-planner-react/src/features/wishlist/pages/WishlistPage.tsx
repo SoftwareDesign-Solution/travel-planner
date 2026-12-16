@@ -24,7 +24,8 @@ import { useAppDispatch, useAppSelector } from '@/app/store';
 import { DestinationFilters } from '@/components/DestinationFilters';
 import { FormError } from '@/components/FormError';
 import { selectCurrentUser } from '@/features/auth';
-import { DestinationList } from '@/features/destinations';
+// import { DestinationList } from '@/features/destinations';
+import { DestinationList } from '@/components/DestinationList';
 import {
   DEFAULT_DESTINATION_FILTER,
   type DestinationFilter,

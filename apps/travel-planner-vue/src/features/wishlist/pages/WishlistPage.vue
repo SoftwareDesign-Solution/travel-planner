@@ -19,7 +19,8 @@ import { computed, watch } from 'vue';
 // import { useAuthStore } from '@/features/auth/store/auth.store';
 import { useAuthStore } from '@/features/auth';
 // import DestinationList from '@/features/destinations/components/DestinationList.vue';
-import { DestinationList } from '@/features/destinations';
+// import { DestinationList } from '@/features/destinations';
+import DestinationList from '@/components/DestinationList.vue';
 // import { Wishlist } from '@/schemas/wishlist.schema';
 import type { Wishlist } from '@/schemas/wishlist.schema';
 
