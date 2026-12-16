@@ -3,9 +3,10 @@
  *
  * @remarks
  * Setup-Store (React: Wishlist-Slice mit Redux Toolkit). Lädt die Einträge des
- * angemeldeten Benutzers und merkt neue Reiseziele vor. `pendingDestinationIds`
- * enthält Reiseziele, deren Hinzufügen gerade läuft, damit der Button
- * währenddessen gesperrt ist. Wechselt oder endet die Sitzung, setzt sich der
+ * angemeldeten Benutzers, merkt neue Reiseziele vor und entfernt Einträge.
+ * `pendingDestinationIds` bzw. `pendingRemoveIds` enthalten Reiseziele bzw.
+ * Einträge, deren Anfrage gerade läuft, damit die Buttons währenddessen
+ * gesperrt sind. Wechselt oder endet die Sitzung, setzt sich der
  * Store zurück, damit kein anderer Benutzer die Einträge sieht.
  */
 
@@ -20,7 +21,7 @@ import type { Wishlist } from '@/schemas/wishlist.schema';
 import { useAuthStore } from '@/features/auth';
 import { toApiError } from '@/services/api-client';
 
-import { addToWishlist, getWishlist } from '../services/wishlist.service';
+import { addToWishlist, getWishlist, removeFromWishlist } from '../services/wishlist.service';
 
 /* Interfaces / Types */
 
@@ -43,6 +44,10 @@ export const useWishlistStore = defineStore('wishlist', () => {
   const addError = ref<string | null>(null);
   /** Reiseziele (Katalog-IDs), deren Hinzufügen gerade läuft. */
   const pendingDestinationIds = ref<number[]>([]);
+  /** Fehler beim Entfernen eines Eintrags. */
+  const removeError = ref<string | null>(null);
+  /** Wishlist-Einträge (eigene IDs), deren Entfernen gerade läuft. */
+  const pendingRemoveIds = ref<number[]>([]);
 
   /* Getters */
 
@@ -54,6 +59,11 @@ export const useWishlistStore = defineStore('wishlist', () => {
   /** Läuft das Hinzufügen für dieses Reiseziel gerade? */
   function isAddPending(destinationId: number): boolean {
     return pendingDestinationIds.value.includes(destinationId);
+  }
+
+  /** Läuft das Entfernen für diesen Eintrag (Wishlist-ID) gerade? */
+  function isRemovePending(id: number): boolean {
+    return pendingRemoveIds.value.includes(id);
   }
 
   /* Actions */
@@ -86,6 +96,20 @@ export const useWishlistStore = defineStore('wishlist', () => {
     }
   }
 
+  /** Entfernt einen Eintrag aus der Wishlist (Wishlist-ID, nicht Katalog-ID). */
+  async function removeWishlistEntry(id: number) {
+    removeError.value = null;
+    pendingRemoveIds.value.push(id);
+    try {
+      await removeFromWishlist(id);
+      items.value = items.value.filter((entry) => entry.id !== id);
+    } catch (cause) {
+      removeError.value = toApiError(cause).message;
+    } finally {
+      pendingRemoveIds.value = pendingRemoveIds.value.filter((pendingId) => pendingId !== id);
+    }
+  }
+
   /** Entfernt die Fehlermeldung vom Merken. */
   function clearAddError() {
     addError.value = null;
@@ -98,6 +122,8 @@ export const useWishlistStore = defineStore('wishlist', () => {
     error.value = null;
     addError.value = null;
     pendingDestinationIds.value = [];
+    removeError.value = null;
+    pendingRemoveIds.value = [];
   }
 
   /* Watchers */
@@ -113,10 +139,14 @@ export const useWishlistStore = defineStore('wishlist', () => {
     error,
     addError,
     pendingDestinationIds,
+    removeError,
+    pendingRemoveIds,
     isInWishlist,
     isAddPending,
+    isRemovePending,
     fetchWishlist,
     addDestinationToWishlist,
+    removeWishlistEntry,
     clearAddError,
     reset,
   };

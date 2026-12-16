@@ -7,7 +7,8 @@
  * und Leerzustand. Basics: Laden in `onMounted` mit `ref`s und dem
  * Wishlist-Service (auskommentiert). Aktiv: Wishlist-Store (Pinia) und
  * `DestinationList`. Kopien aus dem Katalog verlinken auf die Detailseite,
- * eigene Einträge haben keine.
+ * eigene Einträge haben keine. Jede Karte hat „Bearbeiten“ (ab Phase 10) und
+ * „Löschen“ mit Rückfrage (`EditDeleteActions`).
  */
 
 /* Imports */
@@ -19,6 +20,7 @@ import { computed, ref, watch } from 'vue';
 import type { Wishlist } from '@/schemas/wishlist.schema';
 
 import DestinationFilters from '@/components/DestinationFilters.vue'
+import FormError from '@/components/FormError.vue'
 // import DestinationList from '@/features/destinations/components/DestinationList.vue';
 // import { DestinationList } from '@/features/destinations';
 import DestinationList from '@/components/DestinationList.vue';
@@ -32,6 +34,8 @@ import {
 import { collectTags, filterDestinations } from '@/utils/filter-destinations'
 
 // import { getWishlist } from '../services/wishlist.service';
+// import { getWishlist, removeFromWishlist } from '../services/wishlist.service';
+import EditDeleteActions from '../components/EditDeleteActions.vue';
 import { useWishlistStore } from '../store/wishlist.store';
 
 /* Constants */
@@ -49,7 +53,7 @@ import { useWishlistStore } from '../store/wishlist.store';
 /* Composables */
 const { currentUser } = storeToRefs(useAuthStore());
 const wishlistStore = useWishlistStore();
-const { items, status, error } = storeToRefs(wishlistStore);
+const { items, status, error, removeError } = storeToRefs(wishlistStore);
 
 /* State */
 // Kopie, damit Eingaben die Standardwerte nicht verändern
@@ -59,6 +63,7 @@ const filter = ref<DestinationFilter>({ ...DEFAULT_DESTINATION_FILTER })
 // const destinations = ref<Wishlist[]>([])
 // const error = ref<string | null>(null)
 // const isLoading = ref<boolean>(true)
+// const removeError = ref<string | null>(null)
 
 /* Computed Properties */
 /** `idle` zählt mit, damit vor dem ersten Abruf kein Leerzustand aufblitzt. */
@@ -86,6 +91,22 @@ const availableTags = computed(() =>
 /** „Erneut versuchen“ im Fehlerzustand. */
 function handleRetry() {
   if (currentUser.value) void wishlistStore.fetchWishlist(currentUser.value.id);
+}
+
+// Basics: Service direkt aufrufen und den Eintrag lokal entfernen
+// async function handleRemove(entry: Wishlist) {
+//   removeError.value = null;
+//   try {
+//     await removeFromWishlist(entry.id);
+//     destinations.value = destinations.value.filter((item) => item.id !== entry.id);
+//   } catch (err) {
+//     removeError.value = err instanceof Error ? err.message : String(err);
+//   }
+// }
+
+/** Entfernt einen Eintrag nach der Rückfrage in der Karte. */
+function handleRemove(entry: Wishlist) {
+  void wishlistStore.removeWishlistEntry(entry.id);
 }
 
 /** Kopien aus dem Katalog öffnen die Detailseite; eigene Einträge haben keine. */
@@ -162,6 +183,10 @@ watch(
       :available-tags="availableTags"
     />
 
+    <div class="mb-6 empty:hidden">
+      <FormError :message="removeError" />
+    </div>
+
     <DestinationList
       :destinations="visibleDestinations"
       :is-loading="isLoading"
@@ -172,6 +197,14 @@ watch(
       empty-description="Merke dir Reiseziele aus dem Katalog, um sie hier zu sammeln."
       @retry="handleRetry"
     >
+      <template #actions="{ destination }">
+        <!-- Basics: gleiche Aktion, Löschen über die lokale `handleRemove`-Variante -->
+        <EditDeleteActions
+          :title="destination.title"
+          :deleting="wishlistStore.isRemovePending(destination.id)"
+          @delete="handleRemove(destination)"
+        />
+      </template>
       <template #empty-action>
         <RouterLink
           to="/destinations"

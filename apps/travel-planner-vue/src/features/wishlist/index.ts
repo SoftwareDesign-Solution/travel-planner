@@ -12,6 +12,7 @@
 
 /* Components */
 export { default as AddToWishlistAction } from './components/AddToWishlistAction.vue';
+export { default as EditDeleteActions } from './components/EditDeleteActions.vue';
 
 /* Routes */
 export { wishlistRoutes } from './routes';
