@@ -88,7 +88,8 @@ const {
 
 const { isAuthenticated, currentUser } = storeToRefs(useAuthStore())
 const wishlistStore = useWishlistStore()
-const { error: wishlistError, status: wishlistStatus } = storeToRefs(wishlistStore)
+// `addError`: nur Fehler beim Merken; Ladefehler zeigt die Wishlist-Seite
+const { addError: wishlistError, status: wishlistStatus } = storeToRefs(wishlistStore)
 
 /* State */
 // Kopie, damit Eingaben die Standardwerte nicht verändern
