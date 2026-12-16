@@ -13,16 +13,23 @@
 /* Imports */
 import { storeToRefs } from 'pinia';
 // import { onMounted, ref } from 'vue';
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
-// import EmptyState from '@/components/EmptyState.vue';
-// import { useAuthStore } from '@/features/auth/store/auth.store';
-import { useAuthStore } from '@/features/auth';
+// import { Wishlist } from '@/schemas/wishlist.schema';
+import type { Wishlist } from '@/schemas/wishlist.schema';
+
+import DestinationFilters from '@/components/DestinationFilters.vue'
 // import DestinationList from '@/features/destinations/components/DestinationList.vue';
 // import { DestinationList } from '@/features/destinations';
 import DestinationList from '@/components/DestinationList.vue';
-// import { Wishlist } from '@/schemas/wishlist.schema';
-import type { Wishlist } from '@/schemas/wishlist.schema';
+// import EmptyState from '@/components/EmptyState.vue';
+// import { useAuthStore } from '@/features/auth/store/auth.store';
+import { useAuthStore } from '@/features/auth';
+import {
+  DEFAULT_DESTINATION_FILTER,
+  type DestinationFilter,
+} from '@/schemas/destination-filter.schema'
+import { collectTags, filterDestinations } from '@/utils/filter-destinations'
 
 // import { getWishlist } from '../services/wishlist.service';
 import { useWishlistStore } from '../store/wishlist.store';
@@ -45,6 +52,9 @@ const wishlistStore = useWishlistStore();
 const { items, status, error } = storeToRefs(wishlistStore);
 
 /* State */
+// Kopie, damit Eingaben die Standardwerte nicht verändern
+const filter = ref<DestinationFilter>({ ...DEFAULT_DESTINATION_FILTER })
+
 // Basics: Wishlist lokal in der Seite
 // const destinations = ref<Wishlist[]>([])
 // const error = ref<string | null>(null)
@@ -53,6 +63,23 @@ const { items, status, error } = storeToRefs(wishlistStore);
 /* Computed Properties */
 /** `idle` zählt mit, damit vor dem ersten Abruf kein Leerzustand aufblitzt. */
 const isLoading = computed(() => status.value === 'idle' || status.value === 'loading');
+
+/**
+ * Reiseziele nach Suche, Saison und Tags gefiltert und sortiert. Vor dem ersten
+ * Laden `undefined`, damit die Liste den Ladezustand zeigt.
+ */
+const visibleDestinations = computed(() =>
+  items.value ? filterDestinations(items.value, filter.value) : undefined,
+)
+
+/**
+ * Alle Tags der geladenen Reiseziele, alphabetisch und ohne Doppelte – für die
+ * Tag-Chips. Aus allen Zielen statt nur den gefilterten, damit gewählte Tags nicht
+ * verschwinden; vor dem ersten Laden leer.
+ */
+const availableTags = computed(() =>
+  items.value ? collectTags(items.value) : [],
+)
 
 /* Functions */
 
@@ -130,8 +157,13 @@ watch(
     </EmptyState>
     -->
 
+    <DestinationFilters
+      v-model="filter"
+      :available-tags="availableTags"
+    />
+
     <DestinationList
-      :destinations="items"
+      :destinations="visibleDestinations"
       :is-loading="isLoading"
       :error="error"
       :get-link="getLink"
