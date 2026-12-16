@@ -799,7 +799,7 @@ Ziel: Angemeldete Benutzer verwalten ausschließlich ihre eigene Wishlist.
 - [ ] Destination zur Wishlist hinzufügen (React: `features/wishlist/store/wishlist.slice.ts` mit `fetchWishlist`/`addDestinationToWishlist`, Reset beim Abmelden; `AddToWishlistAction` über `renderActions` im Katalog; Basics-Variante mit direktem Service-Aufruf auskommentiert) — `feat(vue|react|nuxt|next): add destination to wishlist` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
 - [ ] Persönliche Wishlist laden und anzeigen (React: `WishlistPage` mit `DestinationList` und `fetchWishlist`; Lade- und Merkfehler im Slice getrennt (`error`/`addError`); Basics-Variante mit `getWishlist` auskommentiert) — `feat(vue|react|nuxt|next): add personal wishlist page` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
 - [ ] Filterkomponente auf der Wishlist-Seite wiederverwenden (React: `DestinationFilters`, `filterDestinations` und `collectTags` unverändert auf der `WishlistPage`) — `feat(<projekt>): enable filtering on wishlist page` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
-- [ ] Filter und Wishlist an das Mockup angleichen (Filter als Karte mit sichtbaren Beschriftungen „Suche“, „Saison“, „Sortierung“ und Sortierrichtung, Tags als „Typen“ – gewählt gefüllt mit „×“; gilt für Katalog und Wishlist, Überschrift wieder in der Seite statt `heading`; Karten-Aktionen „Bearbeiten“/„Löschen“ wie im Mockup. Ohne Reiseübersicht (Phase 11) und „KI-Vorschläge“ (Ideen für Erweiterungen). React: `DestinationFilters.tsx`, Tests und Storys auf die neuen Beschriftungen angepasst. Vue: `DestinationFilters.vue` bereits angeglichen, Wishlist-Seite folgt mit Phase 9) — `feat(<projekt>): align filters and wishlist with mockup` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Filter und Wishlist an das Mockup angleichen (Filter als Karte mit sichtbaren Beschriftungen „Suche“, „Saison“, „Sortierung“ und Sortierrichtung, Tags als „Typen“ – gewählt gefüllt mit „×“; gilt für Katalog und Wishlist, Überschrift wieder in der Seite statt `heading`; Karten-Aktionen „Bearbeiten“/„Löschen“ wie im Mockup. Ohne Reiseübersicht (Phase 11) und „KI-Vorschläge“ (Phase 11a). React: `DestinationFilters.tsx`, Tests und Storys auf die neuen Beschriftungen angepasst. Vue: `DestinationFilters.vue` bereits angeglichen, Wishlist-Seite folgt mit Phase 9) — `feat(<projekt>): align filters and wishlist with mockup` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Destination aus Wishlist entfernen (React: `removeWishlistEntry` im Wishlist-Slice, `EditDeleteActions` mit Rückfrage in der Karte; „Bearbeiten“ gesperrt bis Phase 10; Basics-Variante mit `removeFromWishlist` auskommentiert) — `feat(<projekt>): remove destination from wishlist` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Doppelte Wishlist-Einträge verhindern (Abgleich über `destinationId`) (React: dreistufig – Button erst nach Laden der Wishlist aktiv, `condition` im Thunk gegen Doppelklick, `addToWishlist` prüft vor dem `POST` per `?userId=&destinationId=` und liefert einen vorhandenen Eintrag zurück; mit Tests) — `fix(<projekt>): prevent duplicate wishlist entries` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
 - [ ] Optimistische UI dort ergänzen, wo didaktisch sinnvoll (Vue, React) — `feat(vue|react): add optimistic wishlist updates`
@@ -842,6 +842,21 @@ Ziel: Der Unterschied zwischen einem Reiseziel und einer konkreten geplanten Rei
 - [ ] Abgelaufene und kommende Reisen kennzeichnen — `feat(<projekt>): add trip status indicators`
 
 **Meilenstein:** Wishlist und konkrete Reiseplanung sind fachlich sauber getrennt.
+
+## Phase 11a – KI-Integration als erweiterte Ausbaustufe
+
+> **Optionale Ausbaustufe** (Entscheidung vom 16.12.2026): eigenes Workshop-Thema „KI in Web-Apps“. Ausgangspunkt ist der Button „KI-Vorschläge“ links von „+ Ziel hinzufügen“ im Mockup. Die Punkte unten sind ein erster Entwurf; Umfang, Anbieter und Reihenfolge werden in einem gesonderten Chat festgelegt und danach hier konkretisiert. Hintergrund: [WORKSHOP-THEMEN](./WORKSHOP-THEMEN.md), „Eigene Ziele mit KI anreichern“.
+
+Ziel: Die Teilnehmer binden ein Sprachmodell sicher und nachvollziehbar in eine Web-App ein (Schlüssel nur auf dem Server, geprüfte Antworten, Bestätigung durch den Benutzer).
+
+- [ ] Konzept festlegen: Anwendungsfälle, Anbieter/Modell, Server-Weg je App (Nuxt-Server-Route, Next.js Route Handler/Server Action, für React und Vue ein kleines eigenes Backend), Kosten, Datenschutz und Workshop-Zuschnitt — `docs(workspace): plan AI integration`
+- [ ] Server-Endpunkt für KI-Aufrufe; API-Schlüssel nur serverseitig, nie im Browser — `feat(<projekt>): add AI endpoint`
+- [ ] „KI-Vorschläge“ im Header: Reiseziel-Vorschläge passend zur eigenen Wishlist, Übernahme per „Zur Wishlist“ — `feat(<projekt>): add AI destination suggestions`
+- [ ] Eigene Wishlist-Einträge mit KI anreichern (`details` per Structured Output, Prüfung mit Zod, Vorschlag erst nach Bestätigung speichern) — `feat(<projekt>): enrich own wishlist entries with AI`
+- [ ] Lade-, Fehler- und Abbruchzustände für KI-Anfragen (ggf. Streaming) — `feat(<projekt>): add AI request states`
+- [ ] Tests mit festen KI-Antworten (keine echten Modellaufrufe in Tests und CI) — `test(<projekt>): cover AI features with mocked responses`
+
+**Meilenstein:** KI-Vorschläge funktionieren in mindestens einer App ohne offenen API-Schlüssel im Browser und mit geprüften Antworten.
 
 ## Phase 12 – Tests
 
@@ -1027,6 +1042,7 @@ Die vier Anwendungen sollen fachlich denselben Zustand erreichen. Gemeinsamer An
 - [x] **Projektstruktur Basics/Advanced:** Das Referenzprojekt (React, Vue) nutzt die Feature-Ordner. **Advanced-Workshops starten immer direkt mit Feature-Ordnern** (der Umbau ist keine Aufgabe). **Basics-Workshops** erhalten die flache Struktur, die das Export-Skript nach festen Regeln aus `tools/workshop-paths.json` erzeugt — Entscheidung vom 12.12.2026.
 - [x] **Workshop-Aufgaben:** Über Aufgaben-Marker (`@exercise-begin`/`@solution-start`/`@exercise-starter`) im fertigen Code statt über Git-Tags; Marker werden erst gesetzt, wenn eine App vollständig lauffähig ist — Entscheidung vom 11.12.2026.
 - [x] **Storybook:** Storybook-Workshop basiert auf React Advanced, Storybook zunächst nur in `travel-planner-react` (ab Phase 4), eigenes Repo `travel-planner-storybook` — Entscheidung vom 11.12.2026.
+- [ ] **KI-Integration:** Umfang, Anbieter/Modell, betroffene Apps und Workshop-Zuschnitt (eigener Workshop oder Modul in Advanced/Nuxt/Next.js) — in einem gesonderten Chat klären, danach Phase 11a konkretisieren.
 - [ ] **Storybook für Vue:** Ob der Storybook-Workshop zusätzlich mit Vue angeboten wird und Storybook damit auch in `travel-planner-vue` kommt — im Vue-Durchlauf entscheiden.
 - [x] **Schreibrechte:** Katalog nur lesbar, keine Rollen; Anlegen, Bearbeiten und Löschen betreffen ausschließlich eigene Wishlist-Einträge (alle Projekte) — Entscheidung vom 14.12.2026.
 - [x] **Stylesheets:** CSS statt SCSS in allen Apps (Tailwind 4 ist nicht für Sass ausgelegt) — Entscheidung vom 12.12.2026.
