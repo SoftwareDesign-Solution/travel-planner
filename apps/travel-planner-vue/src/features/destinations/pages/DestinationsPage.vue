@@ -455,10 +455,12 @@ watch(
           @add="handleAddToWishlist(destination)"
         />
         -->
+        <!-- `disabled`: erst klickbar, wenn feststeht, ob das Ziel schon gemerkt ist -->
         <AddToWishlistAction
           :title="destination.title"
           :added="wishlistStore.isInWishlist(destination.id)"
           :pending="wishlistStore.isAddPending(destination.id)"
+          :disabled="wishlistStatus === 'idle' || wishlistStatus === 'loading'"
           @add="handleAddToWishlist(destination)"
         />
       </template>

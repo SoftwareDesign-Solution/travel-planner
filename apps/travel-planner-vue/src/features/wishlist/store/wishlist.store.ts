@@ -83,10 +83,19 @@ export const useWishlistStore = defineStore('wishlist', () => {
 
   /** Merkt ein Reiseziel in der Wishlist. */
   async function addDestinationToWishlist(destination: Destination, userId: number) {
+    // Doppelte Einträge verhindern: nicht starten, wenn das Reiseziel schon gemerkt
+    // ist oder gerade gespeichert wird (z. B. Doppelklick; React: `condition` im Thunk)
+    if (isInWishlist(destination.id) || isAddPending(destination.id)) return;
+
     addError.value = null;
     pendingDestinationIds.value.push(destination.id);
     try {
-      items.value.push(await addToWishlist(destination, userId));
+      const entry = await addToWishlist(destination, userId);
+      // Der Service liefert einen schon vorhandenen Eintrag zurück (z. B. aus einem
+      // zweiten Tab) – nur aufnehmen, wenn er noch nicht in der Liste steht
+      if (!items.value.some((item) => item.id === entry.id)) {
+        items.value.push(entry);
+      }
     } catch (cause) {
       addError.value = toApiError(cause).message;
     } finally {
