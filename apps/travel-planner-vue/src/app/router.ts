@@ -17,6 +17,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import MainLayout from '@/app/layouts/MainLayout.vue';
 import { authGuard } from '@/features/auth/guards/auth.guard';
 import { authRoutes } from '@/features/auth/routes';
+import { destinationRoutes } from '@/features/destinations';
 import { wishlistRoutes } from '@/features/wishlist/routes';
 
 /* Router */
@@ -29,16 +30,19 @@ export const router = createRouter({
       children: [
         // Startseite führt in den Katalog
         { path: '', redirect: '/destinations' },
-        {
-          path: 'destinations',
-          name: 'destinations',
-          component: () => import('@/features/destinations/pages/DestinationsPage.vue'),
-        },
-        {
-          path: 'destinations/:slug',
-          name: 'destination-detail',
-          component: () => import('@/features/destinations/pages/DestinationDetailPage.vue'),
-        },
+        // Jetzt in features/destinations/routes.ts
+        // {
+        //   path: 'destinations',
+        //   name: 'destinations',
+        //   component: () => import('@/features/destinations/pages/DestinationsPage.vue'),
+        // },
+        // {
+        //   path: 'destinations/:slug',
+        //   name: 'destination-detail',
+        //   component: () => import('@/features/destinations/pages/DestinationDetailPage.vue'),
+        // },
+        // Katalog und Detailseite (Destinations-Feature)
+        ...destinationRoutes,
         // Geschützt (`meta.requiresAuth`): ohne Anmeldung Umleitung zum Login
         ...wishlistRoutes,
         // Catch-all: alle übrigen Adressen (React: `path: '*'`). Vue Router sortiert nach
