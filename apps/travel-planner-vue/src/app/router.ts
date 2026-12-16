@@ -15,10 +15,12 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
 import MainLayout from '@/app/layouts/MainLayout.vue';
-import { authGuard } from '@/features/auth/guards/auth.guard';
-import { authRoutes } from '@/features/auth/routes';
+// import { authGuard } from '@/features/auth/guards/auth.guard';
+// import { authRoutes } from '@/features/auth/routes';
+import { authGuard, authRoutes } from '@/features/auth';
 import { destinationRoutes } from '@/features/destinations';
-import { wishlistRoutes } from '@/features/wishlist/routes';
+// import { wishlistRoutes } from '@/features/wishlist/routes';
+import { wishlistRoutes } from '@/features/wishlist';
 
 /* Router */
 export const router = createRouter({

@@ -1,0 +1,32 @@
+/**
+ * Wishlist-Feature – öffentlicher Einstieg in den Feature-Ordner.
+ *
+ * @remarks
+ * Code außerhalb des Features importiert nur über diese Datei (`@/features/wishlist`).
+ * Seiten werden nicht exportiert, sondern über `wishlistRoutes` per `() => import()`
+ * geladen. Im Basics-Export entfällt die Datei; dort wird direkt aus den
+ * einzelnen Dateien importiert.
+ *
+ * @workshop vue-advanced
+ */
+
+/* Components */
+export { default as AddToWishlistAction } from './components/AddToWishlistAction.vue';
+
+/* Routes */
+export { wishlistRoutes } from './routes';
+
+/* Services */
+export {
+  addToWishlist,
+  createOwnWishlistEntry,
+  findWishlistEntry,
+  getWishlist,
+  removeFromWishlist,
+  replaceWishlistEntry,
+  toWishlistEntry,
+  updateWishlistEntry,
+} from './services/wishlist.service';
+
+/* Store */
+export { useWishlistStore, type WishlistStatus } from './store/wishlist.store';

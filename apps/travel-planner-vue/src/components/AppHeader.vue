@@ -15,8 +15,9 @@
 /* Imports */
 import { storeToRefs } from 'pinia';
 
-import UserMenu from '@/features/auth/components/UserMenu.vue';
-import { useAuthStore } from '@/features/auth/store/auth.store';
+// import UserMenu from '@/features/auth/components/UserMenu.vue';
+// import { useAuthStore } from '@/features/auth/store/auth.store';
+import { useAuthStore, UserMenu } from '@/features/auth';
 
 /* Composables */
 // `storeToRefs` hält Getter wie `isAuthenticated` beim Destrukturieren reaktiv

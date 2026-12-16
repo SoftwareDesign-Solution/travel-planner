@@ -16,7 +16,8 @@ import { storeToRefs } from 'pinia';
 import { computed, watch } from 'vue';
 
 // import EmptyState from '@/components/EmptyState.vue';
-import { useAuthStore } from '@/features/auth/store/auth.store';
+// import { useAuthStore } from '@/features/auth/store/auth.store';
+import { useAuthStore } from '@/features/auth';
 // import DestinationList from '@/features/destinations/components/DestinationList.vue';
 import { DestinationList } from '@/features/destinations';
 // import { Wishlist } from '@/schemas/wishlist.schema';

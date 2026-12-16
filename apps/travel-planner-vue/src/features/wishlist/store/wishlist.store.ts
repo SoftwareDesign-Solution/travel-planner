@@ -16,7 +16,8 @@ import { ref, watch } from 'vue';
 import type { Destination } from '@/schemas/destination.schema';
 import type { Wishlist } from '@/schemas/wishlist.schema';
 
-import { useAuthStore } from '@/features/auth/store/auth.store';
+// import { useAuthStore } from '@/features/auth/store/auth.store';
+import { useAuthStore } from '@/features/auth';
 import { toApiError } from '@/services/api-client';
 
 import { addToWishlist, getWishlist } from '../services/wishlist.service';

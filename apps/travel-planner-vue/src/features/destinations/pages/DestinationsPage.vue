@@ -40,12 +40,14 @@ import { computed, ref, watch } from 'vue'
 //import { SEASONS } from '@/schemas/destination.schema'
 import DestinationFilters from '@/components/DestinationFilters.vue'
 import FormError from '@/components/FormError.vue'
-import { useAuthStore } from '@/features/auth/store/auth.store'
+//import { useAuthStore } from '@/features/auth/store/auth.store'
+import { useAuthStore } from '@/features/auth'
 // Basics: Wishlist ohne Store
 //import { addToWishlist, getWishlist } from '@/features/wishlist/services/wishlist.service'
 //import type { Wishlist } from '@/schemas/wishlist.schema'
-import AddToWishlistAction from '@/features/wishlist/components/AddToWishlistAction.vue'
-import { useWishlistStore } from '@/features/wishlist/store/wishlist.store'
+//import AddToWishlistAction from '@/features/wishlist/components/AddToWishlistAction.vue'
+//import { useWishlistStore } from '@/features/wishlist/store/wishlist.store'
+import { AddToWishlistAction, useWishlistStore } from '@/features/wishlist'
 import type { Destination } from '@/schemas/destination.schema'
 import {
   DEFAULT_DESTINATION_FILTER,
