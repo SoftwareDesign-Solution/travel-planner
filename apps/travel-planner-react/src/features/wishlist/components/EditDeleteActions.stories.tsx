@@ -53,4 +53,7 @@ export const WithEdit = meta.story({
 /** @summary Während des Löschens gesperrt. */
 export const Deleting = meta.story({
   args: { deleting: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Kyoto: Wird entfernt …' })).toBeDisabled();
+  },
 });

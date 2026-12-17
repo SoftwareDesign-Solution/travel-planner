@@ -18,9 +18,12 @@ const meta = preview.meta({
   component: LoginPage,
   parameters: { route: '/login' },
   decorators: [
+    // Hintergrund wie im AuthLayout, sonst misst axe den Kontrast auf der Seitenfarbe
     (Story) => (
-      <div className="max-w-[460px]">
-        <Story />
+      <div className="bg-paper p-8">
+        <div className="max-w-[460px]">
+          <Story />
+        </div>
       </div>
     ),
   ],

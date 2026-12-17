@@ -50,7 +50,7 @@ export const LoggedIn = meta.story({
     preloadedState: { auth: { session, status: 'succeeded', error: null } },
   },
   play: async ({ canvas, userEvent }) => {
-    const button = canvas.getByRole('button', { name: 'Konto von Ada Lovelace' });
+    const button = canvas.getByRole('button', { name: 'AL – Konto von Ada Lovelace' });
     await expect(button).toHaveTextContent('AL');
 
     await userEvent.click(button);

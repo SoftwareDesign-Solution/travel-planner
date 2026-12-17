@@ -100,7 +100,7 @@ export function UserMenu({ user }: UserMenuProps) {
       <button
         ref={buttonRef}
         type="button"
-        aria-label={`Konto von ${user.firstName} ${user.lastName}`}
+        aria-label={`${getInitials(user)} – Konto von ${user.firstName} ${user.lastName}`}
         aria-expanded={isOpen}
         aria-controls={menuId}
         onClick={() => setIsOpen((open) => !open)}

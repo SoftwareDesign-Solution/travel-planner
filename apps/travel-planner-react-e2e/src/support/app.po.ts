@@ -19,9 +19,9 @@ export const getCard = (title: string) => cy.contains('article', title);
 /** Alle angezeigten Karten. */
 export const getCards = () => cy.get('article');
 
-/** Konto-Menü des angemeldeten Benutzers im Header. */
+/** Konto-Menü des angemeldeten Benutzers im Header (Name beginnt mit den Initialen). */
 export const getAccountMenu = (firstName: string, lastName: string) =>
-  cy.get(`[aria-label="Konto von ${firstName} ${lastName}"]`);
+  cy.get(`[aria-label$="Konto von ${firstName} ${lastName}"]`);
 
 /**
  * Formularfeld anhand seines Labels, auch wenn das Label nur für Screenreader

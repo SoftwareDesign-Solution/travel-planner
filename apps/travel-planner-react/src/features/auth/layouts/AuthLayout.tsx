@@ -64,7 +64,7 @@ export function AuthLayout() {
 
         <Link
           to="/destinations"
-          aria-label="Travel Planner – Startseite"
+          aria-label="TravelPlanner – Startseite"
           className="focus-ring relative w-fit rounded font-display text-[28px] text-paper"
         >
           Travel

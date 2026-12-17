@@ -56,7 +56,7 @@ export function AppHeader() {
             aria-label="Travel Planner – Startseite"
             className="focus-ring rounded"
           > */}
-          <Link to="/destinations" aria-label="Travel Planner – Startseite" className="focus-ring rounded">
+          <Link to="/destinations" aria-label="TravelPlanner – Startseite" className="focus-ring rounded">
             <span className="font-display text-2xl">
               Travel<span className="italic text-coral">Planner</span>
             </span>

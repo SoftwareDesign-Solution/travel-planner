@@ -88,7 +88,7 @@ export function EditDeleteActions({
         type="button"
         onClick={() => setIsConfirming(true)}
         disabled={deleting}
-        aria-label={`${title} löschen`}
+        aria-label={deleting ? `${title}: Wird entfernt …` : `${title} löschen`}
         className="focus-ring cursor-pointer rounded-lg border border-field bg-white px-3.5 py-2.5 text-[13px] font-medium text-coral hover:border-coral disabled:cursor-wait disabled:opacity-60"
       >
         {deleting ? 'Wird entfernt …' : 'Löschen'}

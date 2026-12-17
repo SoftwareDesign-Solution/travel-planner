@@ -38,7 +38,7 @@ const meta = preview.meta({
 /** @summary Geschlossen: nur der Avatar mit Initialen. */
 export const Closed = meta.story({
   play: async ({ canvas }) => {
-    const button = canvas.getByRole('button', { name: 'Konto von Ada Lovelace' });
+    const button = canvas.getByRole('button', { name: 'AL – Konto von Ada Lovelace' });
     await expect(button).toHaveTextContent('AL');
     await expect(button).toHaveAttribute('aria-expanded', 'false');
   },
@@ -47,7 +47,7 @@ export const Closed = meta.story({
 /** @summary Aufgeklappt mit Name, E-Mail, Wishlist-Link und Abmelden. */
 export const Open = meta.story({
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Konto von Ada Lovelace' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'AL – Konto von Ada Lovelace' }));
 
     await expect(canvas.getByText('ada@example.com')).toBeVisible();
     await expect(canvas.getByRole('link', { name: 'Meine Wishlist' })).toHaveAttribute(
@@ -61,7 +61,7 @@ export const Open = meta.story({
 /** @summary Tastatur: Escape schließt das Menü, der Fokus geht zurück auf den Avatar. */
 export const CloseWithEscape = meta.story({
   play: async ({ canvas, userEvent }) => {
-    const button = canvas.getByRole('button', { name: 'Konto von Ada Lovelace' });
+    const button = canvas.getByRole('button', { name: 'AL – Konto von Ada Lovelace' });
     await userEvent.click(button);
     await expect(button).toHaveAttribute('aria-expanded', 'true');
 
@@ -74,7 +74,7 @@ export const CloseWithEscape = meta.story({
 /** @summary Abmelden schließt das Menü. */
 export const Logout = meta.story({
   play: async ({ canvas, userEvent }) => {
-    const button = canvas.getByRole('button', { name: 'Konto von Ada Lovelace' });
+    const button = canvas.getByRole('button', { name: 'AL – Konto von Ada Lovelace' });
     await userEvent.click(button);
     await userEvent.click(canvas.getByRole('button', { name: 'Abmelden' }));
     await expect(canvas.queryByRole('button', { name: 'Abmelden' })).not.toBeInTheDocument();
