@@ -22,8 +22,10 @@ export const ToggleVisibility = meta.story({
     const input = canvas.getByLabelText('Passwort');
     await expect(input).toHaveAttribute('type', 'password');
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Passwort anzeigen' }));
+    // Regex statt ganzem Namen: passt auch auf den Starter der Aufgabe storybook-react/06
+    await userEvent.click(canvas.getByRole('button', { name: /zeigen/ }));
     await expect(input).toHaveAttribute('type', 'text');
+    await expect(canvas.getByRole('button', { name: 'Passwort verbergen' })).toBeVisible();
   },
 });
 

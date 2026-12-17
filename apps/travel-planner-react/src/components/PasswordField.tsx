@@ -28,8 +28,14 @@ export function PasswordField(props: PasswordFieldProps) {
         <button
           type="button"
           onClick={() => setIsVisible((visible) => !visible)}
+          /** @exercise-begin storybook-react/06 Accessibility-Befund im Formular beheben */
+          /** @solution-start */
+          aria-label={isVisible ? 'Passwort verbergen' : 'Passwort zeigen'}
+          /** @solution-end */
+          /** @exercise-starter
           aria-label={isVisible ? 'Passwort verbergen' : 'Passwort anzeigen'}
-          aria-pressed={isVisible}
+          */
+          /** @exercise-end */
           className="focus-ring cursor-pointer rounded font-mono text-xs text-teal-ink"
         >
           {isVisible ? 'verbergen' : 'zeigen'}
