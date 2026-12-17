@@ -85,6 +85,27 @@ const { data: destinations, error, status, refetch } = useDestinationsQuery()
 - Next.js und Nuxt sind Einzelkurse und brauchen keine Marker.
 - **Zeitpunkt:** Eine Basic-Variante wird in dem Moment markiert, in dem sie ersetzt wird (z. B. Laden per `useEffect` → Redux Toolkit). Der alte Code existiert dann noch und läuft; nachträglich müsste er neu geschrieben werden.
 
+### Kapitel-Tags (`@chapter`)
+
+Zusätzlich zum Kurs kann der Datei-Header das Kapitel und Unterthema eines Workshops nennen (Entscheidung vom 17.12.2026):
+
+```ts
+/**
+ * DestinationsPage-Stories – Katalogseite mit simulierter API (MSW).
+ *
+ * @workshop storybook-react
+ * @chapter storybook-react mocking/msw
+ */
+```
+
+**Regeln:**
+
+- Format: `@chapter <kurs> <kapitel>/<unterthema>` mit stabilen Kennungen statt Nummern oder Folientiteln, damit Umsortieren und Umbenennen im Kapitelplan keine Dateien betrifft.
+- Gehört eine Datei zu mehreren Workshops, steht je Workshop eine eigene `@chapter`-Zeile da.
+- Die gültigen Kennungen stehen zentral in `tools/workshop-chapters.json` (abgestimmt mit dem Kapitelplan der Folien); ein Prüfskript meldet unbekannte Kennungen und Kapitel ohne zugehörige Datei.
+- `@chapter` wird wie `@workshop` in der `tsdoc.json` registriert.
+- **Zeitpunkt:** Tags erst setzen, wenn der Kapitelplan eines Workshops steht; zuerst im Storybook-Workshop. Liste und Prüfskript entstehen zusammen mit dem Export-Skript (Phase 15).
+
 ### Aufgaben-Marker (Exercises)
 
 Die konkreten Workshop-Aufgaben stehen beim Programmieren noch nicht fest — bekannt ist nur die Agenda. Aufgaben-Marker klammern deshalb nur bereits **fertigen, lauffähigen Code** und werden erst gesetzt, wenn eine App vollständig umgesetzt ist (Phase 15). Der Code selbst ändert sich dabei nicht; Umnummerieren oder Umschneiden von Aufgaben ist reines Textbearbeiten in den Markern.
@@ -945,6 +966,8 @@ Jedes dieser Repositories wird vor jedem Termin automatisch aus dem aktuellen St
 - [ ] Export-Skript `tools/export-workshop.mjs` schreiben (deterministisch, zuerst in der Sandbox testen): App aus dem aktuellen Stand kopieren, `project.json` durch eigene `package.json` mit Standard-Scripts ersetzen, nur tatsächlich genutzte Abhängigkeiten übernehmen, `tsconfig`/Vite-/Next-/Nuxt-/ESLint-Konfiguration von Nx-Bezügen lösen (`tsconfig.base.json`, `nxViteTsPaths()`, `@nx/*`-Plugins), `.gitignore`, `.env.example`, Mock-API bzw. DB-Setup und `labs/exercises/` beilegen — `chore(tooling): add workshop export script`
 - [ ] Storybook-Regel im Export-Skript: `.storybook/`, `*.stories.*` und Storybook-Abhängigkeiten nur im Kurs `storybook-react` behalten (Basis: `react-advanced`), in allen anderen Exporten entfernen — `feat(tooling): handle Storybook files on export`
 - [ ] Workshop-Marker im Export-Skript verarbeiten: für den Ziel-Kurs die eigenen Blöcke aktivieren (Basic: einkommentieren) und die fremden Blöcke löschen, Dateien mit fremdem `@workshop`-Header löschen, ungenutzte Imports entfernen (`ts-morph` bzw. ESLint `--fix`), danach alle Marker entfernen; die übrigen TSDoc-Kommentare bleiben erhalten — `feat(tooling): resolve workshop markers on export`
+- [ ] Kapitel-Tags einführen (siehe Kapitel-Tags): `@chapter` in der `tsdoc.json` registrieren und zuerst die Dateien des Storybook-Workshops nach dessen Kapitelplan taggen — `docs(workshops): tag Storybook files with workshop chapters`
+- [ ] Kapitelliste `tools/workshop-chapters.json` und Prüfskript (unbekannte Kennungen, Kapitel ohne Datei; als Nx-Target bzw. im Export-Skript) — `feat(tooling): validate workshop chapter tags`
 - [ ] Flache Struktur für Basics-Exporte (React, Vue): Regeln in `tools/workshop-paths.json`, Dateien mit `ts-morph` verschieben (Imports werden automatisch angepasst), bei gleichnamigen Dateien abbrechen statt überschreiben, Ausnahmen pro Datei in derselben Konfiguration. Advanced-Exporte behalten die Feature-Ordner unverändert — `feat(tooling): flatten project structure for basics exports`
 
   | Referenzprojekt (Advanced) | Basics-Export |
@@ -1042,6 +1065,7 @@ Die vier Anwendungen sollen fachlich denselben Zustand erreichen. Gemeinsamer An
 - [x] **Projektstruktur Basics/Advanced:** Das Referenzprojekt (React, Vue) nutzt die Feature-Ordner. **Advanced-Workshops starten immer direkt mit Feature-Ordnern** (der Umbau ist keine Aufgabe). **Basics-Workshops** erhalten die flache Struktur, die das Export-Skript nach festen Regeln aus `tools/workshop-paths.json` erzeugt — Entscheidung vom 12.12.2026.
 - [x] **Workshop-Aufgaben:** Über Aufgaben-Marker (`@exercise-begin`/`@solution-start`/`@exercise-starter`) im fertigen Code statt über Git-Tags; Marker werden erst gesetzt, wenn eine App vollständig lauffähig ist — Entscheidung vom 11.12.2026.
 - [x] **Storybook:** Storybook-Workshop basiert auf React Advanced, Storybook zunächst nur in `travel-planner-react` (ab Phase 4), eigenes Repo `travel-planner-storybook` — Entscheidung vom 11.12.2026.
+- [x] **Kapitel-Tags:** Kapitel und Unterthema eines Workshops über `@chapter <kurs> <kapitel>/<unterthema>` im Datei-Header, stabile Kennungen in `tools/workshop-chapters.json` (entsteht mit dem Export-Skript) — Entscheidung vom 17.12.2026.
 - [ ] **KI-Integration:** Umfang, Anbieter/Modell, betroffene Apps und Workshop-Zuschnitt (eigener Workshop oder Modul in Advanced/Nuxt/Next.js) — in einem gesonderten Chat klären, danach Phase 11a konkretisieren.
 - [ ] **Storybook für Vue:** Ob der Storybook-Workshop zusätzlich mit Vue angeboten wird und Storybook damit auch in `travel-planner-vue` kommt — im Vue-Durchlauf entscheiden.
 - [x] **Schreibrechte:** Katalog nur lesbar, keine Rollen; Anlegen, Bearbeiten und Löschen betreffen ausschließlich eigene Wishlist-Einträge (alle Projekte) — Entscheidung vom 14.12.2026.
