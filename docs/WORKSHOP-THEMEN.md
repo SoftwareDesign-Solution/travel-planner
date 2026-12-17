@@ -262,3 +262,35 @@ Seiten wie `DestinationsPage` laden ihre Daten selbst (Redux-Thunk, axios) und l
 - **Docs-iframes führen die Play-Funktion aus:** Mit `docs.story.inline: false` zeigt die Docs-Seite den Zustand *nach* der Play-Funktion. Eine Story, die erst einen Fehler zeigt und dann „Erneut versuchen“ klickt, erscheint dort mit den geladenen Daten. Deshalb zwei Stories: `ServerError` (nur der Fehler) und `RetryAfterError` (Fehler → Klick → Daten).
 
 **Ort im Code:** `apps/travel-planner-react/.storybook/preview.ts` (`addonMsw`), `src/mocks/handlers.ts`, `src/mocks/destinations.ts`, `src/features/destinations/pages/DestinationsPage.stories.tsx`.
+
+### Escape und andere Standardaktionen in Interaktionstests (Kapitel 08)
+
+`userEvent` aus `storybook/test` erzeugt simulierte Ereignisse. Der Browser führt dafür keine **Standardaktionen** aus – Ereignis-Handler laufen, aber das, was der Browser bei einem echten Tastendruck selbst täte, passiert nicht (17.12.2026):
+
+- Beispiel aus dem Referenzprojekt: Die Story `Layout/Modal → Close With Escape` schlug fehl. `userEvent.keyboard('{Escape}')` schloss das native `<dialog>` nicht, das `close`-Ereignis kam nie, `onClose` wurde nicht aufgerufen. In der App mit echter Tastatur funktionierte Escape.
+- Unbemerkt blieb es, weil die Vitest-Tests in jsdom laufen und `showModal`/`close` dort ohnehin nachgebaut sind (`test-setup.ts`).
+- Lösung in `Modal.tsx`: Escape per `onKeyDown` selbst behandeln (`preventDefault()` und genau einmal `onClose`), statt sich auf das native `close` zu verlassen. Nebeneffekt: Vorher lief `onClose` doppelt, weil `close` auch beim Schließen über `open = false` feuerte.
+- Merksatz für die Folie: Interaktionstests prüfen das Verhalten der Komponente, nicht das des Browsers. Was der Browser „von selbst“ macht (Dialog per Escape schließen, Links öffnen, Formular per Enter absenden), entweder in der Komponente explizit behandeln oder im E2E-Test mit echtem Browser prüfen.
+
+**Ort im Code:** `apps/travel-planner-react/src/components/Modal.tsx`, `Modal.stories.tsx`.
+
+### Tabellen in MDX-Seiten (Kapitel 06)
+
+MDX unterstützt seit Version 2 keine GitHub-Erweiterungen mehr (Tabellen, Aufgabenlisten, Durchstreichen). Eine Markdown-Tabelle erscheint auf der Docs-Seite als Fließtext mit `|`-Zeichen – im Referenzprojekt auf der Startseite „Einführung“ (17.12.2026).
+
+- Lösung: `remark-gfm` installieren und in `.storybook/main.ts` beim Docs-Add-on eintragen:
+
+  ```ts
+  {
+    name: '@storybook/addon-docs',
+    options: {
+      mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } },
+    },
+  },
+  ```
+
+- Nicht `@storybook/addon-mdx-gfm` verwenden: war nur eine Übergangshilfe für Storybook 7 und wird voraussichtlich entfernt.
+- Alternative ohne Plugin: Tabelle als JSX (`<table>`) direkt in der MDX-Datei.
+- Gute Live-Demo: Seite ohne Plugin zeigen, Plugin eintragen, neu starten.
+
+**Ort im Code:** `apps/travel-planner-react/.storybook/main.ts`, `src/docs/Einfuehrung.mdx`.
