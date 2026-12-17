@@ -5,9 +5,10 @@
  * `showModal()` übernimmt, was ein eigener Dialog sonst mühsam nachbauen muss:
  * Fokus bleibt im Dialog, Escape schließt, der Hintergrund ist für Tastatur und
  * Screenreader gesperrt, das Element liegt im Top Layer über allem. Geschlossen
- * wird über `onClose` (Escape, Schließen-Button, Klick auf den Hintergrund). Der
- * Inhalt wird nur bei geöffnetem Dialog gerendert, damit Formulare jedes Mal leer
- * starten.
+ * wird über `onClose` (Escape, Schließen-Button, Klick auf den Hintergrund);
+ * Escape behandelt die Komponente selbst, damit es auch mit `userEvent` in Tests
+ * funktioniert und `onClose` genau einmal aufgerufen wird. Der Inhalt wird nur
+ * bei geöffnetem Dialog gerendert, damit Formulare jedes Mal leer starten.
  *
  * Advanced: Der Dialog wird per `createPortal` direkt in `document.body`
  * gerendert (Basics-Variante ohne Portal auskommentiert, siehe unten).
@@ -50,8 +51,20 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      // Escape löst `cancel` und danach `close` aus; beides landet hier
-      onClose={onClose}
+      // Vorher: natives `close`-Ereignis. Escape aus Tests (`userEvent.keyboard`) ist aber kein
+      // echtes Tastaturereignis – der Browser schließt den Dialog dabei nicht, `close` kam nie.
+      // Außerdem feuert `close` auch, wenn der Effekt den Dialog nach `open = false` schließt,
+      // `onClose` lief dann doppelt.
+      // // Escape löst `cancel` und danach `close` aus; beides landet hier
+      // onClose={onClose}
+      onKeyDown={(event) => {
+        // Escape selbst behandeln: natives Schließen verhindern und genau einmal `onClose`
+        // melden; die Eltern-Komponente schließt den Dialog dann über `open`
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          onClose();
+        }
+      }}
       // Klick auf den abgedunkelten Hintergrund trifft das <dialog> selbst
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
