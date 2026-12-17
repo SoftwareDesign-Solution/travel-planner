@@ -4,6 +4,12 @@
  * @remarks
  * MSW (`msw-storybook-addon`) fängt Netzwerkanfragen im Browser ab; Stories legen
  * ihre Handler in `beforeEach` über `msw.use(...)` fest (siehe `src/mocks/handlers.ts`).
+ *
+ * @chapter storybook-react setup/preview
+ * @chapter storybook-react stories/sidebar
+ * @chapter storybook-react args/parameter
+ * @chapter storybook-react mocks/msw
+ * @chapter storybook-react a11y/addon
  */
 
 /* Imports */

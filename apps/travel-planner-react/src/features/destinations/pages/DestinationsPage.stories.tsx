@@ -7,6 +7,10 @@
  * Browser. Jede Story setzt ihre Antwort in `beforeEach` über `msw.use(...)`.
  *
  * @workshop storybook-react
+ * @chapter storybook-react mocks/msw
+ * @chapter storybook-react mocks/zustaende
+ * @chapter storybook-react a11y/befunde
+ * @chapter storybook-react args/parameter
  */
 
 /* Imports */

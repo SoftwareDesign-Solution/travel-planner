@@ -2,6 +2,8 @@
  * DestinationCard-Stories – Karte eines Reiseziels für Katalog und Wishlist.
  *
  * @workshop storybook-react
+ * @chapter storybook-react stories/csf-factory
+ * @chapter storybook-react stories/varianten
  */
 
 /* Imports */

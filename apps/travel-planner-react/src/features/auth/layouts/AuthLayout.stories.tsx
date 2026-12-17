@@ -2,6 +2,7 @@
  * AuthLayout-Stories – zweispaltige Layout-Route für Login und Registrierung.
  *
  * @workshop storybook-react
+ * @chapter storybook-react args/parameter
  */
 
 /* Imports */

@@ -2,6 +2,9 @@
  * WishlistEntryForm-Stories – Formular für eigene Wishlist-Einträge.
  *
  * @workshop storybook-react
+ * @chapter storybook-react formulare/szenarien
+ * @chapter storybook-react formulare/fehler
+ * @chapter storybook-react interaktion/user-event
  */
 
 /* Imports */

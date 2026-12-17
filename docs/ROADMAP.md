@@ -104,6 +104,18 @@ Zusätzlich zum Kurs kann der Datei-Header das Kapitel und Unterthema eines Work
 - Gehört eine Datei zu mehreren Workshops, steht je Workshop eine eigene `@chapter`-Zeile da.
 - Die gültigen Kennungen stehen zentral in `tools/workshop-chapters.json` (abgestimmt mit dem Kapitelplan der Folien); ein Prüfskript meldet unbekannte Kennungen und Kapitel ohne zugehörige Datei.
 - `@chapter` wird wie `@workshop` in der `tsdoc.json` registriert.
+- In MDX-Dateien (TSDoc gibt es dort nicht, HTML-Kommentare sind seit MDX 2 nicht erlaubt) stehen die Tags in einem MDX-Kommentar direkt nach den Imports:
+
+  ```mdx
+  {/*
+    Farben – Design-Tokens aus `@theme` als Doku-Seite.
+
+    @workshop storybook-react
+    @chapter storybook-react docs/mdx
+  */}
+  ```
+
+- In den Folien steht dieselbe Kennung im Kapitelplan der Workshop-`CLAUDE.md` als `{#<kapitel>/<thema>}` und in der `index.html` als `data-topic` am Thema.
 - **Zeitpunkt:** Tags erst setzen, wenn der Kapitelplan eines Workshops steht; zuerst im Storybook-Workshop. Liste und Prüfskript entstehen zusammen mit dem Export-Skript (Phase 15).
 
 ### Aufgaben-Marker (Exercises)
@@ -966,8 +978,8 @@ Jedes dieser Repositories wird vor jedem Termin automatisch aus dem aktuellen St
 - [ ] Export-Skript `tools/export-workshop.mjs` schreiben (deterministisch, zuerst in der Sandbox testen): App aus dem aktuellen Stand kopieren, `project.json` durch eigene `package.json` mit Standard-Scripts ersetzen, nur tatsächlich genutzte Abhängigkeiten übernehmen, `tsconfig`/Vite-/Next-/Nuxt-/ESLint-Konfiguration von Nx-Bezügen lösen (`tsconfig.base.json`, `nxViteTsPaths()`, `@nx/*`-Plugins), `.gitignore`, `.env.example`, Mock-API bzw. DB-Setup und `labs/exercises/` beilegen — `chore(tooling): add workshop export script`
 - [ ] Storybook-Regel im Export-Skript: `.storybook/`, `*.stories.*` und Storybook-Abhängigkeiten nur im Kurs `storybook-react` behalten (Basis: `react-advanced`), in allen anderen Exporten entfernen — `feat(tooling): handle Storybook files on export`
 - [ ] Workshop-Marker im Export-Skript verarbeiten: für den Ziel-Kurs die eigenen Blöcke aktivieren (Basic: einkommentieren) und die fremden Blöcke löschen, Dateien mit fremdem `@workshop`-Header löschen, ungenutzte Imports entfernen (`ts-morph` bzw. ESLint `--fix`), danach alle Marker entfernen; die übrigen TSDoc-Kommentare bleiben erhalten — `feat(tooling): resolve workshop markers on export`
-- [ ] Kapitel-Tags einführen (siehe Kapitel-Tags): `@chapter` in der `tsdoc.json` registrieren und zuerst die Dateien des Storybook-Workshops nach dessen Kapitelplan taggen — `docs(workshops): tag Storybook files with workshop chapters`
-- [ ] Kapitelliste `tools/workshop-chapters.json` und Prüfskript (unbekannte Kennungen, Kapitel ohne Datei; als Nx-Target bzw. im Export-Skript) — `feat(tooling): validate workshop chapter tags`
+- [x] Kapitel-Tags einführen (siehe Kapitel-Tags): `@chapter` in der `tsdoc.json` registrieren und zuerst die Dateien des Storybook-Workshops nach dessen Kapitelplan taggen — `docs(workshops): tag Storybook files with workshop chapters`
+- [ ] Kapitelliste `tools/workshop-chapters.json` und Prüfskript (unbekannte Kennungen, Kapitel ohne Datei; `.ts`, `.tsx`, `.vue` und `.mdx` durchsuchen; als Nx-Target bzw. im Export-Skript) — `feat(tooling): validate workshop chapter tags`
 - [ ] Flache Struktur für Basics-Exporte (React, Vue): Regeln in `tools/workshop-paths.json`, Dateien mit `ts-morph` verschieben (Imports werden automatisch angepasst), bei gleichnamigen Dateien abbrechen statt überschreiben, Ausnahmen pro Datei in derselben Konfiguration. Advanced-Exporte behalten die Feature-Ordner unverändert — `feat(tooling): flatten project structure for basics exports`
 
   | Referenzprojekt (Advanced) | Basics-Export |

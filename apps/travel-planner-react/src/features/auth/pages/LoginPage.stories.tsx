@@ -2,6 +2,9 @@
  * LoginPage-Stories – Validierung des Login-Formulars.
  *
  * @workshop storybook-react
+ * @chapter storybook-react formulare/szenarien
+ * @chapter storybook-react formulare/fehler
+ * @chapter storybook-react interaktion/user-event
  */
 
 /* Imports */

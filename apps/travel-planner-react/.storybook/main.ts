@@ -1,5 +1,9 @@
 /**
  * Storybook-Hauptkonfiguration – Framework, Addons und Fundorte der Stories.
+ *
+ * @chapter storybook-react setup/main
+ * @chapter storybook-react a11y/addon
+ * @chapter storybook-react chromatic/referenz
  */
 
 /* Imports */

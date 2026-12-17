@@ -2,6 +2,10 @@
  * DestinationList-Stories – Raster mit Lade-, Fehler- und Leerzustand.
  *
  * @workshop storybook-react
+ * @chapter storybook-react setup/init
+ * @chapter storybook-react stories/einfuehrung
+ * @chapter storybook-react args/actions
+ * @chapter storybook-react docs/autodocs
  */
 
 /* Imports */

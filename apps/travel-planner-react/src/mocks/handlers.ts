@@ -8,6 +8,7 @@
  * (z. B. für Fehler oder lange Ladezeiten).
  *
  * @workshop storybook-react
+ * @chapter storybook-react mocks/msw
  */
 
 /* Imports */

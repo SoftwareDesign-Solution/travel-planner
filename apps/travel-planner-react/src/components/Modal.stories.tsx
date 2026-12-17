@@ -2,6 +2,7 @@
  * Modal-Stories – Dialog auf Basis des nativen `<dialog>`-Elements.
  *
  * @workshop storybook-react
+ * @chapter storybook-react formulare/tastatur
  */
 
 /* Imports */

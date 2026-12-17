@@ -8,6 +8,7 @@
  * Mock-API (`GET /destinations`).
  *
  * @workshop storybook-react
+ * @chapter storybook-react mocks/testdaten
  */
 
 /* Imports */

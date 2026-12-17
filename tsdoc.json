@@ -9,6 +9,10 @@
       "syntaxKind": "block"
     },
     {
+      "tagName": "@chapter",
+      "syntaxKind": "block"
+    },
+    {
       "tagName": "@workshop-begin",
       "syntaxKind": "block"
     },
@@ -43,6 +47,7 @@
   ],
   "supportForTags": {
     "@workshop": true,
+    "@chapter": true,
     "@workshop-begin": true,
     "@workshop-end": true,
     "@exercise-begin": true,

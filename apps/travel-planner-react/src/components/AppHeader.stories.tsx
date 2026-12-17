@@ -2,6 +2,8 @@
  * AppHeader-Stories – Kopfzeile mit Logo, Hauptnavigation und Konto-Bereich.
  *
  * @workshop storybook-react
+ * @chapter storybook-react args/parameter
+ * @chapter storybook-react formulare/tastatur
  */
 
 /* Imports */
