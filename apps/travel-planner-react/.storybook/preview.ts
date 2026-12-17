@@ -6,7 +6,6 @@
  * ihre Handler in `beforeEach` über `msw.use(...)` fest (siehe `src/mocks/handlers.ts`).
  *
  * @chapter storybook-react setup/preview
- * @chapter storybook-react stories/sidebar
  * @chapter storybook-react args/parameter
  * @chapter storybook-react mocks/msw
  * @chapter storybook-react a11y/addon
@@ -24,34 +23,18 @@ import '../src/app/style.css';
 
 export default definePreview({
   addons: [
-    addonA11y(),
-    addonDocs(),
     // Eigener Worker: Anfragen ohne Handler (z. B. Bilder von Unsplash) still durchlassen
     addonMsw(async () => {
       const worker = setupWorker();
       await worker.start({ onUnhandledRequest: 'bypass', quiet: true });
       return worker;
     }),
+    addonDocs(),
+    addonA11y(),
   ],
   // Für jede Komponente automatisch eine Doku-Seite aus Props, TSDoc und Stories erzeugen
   tags: ['autodocs'],
   parameters: {
-    // Gruppen in der Seitenleiste in fester Reihenfolge statt alphabetisch.
-    // Neue Stories bekommen einen `title` mit einer dieser Gruppen, z. B. 'Formular/SelectField'.
-    options: {
-      storySort: {
-        order: [
-          'Einführung',
-          'Grundlagen',
-          ['Farben', 'Typografie', 'Utilities'],
-          'Formular',
-          'Rückmeldung',
-          'Reiseziele',
-          'Layout',
-          'Konto',
-        ],
-      },
-    },
     // Barrierefreiheit: axe-Verstöße lassen den Story-Test fehlschlagen (Standard wäre "todo" = nur Warnung).
     // Ausnahmen nur gezielt je Story über parameters.a11y.config.rules – mit Kommentar, warum.
     a11y: { test: 'error' },
