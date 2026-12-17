@@ -1,11 +1,17 @@
 @import "tailwindcss";
 
+/* Schriften lokal aus den Fontsource-Paketen, damit App und Storybook ohne Internet gleich aussehen */
+@import "@fontsource/instrument-serif";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/public-sans";
+@import "@fontsource/ibm-plex-mono";
+
 /* Mock-API-Daten nicht nach Klassen durchsuchen: data.json ändert sich zur Laufzeit
    (json-server), jede Änderung würde das CSS neu erzeugen und an den Browser schicken. */
 @source not "../../mock-api";
 
 @theme {
-  --font-sans: "Public Sans", system-ui, sans-serif;
+  --font-sans: "Public Sans Variable", "Public Sans", system-ui, sans-serif;
   --font-display: "Instrument Serif", serif;
   --font-mono: "IBM Plex Mono", monospace;
 
