@@ -236,3 +236,29 @@ Lösungsversuche in der Reihenfolge, wie sie im Projekt passiert sind – gut al
 - Nebenbefund beim Debuggen: Vite und Tailwind beobachteten `mock-api/data.json`; jeder Schreibzugriff der Mock-API löste CSS-Updates bzw. Neuladen im Browser aus und machte die Tests zusätzlich unzuverlässig (`server.watch.ignored`, `@source not`).
 
 **Ort im Code:** `features/auth/pages/LogoutPage.tsx`, Route in `features/auth/routes.tsx` (Declarative Mode: `app/App.tsx`), `UserMenu.tsx` (`handleLogout`, frühere Varianten auskommentiert). Tests: `auth.cy.ts` („beendet die Sitzung über das Konto-Menü“), `wishlist.cy.ts` („zeigt nach einem Benutzerwechsel nur die eigene Wishlist“).
+
+## Storybook-Workshop
+
+### MSW: Seiten mit echten Datenabrufen in Storybook
+
+Seiten wie `DestinationsPage` laden ihre Daten selbst (Redux-Thunk, axios) und lassen sich nicht über Props füttern. Mit `msw-storybook-addon` beantwortet ein Service Worker die Anfragen im Browser – die Seite bleibt unverändert (17.12.2026):
+
+- Einrichtung: `msw` und `msw-storybook-addon` installieren, `msw init public --save` erzeugt `public/mockServiceWorker.js`; in CSF Next reicht `addonMsw()` in `definePreview` (eigener Worker mit `onUnhandledRequest: 'bypass'`, damit Bilder und andere Anfragen ohne Handler durchgehen).
+- Handler je Story im `beforeEach` über `msw.use(...)` statt `parameters.msw` (in v3 des Addons für CSF Next nicht mehr unterstützt). Standard-Handler im `meta.beforeEach`, Stories überschreiben ihn (Fehler mit `{ once: true }`, Ladezustand mit `delay('infinite')`).
+- URLs aus `API_BASE_URL` und `API_ENDPOINTS` zusammensetzen, damit Handler und App nicht auseinanderlaufen.
+- Mock-Daten als eigene Datei (`src/mocks/`), nicht aus `mock-api/data.json` importieren: Dort stehen zur Laufzeit Benutzerkonten, die in keinen Storybook-Build (Chromatic) gehören.
+- Versionen prüfen: `msw-storybook-addon` 3.0.4 setzt `msw@^2` voraus; das zunächst installierte MSW 3 passte nicht dazu.
+
+**Fallstrick Docs-Seite:** Auf der Autodocs-Seite laufen alle Stories inline im selben Fenster und teilen sich damit **einen** MSW-Worker. Die Handler der Stories überschreiben sich gegenseitig – im Referenzprojekt galt die endlose Antwort aus `Loading` plötzlich für alle Stories: erst „Wird geladen …“, nach dem axios-Timeout „Der Server antwortet nicht“, dazu zitterte die Seite, weil sich die Stories ständig neu aufbauten. In der Canvas-Ansicht (eine Story pro Fenster) war alles in Ordnung.
+
+- Lösung: `parameters.docs.story.inline: false` (mit `height`) – jede Story bekommt auf der Docs-Seite ein eigenes iframe und damit einen eigenen Worker.
+- Alternative: solche Stories mit `tags: ['!autodocs']` aus der Docs-Seite nehmen.
+- Gut als Live-Demo: erst inline zeigen, Fehler erklären, dann umstellen.
+
+**Weitere Stolpersteine aus dem Referenzprojekt:**
+
+- **Ladezustand nicht über `delay('infinite')`, wenn der HTTP-Client einen Timeout hat:** Der `apiClient` bricht nach 10 Sekunden ab, danach zeigt die Seite „Der Server antwortet nicht“ – die Story „Loading“ kippte so in einen Fehler. Lösung: Startzustand des Stores vorbelegen (`status: 'loading'`, die Seite startet dann keinen Abruf). Die nie beantwortete Anfrage eignet sich dafür als eigene Timeout-Demo.
+- **`{ once: true }` ist auf der Docs-Seite unzuverlässig:** Wird die Story dort mehrfach gerendert, bekommt schon der zweite Abruf die Daten. Fehler-Handler lieber dauerhaft setzen und den Erfolgs-Handler erst in der Play-Funktion per `msw.use(...)` davorsetzen (der `msw`-Kontext steht auch in `play` zur Verfügung).
+- **Docs-iframes führen die Play-Funktion aus:** Mit `docs.story.inline: false` zeigt die Docs-Seite den Zustand *nach* der Play-Funktion. Eine Story, die erst einen Fehler zeigt und dann „Erneut versuchen“ klickt, erscheint dort mit den geladenen Daten. Deshalb zwei Stories: `ServerError` (nur der Fehler) und `RetryAfterError` (Fehler → Klick → Daten).
+
+**Ort im Code:** `apps/travel-planner-react/.storybook/preview.ts` (`addonMsw`), `src/mocks/handlers.ts`, `src/mocks/destinations.ts`, `src/features/destinations/pages/DestinationsPage.stories.tsx`.
