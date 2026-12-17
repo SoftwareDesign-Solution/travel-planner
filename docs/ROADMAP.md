@@ -153,7 +153,7 @@ export function DestinationCard({ destination }: Props) {
 
 **Daraus erzeugte Stände im Workshop-Repo:**
 
-`main` sowie `solution/01` und `solution/02` (vor Aufgabe 3):
+`main` sowie `solution-1` und `solution-2` (vor Aufgabe 3):
 
 ```tsx
 export function DestinationCard({ destination }: Props) {
@@ -162,7 +162,7 @@ export function DestinationCard({ destination }: Props) {
 }
 ```
 
-`solution/03` und `solution/04` (Karte fertig, noch ohne Tags):
+`solution-3` und `solution-4` (Karte fertig, noch ohne Tags):
 
 ```tsx
 export function DestinationCard({ destination }: Props) {
@@ -175,7 +175,7 @@ export function DestinationCard({ destination }: Props) {
 }
 ```
 
-`solution/05` (mit Tags):
+`solution-5` (mit Tags):
 
 ```tsx
 export function DestinationCard({ destination }: Props) {
@@ -223,8 +223,8 @@ const filteredDestinations = computed(() => destinations.value)
 - `@exercise-begin <kurs>/<nr> <Titel>` und `@exercise-end` klammern eine Aufgabe und stehen **immer als eigene Zeile**.
 - `@solution-start` und `@solution-end` umschließen den aktiven Lösungscode. Im Referenzprojekt ist immer die Lösung aktiv.
 - `@exercise-starter` ist optional: Der Kommentar enthält das, was **vor** der Lösung dasteht. Fehlt er, steht dort vor der Lösung nichts.
-- Stand `solution/<N>`: Aufgaben mit Nummer ≤ N zeigen die Lösung, Aufgaben mit Nummer > N den Starter (oder nichts). `main` zeigt überall den Starter. Der Ausgangspunkt jeder Aufgabe ist damit automatisch die Lösung der vorherigen — einen eigenen „Beginn“-Marker gibt es nicht.
-- Kurs-Bezeichner wie bei den Workshop-Markern: `react-basics`, `react-advanced`, `vue-basics`, `vue-advanced`; Einzelkurse `next` und `nuxt` (z. B. `next/03`), Storybook-Kurs `storybook-react` (z. B. `storybook-react/02`). Nummern zweistellig.
+- Stand `solution-<N>`: Aufgaben mit Nummer ≤ N zeigen die Lösung, Aufgaben mit Nummer > N den Starter (oder nichts). `main` zeigt überall den Starter. Der Ausgangspunkt jeder Aufgabe ist damit automatisch die Lösung der vorherigen — einen eigenen „Beginn“-Marker gibt es nicht.
+- Kurs-Bezeichner wie bei den Workshop-Markern: `react-basics`, `react-advanced`, `vue-basics`, `vue-advanced`; Einzelkurse `next` und `nuxt` (z. B. `next/03`), Storybook-Kurs `storybook-react` (z. B. `storybook-react/02`). Nummern im Marker zweistellig, in Ordner- und Branch-Namen ohne führende Null: `storybook-react/06` → `labs/exercise-6-<name>/`, `solution-6-<name>`.
 - Betrifft eine Aufgabe mehrere Dateien oder Stellen, bekommt jede Stelle einen eigenen Block mit derselben Nummer.
 - Spätere Aufgaben dürfen in frühere verschachtelt werden (Erweiterung). Ersetzt eine spätere Aufgabe früheren Code, ist ihr Starter einfach der frühere Code.
 - Der Starter muss kompilieren (z. B. `return null`, leere Funktion mit passendem Rückgabetyp). Die Build-Prüfung im Export fängt Fehler ab.
@@ -273,9 +273,9 @@ const destinations = ref<Destination[]>([])
 **Auflösung im Export-Skript in zwei Schritten:**
 
 1. **Kurs auflösen:** fremde Kurs-Blöcke löschen; im eigenen Kurs-Block die führenden `// ` entfernen; Kurs-Marker entfernen.
-2. **Aufgaben auflösen:** je Stand (`main`, `solution/<N>`) Lösung oder Starter einsetzen; Aufgaben-Marker entfernen.
+2. **Aufgaben auflösen:** je Stand (`main`, `solution-<N>`) Lösung oder Starter einsetzen; Aufgaben-Marker entfernen.
 
-Ergebnis für `vue-basics`, Stand `solution/02`:
+Ergebnis für `vue-basics`, Stand `solution-2`:
 
 ```ts
 const destinations = ref<Destination[]>([])
@@ -975,7 +975,7 @@ Jedes dieser Repositories wird vor jedem Termin automatisch aus dem aktuellen St
 - [ ] Funktionsumfang für den Storybook-Workshop festlegen (Basis: React Advanced plus Storybook) — `docs(workshops): define Storybook workshop scope`
 - [ ] Cypress-Kernabläufe als eigenständige Schulungsaufgaben auswählen — `docs(workshops): define Cypress workshop scenarios`
 - [ ] Aufgaben formulieren und Aufgaben-Marker mit Startern im fertigen Code setzen (siehe Aufgaben-Marker) — `chore(workshops): mark workshop exercises`
-- [ ] Export-Skript `tools/export-workshop.mjs` schreiben (deterministisch, zuerst in der Sandbox testen): App aus dem aktuellen Stand kopieren, `project.json` durch eigene `package.json` mit Standard-Scripts ersetzen, nur tatsächlich genutzte Abhängigkeiten übernehmen, `tsconfig`/Vite-/Next-/Nuxt-/ESLint-Konfiguration von Nx-Bezügen lösen (`tsconfig.base.json`, `nxViteTsPaths()`, `@nx/*`-Plugins), `.gitignore`, `.env.example`, Mock-API bzw. DB-Setup und `labs/exercises/` beilegen — `chore(tooling): add workshop export script`
+- [ ] Export-Skript `tools/export-workshop.mjs` schreiben (deterministisch, zuerst in der Sandbox testen): App aus dem aktuellen Stand kopieren, `project.json` durch eigene `package.json` mit Standard-Scripts ersetzen, nur tatsächlich genutzte Abhängigkeiten übernehmen, `tsconfig`/Vite-/Next-/Nuxt-/ESLint-Konfiguration von Nx-Bezügen lösen (`tsconfig.base.json`, `nxViteTsPaths()`, `@nx/*`-Plugins), `.gitignore`, `.env.example`, Mock-API bzw. DB-Setup und die Aufgabenblätter des Kurses (`labs/<kurs>/` → `labs/`) beilegen — `chore(tooling): add workshop export script`
 - [ ] Storybook-Regel im Export-Skript: `.storybook/`, `*.stories.*` und Storybook-Abhängigkeiten nur im Kurs `storybook-react` behalten (Basis: `react-advanced`), in allen anderen Exporten entfernen — `feat(tooling): handle Storybook files on export`
 - [ ] Workshop-Marker im Export-Skript verarbeiten: für den Ziel-Kurs die eigenen Blöcke aktivieren (Basic: einkommentieren) und die fremden Blöcke löschen, Dateien mit fremdem `@workshop`-Header löschen, ungenutzte Imports entfernen (`ts-morph` bzw. ESLint `--fix`), danach alle Marker entfernen; die übrigen TSDoc-Kommentare bleiben erhalten — `feat(tooling): resolve workshop markers on export`
 - [x] Kapitel-Tags einführen (siehe Kapitel-Tags): `@chapter` in der `tsdoc.json` registrieren und zuerst die Dateien des Storybook-Workshops nach dessen Kapitelplan taggen — `docs(workshops): tag Storybook files with workshop chapters`
@@ -1004,8 +1004,8 @@ Jedes dieser Repositories wird vor jedem Termin automatisch aus dem aktuellen St
    */
   ```
 - [ ] Jeden Export und jeden Lösungs-Branch nach dem Auflösen der Marker bauen, typprüfen und testen — das fängt auskommentierten Basic-Code ab, der im Referenzprojekt nie kompiliert wird — `feat(tooling): verify exported workshop builds`
-- [ ] Aufgaben-Marker im Export-Skript verarbeiten: je Stand (`main`, `solution/<N>`) Lösung oder Starter einsetzen, danach alle Marker entfernen — `feat(tooling): resolve exercise markers on export`
-- [ ] Claude-Code-Skill „Workshop bereitstellen“ anlegen: Export-Skript ausführen, `main` = Starter-Stand (alle Aufgaben als Starter), ein Branch `solution/<nn>-<slug>` je Aufgabe, jeden Branch bauen und testen, per `gh` ins feste Workshop-Repo pushen (Force-Push, da neu erzeugt), Termin-Tag setzen (z. B. `2027-01-20`), README aktualisieren — `docs(workshops): add workshop provisioning skill`
+- [ ] Aufgaben-Marker im Export-Skript verarbeiten: je Stand (`main`, `solution-<N>`) Lösung oder Starter einsetzen, danach alle Marker entfernen — `feat(tooling): resolve exercise markers on export`
+- [ ] Claude-Code-Skill „Workshop bereitstellen“ anlegen: Export-Skript ausführen, `main` = Starter-Stand (alle Aufgaben als Starter), ein Branch `solution-<N>-<name>` je Aufgabe, jeden Branch bauen und testen, per `gh` ins feste Workshop-Repo pushen (Force-Push, da neu erzeugt), Termin-Tag setzen (z. B. `2027-01-20`), README aktualisieren — `docs(workshops): add workshop provisioning skill`
 - [ ] Claude-Code-Skill „Dependencies aktualisieren“ anlegen (siehe Abschnitt „Vor jedem Workshop-Termin“) — `docs(workshops): add dependency update skill`
 - [ ] Aufgabenstellungen und Akzeptanzkriterien formulieren — `docs(workshops): add exercises and acceptance criteria`
 - [ ] Für abgeleitete Nuxt- und Next.js-Workshop-Repos je eine eigene, unabhängige Datenbank-Instanz aus dem gemeinsamen Schema bereitstellen (verhindert Dateninterferenz zwischen parallel laufenden Kursen) — `chore(workshops): provision separate database instances for Nuxt and Next.js workshops`

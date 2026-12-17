@@ -37,22 +37,23 @@ Repo-Name, `package.json`-Name und Ordnername nach dem Klonen sind identisch.
 
 2. **Export** mit `node tools/export-workshop.mjs --course <kurs> --out <tmp-ordner>`
    - Workshop-Marker für den Kurs auflösen (fremde Blöcke löschen, eigene einkommentieren).
-   - Für `main` und jede Aufgabe `solution/<nn>-<slug>` die Aufgaben-Marker auflösen.
+   - Für `main` und jede Aufgabe einen Stand `solution-<N>-<name>` erzeugen und die Aufgaben-Marker auflösen.
    - Storybook-Dateien nur bei `storybook-react` behalten.
-   - Nx-Bezüge entfernen, eigenständige `package.json`, `.gitignore`, `.env.example`, Mock-API bzw. DB-Setup und `labs/exercises/` beilegen.
+   - Nx-Bezüge entfernen, eigenständige `package.json`, `.gitignore`, `.env.example`, Mock-API bzw. DB-Setup beilegen, `labs/<kurs>/` nach `labs/` kopieren (nur den eigenen Kurs).
    - Existiert `tools/export-workshop.mjs` noch nicht: abbrechen und darauf hinweisen (Phase 15 der Roadmap).
 
-3. **Prüfung jedes Stands** (`main` und alle `solution/*`)
+3. **Prüfung jedes Stands** (`main` und alle `solution-*`)
    - `pnpm install`, Build, Typecheck und Tests im exportierten Projekt.
    - Kein verbleibender Marker (`@workshop`, `@exercise`, `@solution`) im Export.
    - Keine `.env` und keine Zugangsdaten im Export.
    - Bei Fehlern abbrechen und die fehlerhaften Dateien und Marker nennen.
+   - Ausnahme: Enthält ein Starter absichtlich einen Fehler, dürfen die davon betroffenen Tests bis zum Lösungsstand der Aufgabe rot sein (z. B. `storybook-react/06`: Accessibility-Check in den Stories von `PasswordField`, `LoginPage` und `RegisterPage`). Diese Tests im Abschluss nennen.
 
 4. **README des Workshop-Repos** aktualisieren: Kursname, Termin, Setup-Schritte, Liste der Aufgaben und der Hinweis **„Bitte das Repository zum Workshop frisch klonen.“**
 
 5. **Veröffentlichen** – vorher bei Manuel bestätigen lassen, weil der Force-Push den bisherigen Stand überschreibt:
    - Repository anlegen, falls es fehlt (`gh repo create … --public`).
-   - `main` und alle `solution/*`-Branches per Force-Push übertragen, veraltete `solution/*`-Branches löschen.
+   - `main` und alle `solution-*`-Branches per Force-Push übertragen, veraltete `solution-*`-Branches löschen.
    - Termin-Tag setzen, z. B. `2027-01-20`.
 
 6. **Nur Nuxt/Next.js:** daran erinnern, eine eigene Datenbank-Instanz für den Termin bereitzustellen bzw. zurückzusetzen und zu seeden.

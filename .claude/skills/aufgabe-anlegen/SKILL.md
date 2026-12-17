@@ -29,7 +29,7 @@ Format und Regeln stehen in `CLAUDE.md` und `docs/ROADMAP.md` (Abschnitte „Auf
 ```
 
 - Jede betroffene Stelle bekommt einen eigenen Block mit derselben Kennung.
-- Starter: minimal, kompilierbar (`return null`, leere Funktion mit passendem Rückgabetyp), mit `// TODO: Aufgabe <nr> – …`.
+- Starter: minimal, kompilierbar (`return null`, leere Funktion mit passendem Rückgabetyp), mit `// TODO: Aufgabe <nr> – …`. Sollen die Teilnehmer einen Fehler selbst finden, kein TODO, weil es den Fehler verrät (z. B. `storybook-react/06`).
 - Ohne Starter, wenn der Code vor der Lösung einfach fehlen soll.
 - Liegt die Stelle in einem Kurs-Block (`@workshop-begin`), den Aufgaben-Block innen verschachteln. Im inaktiven Basic-Block die Marker mit `// ` auskommentieren.
 - Keine Aufgaben mit Starter in inaktiven Template-Blöcken.
@@ -37,48 +37,87 @@ Format und Regeln stehen in `CLAUDE.md` und `docs/ROADMAP.md` (Abschnitte „Auf
 
 ## 2. Aufgabenblatt schreiben
 
-Datei: `apps/<app>/labs/exercises/exercise-<nr>-<slug>/README.md`
+Datei: `apps/<app>/labs/<kurs>/exercise-<N>-<name>/exercise-<N>-<name>.md`, im Workshop-Repo `labs/exercise-<N>-<name>/exercise-<N>-<name>.md`.
 
-```markdown
-# Aufgabe <nr> – <Titel>
+`<N>` ist die Aufgabennummer ohne führende Null, `<name>` in kebab-case. Nur die Kennung im Marker bleibt zweistellig: `storybook-react/06` gehört zu `exercise-6-<name>` und zum Lösungs-Branch `solution-6-<name>`.
 
-**Kurs:** <kurs> · **Ausgangsstand:** `solution/<nr-1>` (bei Aufgabe 01: `main`) · **Lösung:** `solution/<nr>-<slug>`
+Format wie die Vorlage der Workshop-Präsentationen (`aufgabe-vorlage.md` im Skill `new-exercise`):
 
-## Ziel
-Was am Ende funktioniert – ein bis zwei Sätze.
+````markdown
+- [{{N}}. {{Titel der Übung}}](#{{anker-der-uebung}})
+  - [{{N}}.1 {{Teilaufgabe}}](#{{anker-der-teilaufgabe-1}})
+  - [{{N}}.2 {{Teilaufgabe}}](#{{anker-der-teilaufgabe-2}})
 
-## Lernziel
-Welches Konzept geübt wird (z. B. Props, useEffect, computed).
+Bearbeitungszeit: {{Minuten}} Minuten
 
-## Ausgangslage
-Was bereits vorhanden ist und wo die Aufgabe ansetzt (Dateien, TODO-Kommentare).
+The solution branch for the whole lab is `solution-{{N}}-{{name}}`
 
-## Aufgabe
-1. Konkreter Schritt
-2. Konkreter Schritt
-3. …
+# {{N}}. {{Titel der Übung}}
 
-## Akzeptanzkriterien
-- [ ] Prüfbares Kriterium
-- [ ] Prüfbares Kriterium
+{{Kurze Einleitung: worum es geht und womit gestartet wird.}}
 
-## Hinweise
-- Tipps, Stolperfallen, Links zur offiziellen Doku
+## {{N}}.1 {{Teilaufgabe}}
 
-## Zusatzaufgabe (optional)
-- Erweiterung für schnelle Teilnehmer
+{{Aufgabenstellung, gern als Aufzählung mit konkreten, prüfbaren Anforderungen:}}
+
+- {{Anforderung}}
+- {{Anforderung}}
+
+<details>
+<summary>Show solution</summary>
+<p>
+
+**/{{pfad/ab/projektwurzel/Datei.tsx}}**
+
+```
+{{Lösungscode}}
 ```
 
-- Gibt es eine HTML-Vorlage für die Aufgabe, im selben Ordner ablegen und im Abschnitt „Ausgangslage“ verlinken.
-- Sprache Deutsch, Code-Bezeichner wie im Projekt.
+</p>
+</details>
+
+## {{N}}.2 {{Teilaufgabe}}
+
+{{Aufgabenstellung}}
+
+<details>
+<summary>Show solution</summary>
+<p>
+
+### {{Variante A, optional – unnummeriert}}
+
+**/{{pfad/ab/projektwurzel/Datei.tsx}}**
+
+```
+{{Lösungscode}}
+```
+
+### {{Variante B, optional}}
+
+**/{{pfad/ab/projektwurzel/Datei.tsx}}**
+
+```
+{{Lösungscode}}
+```
+
+</p>
+</details>
+````
+
+- Inhaltsverzeichnis: Anker passend zu den Überschriften (GitHub-Schreibweise), Linktext = Überschrift.
+- In der Einleitung steht, welcher Stand vorausgesetzt wird (Lösungs-Branch der vorherigen Aufgabe, bei Aufgabe 1 `main`) und wo die Aufgabe ansetzt.
+- Anforderungen als prüfbare Aufzählung, der Code im Lösungsblock stimmt wörtlich mit dem Lösungs-Branch überein.
+- Leerzeilen um Pfad und Codeblock, sonst rendert GitHub das Markdown im `<details>` nicht.
+- Gibt es eine HTML-Vorlage für die Aufgabe, im selben Ordner ablegen und in der Einleitung verlinken.
+- Sprache Deutsch (Satz zum Lösungs-Branch und „Show solution“ auf Englisch), Code-Bezeichner wie im Projekt.
 
 ## 3. Übersicht aktualisieren
 
-`apps/<app>/labs/exercises/README.md`: Tabelle aller Aufgaben je Kurs mit Nummer, Titel, Link zum Aufgabenblatt und Lösungs-Branch – sortiert nach Kurs und Nummer.
+`apps/<app>/labs/<kurs>/README.md`: Tabelle aller Aufgaben des Kurses mit Nummer, Titel, Link zum Aufgabenblatt und Lösungs-Branch – sortiert nach Nummer.
 
 ## Umnummerieren oder Entfernen
 
-- Kennungen in allen Markern, den Ordnernamen `exercise-<nr>-<slug>`, den Verweisen im Aufgabenblatt und in der Übersicht gemeinsam anpassen.
+- Kennungen in allen Markern, den Ordner- und Dateinamen `exercise-<N>-<name>`, den Verweisen im Aufgabenblatt und in der Übersicht gemeinsam anpassen.
 - Beim Entfernen: Marker und Starter entfernen, Lösungscode stehen lassen, Ordner und Übersichtszeile entfernen.
 
 ## Abschluss

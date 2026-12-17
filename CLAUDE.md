@@ -67,7 +67,7 @@ export function DestinationCard({ destination }: Props) {
 /** @exercise-end */
 ```
 
-- Stand `solution/<N>`: Aufgaben ≤ N zeigen die Lösung, Aufgaben > N den Starter (oder nichts). `main` zeigt überall den Starter.
+- Stand `solution-<N>` (Branch `solution-<N>-<name>`, `<N>` ohne führende Null): Aufgaben ≤ N zeigen die Lösung, Aufgaben > N den Starter (oder nichts). `main` zeigt überall den Starter.
 - Jeder Marker steht als eigene Zeile. Blöcke strikt verschachteln: Kurs außen → Aufgabe → Lösung innen.
 - Der Starter muss kompilieren.
 - Inaktive Template-Blöcke enthalten keine Aufgaben mit Starter.
