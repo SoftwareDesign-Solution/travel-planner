@@ -5,7 +5,6 @@
  */
 
 /* Imports */
-import { MemoryRouter } from 'react-router';
 import { expect } from 'storybook/test';
 
 import type { Destination } from '@/schemas/destination.schema';
@@ -56,14 +55,6 @@ const meta = preview.meta({
   title: 'Reiseziele/SimilarDestinations',
   component: SimilarDestinations,
   args: { destinations },
-  // Die Karten sind Links und brauchen einen Router
-  decorators: [
-    (Story) => (
-      <MemoryRouter>
-        <Story />
-      </MemoryRouter>
-    ),
-  ],
 });
 
 /** @summary Drei ähnliche Ziele mit Link zur Detailseite. */

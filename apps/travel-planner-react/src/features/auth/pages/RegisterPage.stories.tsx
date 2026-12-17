@@ -8,12 +8,7 @@
  */
 
 /* Imports */
-import { configureStore } from '@reduxjs/toolkit';
-import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router';
 import { expect } from 'storybook/test';
-
-import { rootReducer } from '@/app/store';
 
 import preview from '../../../../.storybook/preview';
 import { RegisterPage } from './RegisterPage';
@@ -21,16 +16,12 @@ import { RegisterPage } from './RegisterPage';
 const meta = preview.meta({
   title: 'Konto/RegisterPage',
   component: RegisterPage,
-  // Die Seite braucht Store (Registrierungs-Thunk) und Router (Links, Navigation)
+  parameters: { route: '/register' },
   decorators: [
     (Story) => (
-      <Provider store={configureStore({ reducer: rootReducer })}>
-        <MemoryRouter initialEntries={['/register']}>
-          <div className="max-w-[460px]">
-            <Story />
-          </div>
-        </MemoryRouter>
-      </Provider>
+      <div className="max-w-[460px]">
+        <Story />
+      </div>
     ),
   ],
 });

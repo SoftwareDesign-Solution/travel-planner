@@ -30,5 +30,5 @@ Accessibility prüft jede Story auf Barrierefreiheit.
 
 - Stories liegen neben ihrer Komponente (`Komponente.stories.tsx`) und setzen einen `title` aus einer der Gruppen oben.
 - Story-Format CSF 4 mit `preview.meta()` und `meta.story()`; die Kurzbeschreibung steht in `@summary`.
-- Komponenten, die Router oder Store brauchen, bekommen beides über einen Decorator in ihrer Story.
+- Store und Router stellt der globale Decorator aus `.storybook/decorators.tsx` bereit. Startpfad und Startzustand setzt eine Story über `parameters.route` und `parameters.preloadedState`.
 - Texte sind deutsch, Komponenten- und Story-Namen englisch.

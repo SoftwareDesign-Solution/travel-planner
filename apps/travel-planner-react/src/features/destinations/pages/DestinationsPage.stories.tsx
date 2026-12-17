@@ -14,43 +14,20 @@
  */
 
 /* Imports */
-import type { ReactNode } from 'react';
-
-import { configureStore } from '@reduxjs/toolkit';
 import { http, HttpResponse } from 'msw';
-import { useState } from 'react';
-import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router';
 import { expect } from 'storybook/test';
 
-import { rootReducer, type RootState } from '@/app/store';
 import { destinationHandlers, destinationsUrl } from '@/mocks/handlers';
 
 import preview from '../../../../.storybook/preview';
 import { DestinationsPage } from './DestinationsPage';
-
-/* Components */
-
-/** Eigener Store je Story, damit geladene Daten nicht in die nächste Story wandern. */
-function StoreProvider({
-  children,
-  preloadedState,
-}: {
-  children: ReactNode;
-  /** Startzustand, z. B. für Zustände, die sich über die API nicht dauerhaft zeigen lassen. */
-  preloadedState?: Partial<RootState>;
-}) {
-  const [store] = useState(() =>
-    configureStore({ reducer: rootReducer, preloadedState }),
-  );
-  return <Provider store={store}>{children}</Provider>;
-}
 
 const meta = preview.meta({
   title: 'Reiseziele/DestinationsPage',
   component: DestinationsPage,
   parameters: {
     layout: 'fullscreen',
+    route: '/destinations',
     // Docs-Seite: jede Story in einem eigenen iframe. Inline teilen sich alle Stories
     // dasselbe Fenster und damit denselben MSW-Worker – der zuletzt gesetzte Handler
     // (z. B. die endlose Antwort aus `Loading`) gälte dann für alle Stories.
@@ -61,20 +38,6 @@ const meta = preview.meta({
     // scheitern. Behebung: Karten-Überschrift als h2.
     a11y: { test: 'todo' },
   },
-  // Die Seite braucht Store (Thunks) und Router (Links, Navigation zum Login)
-  decorators: [
-    (Story, { parameters }) => (
-      <StoreProvider
-        preloadedState={
-          parameters.preloadedState as Partial<RootState> | undefined
-        }
-      >
-        <MemoryRouter initialEntries={['/destinations']}>
-          <Story />
-        </MemoryRouter>
-      </StoreProvider>
-    ),
-  ],
   // Standard für alle Stories: die Reiseziele werden erfolgreich geladen
   beforeEach: ({ msw }) => {
     msw.use(...destinationHandlers);

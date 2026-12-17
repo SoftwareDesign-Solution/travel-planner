@@ -6,12 +6,8 @@
  */
 
 /* Imports */
-import { configureStore } from '@reduxjs/toolkit';
-import { Provider } from 'react-redux';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { Route, Routes } from 'react-router';
 import { expect } from 'storybook/test';
-
-import { rootReducer } from '@/app/store';
 
 import preview from '../../../../.storybook/preview';
 import { UserMenu } from './UserMenu';
@@ -25,20 +21,16 @@ const meta = preview.meta({
   // Rechtsbündig mit Platz nach unten, damit das Menü sichtbar aufklappt
   decorators: [
     (Story) => (
-      <Provider store={configureStore({ reducer: rootReducer })}>
-        <MemoryRouter initialEntries={['/']}>
-          <Routes>
-            <Route
-              path="*"
-              element={
-                <div className="flex h-72 justify-end p-4">
-                  <Story />
-                </div>
-              }
-            />
-          </Routes>
-        </MemoryRouter>
-      </Provider>
+      <Routes>
+        <Route
+          path="*"
+          element={
+            <div className="flex h-72 justify-end p-4">
+              <Story />
+            </div>
+          }
+        />
+      </Routes>
     ),
   ],
 });

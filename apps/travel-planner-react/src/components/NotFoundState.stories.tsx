@@ -5,7 +5,6 @@
  */
 
 /* Imports */
-import { MemoryRouter } from 'react-router';
 import { expect } from 'storybook/test';
 
 import preview from '../../.storybook/preview';
@@ -18,14 +17,6 @@ const meta = preview.meta({
     title: 'Reiseziel nicht gefunden',
     description: 'Zu „atlantis-xx“ gibt es kein Reiseziel. Vielleicht wurde es entfernt.',
   },
-  // Der Link braucht einen Router
-  decorators: [
-    (Story) => (
-      <MemoryRouter>
-        <Story />
-      </MemoryRouter>
-    ),
-  ],
 });
 
 /** @summary Unbekanntes Reiseziel mit Link zurück zum Katalog. */

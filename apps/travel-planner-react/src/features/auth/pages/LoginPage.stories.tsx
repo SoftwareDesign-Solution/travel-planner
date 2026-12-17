@@ -8,12 +8,7 @@
  */
 
 /* Imports */
-import { configureStore } from '@reduxjs/toolkit';
-import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router';
 import { expect } from 'storybook/test';
-
-import { rootReducer } from '@/app/store';
 
 import preview from '../../../../.storybook/preview';
 import { LoginPage } from './LoginPage';
@@ -21,16 +16,12 @@ import { LoginPage } from './LoginPage';
 const meta = preview.meta({
   title: 'Konto/LoginPage',
   component: LoginPage,
-  // Die Seite braucht Store (Login-Thunk) und Router (Links, Navigation)
+  parameters: { route: '/login' },
   decorators: [
     (Story) => (
-      <Provider store={configureStore({ reducer: rootReducer })}>
-        <MemoryRouter initialEntries={['/login']}>
-          <div className="max-w-[460px]">
-            <Story />
-          </div>
-        </MemoryRouter>
-      </Provider>
+      <div className="max-w-[460px]">
+        <Story />
+      </div>
     ),
   ],
 });

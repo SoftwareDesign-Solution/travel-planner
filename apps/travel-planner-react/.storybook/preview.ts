@@ -20,6 +20,7 @@ import addonMsw from 'msw-storybook-addon';
 
 // Dieselbe CSS-Datei wie in der App, damit Tailwind-Klassen, Design-Tokens und Utilities greifen
 import '../src/app/style.css';
+import { withAppProviders } from './decorators';
 
 export default definePreview({
   addons: [
@@ -32,6 +33,8 @@ export default definePreview({
     addonDocs(),
     addonA11y(),
   ],
+  // Store und Router für jede Story, steuerbar über `parameters.route` und `parameters.preloadedState`
+  decorators: [withAppProviders],
   // Für jede Komponente automatisch eine Doku-Seite aus Props, TSDoc und Stories erzeugen
   tags: ['autodocs'],
   parameters: {

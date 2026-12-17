@@ -7,7 +7,6 @@
  */
 
 /* Imports */
-import { MemoryRouter } from 'react-router';
 // import { expect, fn } from 'storybook/test';
 import { expect } from 'storybook/test';
 
@@ -33,13 +32,10 @@ const meta = preview.meta({
   component: DestinationCard,
   args: { destination: lissabon },
   decorators: [
-    // Router für den Titel-Link (`to`)
     (Story) => (
-      <MemoryRouter>
-        <div className="max-w-[340px]">
-          <Story />
-        </div>
-      </MemoryRouter>
+      <div className="max-w-[340px]">
+        <Story />
+      </div>
     ),
   ],
 });
