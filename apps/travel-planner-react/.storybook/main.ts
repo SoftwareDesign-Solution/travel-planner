@@ -5,10 +5,12 @@
  * @chapter storybook-react stories/sidebar
  * @chapter storybook-react a11y/addon
  * @chapter storybook-react chromatic/referenz
+ * @chapter storybook-react docs/mdx
  */
 
 /* Imports */
 import { defineMain } from '@storybook/react-vite/node';
+import remarkGfm from 'remark-gfm';
 
 export default defineMain({
   // Stories liegen direkt neben ihren Komponenten (colocated)
@@ -31,7 +33,15 @@ export default defineMain({
   ],
   addons: [
     '@storybook/addon-vitest',
-    '@storybook/addon-docs',
+    // '@storybook/addon-docs',
+    {
+      name: '@storybook/addon-docs',
+      options: {
+        // MDX kennt ohne Plugin keine GitHub-Erweiterungen wie Tabellen, Aufgabenlisten
+        // und Durchstreichen – remark-gfm schaltet sie für alle MDX-Seiten ein
+        mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } },
+      },
+    },
     '@storybook/addon-a11y',
     // Visual Tests mit Chromatic (Panel „Visual Tests“); Token nur über CHROMATIC_PROJECT_TOKEN
     '@chromatic-com/storybook',

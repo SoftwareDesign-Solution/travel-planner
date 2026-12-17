@@ -73,6 +73,7 @@
     "json-server-auth": "2.1.0",
     "msw": "^2.15.0",
     "msw-storybook-addon": "^3.0.4",
+    "remark-gfm": "^4.0.1",
     "tailwindcss": "^4.3.5"
   },
   "msw": {
