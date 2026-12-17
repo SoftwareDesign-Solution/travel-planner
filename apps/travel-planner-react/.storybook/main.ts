@@ -12,6 +12,8 @@ export default defineMain({
     '@storybook/addon-vitest',
     '@storybook/addon-a11y',
     '@storybook/addon-docs',
+    // Visual Tests mit Chromatic (Panel „Visual Tests“); Token nur über CHROMATIC_PROJECT_TOKEN
+    '@chromatic-com/storybook',
   ],
   framework: {
     name: '@storybook/react-vite',

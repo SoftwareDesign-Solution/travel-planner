@@ -1,17 +1,32 @@
 /**
  * Storybook-Vorschau – lädt die globalen Styles der App und legt gemeinsame Parameter fest.
+ *
+ * @remarks
+ * MSW (`msw-storybook-addon`) fängt Netzwerkanfragen im Browser ab; Stories legen
+ * ihre Handler in `beforeEach` über `msw.use(...)` fest (siehe `src/mocks/handlers.ts`).
  */
 
 /* Imports */
 import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
 import { definePreview } from '@storybook/react-vite';
+import { setupWorker } from 'msw/browser';
+import addonMsw from 'msw-storybook-addon';
 
 // Dieselbe CSS-Datei wie in der App, damit Tailwind-Klassen, Design-Tokens und Utilities greifen
 import '../src/app/style.css';
 
 export default definePreview({
-  addons: [addonA11y(), addonDocs()],
+  addons: [
+    addonA11y(),
+    addonDocs(),
+    // Eigener Worker: Anfragen ohne Handler (z. B. Bilder von Unsplash) still durchlassen
+    addonMsw(async () => {
+      const worker = setupWorker();
+      await worker.start({ onUnhandledRequest: 'bypass', quiet: true });
+      return worker;
+    }),
+  ],
   // Für jede Komponente automatisch eine Doku-Seite aus Props, TSDoc und Stories erzeugen
   tags: ['autodocs'],
   parameters: {
