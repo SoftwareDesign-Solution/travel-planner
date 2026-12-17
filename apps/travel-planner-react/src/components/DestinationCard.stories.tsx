@@ -4,6 +4,7 @@
  * @workshop storybook-react
  * @chapter storybook-react stories/csf-factory
  * @chapter storybook-react stories/varianten
+ * @chapter storybook-react chromatic/referenz
  */
 
 /* Imports */
@@ -55,6 +56,21 @@ export const DurationRange = meta.story({
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('7–10 Tage')).toBeVisible();
+  },
+});
+
+/** @summary Langer Titel, Chromatic nimmt ihn mobil und am Desktop auf. */
+export const LongTitle = meta.story({
+  args: {
+    destination: { ...lissabon, title: 'Lissabon und die Atlantikküste' },
+  },
+  parameters: {
+    chromatic: {
+      modes: {
+        Mobil: { viewport: 320 },
+        Desktop: { viewport: 1280 },
+      },
+    },
   },
 });
 
