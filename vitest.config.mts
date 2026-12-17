@@ -11,7 +11,8 @@ export default defineConfig({
       '!vitest.config.{mjs,js,ts,mts}',
       '!vite.config.{mjs,js,ts,mts}',
       {
-        extends: true,
+        // Vite-Konfiguration der App: React-Plugin, Tailwind und Alias `@/`
+        extends: './apps/travel-planner-react/vite.config.mts',
         plugins: [
           // The plugin will run tests for the stories defined in your Storybook config
           // See options at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon#storybooktest
@@ -24,6 +25,8 @@ export default defineConfig({
         ],
         test: {
           name: 'storybook',
+          // Fester Port: Der Standard 63315 liegt unter Windows oft in einem reservierten Bereich (EACCES)
+          api: { port: 5199, host: '127.0.0.1' },
           browser: {
             enabled: true,
             headless: true,
