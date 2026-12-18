@@ -58,7 +58,8 @@
     }
   },
   "scripts": {
-    "chromatic": "chromatic --storybook-build-dir storybook-static"
+    "chromatic": "chromatic --storybook-build-dir storybook-static",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "^5.3.1",
