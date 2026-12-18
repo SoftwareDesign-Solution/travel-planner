@@ -174,6 +174,31 @@ Vermutlich kein eigenes Workshop-Thema, eher Hintergrund für Rückfragen. Im Re
 
 **Ort im Code:** `components/DestinationCard.tsx` (`to`, frühere `onOpen`-Variante auskommentiert), `features/destinations/components/DestinationList.tsx` (`getLink`).
 
+## Vue Advanced
+
+### `<Teleport>`: Inhalte an anderer Stelle im DOM rendern
+
+**Im Referenzprojekt:** `components/Modal.vue` nutzt wie in React das native `<dialog>` mit `showModal()`. In Advanced rendert `<Teleport to="body">` den Dialog direkt in `<body>` – das Gegenstück zu `createPortal` (siehe „Modals: natives `<dialog>`, `createPortal` und Modal als Route“ bei React Advanced).
+
+```vue
+<!-- Basics: Dialog dort rendern, wo die Komponente steht -->
+<dialog ref="dialog">…</dialog>
+
+<!-- Advanced: direkt in <body> rendern -->
+<Teleport to="body">
+  <dialog ref="dialog">…</dialog>
+</Teleport>
+```
+
+- Eingebaute Komponente, kein Import nötig. `to` nimmt einen CSS-Selektor oder ein Element; das Ziel muss beim Einhängen schon im DOM stehen (sonst `defer` ab Vue 3.5 oder ein Ziel außerhalb der App wie `#modals` in der `index.html`).
+- Im **Komponentenbaum** bleibt der Inhalt, wo er steht: Props, Emits, Slots und `provide/inject` (Pinia, Router) funktionieren wie gewohnt.
+- **Unterschied zu React:** DOM-Ereignisse blubbern über die DOM-Eltern, also `<body>` – ein `@click` am Header erreicht ein Klick im Dialog nicht. Bei `createPortal` laufen Events dagegen über die React-Eltern. Gute Live-Demo im Vergleich der beiden Kurse.
+- `:disabled="true"` rendert den Inhalt wieder an Ort und Stelle, z. B. auf kleinen Bildschirmen oder in Tests; mehrere Teleports ins selbe Ziel werden in Reihenfolge angehängt.
+- Mit `showModal()` ist Teleport fürs Stapeln eigentlich nicht nötig (Top Layer). Unverzichtbar wird es bei Tooltips, Popovern und Dropdowns ohne `<dialog>` oder in Containern mit `overflow: hidden`.
+- Tests: Der Inhalt liegt außerhalb des Wrappers von `mount()`; `wrapper.find()` findet ihn nicht. Über `document.body` suchen oder `global: { stubs: { teleport: true } }` setzen.
+
+**Ort im Code:** `components/Modal.vue` (Basics-Variante als Kommentar im Template).
+
 ## Ideen für Erweiterungen
 
 ### Eigene Ziele mit KI anreichern
