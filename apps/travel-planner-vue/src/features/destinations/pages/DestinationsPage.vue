@@ -11,8 +11,10 @@
  * UND-verknüpft); ohne Treffer zeigt die Liste einen eigenen Leerzustand. Die
  * Bedienelemente stecken in `DestinationFilters` (gebunden über `v-model`), die
  * Seite hält nur den Filterzustand. Angemeldete Benutzer merken Reiseziele über
- * „Zur Wishlist“ (`AddToWishlistAction` im Slot `actions`); den Zustand hält der
- * Wishlist-Store (Basics: lokaler Zustand mit direktem Service-Aufruf, auskommentiert).
+ * „Zur Wishlist“ (`AddToWishlistAction` im Slot `actions`); die Liste hält der
+ * Wishlist-Store (Basics, auskommentiert). Advanced: Die Wishlist kommt aus der
+ * Pinia-Colada-Query `useWishlistQuery`, gespeichert wird über die Mutation
+ * `useAddToWishlistMutation`.
  */
 
 /* Imports */
@@ -20,7 +22,8 @@
 //import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 //import { computed, ref } from 'vue'
-import { computed, ref, watch } from 'vue'
+//import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 //import DestinationCard from '@/components/DestinationCard.vue'
 //import EmptyState from '@/components/EmptyState.vue'
@@ -47,7 +50,13 @@ import { useAuthStore } from '@/features/auth'
 //import type { Wishlist } from '@/schemas/wishlist.schema'
 //import AddToWishlistAction from '@/features/wishlist/components/AddToWishlistAction.vue'
 //import { useWishlistStore } from '@/features/wishlist/store/wishlist.store'
-import { AddToWishlistAction, useWishlistStore } from '@/features/wishlist'
+//import { AddToWishlistAction, useWishlistStore } from '@/features/wishlist'
+import {
+  AddToWishlistAction,
+  useAddToWishlistMutation,
+  useWishlistQuery,
+  // useWishlistStore,
+} from '@/features/wishlist'
 import type { Destination } from '@/schemas/destination.schema'
 import {
   DEFAULT_DESTINATION_FILTER,
@@ -90,9 +99,17 @@ const {
 } = useDestinationsQuery();
 
 const { isAuthenticated, currentUser } = storeToRefs(useAuthStore())
-const wishlistStore = useWishlistStore()
+//const wishlistStore = useWishlistStore()
 // `addError`: nur Fehler beim Merken; Ladefehler zeigt die Wishlist-Seite
-const { addError: wishlistError, status: wishlistStatus } = storeToRefs(wishlistStore)
+//const { addError: wishlistError, status: wishlistStatus } = storeToRefs(wishlistStore)
+//const { status: wishlistStatus } = storeToRefs(wishlistStore)
+/** Advanced: eigene Wishlist aus der Pinia-Colada-Query (gemeinsamer Cache mit der Wishlist-Seite). */
+const { data: wishlistEntries, isPending: isWishlistPending } = useWishlistQuery()
+/** Advanced: „Zur Wishlist“ über Pinia Colada; Fehler und laufende Anfragen liefert die Mutation. */
+const addMutation = useAddToWishlistMutation()
+
+/** Fehler beim Merken aus der Mutation (Ladefehler zeigt die Wishlist-Seite). */
+const wishlistError = computed(() => addMutation.error.value?.message ?? null)
 
 /* State */
 // Kopie, damit Eingaben die Standardwerte nicht verändern
@@ -160,10 +177,22 @@ const availableTags = computed(() =>
 //  }
 //}
 
-/** Merkt ein Reiseziel für den angemeldeten Benutzer. */
+///** Merkt ein Reiseziel für den angemeldeten Benutzer. */
+//function handleAddToWishlist(destination: Destination) {
+//  if (!currentUser.value) return
+//  void wishlistStore.addDestinationToWishlist(destination, currentUser.value.id)
+//}
+
+/** Ist das Reiseziel (Katalog-ID) schon gemerkt? */
+function isInWishlist(destinationId: number): boolean {
+  return wishlistEntries.value?.some((entry) => entry.destinationId === destinationId) ?? false
+}
+
+/** Merkt ein Reiseziel über die Mutation; Doppelklick und schon gemerkte Ziele werden ignoriert. */
 function handleAddToWishlist(destination: Destination) {
   if (!currentUser.value) return
-  void wishlistStore.addDestinationToWishlist(destination, currentUser.value.id)
+  if (isInWishlist(destination.id) || addMutation.isPending(destination.id)) return
+  addMutation.mutate({ destination, userId: currentUser.value.id })
 }
 
 // Vor dem Auslagern: jetzt in DestinationFilters
@@ -229,17 +258,18 @@ function handleAddToWishlist(destination: Destination) {
 //  { immediate: true },
 //)
 
-// Eigene Wishlist laden, damit die Karten „In deiner Wishlist“ zeigen können.
-// `idle` gilt auch nach Abmelden oder Benutzerwechsel (Store setzt sich zurück)
-watch(
-  [() => currentUser.value?.id, wishlistStatus],
-  ([userId, status]) => {
-    if (userId !== undefined && status === 'idle') {
-      void wishlistStore.fetchWishlist(userId)
-    }
-  },
-  { immediate: true },
-)
+// Store: eigene Wishlist laden (Advanced: `useWishlistQuery` lädt selbst)
+//// Eigene Wishlist laden, damit die Karten „In deiner Wishlist“ zeigen können.
+//// `idle` gilt auch nach Abmelden oder Benutzerwechsel (Store setzt sich zurück)
+//watch(
+//  [() => currentUser.value?.id, wishlistStatus],
+//  ([userId, status]) => {
+//    if (userId !== undefined && status === 'idle') {
+//      void wishlistStore.fetchWishlist(userId)
+//    }
+//  },
+//  { immediate: true },
+//)
 
 /* Lifecycle Hooks */
 //onMounted(() => {
@@ -455,12 +485,21 @@ watch(
           @add="handleAddToWishlist(destination)"
         />
         -->
-        <!-- `disabled`: erst klickbar, wenn feststeht, ob das Ziel schon gemerkt ist -->
+        <!-- Store-Aktion statt Mutation:
         <AddToWishlistAction
           :title="destination.title"
           :added="wishlistStore.isInWishlist(destination.id)"
           :pending="wishlistStore.isAddPending(destination.id)"
           :disabled="wishlistStatus === 'idle' || wishlistStatus === 'loading'"
+          @add="handleAddToWishlist(destination)"
+        />
+        -->
+        <!-- `disabled`: erst klickbar, wenn feststeht, ob das Ziel schon gemerkt ist -->
+        <AddToWishlistAction
+          :title="destination.title"
+          :added="isInWishlist(destination.id)"
+          :pending="addMutation.isPending(destination.id)"
+          :disabled="isWishlistPending"
           @add="handleAddToWishlist(destination)"
         />
       </template>

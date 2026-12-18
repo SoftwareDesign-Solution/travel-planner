@@ -1,0 +1,119 @@
+/**
+ * Pinia-Colada-Mutations für die Wishlist (Hinzufügen, Entfernen).
+ *
+ * @remarks
+ * Kapseln die Anfragen an den Wishlist-Service mit `useMutation`: Fehlerzustand
+ * (`error`) liefert Pinia Colada. Nach Erfolg schreibt die Mutation das Ergebnis
+ * sofort in den Cache der Wishlist-Query (`setQueryData`, Karten zeigen den neuen
+ * Stand ohne Warten) und lässt den Eintrag danach neu laden (`invalidateQueries`),
+ * damit Cache und Server übereinstimmen. Basics-Variante: die Aktionen
+ * `addDestinationToWishlist` und `removeWishlistEntry` des Wishlist-Stores.
+ *
+ * Eine Mutation hat nur einen Ladezustand (`isLoading`), es können aber mehrere
+ * Karten gleichzeitig speichern. Deshalb merkt sich jede Composable die IDs, für
+ * die gerade eine Anfrage läuft (`onMutate`/`onSettled`), und bietet `isPending(id)`.
+ *
+ * @workshop vue-advanced
+ */
+
+/* Imports */
+import { useMutation, useQueryCache } from '@pinia/colada';
+import { ref } from 'vue';
+
+import type { Destination } from '@/schemas/destination.schema';
+import type { Wishlist } from '@/schemas/wishlist.schema';
+
+import { addToWishlist, removeFromWishlist } from '../services/wishlist.service';
+import { wishlistKey } from '../queries/wishlist.query';
+
+/* Interfaces / Types */
+
+/** Variablen der Mutation „Zur Wishlist“. */
+export interface AddToWishlistVariables {
+  /** Reiseziel aus dem Katalog. */
+  destination: Destination;
+  /** ID des angemeldeten Benutzers. */
+  userId: number;
+}
+
+/** Variablen der Mutation „Löschen“. */
+export interface RemoveFromWishlistVariables {
+  /** ID des Wishlist-Eintrags (nicht die Katalog-ID). */
+  id: number;
+  /** ID des angemeldeten Benutzers, für den Cache-Key. */
+  userId: number;
+}
+
+/* Mutations */
+
+/**
+ * Mutation „Zur Wishlist“.
+ *
+ * @returns Pinia-Colada-Mutation; `mutate({ destination, userId })` merkt das
+ * Reiseziel, `isPending(destinationId)` meldet laufende Anfragen je Reiseziel
+ */
+export function useAddToWishlistMutation() {
+  const queryCache = useQueryCache();
+  /** Katalog-IDs, deren Hinzufügen gerade läuft. */
+  const pendingIds = ref<number[]>([]);
+
+  const mutation = useMutation({
+    mutation: ({ destination, userId }: AddToWishlistVariables) =>
+      addToWishlist(destination, userId),
+    onMutate: ({ destination }) => {
+      pendingIds.value = [...pendingIds.value, destination.id];
+    },
+    onSuccess: (entry, { userId }) => {
+      // Der Service liefert bei einem Duplikat den vorhandenen Eintrag – nur einmal aufnehmen
+      queryCache.setQueryData<Wishlist[]>(wishlistKey(userId), (items = []) =>
+        items.some((item) => item.id === entry.id) ? items : [...items, entry],
+      );
+    },
+    onSettled: (_data, _error, { destination, userId }) => {
+      pendingIds.value = pendingIds.value.filter((id) => id !== destination.id);
+      void queryCache.invalidateQueries({ key: wishlistKey(userId) });
+    },
+  });
+
+  /** Läuft das Hinzufügen für dieses Reiseziel (Katalog-ID) gerade? */
+  function isPending(destinationId: number): boolean {
+    return pendingIds.value.includes(destinationId);
+  }
+
+  return { ...mutation, isPending };
+}
+
+/**
+ * Mutation „Löschen“ eines Wishlist-Eintrags.
+ *
+ * @returns Pinia-Colada-Mutation; `mutate({ id, userId })` entfernt den Eintrag,
+ * `isPending(id)` meldet laufende Anfragen je Eintrag
+ */
+export function useRemoveFromWishlistMutation() {
+  const queryCache = useQueryCache();
+  /** Wishlist-IDs, deren Entfernen gerade läuft. */
+  const pendingIds = ref<number[]>([]);
+
+  const mutation = useMutation({
+    mutation: ({ id }: RemoveFromWishlistVariables) => removeFromWishlist(id),
+    onMutate: ({ id }) => {
+      pendingIds.value = [...pendingIds.value, id];
+    },
+    onSuccess: (_data, { id, userId }) => {
+      queryCache.setQueryData<Wishlist[]>(wishlistKey(userId), (items = []) =>
+        items.filter((item) => item.id !== id),
+      );
+    },
+    onSettled: (_data, _error, { id, userId }) => {
+      pendingIds.value = pendingIds.value.filter((pendingId) => pendingId !== id);
+      void queryCache.invalidateQueries({ key: wishlistKey(userId) });
+    },
+  });
+
+  /** Läuft das Entfernen für diesen Eintrag (Wishlist-ID) gerade? */
+  function isPending(id: number): boolean {
+    return pendingIds.value.includes(id);
+  }
+
+  return { ...mutation, isPending };
+}

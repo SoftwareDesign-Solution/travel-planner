@@ -14,6 +14,17 @@
 export { default as AddToWishlistAction } from './components/AddToWishlistAction.vue';
 export { default as EditDeleteActions } from './components/EditDeleteActions.vue';
 
+/* Mutations */
+export {
+  type AddToWishlistVariables,
+  type RemoveFromWishlistVariables,
+  useAddToWishlistMutation,
+  useRemoveFromWishlistMutation,
+} from './mutations/wishlist.mutations';
+
+/* Queries */
+export { useWishlistQuery, wishlistKey } from './queries/wishlist.query';
+
 /* Routes */
 export { wishlistRoutes } from './routes';
 

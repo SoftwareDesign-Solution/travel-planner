@@ -5,16 +5,19 @@
  * @remarks
  * Zeigt die gemerkten Reiseziele des angemeldeten Benutzers mit Lade-, Fehler-
  * und Leerzustand. Basics: Laden in `onMounted` mit `ref`s und dem
- * Wishlist-Service (auskommentiert). Aktiv: Wishlist-Store (Pinia) und
- * `DestinationList`. Kopien aus dem Katalog verlinken auf die Detailseite,
+ * Wishlist-Service bzw. Wishlist-Store (Pinia), beides auskommentiert. Advanced:
+ * Pinia-Colada-Query `useWishlistQuery` und `DestinationList`. Kopien aus dem Katalog verlinken auf die Detailseite,
  * eigene Einträge haben keine. Jede Karte hat „Bearbeiten“ (ab Phase 10) und
- * „Löschen“ mit Rückfrage (`EditDeleteActions`).
+ * „Löschen“ mit Rückfrage (`EditDeleteActions`); gelöscht wird über die
+ * Pinia-Colada-Mutation `useRemoveFromWishlistMutation` (vorher Store-Aktion
+ * `removeWishlistEntry`, auskommentiert).
  */
 
 /* Imports */
 import { storeToRefs } from 'pinia';
 // import { onMounted, ref } from 'vue';
-import { computed, ref, watch } from 'vue';
+// import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 
 // import { Wishlist } from '@/schemas/wishlist.schema';
 import type { Wishlist } from '@/schemas/wishlist.schema';
@@ -36,7 +39,9 @@ import { collectTags, filterDestinations } from '@/utils/filter-destinations'
 // import { getWishlist } from '../services/wishlist.service';
 // import { getWishlist, removeFromWishlist } from '../services/wishlist.service';
 import EditDeleteActions from '../components/EditDeleteActions.vue';
-import { useWishlistStore } from '../store/wishlist.store';
+import { useRemoveFromWishlistMutation } from '../mutations/wishlist.mutations';
+import { useWishlistQuery } from '../queries/wishlist.query';
+// import { useWishlistStore } from '../store/wishlist.store';
 
 /* Constants */
 
@@ -52,8 +57,13 @@ import { useWishlistStore } from '../store/wishlist.store';
 
 /* Composables */
 const { currentUser } = storeToRefs(useAuthStore());
-const wishlistStore = useWishlistStore();
-const { items, status, error, removeError } = storeToRefs(wishlistStore);
+// const wishlistStore = useWishlistStore();
+// const { items, status, error, removeError } = storeToRefs(wishlistStore);
+// const { items, status, error } = storeToRefs(wishlistStore);
+/** Advanced: Wishlist aus der Pinia-Colada-Query (gemeinsamer Cache mit dem Katalog). */
+const { data: items, error: queryError, isPending, refetch } = useWishlistQuery();
+/** Advanced: Löschen über Pinia Colada; Fehler und laufende Anfragen liefert die Mutation. */
+const removeMutation = useRemoveFromWishlistMutation();
 
 /* State */
 // Kopie, damit Eingaben die Standardwerte nicht verändern
@@ -66,8 +76,15 @@ const filter = ref<DestinationFilter>({ ...DEFAULT_DESTINATION_FILTER })
 // const removeError = ref<string | null>(null)
 
 /* Computed Properties */
-/** `idle` zählt mit, damit vor dem ersten Abruf kein Leerzustand aufblitzt. */
-const isLoading = computed(() => status.value === 'idle' || status.value === 'loading');
+/** Fehler beim Entfernen aus der Mutation. */
+const removeError = computed(() => removeMutation.error.value?.message ?? null);
+
+// /** `idle` zählt mit, damit vor dem ersten Abruf kein Leerzustand aufblitzt. */
+// const isLoading = computed(() => status.value === 'idle' || status.value === 'loading');
+/** Erstes Laden (`isPending`); ein erneutes Laden im Hintergrund zeigt die Liste weiter. */
+const isLoading = computed(() => isPending.value);
+/** Ladefehler als Text für `DestinationList`. */
+const error = computed(() => queryError.value?.message ?? null);
 
 /**
  * Reiseziele nach Suche, Saison und Tags gefiltert und sortiert. Vor dem ersten
@@ -89,8 +106,11 @@ const availableTags = computed(() =>
 /* Functions */
 
 /** „Erneut versuchen“ im Fehlerzustand. */
+// function handleRetry() {
+//   if (currentUser.value) void wishlistStore.fetchWishlist(currentUser.value.id);
+// }
 function handleRetry() {
-  if (currentUser.value) void wishlistStore.fetchWishlist(currentUser.value.id);
+  void refetch();
 }
 
 // Basics: Service direkt aufrufen und den Eintrag lokal entfernen
@@ -104,9 +124,15 @@ function handleRetry() {
 //   }
 // }
 
-/** Entfernt einen Eintrag nach der Rückfrage in der Karte. */
+// /** Entfernt einen Eintrag nach der Rückfrage in der Karte. */
+// function handleRemove(entry: Wishlist) {
+//   void wishlistStore.removeWishlistEntry(entry.id);
+// }
+
+/** Entfernt einen Eintrag über die Mutation, nach der Rückfrage in der Karte. */
 function handleRemove(entry: Wishlist) {
-  void wishlistStore.removeWishlistEntry(entry.id);
+  if (!currentUser.value) return;
+  removeMutation.mutate({ id: entry.id, userId: currentUser.value.id });
 }
 
 /** Kopien aus dem Katalog öffnen die Detailseite; eigene Einträge haben keine. */
@@ -115,17 +141,18 @@ function getLink(entry: Wishlist): string | undefined {
 }
 
 /* Watchers */
-// Nur einmal laden; der Katalog hat die Wishlist evtl. schon geladen.
-// Nach Abmelden oder Benutzerwechsel steht der Store wieder auf `idle`
-watch(
-  [() => currentUser.value?.id, status],
-  ([userId, current]) => {
-    if (userId !== undefined && current === 'idle') {
-      void wishlistStore.fetchWishlist(userId);
-    }
-  },
-  { immediate: true },
-);
+// Store: eigene Wishlist laden (Advanced: `useWishlistQuery` lädt selbst)
+// // Nur einmal laden; der Katalog hat die Wishlist evtl. schon geladen.
+// // Nach Abmelden oder Benutzerwechsel steht der Store wieder auf `idle`
+// watch(
+//   [() => currentUser.value?.id, status],
+//   ([userId, current]) => {
+//     if (userId !== undefined && current === 'idle') {
+//       void wishlistStore.fetchWishlist(userId);
+//     }
+//   },
+//   { immediate: true },
+// );
 
 /* Lifecycle Hooks */
 // Basics: beim Öffnen der Seite laden
@@ -201,7 +228,7 @@ watch(
         <!-- Basics: gleiche Aktion, Löschen über die lokale `handleRemove`-Variante -->
         <EditDeleteActions
           :title="destination.title"
-          :deleting="wishlistStore.isRemovePending(destination.id)"
+          :deleting="removeMutation.isPending(destination.id)"
           @delete="handleRemove(destination)"
         />
       </template>
