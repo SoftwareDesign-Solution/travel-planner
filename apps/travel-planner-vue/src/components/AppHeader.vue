@@ -15,10 +15,12 @@
 
 /* Imports */
 import { storeToRefs } from 'pinia';
+import { ref } from 'vue';
 
 // import UserMenu from '@/features/auth/components/UserMenu.vue';
 // import { useAuthStore } from '@/features/auth/store/auth.store';
 import { useAuthStore, UserMenu } from '@/features/auth';
+import { AddWishlistEntryDialog } from '@/features/wishlist';
 
 /* Composables */
 // Basics: Sitzung direkt aus dem Browser lesen, kein Store. Login und Abmelden führen
@@ -36,6 +38,11 @@ import { useAuthStore, UserMenu } from '@/features/auth';
 
 // Advanced: `storeToRefs` hält Getter wie `isAuthenticated` beim Destrukturieren reaktiv
 const { isAuthenticated, currentUser } = storeToRefs(useAuthStore());
+
+/* State */
+
+/** Modal „Ziel hinzufügen“ geöffnet. */
+const isAddDialogOpen = ref(false);
 
 /* Functions */
 
@@ -180,14 +187,26 @@ function navLinkClass(isActive: boolean): string {
         -->
 
         <template v-if="isAuthenticated && currentUser">
-          <!-- Öffnet später das Modal für eigene Wishlist-Einträge -->
+          <!-- Vor dem Modal: Button ohne Funktion
           <button
             type="button"
             class="btn-primary"
           >
             + Ziel hinzufügen
           </button>
+          -->
+          <button
+            type="button"
+            class="btn-primary cursor-pointer"
+            @click="isAddDialogOpen = true"
+          >
+            + Ziel hinzufügen
+          </button>
           <UserMenu :user="currentUser" />
+          <AddWishlistEntryDialog
+            :open="isAddDialogOpen"
+            @close="isAddDialogOpen = false"
+          />
         </template>
         <template v-else>
           <RouterLink

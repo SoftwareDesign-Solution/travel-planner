@@ -3,7 +3,8 @@
  *
  * @remarks
  * Setup-Store (React: Wishlist-Slice mit Redux Toolkit). Lädt die Einträge des
- * angemeldeten Benutzers, merkt neue Reiseziele vor und entfernt Einträge.
+ * angemeldeten Benutzers, merkt neue Reiseziele vor, legt eigene Einträge an
+ * (Formular „Ziel hinzufügen“) und entfernt Einträge.
  * `pendingDestinationIds` bzw. `pendingRemoveIds` enthalten Reiseziele bzw.
  * Einträge, deren Anfrage gerade läuft, damit die Buttons währenddessen
  * gesperrt sind. Wechselt oder endet die Sitzung, setzt sich der
@@ -15,13 +16,18 @@ import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
 
 import type { Destination } from '@/schemas/destination.schema';
-import type { Wishlist } from '@/schemas/wishlist.schema';
+import type { Wishlist, WishlistFormValues } from '@/schemas/wishlist.schema';
 
 // import { useAuthStore } from '@/features/auth/store/auth.store';
 import { useAuthStore } from '@/features/auth';
 import { toApiError } from '@/services/api-client';
 
-import { addToWishlist, getWishlist, removeFromWishlist } from '../services/wishlist.service';
+import {
+  addToWishlist,
+  createOwnWishlistEntry,
+  getWishlist,
+  removeFromWishlist,
+} from '../services/wishlist.service';
 
 /* Interfaces / Types */
 
@@ -44,6 +50,8 @@ export const useWishlistStore = defineStore('wishlist', () => {
   const addError = ref<string | null>(null);
   /** Reiseziele (Katalog-IDs), deren Hinzufügen gerade läuft. */
   const pendingDestinationIds = ref<number[]>([]);
+  /** Fehler beim Anlegen eines eigenen Eintrags (Formular „Ziel hinzufügen“). */
+  const createError = ref<string | null>(null);
   /** Fehler beim Entfernen eines Eintrags. */
   const removeError = ref<string | null>(null);
   /** Wishlist-Einträge (eigene IDs), deren Entfernen gerade läuft. */
@@ -106,6 +114,30 @@ export const useWishlistStore = defineStore('wishlist', () => {
   }
 
   /** Entfernt einen Eintrag aus der Wishlist (Wishlist-ID, nicht Katalog-ID). */
+  /**
+   * Legt einen eigenen Eintrag an (React: Thunk `createWishlistEntry`).
+   *
+   * @param values - Geprüfte Formularwerte
+   * @param userId - ID des angemeldeten Benutzers
+   * @returns `true`, wenn der Eintrag gespeichert wurde; sonst steht der Fehler in `createError`
+   */
+  async function createWishlistEntry(values: WishlistFormValues, userId: number): Promise<boolean> {
+    createError.value = null;
+    try {
+      const entry = await createOwnWishlistEntry(values, userId);
+      items.value.push(entry);
+      return true;
+    } catch (cause) {
+      createError.value = toApiError(cause).message;
+      return false;
+    }
+  }
+
+  /** Fehler des Formulars „Ziel hinzufügen“ zurücksetzen, z. B. beim Schließen. */
+  function clearCreateError() {
+    createError.value = null;
+  }
+
   async function removeWishlistEntry(id: number) {
     removeError.value = null;
     pendingRemoveIds.value.push(id);
@@ -131,6 +163,7 @@ export const useWishlistStore = defineStore('wishlist', () => {
     error.value = null;
     addError.value = null;
     pendingDestinationIds.value = [];
+    createError.value = null;
     removeError.value = null;
     pendingRemoveIds.value = [];
   }
@@ -148,6 +181,7 @@ export const useWishlistStore = defineStore('wishlist', () => {
     error,
     addError,
     pendingDestinationIds,
+    createError,
     removeError,
     pendingRemoveIds,
     isInWishlist,
@@ -155,8 +189,10 @@ export const useWishlistStore = defineStore('wishlist', () => {
     isRemovePending,
     fetchWishlist,
     addDestinationToWishlist,
+    createWishlistEntry,
     removeWishlistEntry,
     clearAddError,
+    clearCreateError,
     reset,
   };
 });

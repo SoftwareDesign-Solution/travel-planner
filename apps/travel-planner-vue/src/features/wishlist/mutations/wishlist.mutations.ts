@@ -21,9 +21,13 @@ import { useMutation, useQueryCache } from '@pinia/colada';
 import { ref } from 'vue';
 
 import type { Destination } from '@/schemas/destination.schema';
-import type { Wishlist } from '@/schemas/wishlist.schema';
+import type { Wishlist, WishlistFormValues } from '@/schemas/wishlist.schema';
 
-import { addToWishlist, removeFromWishlist } from '../services/wishlist.service';
+import {
+  addToWishlist,
+  createOwnWishlistEntry,
+  removeFromWishlist,
+} from '../services/wishlist.service';
 import { wishlistKey } from '../queries/wishlist.query';
 
 /* Interfaces / Types */
@@ -32,6 +36,14 @@ import { wishlistKey } from '../queries/wishlist.query';
 export interface AddToWishlistVariables {
   /** Reiseziel aus dem Katalog. */
   destination: Destination;
+  /** ID des angemeldeten Benutzers. */
+  userId: number;
+}
+
+/** Variablen der Mutation „Ziel hinzufügen“. */
+export interface CreateWishlistEntryVariables {
+  /** Geprüfte Formularwerte. */
+  values: WishlistFormValues;
   /** ID des angemeldeten Benutzers. */
   userId: number;
 }
@@ -81,6 +93,28 @@ export function useAddToWishlistMutation() {
   }
 
   return { ...mutation, isPending };
+}
+
+/**
+ * Mutation „Ziel hinzufügen“: legt einen eigenen Eintrag ohne Katalog-Bezug an.
+ *
+ * @returns Pinia-Colada-Mutation; `mutateAsync({ values, userId })` speichert den
+ * Eintrag, `error` enthält einen Fehler vom Server, `reset()` setzt ihn zurück
+ */
+export function useCreateWishlistEntryMutation() {
+  const queryCache = useQueryCache();
+
+  return useMutation({
+    mutation: ({ values, userId }: CreateWishlistEntryVariables) =>
+      createOwnWishlistEntry(values, userId),
+    onSuccess: (entry, { userId }) => {
+      // Neuen Eintrag sofort in die geladene Wishlist übernehmen
+      queryCache.setQueryData<Wishlist[]>(wishlistKey(userId), (items = []) => [...items, entry]);
+    },
+    onSettled: (_data, _error, { userId }) => {
+      void queryCache.invalidateQueries({ key: wishlistKey(userId) });
+    },
+  });
 }
 
 /**
