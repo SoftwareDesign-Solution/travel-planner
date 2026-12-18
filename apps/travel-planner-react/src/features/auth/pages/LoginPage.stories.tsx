@@ -77,7 +77,7 @@ export const InvalidEmail = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'Anmelden' }));
 
     await expect(
-      await canvas.findByText('Bitte gib eine gültige E-Mail-Adresse ein.'),
+      await canvas.findByText('Bitte gib deine E-Mail-Adresse ein.'),
     ).toBeVisible();
     await expect(canvas.queryByText('Bitte gib dein Passwort ein.')).not.toBeInTheDocument();
   },

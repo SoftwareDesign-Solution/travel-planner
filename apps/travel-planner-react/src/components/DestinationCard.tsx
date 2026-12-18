@@ -115,7 +115,7 @@ export function DestinationCard({
         <p className="line-clamp-2 text-[13.5px] leading-relaxed text-ink-soft">{description}</p>
 
         {tags.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5" aria-label="Tags">
+          <ul className="flex flex-wrap gap-3" aria-label="Tags">
             {tags.slice(0, maxTags).map((tag) => (
               <li key={tag} className="tag">
                 {tag}
