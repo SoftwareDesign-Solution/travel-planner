@@ -118,19 +118,28 @@ export const RetryAfterError = meta.story({
       http.get(destinationsUrl, () => new HttpResponse(null, { status: 500 })),
     );
   },
-  play: async ({ canvas, msw, userEvent }) => {
-    await expect(
-      await canvas.findByText('Reiseziele konnten nicht geladen werden'),
-    ).toBeVisible();
+  play: async ({ canvas, msw, step, userEvent }) => {
+    await step('Fehlermeldung ist sichtbar', async () => {
+      await expect(
+        await canvas.findByText('Reiseziele konnten nicht geladen werden'),
+      ).toBeVisible();
+    });
 
-    // Server wieder erreichbar: Erfolgs-Handler davorsetzen, dann erneut versuchen
-    msw.use(...destinationHandlers);
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Erneut versuchen' }),
-    );
+    await step('Auf „Erneut versuchen“ klicken', async () => {
+      // Server wieder erreichbar: Erfolgs-Handler davorsetzen, dann erneut versuchen
+      msw.use(...destinationHandlers);
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Erneut versuchen' }),
+      );
+    });
 
-    await expect(
-      await canvas.findByRole('heading', { name: 'Lissabon, Portugal' }),
-    ).toBeVisible();
+    await step('Lissabon und Kyoto werden angezeigt', async () => {
+      await expect(
+        await canvas.findByRole('heading', { name: 'Lissabon, Portugal' }),
+      ).toBeVisible();
+      await expect(
+        canvas.getByRole('heading', { name: 'Kyoto, Japan' }),
+      ).toBeVisible();
+    });
   },
 });
