@@ -70,3 +70,6 @@ storybook-static
 .vitest
 # Storybook debug logs
 debug-storybook.log
+
+# Log files (e.g. build-storybook.log, e2e.log)
+*.log
