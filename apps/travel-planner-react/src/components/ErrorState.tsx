@@ -18,7 +18,7 @@ export interface ErrorStateProps {
   title: string;
   /** Optionale Detailmeldung, z. B. die Fehlermeldung der API. */
   message?: string;
-  /** Wird beim Klick auf „Erneut versuchen“ aufgerufen. */
+  /** Wird beim Klick auf „Erneut versuchen“ aufgerufen. Ohne `onRetry` erscheint kein Button. */
   onRetry?: () => void;
 }
 

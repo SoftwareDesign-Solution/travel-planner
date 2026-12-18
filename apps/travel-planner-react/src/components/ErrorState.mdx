@@ -1,0 +1,28 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+import * as ErrorStateStories from './ErrorState.stories';
+
+{/*
+  ErrorState – Einsatzregeln und ausgewählte Beispiele.
+  Lösung zur Workshop-Aufgabe 3 „Autodocs und MDX-Seite für die Komponente“.
+
+  @workshop storybook-react
+  @chapter storybook-react docs/mdx
+  @chapter storybook-react docs/einbinden
+*/}
+
+<Meta of={ErrorStateStories} name="Einsatzregeln" />
+
+# ErrorState
+
+- Zeige ErrorState, wenn Daten nicht geladen werden konnten.
+- Zeige EmptyState, wenn die Antwort erfolgreich, aber leer ist.
+- Zeige NotFoundState, wenn es zur Adresse keinen Eintrag gibt.
+- Setze `onRetry` nur, wenn ein neuer Abruf möglich ist.
+
+## Fehler mit „Erneut versuchen“
+
+<Canvas of={ErrorStateStories.Default} />
+
+<Controls of={ErrorStateStories.Default} />
+
+<Stories title="Weitere Varianten" includePrimary={false} />
