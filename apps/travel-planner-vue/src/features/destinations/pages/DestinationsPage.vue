@@ -12,7 +12,8 @@
  * UND-verknüpft); ohne Treffer zeigt die Liste einen eigenen Leerzustand. Die
  * Bedienelemente stecken in `DestinationFilters` (gebunden über `v-model`), die
  * Seite hält nur den Filterzustand. Angemeldete Benutzer merken Reiseziele über
- * „Zur Wishlist“ (`AddToWishlistAction` im Slot `actions`). Basics: Wishlist und
+ * „Zur Wishlist“ (`AddToWishlistAction` im Slot `actions`); Gäste sehen den Button
+ * auch und landen beim Klick auf dem Login, danach geht es zurück. Basics: Wishlist und
  * Anmeldestatus lokal bzw. aus dem Sitzungsspeicher, direkter Service-Aufruf.
  * Advanced: zuerst der Wishlist-Store (Pinia), dann – aktiv – die Pinia-Colada-
  * Query `useWishlistQuery` und die Mutation `useAddToWishlistMutation`.
@@ -25,6 +26,7 @@ import { storeToRefs } from 'pinia'
 //import { computed, ref } from 'vue'
 //import { computed, ref, watch } from 'vue'
 import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 //import DestinationCard from '@/components/DestinationCard.vue'
 //import EmptyState from '@/components/EmptyState.vue'
@@ -106,6 +108,8 @@ const {
 
 // Advanced: Anmeldestatus aus dem Pinia-Store
 const { isAuthenticated, currentUser } = storeToRefs(useAuthStore())
+const route = useRoute()
+const router = useRouter()
 // Advanced (vor Pinia Colada): Wishlist im Pinia-Store
 //const wishlistStore = useWishlistStore()
 // `addError`: nur Fehler beim Merken; Ladefehler zeigt die Wishlist-Seite
@@ -190,6 +194,14 @@ const availableTags = computed(() =>
 //  if (!currentUser.value) return
 //  void wishlistStore.addDestinationToWishlist(destination, currentUser.value.id)
 //}
+
+/**
+ * Gäste zum Login schicken; der Parameter `redirect` (wie beim Auth-Guard) führt
+ * nach Login oder Registrierung hierher zurück.
+ */
+function redirectToLogin() {
+  void router.push({ name: 'login', query: { redirect: route.fullPath } })
+}
 
 /** Ist das Reiseziel (Katalog-ID) schon gemerkt? */
 function isInWishlist(destinationId: number): boolean {
@@ -480,11 +492,14 @@ function handleAddToWishlist(destination: Destination) {
       "
       @retry="loadDestinations()"
     >
-      <!-- Merken nur mit Anmeldung; Gäste leitet ein späterer Schritt zum Login -->
+      <!-- Vor der Gäste-Weiterleitung: Merken nur mit Anmeldung
       <template
         v-if="isAuthenticated"
         #actions="{ destination }"
       >
+      -->
+      <!-- „Zur Wishlist“ für alle; Gäste landen beim Klick auf dem Login -->
+      <template #actions="{ destination }">
         <!-- Basics:
         <AddToWishlistAction
           :title="destination.title"
@@ -504,11 +519,18 @@ function handleAddToWishlist(destination: Destination) {
         -->
         <!-- `disabled`: erst klickbar, wenn feststeht, ob das Ziel schon gemerkt ist -->
         <AddToWishlistAction
+          v-if="isAuthenticated"
           :title="destination.title"
           :added="isInWishlist(destination.id)"
           :pending="addMutation.isPending(destination.id)"
           :disabled="isWishlistPending"
           @add="handleAddToWishlist(destination)"
+        />
+        <AddToWishlistAction
+          v-else
+          :title="destination.title"
+          :added="false"
+          @add="redirectToLogin"
         />
       </template>
     </DestinationList>

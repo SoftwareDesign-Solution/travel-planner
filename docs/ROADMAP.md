@@ -851,7 +851,7 @@ Ziel: Angemeldete Benutzer verwalten ausschließlich ihre eigene Wishlist.
 - [ ] Doppelte Wishlist-Einträge verhindern (Abgleich über `destinationId`) (React: dreistufig – Button erst nach Laden der Wishlist aktiv, `condition` im Thunk gegen Doppelklick, `addToWishlist` prüft vor dem `POST` per `?userId=&destinationId=` und liefert einen vorhandenen Eintrag zurück; mit Tests) — `fix(<projekt>): prevent duplicate wishlist entries` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
 - [ ] Optimistische UI dort ergänzen, wo didaktisch sinnvoll (Vue, React) — `feat(vue|react): add optimistic wishlist updates`
 - [x] (Vue Advanced) Wishlist-Mutationen (Hinzufügen, Entfernen, Update) über Pinia Colada `useMutation` kapseln (`features/wishlist/mutations/wishlist.mutations.ts` mit `setQueryData`/`invalidateQueries`, Abruf über `useWishlistQuery` in `queries/wishlist.query.ts`; der Pinia-Wishlist-Store bleibt als Basics-Variante; Update folgt mit den Formularen in Phase 10) — `feat(vue): add Pinia Colada wishlist mutations`
-- [ ] Nicht angemeldete Benutzer zum Login weiterleiten (React: „Zur Wishlist“ auch für Gäste, Klick führt mit `state.from` zum Login und danach zurück in den Katalog; `/wishlist` selbst schützt `ProtectedRoutes`) — `fix(<projekt>): redirect guests from wishlist actions` — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Nicht angemeldete Benutzer zum Login weiterleiten (React: „Zur Wishlist“ auch für Gäste, Klick führt mit `state.from` zum Login und danach zurück in den Katalog; `/wishlist` selbst schützt `ProtectedRoutes`) — `fix(<projekt>): redirect guests from wishlist actions` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
 
 **Meilenstein:** Zwei unterschiedliche Benutzer sehen und bearbeiten getrennte Wunschlisten.
 
