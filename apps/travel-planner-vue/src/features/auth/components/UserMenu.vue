@@ -6,7 +6,8 @@
  * Disclosure-Muster: Der Avatar-Button steuert über `aria-expanded` eine Liste
  * mit Links. Schließt bei Escape (Fokus zurück auf den Button), bei Klick
  * außerhalb und nach Auswahl eines Eintrags. „Abmelden“ verlässt zuerst die
- * aktuelle Seite und löscht danach die Sitzung im Auth-Store.
+ * aktuelle Seite und löscht danach die Sitzung im Auth-Store (Advanced). Basics
+ * ohne Store: Sitzung im Browser löschen und den Katalog neu laden (auskommentiert).
  */
 
 /* Imports */
@@ -14,6 +15,9 @@ import { computed, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vu
 import { useRouter } from 'vue-router';
 
 import type { PublicUser } from '@/schemas/user.schema';
+
+// Basics: Sitzung direkt im Browser löschen
+// import { clearSession } from '@/utils/auth-storage';
 
 import { useAuthStore } from '../store/auth.store';
 
@@ -55,6 +59,15 @@ function close() {
  * auf die fehlende Sitzung. Anders als in React braucht es dafür keine eigene
  * `/logout`-Route, weil Navigation Guards nur beim Navigieren laufen.
  */
+// Basics: Sitzung löschen und den Katalog neu laden. Ohne Store bemerkt der Header die
+// Abmeldung sonst nicht, wenn der Katalog schon offen ist (kein Seitenwechsel)
+// function handleLogout() {
+//   close();
+//   clearSession();
+//   window.location.assign('/destinations');
+// }
+
+// Advanced: über den Pinia-Store
 async function handleLogout() {
   close();
   await router.push('/destinations');

@@ -12,6 +12,9 @@
 /* Imports */
 import type { LocationQuery, NavigationGuard } from 'vue-router';
 
+// Basics: Sitzung direkt aus dem Browser
+// import { loadSession } from '@/utils/auth-storage';
+
 import { useAuthStore } from '../store/auth.store';
 
 /* Interfaces / Types */
@@ -55,10 +58,16 @@ export function getRedirectTarget(query: LocationQuery): string {
  * @remarks
  * `to.meta` enthält auch die `meta`-Werte der Eltern-Routen; eine Eltern-Route
  * mit `requiresAuth` schützt also alle Kinder (wie die Layout-Route in React).
+ * Basics ohne Store: angemeldet ist, wer eine gültige Sitzung im Browser hat
+ * (`loadSession` verwirft abgelaufene Sitzungen selbst).
  */
 export const authGuard: NavigationGuard = (to) => {
   if (!to.meta.requiresAuth) return true;
 
+  // Basics: Sitzung direkt aus dem Browser lesen
+  // if (loadSession()) return true;
+
+  // Advanced: Anmeldestatus aus dem Pinia-Store
   const authStore = useAuthStore();
   if (authStore.isAuthenticated) return true;
 

@@ -5,12 +5,13 @@
  * @remarks
  * Zeigt die gemerkten Reiseziele des angemeldeten Benutzers mit Lade-, Fehler-
  * und Leerzustand. Basics: Laden in `onMounted` mit `ref`s und dem
- * Wishlist-Service bzw. Wishlist-Store (Pinia), beides auskommentiert. Advanced:
- * Pinia-Colada-Query `useWishlistQuery` und `DestinationList`. Kopien aus dem Katalog verlinken auf die Detailseite,
- * eigene Einträge haben keine. Jede Karte hat „Bearbeiten“ (ab Phase 10) und
- * „Löschen“ mit Rückfrage (`EditDeleteActions`); gelöscht wird über die
- * Pinia-Colada-Mutation `useRemoveFromWishlistMutation` (vorher Store-Aktion
- * `removeWishlistEntry`, auskommentiert).
+ * Wishlist-Service, Benutzer aus dem Sitzungsspeicher (auskommentiert). Advanced:
+ * zuerst der Wishlist-Store (Pinia, auskommentiert), dann – aktiv – die
+ * Pinia-Colada-Query `useWishlistQuery` mit `DestinationList`. Kopien aus dem
+ * Katalog verlinken auf die Detailseite, eigene Einträge haben keine. Jede Karte
+ * hat „Bearbeiten“ (ab Phase 10) und „Löschen“ mit Rückfrage
+ * (`EditDeleteActions`); gelöscht wird über die Pinia-Colada-Mutation
+ * `useRemoveFromWishlistMutation` (vorher Store-Aktion `removeWishlistEntry`).
  */
 
 /* Imports */
@@ -56,7 +57,13 @@ import { useWishlistQuery } from '../queries/wishlist.query';
 /* Slots */
 
 /* Composables */
+// Basics: Benutzer direkt aus der Sitzung im Browser, kein Store
+// import { loadSession } from '@/utils/auth-storage';
+// const currentUser = computed(() => loadSession()?.user ?? null);
+
+// Advanced: Benutzer aus dem Pinia-Store
 const { currentUser } = storeToRefs(useAuthStore());
+// Advanced (vor Pinia Colada): Wishlist im Pinia-Store
 // const wishlistStore = useWishlistStore();
 // const { items, status, error, removeError } = storeToRefs(wishlistStore);
 // const { items, status, error } = storeToRefs(wishlistStore);
@@ -141,7 +148,7 @@ function getLink(entry: Wishlist): string | undefined {
 }
 
 /* Watchers */
-// Store: eigene Wishlist laden (Advanced: `useWishlistQuery` lädt selbst)
+// Advanced (vor Pinia Colada): eigene Wishlist über den Store laden (`useWishlistQuery` lädt selbst)
 // // Nur einmal laden; der Katalog hat die Wishlist evtl. schon geladen.
 // // Nach Abmelden oder Benutzerwechsel steht der Store wieder auf `idle`
 // watch(

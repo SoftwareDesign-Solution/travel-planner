@@ -4,17 +4,18 @@
  *
  * @remarks
  * Zeigt Lade-, Fehler- und Leerzustand. Basics: Laden mit `onMounted` und `ref`,
- * Zustände direkt im Template (auskommentiert). Advanced: `useDestinationsQuery`
+ * Zustände direkt im Template (auskommentiert). Advanced (in Basics als Aufgabe
+ * mit Lösung): `useDestinationsQuery`
  * (Pinia Colada) mit gemeinsamem Cache unter dem Key `['destinations']` und
  * `DestinationList` für die Zustandsanzeige. Das Suchfeld filtert nach Titel, Land
  * und Beschreibung, dazu Saison- und Tag-Filter (`filterDestinations`, Tags
  * UND-verknüpft); ohne Treffer zeigt die Liste einen eigenen Leerzustand. Die
  * Bedienelemente stecken in `DestinationFilters` (gebunden über `v-model`), die
  * Seite hält nur den Filterzustand. Angemeldete Benutzer merken Reiseziele über
- * „Zur Wishlist“ (`AddToWishlistAction` im Slot `actions`); die Liste hält der
- * Wishlist-Store (Basics, auskommentiert). Advanced: Die Wishlist kommt aus der
- * Pinia-Colada-Query `useWishlistQuery`, gespeichert wird über die Mutation
- * `useAddToWishlistMutation`.
+ * „Zur Wishlist“ (`AddToWishlistAction` im Slot `actions`). Basics: Wishlist und
+ * Anmeldestatus lokal bzw. aus dem Sitzungsspeicher, direkter Service-Aufruf.
+ * Advanced: zuerst der Wishlist-Store (Pinia), dann – aktiv – die Pinia-Colada-
+ * Query `useWishlistQuery` und die Mutation `useAddToWishlistMutation`.
  */
 
 /* Imports */
@@ -98,7 +99,14 @@ const {
     refetch: loadDestinations
 } = useDestinationsQuery();
 
+// Basics: Anmeldestatus direkt aus dem Browser, kein Store
+//import { loadSession } from '@/utils/auth-storage'
+//const currentUser = computed(() => loadSession()?.user ?? null)
+//const isAuthenticated = computed(() => currentUser.value !== null)
+
+// Advanced: Anmeldestatus aus dem Pinia-Store
 const { isAuthenticated, currentUser } = storeToRefs(useAuthStore())
+// Advanced (vor Pinia Colada): Wishlist im Pinia-Store
 //const wishlistStore = useWishlistStore()
 // `addError`: nur Fehler beim Merken; Ladefehler zeigt die Wishlist-Seite
 //const { addError: wishlistError, status: wishlistStatus } = storeToRefs(wishlistStore)
@@ -258,7 +266,7 @@ function handleAddToWishlist(destination: Destination) {
 //  { immediate: true },
 //)
 
-// Store: eigene Wishlist laden (Advanced: `useWishlistQuery` lädt selbst)
+// Advanced (vor Pinia Colada): eigene Wishlist über den Store laden (`useWishlistQuery` lädt selbst)
 //// Eigene Wishlist laden, damit die Karten „In deiner Wishlist“ zeigen können.
 //// `idle` gilt auch nach Abmelden oder Benutzerwechsel (Store setzt sich zurück)
 //watch(
@@ -485,7 +493,7 @@ function handleAddToWishlist(destination: Destination) {
           @add="handleAddToWishlist(destination)"
         />
         -->
-        <!-- Store-Aktion statt Mutation:
+        <!-- Advanced (vor Pinia Colada): Store-Aktion statt Mutation:
         <AddToWishlistAction
           :title="destination.title"
           :added="wishlistStore.isInWishlist(destination.id)"

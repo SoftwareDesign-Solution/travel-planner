@@ -5,9 +5,11 @@
  * @remarks
  * Formular mit Vue Hook Form und `registerSchema` (Zod). Unter dem Passwort
  * zeigt eine Leiste die geschätzte Stärke (`passwordStrength`, beobachtet über
- * `watch('password')`). Basics: Registrierung über den Pinia-Store
- * (`useAuthStore`). Advanced: Registrierung über die Pinia-Colada-Mutation
- * `useRegisterMutation`, die nach Erfolg die Sitzung an den Store übergibt.
+ * `watch('password')`). Basics: Registrierung direkt über den Auth-Service;
+ * `saveSession` legt die Sitzung für den Tab ab (sessionStorage), ohne Store.
+ * Advanced: zuerst über den Pinia-Store (`useAuthStore`), dann – aktiv – über die
+ * Pinia-Colada-Mutation `useRegisterMutation`, die nach Erfolg die Sitzung an den
+ * Store übergibt.
  */
 
 /* Imports */
@@ -25,6 +27,8 @@ import { type RegisterValues, registerSchema } from '@/schemas/auth.schema';
 import { toErrorMessage } from '@/utils/form-errors';
 import { PASSWORD_STRENGTH_LABELS, passwordStrength } from '@/utils/password-strength';
 
+// Basics: Service und Sitzungsspeicher direkt
+// import { saveSession } from '@/utils/auth-storage';
 // import { register as registerUser } from '../services/auth.service';
 import { getRedirectTarget } from '../guards/auth.guard';
 import { useRegisterMutation } from '../mutations/auth.mutations';
@@ -70,6 +74,7 @@ const strength = computed(() => passwordStrength(password.value ?? ''));
 
 /* Functions */
 
+// Basics: Service direkt aufrufen, Sitzung im Browser speichern, kein Store
 // /** Registriert, meldet damit direkt an und führt zum Katalog. */
 // async function onSubmit(values: RegisterValues) {
 //   formError.value = null;
@@ -77,14 +82,16 @@ const strength = computed(() => passwordStrength(password.value ?? ''));
 //     // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst
 //     // `parse` wendet die Umformungen an (Namen getrimmt, E-Mail kleingeschrieben)
 //     const data = registerSchema.parse(values);
-//     // Basics: Service direkt aufrufen; die Sitzung wird noch nicht gespeichert
-//     await registerUser(data);
-//     await router.replace('/destinations');
+//     // Sitzung nur für den Tab ablegen (sessionStorage), wie im Store
+//     const session = await registerUser(data);
+//     saveSession(session, false);
+//     await router.replace(redirectTo.value);
 //   } catch (error) {
 //     formError.value = error instanceof Error ? error.message : String(error);
 //   }
 // }
 
+// Advanced (vor Pinia Colada): Registrierung über den Pinia-Store
 // /** Registriert über den Store, meldet damit direkt an und führt zum Katalog. */
 // async function onSubmit(values: RegisterValues) {
 //   // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst

@@ -85,6 +85,20 @@ const { data: destinations, error, status, refetch } = useDestinationsQuery()
 - Next.js und Nuxt sind Einzelkurse und brauchen keine Marker.
 - **Zeitpunkt:** Eine Basic-Variante wird in dem Moment markiert, in dem sie ersetzt wird (z. B. Laden per `useEffect` → Redux Toolkit). Der alte Code existiert dann noch und läuft; nachträglich müsste er neu geschrieben werden.
 
+### Kurszuordnung Vue (Basics/Advanced)
+
+Entscheidung vom 18.12.2026 – gleiche Funktionen in beiden Kursen, unterschiedliche Umsetzung. Der Endstand im Referenzprojekt ist immer Advanced:
+
+| Thema | Basics | Advanced |
+| --- | --- | --- |
+| Daten laden und speichern | axios-Service direkt in der Seite, lokale `ref`s | Pinia Colada (`useQuery`/`useMutation`), aktiv |
+| `useQuery` für den Katalog (`useDestinationsQuery`) | Aufgabe mit Lösung (Aufgaben-Marker in Phase 15) | ✓ |
+| `useQuery` mit Key pro Benutzer (`useWishlistQuery`), `useMutation` mit Cache-Update | – | ✓ |
+| Pinia-Stores (`auth.store.ts`, `wishlist.store.ts`) | – | Zwischenschritt vor Pinia Colada, `@workshop vue-advanced` |
+| Sitzung | `saveSession`/`loadSession`/`clearSession` aus `utils/auth-storage.ts` (local- bzw. sessionStorage); Header und Guard lesen `loadSession()`, Abmelden lädt den Katalog neu | `useAuthStore` |
+
+Kommentare an den Varianten: „Basics“ für die Variante ohne Store, „Advanced (vor Pinia Colada)“ für die Store-Variante, aktiv bleibt Pinia Colada. Ob `useMutation` in einfacher Form (Login ohne Cache) zusätzlich in Basics vorkommt, ist offen (siehe Offene Punkte).
+
 ### Kapitel-Tags (`@chapter`)
 
 Zusätzlich zum Kurs kann der Datei-Header das Kapitel und Unterthema eines Workshops nennen (Entscheidung vom 17.12.2026):
@@ -1068,6 +1082,9 @@ Die vier Anwendungen sollen fachlich denselben Zustand erreichen. Gemeinsamer An
 - [x] **Pinia Colada:** War für Vue Advanced als Data-Fetching/Caching-Layer (`useQuery`/`useMutation`) vorgesehen, taucht in dieser Roadmap-Fassung nicht auf — noch zu bestätigen, ob es weiterhin Teil des Vue-Advanced-Kurses sein soll.
 
   **Bestätigt am 18.09.2026:** ja — `useQuery` für Destinations- und Wishlist-Abruf, `useMutation` für Login, Registrierung, AddDestinationToWishlist, Delete und Update. Betrifft Phase 1, 5, 8, 9 und 10.
+
+  **Ergänzt am 18.12.2026:** `useQuery` für den Katalog zusätzlich in Basics als Aufgabe mit Lösung; Pinia-Stores gehören zu Advanced, in Basics wird die Sitzung im local- bzw. sessionStorage gehalten (siehe Kurszuordnung Vue).
+- [ ] **`useMutation` in Vue Basics:** ob die einfachste Mutation (Login mit `mutateAsync`, `isLoading`, `error`, ohne Cache) zusätzlich in Basics gezeigt wird — offen gehalten am 18.12.2026.
 - [x] **Nuxt-Datenbank:** Nuxt teilt sich ab sofort dieselbe Neon-Postgres-Datenbank mit Next.js; ORM: Drizzle. Die Drizzle-Objekte existieren dupliziert in beiden Projekten (kein gemeinsames Package) — Entscheidung vom 18.09.2026. Betrifft Phase 1, 3, 8, 11, 15. Bestätigt am 20.09.2026: travel-planner-next besitzt die Migrationen, travel-planner-nuxt bildet die Tabellen nur ab (gilt für den Referenz-Workspace; abgeleitete Workshop-Repos erhalten ohnehin je eine eigene DB-Instanz, siehe Phase 15). Next.js' Prisma-Alternative bleibt zusätzlich zum gemeinsamen Drizzle-Pfad bestehen: sowohl travel-planner-next als auch travel-planner-nuxt pflegen Prisma- und Drizzle-Objekte parallel als Vergleichsbeispiel, ausgeführt wird in beiden Projekten aber nur der Drizzle-Pfad.
 - [x] **Neustart in neuem Repository:** Neues Repo `travel-planner`, das bisherige wird als `travel-planner-sandbox` zur Testumgebung — Entscheidung vom 11.12.2026.
 - [x] **Reihenfolge und Arbeitsweise:** Vertikal, eine App von A bis Z, Reihenfolge React → Next.js → Vue → Nuxt (ersetzt Vue → Nuxt → React → Next.js) — Entscheidung vom 11.12.2026.

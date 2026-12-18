@@ -5,9 +5,10 @@
  * @remarks
  * Formular mit Vue Hook Form (`useForm`, React: react-hook-form) und
  * `loginSchema` (Zod). Fehler vom Server erscheinen als `FormError` über den
- * Feldern. Basics: Anmeldung über den Pinia-Store (`useAuthStore`). Advanced:
- * Anmeldung über die Pinia-Colada-Mutation `useLoginMutation`, die nach Erfolg
- * die Sitzung an den Store übergibt.
+ * Feldern. Basics: Anmeldung direkt über den Auth-Service; `saveSession` legt die
+ * Sitzung im Browser ab (local- bzw. sessionStorage), ohne Store. Advanced: zuerst
+ * über den Pinia-Store (`useAuthStore`), dann – aktiv – über die Pinia-Colada-
+ * Mutation `useLoginMutation`, die nach Erfolg die Sitzung an den Store übergibt.
  */
 
 /* Imports */
@@ -24,6 +25,8 @@ import PasswordField from '@/components/PasswordField.vue';
 import { loginSchema, type LoginValues } from '@/schemas/auth.schema';
 import { toErrorMessage } from '@/utils/form-errors';
 
+// Basics: Service und Sitzungsspeicher direkt
+// import { saveSession } from '@/utils/auth-storage';
 // import { login } from '../services/auth.service';
 import { getRedirectTarget } from '../guards/auth.guard';
 import { useLoginMutation } from '../mutations/auth.mutations';
@@ -56,6 +59,7 @@ const isSubmitting = computed(() => formState.value.isSubmitting);
 
 /* Functions */
 
+// Basics: Service direkt aufrufen, Sitzung im Browser speichern, kein Store
 // /** Meldet an und führt zum Katalog; Fehler erscheinen über dem Formular. */
 // async function onSubmit(values: LoginValues) {
 //   formError.value = null;
@@ -63,14 +67,16 @@ const isSubmitting = computed(() => formState.value.isSubmitting);
 //     // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst
 //     // `parse` wendet die Umformungen an (E-Mail getrimmt und kleingeschrieben)
 //     const data = loginSchema.parse(values);
-//     // Basics: Service direkt aufrufen; die Sitzung wird noch nicht gespeichert
-//     await login(data);
-//     await router.replace('/destinations');
+//     // Sitzung je nach „Angemeldet bleiben“ im local- bzw. sessionStorage ablegen
+//     const session = await login(data);
+//     saveSession(session, data.remember);
+//     await router.replace(redirectTo.value);
 //   } catch (error) {
 //     formError.value = error instanceof Error ? error.message : String(error);
 //   }
 // }
 
+// Advanced (vor Pinia Colada): Anmeldung über den Pinia-Store
 // /** Meldet über den Store an und führt zum Katalog; Fehler hält der Store. */
 // async function onSubmit(values: LoginValues) {
 //   // Vue Hook Form prüft mit dem Schema, gibt aber die Rohwerte weiter; erst

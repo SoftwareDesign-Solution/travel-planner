@@ -6,7 +6,8 @@
  * Gleich für Katalog und Wishlist; nur der rechte Bereich wechselt mit dem
  * Login-Status: Angemeldet erscheinen „Ziel hinzufügen“ und das Benutzermenü,
  * sonst Anmelden und Registrieren. Den Status liest der Header aus dem Auth-Store
- * (`useAuthStore`).
+ * (`useAuthStore`, Advanced). Basics ohne Store: direkt aus dem Sitzungsspeicher
+ * (`loadSession`), neu gelesen bei jedem Seitenwechsel (auskommentiert).
  * „Ziel hinzufügen“ öffnet das Modal für eigene Wishlist-Einträge. Logo und
  * Hauptnavigation sind `RouterLink`s; der aktive Eintrag ist unterstrichen
  * (React: `NavLink`).
@@ -20,7 +21,20 @@ import { storeToRefs } from 'pinia';
 import { useAuthStore, UserMenu } from '@/features/auth';
 
 /* Composables */
-// `storeToRefs` hält Getter wie `isAuthenticated` beim Destrukturieren reaktiv
+// Basics: Sitzung direkt aus dem Browser lesen, kein Store. Login und Abmelden führen
+// immer zu einem Seitenwechsel – über `route.fullPath` liest das `computed` sie dann neu
+// import { computed } from 'vue';
+// import { useRoute } from 'vue-router';
+// import { loadSession } from '@/utils/auth-storage';
+// const route = useRoute();
+// const session = computed(() => {
+//   void route.fullPath;
+//   return loadSession();
+// });
+// const isAuthenticated = computed(() => session.value !== null);
+// const currentUser = computed(() => session.value?.user ?? null);
+
+// Advanced: `storeToRefs` hält Getter wie `isAuthenticated` beim Destrukturieren reaktiv
 const { isAuthenticated, currentUser } = storeToRefs(useAuthStore());
 
 /* Functions */
