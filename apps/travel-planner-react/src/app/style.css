@@ -44,7 +44,7 @@
   /* Gemeinsamer Innenabstand für Reisekarte und Absende-Button im Wishlist-Formular.
      Eine Änderung des Tokens erzeugt in Chromatic Diffs in beiden.
      @chapter storybook-react chromatic/review */
-  --spacing-destination: 1.125rem;
+  --spacing-destination: 1.5rem;
 }
 /* Sichtbarer Tastaturfokus für alle interaktiven Elemente (nur bei Tastaturbedienung, nicht beim Mausklick) */
 @utility focus-ring { @apply outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal; }
