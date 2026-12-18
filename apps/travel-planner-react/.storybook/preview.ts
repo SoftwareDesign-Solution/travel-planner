@@ -17,10 +17,20 @@ import addonDocs from '@storybook/addon-docs';
 import { definePreview } from '@storybook/react-vite';
 import { setupWorker } from 'msw/browser';
 import addonMsw from 'msw-storybook-addon';
+import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
 // Dieselbe CSS-Datei wie in der App, damit Tailwind-Klassen, Design-Tokens und Utilities greifen
 import '../src/app/style.css';
 import { withAppProviders } from './decorators';
+
+// Vorhandene Viewports plus 360 px für das Browser-Review schmaler Karten
+const reviewViewports = {
+  ...MINIMAL_VIEWPORTS,
+  review360: {
+    name: 'Review · 360 px',
+    styles: { width: '360px', height: '800px' },
+  },
+};
 
 export default definePreview({
   addons: [
@@ -41,6 +51,7 @@ export default definePreview({
     // Barrierefreiheit: axe-Verstöße lassen den Story-Test fehlschlagen (Standard wäre "todo" = nur Warnung).
     // Ausnahmen nur gezielt je Story über parameters.a11y.config.rules – mit Kommentar, warum.
     a11y: { test: 'error' },
+    viewport: { options: reviewViewports },
     controls: {
       matchers: {
         color: /(background|color)$/i,

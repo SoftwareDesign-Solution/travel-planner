@@ -191,6 +191,7 @@ export function WishlistPage() {
         <FormError message={removeError} />
       </div>
 
+      {visibleItems.length > 0 && <h2 className="sr-only">Gemerkte Reiseziele</h2>}
       <DestinationList
         destinations={visibleItems}
         isLoading={isLoading}
