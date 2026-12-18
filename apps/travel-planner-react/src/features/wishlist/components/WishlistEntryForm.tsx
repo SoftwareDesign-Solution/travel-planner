@@ -190,7 +190,7 @@ export function WishlistEntryForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="btn-primary cursor-pointer py-destination text-[15px] disabled:opacity-60"
+        className="btn-primary cursor-pointer py-4.5 text-[15px] disabled:opacity-60"
       >
         {isSubmitting ? 'Wird gespeichert …' : submitLabel}
       </button>
