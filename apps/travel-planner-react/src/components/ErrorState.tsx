@@ -45,7 +45,7 @@ export function ErrorState({ title, message, onRetry }: ErrorStateProps) {
       {message && <p className="mt-2 text-[13.5px] text-ink-soft">{message}</p>}
 
       {onRetry && (
-        <button type="button" className="btn-error mt-4" onClick={onRetry}>
+        <button type="button" className="btn-error mt-4 ml-auto block" onClick={onRetry}>
           Erneut versuchen
         </button>
       )}
