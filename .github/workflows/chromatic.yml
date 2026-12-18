@@ -1,0 +1,28 @@
+# Monorepo-Fassung von apps/travel-planner-react/.github/workflows/chromatic.yml
+# (Fassung der Folien und Teilnehmer). Änderungen in beiden Dateien nachziehen.
+# Abweichungen: paths-Filter, workingDir und storybookBaseDir für die React-App.
+name: Chromatic
+on:
+  push:
+    paths:
+      - 'apps/travel-planner-react/**'
+      - '.github/workflows/chromatic.yml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+permissions: { contents: read }
+jobs:
+  chromatic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: chromaui/action@latest
+        with:
+          projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          onlyChanged: true
+          workingDir: apps/travel-planner-react
+          storybookBaseDir: apps/travel-planner-react

@@ -73,3 +73,6 @@ debug-storybook.log
 
 # Log files (e.g. build-storybook.log, e2e.log)
 *.log
+
+# JUnit reports from Storybook tests
+reports/

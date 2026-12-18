@@ -1,0 +1,44 @@
+# Monorepo-Fassung von apps/travel-planner-react/.github/workflows/storybook.yml
+# (Fassung der Folien und Teilnehmer). Änderungen in beiden Dateien nachziehen.
+# Abweichungen: paths-Filter und working-directory für die React-App.
+name: Storybook CI
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'apps/travel-planner-react/**'
+      - '.github/workflows/storybook.yml'
+      - 'vitest.config.mts'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+permissions:
+  contents: read
+jobs:
+  storybook:
+    name: Storybook Build und Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/travel-planner-react
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build-storybook
+      # test-storybook startet Vitest mit --root ../.., der Bericht liegt unter reports/ an der Wurzel
+      - name: Komponententests
+        run: >-
+          pnpm test-storybook
+          --reporter=default --reporter=junit
+          --outputFile.junit=reports/storybook.xml
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: storybook-junit
+          path: reports/storybook.xml
