@@ -4,7 +4,7 @@
  * @remarks
  * Setup-Store (React: Wishlist-Slice mit Redux Toolkit). Lädt die Einträge des
  * angemeldeten Benutzers, merkt neue Reiseziele vor, legt eigene Einträge an
- * (Formular „Ziel hinzufügen“) und entfernt Einträge.
+ * (Formular „Ziel hinzufügen“), bearbeitet sie und entfernt Einträge.
  * `pendingDestinationIds` bzw. `pendingRemoveIds` enthalten Reiseziele bzw.
  * Einträge, deren Anfrage gerade läuft, damit die Buttons währenddessen
  * gesperrt sind. Wechselt oder endet die Sitzung, setzt sich der
@@ -27,6 +27,7 @@ import {
   createOwnWishlistEntry,
   getWishlist,
   removeFromWishlist,
+  replaceWishlistEntry,
 } from '../services/wishlist.service';
 
 /* Interfaces / Types */
@@ -52,6 +53,8 @@ export const useWishlistStore = defineStore('wishlist', () => {
   const pendingDestinationIds = ref<number[]>([]);
   /** Fehler beim Anlegen eines eigenen Eintrags (Formular „Ziel hinzufügen“). */
   const createError = ref<string | null>(null);
+  /** Fehler beim Bearbeiten eines Eintrags. */
+  const editError = ref<string | null>(null);
   /** Fehler beim Entfernen eines Eintrags. */
   const removeError = ref<string | null>(null);
   /** Wishlist-Einträge (eigene IDs), deren Entfernen gerade läuft. */
@@ -138,6 +141,34 @@ export const useWishlistStore = defineStore('wishlist', () => {
     createError.value = null;
   }
 
+  /**
+   * Speichert die Formularwerte eines vorhandenen Eintrags (React: Thunk `editWishlistEntry`).
+   *
+   * @remarks
+   * Per `PUT` mit dem vollständigen Eintrag: Eine geleerte Höchstdauer
+   * (`undefined`) fällt beim Senden weg und ist danach wirklich entfernt.
+   *
+   * @param entry - Vorhandener Eintrag
+   * @param values - Geprüfte Formularwerte
+   * @returns `true`, wenn gespeichert wurde; sonst steht der Fehler in `editError`
+   */
+  async function editWishlistEntry(entry: Wishlist, values: WishlistFormValues): Promise<boolean> {
+    editError.value = null;
+    try {
+      const updated = await replaceWishlistEntry({ ...entry, ...values });
+      items.value = items.value.map((item) => (item.id === updated.id ? updated : item));
+      return true;
+    } catch (cause) {
+      editError.value = toApiError(cause).message;
+      return false;
+    }
+  }
+
+  /** Fehler des Bearbeiten-Dialogs zurücksetzen, z. B. beim Schließen. */
+  function clearEditError() {
+    editError.value = null;
+  }
+
   async function removeWishlistEntry(id: number) {
     removeError.value = null;
     pendingRemoveIds.value.push(id);
@@ -164,6 +195,7 @@ export const useWishlistStore = defineStore('wishlist', () => {
     addError.value = null;
     pendingDestinationIds.value = [];
     createError.value = null;
+    editError.value = null;
     removeError.value = null;
     pendingRemoveIds.value = [];
   }
@@ -182,6 +214,7 @@ export const useWishlistStore = defineStore('wishlist', () => {
     addError,
     pendingDestinationIds,
     createError,
+    editError,
     removeError,
     pendingRemoveIds,
     isInWishlist,
@@ -190,9 +223,11 @@ export const useWishlistStore = defineStore('wishlist', () => {
     fetchWishlist,
     addDestinationToWishlist,
     createWishlistEntry,
+    editWishlistEntry,
     removeWishlistEntry,
     clearAddError,
     clearCreateError,
+    clearEditError,
     reset,
   };
 });

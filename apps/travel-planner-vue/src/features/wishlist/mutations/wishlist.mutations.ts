@@ -27,6 +27,7 @@ import {
   addToWishlist,
   createOwnWishlistEntry,
   removeFromWishlist,
+  replaceWishlistEntry,
 } from '../services/wishlist.service';
 import { wishlistKey } from '../queries/wishlist.query';
 
@@ -46,6 +47,14 @@ export interface CreateWishlistEntryVariables {
   values: WishlistFormValues;
   /** ID des angemeldeten Benutzers. */
   userId: number;
+}
+
+/** Variablen der Mutation „Bearbeiten“. */
+export interface EditWishlistEntryVariables {
+  /** Vorhandener Eintrag (enthält auch die `userId` für den Cache-Key). */
+  entry: Wishlist;
+  /** Geprüfte Formularwerte. */
+  values: WishlistFormValues;
 }
 
 /** Variablen der Mutation „Löschen“. */
@@ -113,6 +122,34 @@ export function useCreateWishlistEntryMutation() {
     },
     onSettled: (_data, _error, { userId }) => {
       void queryCache.invalidateQueries({ key: wishlistKey(userId) });
+    },
+  });
+}
+
+/**
+ * Mutation „Bearbeiten“: speichert die Formularwerte eines vorhandenen Eintrags.
+ *
+ * @remarks
+ * Per `PUT` mit dem vollständigen Eintrag (`replaceWishlistEntry`), damit eine
+ * geleerte Höchstdauer wirklich entfällt (siehe WORKSHOP-THEMEN „PATCH oder PUT“).
+ *
+ * @returns Pinia-Colada-Mutation; `mutateAsync({ entry, values })` speichert,
+ * `error` enthält einen Fehler vom Server, `reset()` setzt ihn zurück
+ */
+export function useEditWishlistEntryMutation() {
+  const queryCache = useQueryCache();
+
+  return useMutation({
+    mutation: ({ entry, values }: EditWishlistEntryVariables) =>
+      replaceWishlistEntry({ ...entry, ...values }),
+    onSuccess: (updated) => {
+      // Geänderten Eintrag sofort in der geladenen Wishlist ersetzen
+      queryCache.setQueryData<Wishlist[]>(wishlistKey(updated.userId), (items = []) =>
+        items.map((item) => (item.id === updated.id ? updated : item)),
+      );
+    },
+    onSettled: (_data, _error, { entry }) => {
+      void queryCache.invalidateQueries({ key: wishlistKey(entry.userId) });
     },
   });
 }

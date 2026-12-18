@@ -14,14 +14,17 @@
 export { default as AddToWishlistAction } from './components/AddToWishlistAction.vue';
 export { default as AddWishlistEntryDialog } from './components/AddWishlistEntryDialog.vue';
 export { default as EditDeleteActions } from './components/EditDeleteActions.vue';
+export { default as EditWishlistEntryDialog } from './components/EditWishlistEntryDialog.vue';
 
 /* Mutations */
 export {
   type AddToWishlistVariables,
   type CreateWishlistEntryVariables,
+  type EditWishlistEntryVariables,
   type RemoveFromWishlistVariables,
   useAddToWishlistMutation,
   useCreateWishlistEntryMutation,
+  useEditWishlistEntryMutation,
   useRemoveFromWishlistMutation,
 } from './mutations/wishlist.mutations';
 

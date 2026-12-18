@@ -9,9 +9,10 @@
  * zuerst der Wishlist-Store (Pinia, auskommentiert), dann – aktiv – die
  * Pinia-Colada-Query `useWishlistQuery` mit `DestinationList`. Kopien aus dem
  * Katalog verlinken auf die Detailseite, eigene Einträge haben keine. Jede Karte
- * hat „Bearbeiten“ (ab Phase 10) und „Löschen“ mit Rückfrage
- * (`EditDeleteActions`); gelöscht wird über die Pinia-Colada-Mutation
- * `useRemoveFromWishlistMutation` (vorher Store-Aktion `removeWishlistEntry`).
+ * hat „Bearbeiten“ und „Löschen“ mit Rückfrage (`EditDeleteActions`); gelöscht
+ * wird über die Pinia-Colada-Mutation `useRemoveFromWishlistMutation` (vorher
+ * Store-Aktion `removeWishlistEntry`). „Bearbeiten“ öffnet
+ * `EditWishlistEntryDialog` mit den Werten des Eintrags.
  */
 
 /* Imports */
@@ -40,6 +41,7 @@ import { collectTags, filterDestinations } from '@/utils/filter-destinations'
 // import { getWishlist } from '../services/wishlist.service';
 // import { getWishlist, removeFromWishlist } from '../services/wishlist.service';
 import EditDeleteActions from '../components/EditDeleteActions.vue';
+import EditWishlistEntryDialog from '../components/EditWishlistEntryDialog.vue';
 import { useRemoveFromWishlistMutation } from '../mutations/wishlist.mutations';
 import { useWishlistQuery } from '../queries/wishlist.query';
 // import { useWishlistStore } from '../store/wishlist.store';
@@ -75,6 +77,8 @@ const removeMutation = useRemoveFromWishlistMutation();
 /* State */
 // Kopie, damit Eingaben die Standardwerte nicht verändern
 const filter = ref<DestinationFilter>({ ...DEFAULT_DESTINATION_FILTER })
+/** Eintrag im Bearbeiten-Dialog; `null` = Dialog geschlossen. */
+const editingEntry = ref<Wishlist | null>(null);
 
 // Basics: Wishlist lokal in der Seite
 // const destinations = ref<Wishlist[]>([])
@@ -232,10 +236,19 @@ function getLink(entry: Wishlist): string | undefined {
       @retry="handleRetry"
     >
       <template #actions="{ destination }">
-        <!-- Basics: gleiche Aktion, Löschen über die lokale `handleRemove`-Variante -->
+        <!-- Vor dem Bearbeiten-Dialog: „Bearbeiten“ gesperrt
         <EditDeleteActions
           :title="destination.title"
           :deleting="removeMutation.isPending(destination.id)"
+          @delete="handleRemove(destination)"
+        />
+        -->
+        <!-- Basics: gleiche Aktion, Löschen über die lokale `handleRemove`-Variante -->
+        <EditDeleteActions
+          :title="destination.title"
+          editable
+          :deleting="removeMutation.isPending(destination.id)"
+          @edit="editingEntry = destination"
           @delete="handleRemove(destination)"
         />
       </template>
@@ -248,5 +261,10 @@ function getLink(entry: Wishlist): string | undefined {
         </RouterLink>
       </template>
     </DestinationList>
+
+    <EditWishlistEntryDialog
+      :entry="editingEntry"
+      @close="editingEntry = null"
+    />
   </section>
 </template>
