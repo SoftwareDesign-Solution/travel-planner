@@ -6,6 +6,7 @@
  * @chapter storybook-react stories/einfuehrung
  * @chapter storybook-react args/actions
  * @chapter storybook-react docs/autodocs
+ * @chapter storybook-react args/controls
  */
 
 /* Imports */
@@ -44,6 +45,19 @@ const meta = preview.meta({
   title: 'Reiseziele/DestinationList',
   component: DestinationList,
   args: { destinations, isLoading: false, error: null, onRetry: fn() },
+  argTypes: {
+    error: {
+      control: {
+        type: 'select',
+        labels: { null: 'Kein Fehler' },
+      },
+      options: [
+        null,
+        'Der Server ist nicht erreichbar.',
+        'Der Server antwortet nicht.',
+      ],
+    },
+  },
 });
 
 /** @summary Geladene Reiseziele im Raster. */
