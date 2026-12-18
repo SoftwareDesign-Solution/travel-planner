@@ -49,8 +49,16 @@
             "--port=6006"
           ]
         }
+      },
+      "chromatic": {
+        "dependsOn": [
+          "build-storybook"
+        ]
       }
     }
+  },
+  "scripts": {
+    "chromatic": "chromatic --storybook-build-dir storybook-static"
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "^5.3.1",

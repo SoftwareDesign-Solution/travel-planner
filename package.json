@@ -7,7 +7,8 @@
     "dev:next": "nx run @travel-planner/travel-planner-next:dev",
     "dev:vue": "nx run @travel-planner/travel-planner-vue:dev-all",
     "dev:nuxt": "nx run @travel-planner/travel-planner-nuxt:serve",
-    "storybook:react": "nx run @travel-planner/travel-planner-react:storybook"
+    "storybook:react": "nx run @travel-planner/travel-planner-react:storybook",
+    "chromatic:react": "nx run @travel-planner/travel-planner-react:chromatic"
   },
   "private": true,
   "devDependencies": {
