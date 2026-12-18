@@ -85,7 +85,7 @@ export function DestinationCard({
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-4.5">
+      <div className="flex flex-1 flex-col gap-2 p-destination">
         <h3 className="font-display text-xl leading-tight">
           {/* Vorher: Button mit onOpen – navigiert, ist aber kein Link (kein
               Mittelklick, kein „In neuem Tab öffnen“)
