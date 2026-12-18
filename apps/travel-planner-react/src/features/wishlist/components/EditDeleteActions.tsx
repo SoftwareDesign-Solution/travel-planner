@@ -51,8 +51,8 @@ export function EditDeleteActions({
   /* Render */
   if (isConfirming) {
     return (
-      <div role="group" aria-label={`${title} entfernen?`} className="flex items-center gap-2 pt-1">
-        <span className="flex-1 text-[13px] font-medium text-ink">Wirklich entfernen?</span>
+      <div role="group" aria-label={`${title} entfernen?`} className="flex flex-wrap items-center justify-end gap-2 pt-1">
+        <span className="basis-full text-[13px] font-medium text-ink">Wirklich entfernen?</span>
         <button
           ref={cancelRef}
           type="button"
