@@ -443,7 +443,7 @@ apps/travel-planner-vue/
    └─ utils/
 ```
 
-**Next.js und Nuxt: Struktur des Frameworks** (Entscheidung vom 19.12.2026). Kein `features`-Konzept; als Einzelkurse (`next`, `nuxt`) werden sie beim Export nicht umgebaut. Drizzle und Prisma entstehen in Next.js und werden nach Nuxt kopiert (siehe Phase 3).
+**Next.js und Nuxt: Struktur des Frameworks** (Entscheidung vom 19.12.2026). Kein `features`-Konzept; als Einzelkurse (`next`, `nuxt`) werden sie beim Export nicht umgebaut. Beide gruppieren die Seiten mit denselben Route Groups (`(auth)`, `(main)`, `(protected)`). In Next.js regelt das `layout.tsx` der Gruppe Layout und Schutz; in Nuxt hat eine Gruppe kein eigenes Layout: Login und Registrierung wählen `layout: 'auth'` per `definePageMeta`, die globale Middleware `auth.global.ts` schützt alle Seiten, deren `to.meta.groups` `protected` enthält. Drizzle und Prisma entstehen in Next.js und werden nach Nuxt kopiert (siehe Phase 3).
 
 ```
 apps/travel-planner-next/
@@ -451,8 +451,25 @@ apps/travel-planner-next/
 ├─ drizzle/                     # Migrationen (drizzle-kit generate)
 ├─ prisma/                      # schema.prisma, migrations/, seed.ts
 └─ src/
-   ├─ app/                      # Routen: page.tsx, layout.tsx, loading.tsx, error.tsx, route.ts
-   │  └─ wishlist/_components/  # nur dort genutzte Komponenten (privater Ordner mit _)
+   ├─ app/
+   │  ├─ layout.tsx             # Root-Layout: <html>, <body>, Schriften, globale CSS
+   │  ├─ page.tsx               # / → redirect('/destinations')
+   │  ├─ not-found.tsx
+   │  ├─ (auth)/                # Route Group ohne Header (React: AuthLayout)
+   │  │  ├─ layout.tsx
+   │  │  ├─ login/page.tsx      # /login
+   │  │  └─ register/page.tsx   # /register
+   │  └─ (main)/                # Route Group mit AppHeader (React: MainLayout)
+   │     ├─ layout.tsx
+   │     ├─ destinations/
+   │     │  ├─ page.tsx         # /destinations
+   │     │  ├─ loading.tsx
+   │     │  └─ [slug]/          # page.tsx, not-found.tsx → /destinations/kyoto
+   │     └─ (protected)/        # nur mit Anmeldung
+   │        ├─ layout.tsx       # prüft die Sitzung, sonst redirect('/login?redirect=…')
+   │        └─ wishlist/
+   │           ├─ page.tsx      # /wishlist
+   │           └─ _components/  # nur hier genutzt (privater Ordner mit _)
    ├─ components/               # gemeinsame Komponenten
    ├─ actions/                  # Server Actions ('use server')
    ├─ lib/                      # session.ts, utils, Datenzugriff (*.service.ts)
@@ -468,7 +485,24 @@ apps/travel-planner-nuxt/
 ├─ drizzle/                     # Kopie der Migrationen aus travel-planner-next
 ├─ prisma/                      # Kopie aus travel-planner-next
 ├─ app/
-│  ├─ pages/  layouts/  middleware/
+│  ├─ app.vue                   # <NuxtLayout><NuxtPage /></NuxtLayout>
+│  ├─ layouts/
+│  │  ├─ default.vue            # mit AppHeader (Vue: MainLayout)
+│  │  └─ auth.vue               # ohne Header (Vue: AuthLayout)
+│  ├─ middleware/
+│  │  └─ auth.global.ts         # schützt alle Seiten der Gruppe (protected) über to.meta.groups
+│  ├─ pages/                    # Route Groups wie in Next.js (Nuxt ab 3.13)
+│  │  ├─ index.vue              # / → navigateTo('/destinations')
+│  │  ├─ (auth)/                # definePageMeta({ layout: 'auth' }) je Seite
+│  │  │  ├─ login.vue           # /login
+│  │  │  └─ register.vue        # /register
+│  │  └─ (main)/
+│  │     ├─ destinations/
+│  │     │  ├─ index.vue        # /destinations
+│  │     │  └─ [slug].vue       # /destinations/kyoto
+│  │     └─ (protected)/
+│  │        └─ wishlist.vue     # /wishlist
+│  ├─ error.vue                 # 404 und andere Fehler
 │  ├─ components/               # Unterordner erlaubt: destinations/Card.vue → <DestinationsCard>
 │  ├─ composables/
 │  └─ utils/
