@@ -51,6 +51,9 @@ Alle Befehle aus dem Workspace-Root, aufgerufen mit `pnpm <script>` (z. B. `pnpm
 | Unit-Tests (Vitest) | `react:test` | `vue:test` | `next:test` | `nuxt:test` |
 | ESLint | `react:lint` | `vue:lint` | `next:lint` | `nuxt:lint` |
 | E2E-Tests (Cypress) | `react:e2e` | `vue:e2e` | `next:e2e` | `nuxt:e2e` |
+| Datenbank starten / stoppen (Docker) | – | – | `next:db:up`<br>`next:db:down` | – |
+| Migration erzeugen / ausführen | – | – | `next:db:generate`<br>`next:db:migrate` | – |
+| Drizzle Studio | – | – | `next:db:studio` | – |
 | Storybook | `react:storybook` | – | – | – |
 | Storybook-Tests (Play, a11y) | `react:storybook:test` | – | – | – |
 | Chromatic | `react:chromatic` | – | – | – |
