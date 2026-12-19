@@ -1,0 +1,37 @@
+{
+  "$comment": "Dateien und package.json-Einträge, die nur bestimmte Kurse bekommen (Dateien ohne Kommentar-Header können keinen @workshop-Tag tragen). Pfade relativ zum App-Ordner, Muster mit * und **. Alle anderen Exporte entfernen sie.",
+  "storybook-react": {
+    "files": [
+      ".storybook/**",
+      "**/*.stories.*",
+      "**/*.mdx",
+      "public/mockServiceWorker.js",
+      ".env.example",
+      "tsconfig.storybook.json",
+      "chromatic.config.json",
+      ".github/workflows/storybook.yml",
+      ".github/workflows/chromatic.yml"
+    ],
+    "packageJson": {
+      "scripts": [
+        "chromatic",
+        "build-storybook",
+        "test-storybook"
+      ],
+      "nxTargets": [
+        "storybook",
+        "chromatic"
+      ],
+      "dependencies": [
+        "@chromatic-com/storybook",
+        "chromatic",
+        "msw",
+        "msw-storybook-addon",
+        "remark-gfm"
+      ],
+      "keys": [
+        "msw"
+      ]
+    }
+  }
+}
