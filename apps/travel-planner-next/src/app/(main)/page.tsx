@@ -1,15 +1,19 @@
 /**
- * Startseite `/` – leitet zum Katalog weiter.
+ * Startseite `/`.
  *
  * @remarks
- * Wie in der React-App gibt es keine eigene Startseite; `redirect` wirkt schon
- * auf dem Server, der Browser lädt direkt `/destinations`.
+ * Vorläufig ein Platzhalter, bis Header und Katalog stehen. Danach leitet die
+ * Seite wie in der React-App zum Katalog weiter (auskommentiert); `redirect`
+ * wirkt schon auf dem Server, der Browser lädt direkt `/destinations`.
  */
 
 /* Imports */
-import { redirect } from 'next/navigation';
+// import { redirect } from 'next/navigation';
 
 /* Component */
 export default function HomePage() {
-  redirect('/destinations');
+  // redirect('/destinations');
+
+  /* Render */
+  return <div>Startseite</div>;
 }
