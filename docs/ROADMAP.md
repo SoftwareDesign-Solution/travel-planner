@@ -986,8 +986,8 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 
 - [x] Neon-Projekt (serverless Postgres) anlegen, plus Docker-Compose-Alternative für lokales Postgres — `chore(next): configure database connection options`
 - [x] Schema für `users`, `destinations`, `wishlist`, optional `trips` mit Prisma **und** Drizzle definieren und erste Migration erzeugen (Drizzle: `src/db/drizzle/schemas/`, Migrationen in `src/db/drizzle/migrations/`, Client `src/db/drizzle/client.ts`; Prisma: `src/db/prisma/schema.prisma`, `src/db/prisma/migrations/`) — `feat(next): define database schema and initial migration`
-- [ ] Destinationen als Seed-Daten (Äquivalent zu `data.json`) einspielen (Daten: `src/db/seed/destinations.json`; Drizzle: `src/db/drizzle/seed.ts`, Prisma: `src/db/prisma/seed.ts`) — `feat(next): seed initial travel planner database`
-- [ ] Datenzugriffsschicht für Server Components/Server Actions aufbauen (bei Drizzle inkl. `drizzle-zod` für generierte Zod-Schemas) — `feat(next): add database access layer`
+- [x] Destinationen als Seed-Daten (Äquivalent zu `data.json`) einspielen (Daten: `src/db/seed/destinations.json`; Drizzle: `src/db/drizzle/seed.ts`, Prisma: `src/db/prisma/seed.ts`) — `feat(next): seed initial travel planner database`
+- [x] Datenzugriffsschicht für Server Components/Server Actions aufbauen (bei Drizzle inkl. `drizzle-zod` für generierte Zod-Schemas; `src/services/` mit `destination.service.ts`, `wishlist.service.ts`, `auth.service.ts`, Drizzle aktiv, Prisma je Funktion auskommentiert) — `feat(next): add database access layer`
 - [ ] Verbindungs- und Migrationsbefehle dokumentieren — `docs(next): document database setup and migrations`
 - [ ] Identische Beispieldaten und Zugriffsregeln über alle vier Projekte hinweg mit einer manuellen Paritätsprüfung abgleichen — `docs(api): add mock API parity checklist`
 
