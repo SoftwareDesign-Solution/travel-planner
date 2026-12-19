@@ -10,6 +10,8 @@
 /* Imports */
 import type { ReactNode } from 'react';
 
+import { AppHeader } from '@/components/AppHeader';
+
 // import { AppHeader } from '@/components/AppHeader';
 
 /* Component */
@@ -25,7 +27,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
         Zum Inhalt springen
       </a>
 
-      {/* <AppHeader /> – folgt mit den Komponenten aus Phase 4 */}
+      <AppHeader />
 
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}
