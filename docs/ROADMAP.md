@@ -683,6 +683,26 @@ Konfiguration in der Root-`eslint.config.mjs` (Sortierung von Imports und Export
 
 Alle Befehle aus dem Workspace-Root. Projektnamen sind die Paketnamen (`@travel-planner/travel-planner-<app>`).
 
+**Scripts der Root-`package.json`** (Aufruf mit `pnpm <script>`, Schema `<app>:<aufgabe>`; Entscheidung vom 19.12.2026):
+
+| Aufgabe | React | Vue | Next.js | Nuxt |
+| --- | --- | --- | --- | --- |
+| Entwickeln (App + Mock-API bzw. DB) | `react:dev` | `vue:dev` | `next:dev` | `nuxt:dev` |
+| Nur Mock-API | `react:api` | `vue:api` | – | – |
+| Produktions-Build | `react:build` | `vue:build` | `next:build` | `nuxt:build` |
+| Unit-Tests (Vitest) | `react:test` | `vue:test` | `next:test` | `nuxt:test` |
+| ESLint | `react:lint` | `vue:lint` | `next:lint` | `nuxt:lint` |
+| E2E-Tests (Cypress) | `react:e2e` | `vue:e2e` | `next:e2e` | `nuxt:e2e` |
+| Storybook | `react:storybook` | – | – | – |
+| Storybook-Tests (Play, a11y) | `react:storybook:test` | – | – | – |
+| Chromatic | `react:chromatic` | – | – | – |
+| Workshop-Export | `react:export:react-basics`<br>`react:export:react-advanced`<br>`react:export:storybook-react` | `vue:export:vue-basics`<br>`vue:export:vue-advanced` | `next:export` | `nuxt:export` |
+
+Für alle Apps: `pnpm test`, `pnpm lint`, `pnpm export:check` (Marker aller Kurse prüfen). Optionen hängen einfach an, z. B. `pnpm react:export:storybook-react --stage main`.
+
+**Direkt über Nx** (die Scripts rufen diese Targets auf):
+
+
 | App | Dev-Server | Target | Port |
 | --- | --- | --- | --- |
 | React | `pnpm exec nx serve @travel-planner/travel-planner-react` | `serve` (Vite) | 4200 |

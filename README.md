@@ -41,34 +41,35 @@ Die `.env` wird nie committet. Welche Variablen es gibt, steht kommentiert in de
 
 ## Apps starten
 
-Alle Befehle aus dem Workspace-Root:
+Alle Befehle aus dem Workspace-Root, aufgerufen mit `pnpm <script>` (z. B. `pnpm react:dev`):
 
-| App | Befehl |
-| --- | --- |
-| React | `pnpm exec nx serve @travel-planner/travel-planner-react` |
-| Next.js | `pnpm exec nx dev @travel-planner/travel-planner-next` |
-| Vue | `pnpm exec nx serve @travel-planner/travel-planner-vue` |
-| Nuxt | `pnpm exec nx serve @travel-planner/travel-planner-nuxt` |
+| Aufgabe | React | Vue | Next.js | Nuxt |
+| --- | --- | --- | --- | --- |
+| Entwickeln (App + Mock-API bzw. DB) | `react:dev` | `vue:dev` | `next:dev` | `nuxt:dev` |
+| Nur Mock-API | `react:api` | `vue:api` | – | – |
+| Produktions-Build | `react:build` | `vue:build` | `next:build` | `nuxt:build` |
+| Unit-Tests (Vitest) | `react:test` | `vue:test` | `next:test` | `nuxt:test` |
+| ESLint | `react:lint` | `vue:lint` | `next:lint` | `nuxt:lint` |
+| E2E-Tests (Cypress) | `react:e2e` | `vue:e2e` | `next:e2e` | `nuxt:e2e` |
+| Storybook | `react:storybook` | – | – | – |
+| Storybook-Tests (Play, a11y) | `react:storybook:test` | – | – | – |
+| Chromatic | `react:chromatic` | – | – | – |
+| Workshop-Export | `react:export:react-basics`<br>`react:export:react-advanced`<br>`react:export:storybook-react` | `vue:export:vue-basics`<br>`vue:export:vue-advanced` | `next:export` | `nuxt:export` |
+
+Für alle Apps: `pnpm test`, `pnpm lint`, `pnpm export:check` (Marker aller Kurse prüfen). Optionen hängen einfach an, z. B. `pnpm react:export:storybook-react --stage main`.
 
 > React, Vue und Nuxt starten alle auf Port **4200**, Next.js auf **3000** – von React, Vue und Nuxt immer nur eine App gleichzeitig starten.
 
-Weitere Befehle (Beispiel React, für andere Apps den Projektnamen tauschen):
+Die Scripts rufen Nx-Targets auf; direkt geht es so (Beispiel React, für andere Apps den Projektnamen tauschen):
 
 ```bash
-pnpm exec nx build @travel-planner/travel-planner-react       # Produktions-Build
-pnpm exec nx test @travel-planner/travel-planner-react        # Unit-Tests (Vitest)
-pnpm exec nx lint @travel-planner/travel-planner-react        # ESLint
+pnpm exec nx serve @travel-planner/travel-planner-react       # nur die App
 pnpm exec nx typecheck @travel-planner/travel-planner-react   # TypeScript
-pnpm exec nx e2e @travel-planner/travel-planner-react-e2e     # E2E-Tests (Cypress)
+pnpm exec nx show project @travel-planner/travel-planner-react  # alle verfügbaren Targets
+pnpm exec nx run-many -t lint typecheck test build            # alles auf einmal prüfen
 ```
 
-Alles auf einmal prüfen:
-
-```bash
-pnpm exec nx run-many -t lint typecheck test build
-```
-
-Mock-API und Datenbank kommen mit der Umsetzung hinzu; die Befehle stehen dann in der [Roadmap](docs/ROADMAP.md#projekte-starten).
+Die Mock-API (React, Vue) läuft auf Port 3001 bzw. 3002. Die Datenbank-Befehle für Next.js und Nuxt kommen mit der Umsetzung hinzu; sie stehen dann in der [Roadmap](docs/ROADMAP.md#projekte-starten).
 
 ### Hinweis für Windows ARM64
 

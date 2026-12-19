@@ -28,7 +28,8 @@
  * `--stages all` auch Stände je Teilaufgabe).
  *
  * Kurzform über die Root-`package.json`, weitere Optionen werden angehängt:
- * `pnpm export:storybook-react --stage main`, `pnpm export:react-basics --check`.
+ * `pnpm react:export:storybook-react --stage main`, `pnpm react:export:react-basics --check`,
+ * `pnpm export:check` (alle Kurse).
  *
  * Nur Node, keine zusätzlichen Pakete.
  */
