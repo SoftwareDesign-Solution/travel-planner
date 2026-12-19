@@ -492,9 +492,11 @@ apps/travel-planner-next/
       ├─ drizzle/
       │  ├─ client.ts           # Verbindung (pg, server-only), lokal oder Neon
       │  ├─ schemas/            # users.ts, destinations.ts, wishlist.ts, trips.ts
-      │  └─ migrations/         # drizzle-kit generate (SQL + meta/)
-      ├─ prisma/                # alles zu Prisma: schema.prisma, migrations/, seed.ts
-      └─ seed/                  # seed.ts, destinations.json (aus data.json, ohne Benutzer)
+      │  ├─ migrations/         # drizzle-kit generate (SQL + meta/)
+      │  └─ seed.ts             # pnpm next:db:seed
+      ├─ prisma/                # alles zu Prisma: schema.prisma, migrations/, seed.ts, client.ts
+      └─ seed/
+         └─ destinations.json   # gemeinsame Seed-Daten beider ORMs (aus data.json, ohne Benutzer)
 
 apps/travel-planner-nuxt/
 ├─ drizzle.config.ts            # schema: server/db/drizzle/schemas, out: server/db/drizzle/migrations
@@ -760,7 +762,9 @@ Alle Befehle aus dem Workspace-Root. Projektnamen sind die Paketnamen (`@travel-
 | E2E-Tests (Cypress) | `react:e2e` | `vue:e2e` | `next:e2e` | `nuxt:e2e` |
 | Datenbank starten / stoppen (Docker) | – | – | `next:db:up`<br>`next:db:down` | – |
 | Migration erzeugen / ausführen | – | – | `next:db:generate`<br>`next:db:migrate` | – |
+| Seed (Reiseziele einspielen) | – | – | `next:db:seed` (Drizzle)<br>`next:prisma:seed` (Prisma) | – |
 | Drizzle Studio | – | – | `next:db:studio` | – |
+| Prisma: Client erzeugen / Migrationen / Studio | – | – | `next:prisma:generate`<br>`next:prisma:migrate`<br>`next:prisma:studio` | – |
 | Storybook | `react:storybook` | – | – | – |
 | Storybook-Tests (Play, a11y) | `react:storybook:test` | – | – | – |
 | Chromatic | `react:chromatic` | – | – | – |
@@ -811,10 +815,11 @@ pnpm next:db:up                      # lokale PostgreSQL starten (docker compose
 pnpm next:db:down                    # stoppen (Daten bleiben im Volume)
 pnpm next:db:generate --name <name>  # Migration aus den Drizzle-Schemas erzeugen
 pnpm next:db:migrate                 # Migrationen ausführen (über DIRECT_URL)
+pnpm next:db:seed                    # Reiseziele einspielen (beliebig oft ausführbar)
 pnpm next:db:studio                  # Drizzle Studio
 ```
 
-Alternativ Neon: Verbindungen aus dem Neon-Dashboard in `apps/travel-planner-next/.env` eintragen (siehe `.env.example`). Der Seed folgt mit dem nächsten Phase-3-Punkt (`next:db:seed`); Nuxt bekommt entsprechende `nuxt:db:*`-Scripts, sobald die Kopien dort liegen.
+Alternativ Neon: Verbindungen aus dem Neon-Dashboard in `apps/travel-planner-next/.env` eintragen (siehe `.env.example`). Nuxt bekommt entsprechende `nuxt:db:*`-Scripts, sobald die Kopien dort liegen.
 
 ## Phase 0 – Workspace neu aufsetzen (Green Field)
 
@@ -981,7 +986,7 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 
 - [x] Neon-Projekt (serverless Postgres) anlegen, plus Docker-Compose-Alternative für lokales Postgres — `chore(next): configure database connection options`
 - [x] Schema für `users`, `destinations`, `wishlist`, optional `trips` mit Prisma **und** Drizzle definieren und erste Migration erzeugen (Drizzle: `src/db/drizzle/schemas/`, Migrationen in `src/db/drizzle/migrations/`, Client `src/db/drizzle/client.ts`; Prisma: `src/db/prisma/schema.prisma`, `src/db/prisma/migrations/`) — `feat(next): define database schema and initial migration`
-- [ ] Destinationen als Seed-Daten (Äquivalent zu `data.json`) einspielen (Drizzle: `src/db/seed/`, Prisma: `src/db/prisma/seed.ts`) — `feat(next): seed initial travel planner database`
+- [ ] Destinationen als Seed-Daten (Äquivalent zu `data.json`) einspielen (Daten: `src/db/seed/destinations.json`; Drizzle: `src/db/drizzle/seed.ts`, Prisma: `src/db/prisma/seed.ts`) — `feat(next): seed initial travel planner database`
 - [ ] Datenzugriffsschicht für Server Components/Server Actions aufbauen (bei Drizzle inkl. `drizzle-zod` für generierte Zod-Schemas) — `feat(next): add database access layer`
 - [ ] Verbindungs- und Migrationsbefehle dokumentieren — `docs(next): document database setup and migrations`
 - [ ] Identische Beispieldaten und Zugriffsregeln über alle vier Projekte hinweg mit einer manuellen Paritätsprüfung abgleichen — `docs(api): add mock API parity checklist`

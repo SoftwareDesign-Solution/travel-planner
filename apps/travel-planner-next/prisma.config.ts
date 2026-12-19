@@ -28,6 +28,8 @@ export default defineConfig({
   schema: 'src/db/prisma/schema.prisma',
   migrations: {
     path: 'src/db/prisma/migrations',
+    // pnpm next:prisma:seed bzw. automatisch nach prisma migrate reset
+    seed: 'jiti src/db/prisma/seed.ts',
   },
   datasource: {
     url: process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? '',
