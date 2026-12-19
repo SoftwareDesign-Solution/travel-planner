@@ -687,7 +687,48 @@ Ziel: Framework-spezifische Pakete sind korrekt zugeordnet, jedes Projekt besitz
 
 - [ ] React-Struktur für `types`, `schemas`, `data`, `utils`, `services`, `hooks`, `features` anlegen — `chore(react): add self-contained project structure`
 - [ ] Vue-Struktur für `types`, `schemas`, `data`, `utils`, `services`, `composables`, `features` anlegen — `chore(vue): add self-contained project structure`
-- [ ] Nuxt-Struktur für `types`, `schemas`, `data`, `utils`, `composables`, `server` anlegen — `chore(nuxt): add self-contained project structure`
+- [ ] Next.js-Struktur nach Framework-Konvention anlegen (siehe unten) — `chore(next): add self-contained project structure`
+- [ ] Nuxt-Struktur nach Framework-Konvention anlegen (siehe unten) — `chore(nuxt): add self-contained project structure`
+
+**Struktur Next.js und Nuxt (Entscheidung vom 19.12.2026):** Kein `features`-Konzept wie in React und Vue – beide Apps halten sich an die Verzeichnisse ihres Frameworks. Als Einzelkurse (`next`, `nuxt`) werden sie beim Export auch nicht umgebaut (keine flache Struktur).
+
+```
+apps/travel-planner-next/
+├─ drizzle.config.ts
+├─ drizzle/                     # Migrationen (drizzle-kit generate)
+├─ prisma/                      # schema.prisma, migrations/, seed.ts
+└─ src/
+   ├─ app/                      # Routen: page.tsx, layout.tsx, loading.tsx, error.tsx, route.ts
+   │  └─ wishlist/_components/  # nur dort genutzte Komponenten (privater Ordner mit _)
+   ├─ components/               # gemeinsame Komponenten
+   ├─ actions/                  # Server Actions ('use server')
+   ├─ lib/                      # session.ts, utils, Datenzugriff (*.service.ts)
+   ├─ schemas/                  # Zod-Schemas
+   ├─ types/
+   └─ db/
+      ├─ index.ts               # Verbindung (Neon bzw. lokales Postgres)
+      ├─ schema/                # Drizzle: users.ts, destinations.ts, wishlist.ts, trips.ts
+      └─ seed/                  # seed.ts, destinations.json (aus data.json, ohne Benutzer)
+
+apps/travel-planner-nuxt/
+├─ drizzle.config.ts
+├─ drizzle/                     # Kopie der Migrationen aus travel-planner-next
+├─ prisma/                      # Kopie aus travel-planner-next
+├─ app/
+│  ├─ pages/  layouts/  middleware/
+│  ├─ components/               # Unterordner erlaubt: destinations/Card.vue → <DestinationsCard>
+│  ├─ composables/
+│  └─ utils/
+├─ shared/                      # für app/ und server/ (Nuxt 4)
+│  ├─ schemas/                  # Zod-Schemas
+│  └─ types/
+└─ server/
+   ├─ api/                      # Server-Routen
+   ├─ utils/                    # db.ts, session.ts
+   └─ db/
+      ├─ schema/                # Kopie der Drizzle-Tabellen
+      └─ seed/                  # Kopie von seed.ts und destinations.json
+```
 - [ ] Next.js-Struktur für `types`, `schemas`, `data`, `utils`, `actions`, `services` anlegen — `chore(next): add self-contained project structure`
 - [ ] Naming Convention für Service-Module einheitlich für alle vier Frameworks festlegen: Dateiname `<domain>.service.ts` (z. B. `destination.service.ts`, `wishlist.service.ts`, `auth.service.ts`, `trip.service.ts`), Export als einzelne benannte Funktionen (`getDestinations()`, `getDestinationBySlug(slug)`, `createDestination(input)` usw.) statt eines umschließenden Objekts. Gilt unabhängig von der Implementierung darunter (Axios gegen die Mock-API bei Vue/React, Drizzle-Zugriff bei Nuxt/Next.js) — `docs(workspace): define service module naming convention`
 - [ ] Nx-Modulgrenzen so konfigurieren, dass kein Projekt ein anderes Frontend importiert — `chore(workspace): enforce application independence`
@@ -789,8 +830,8 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 **Next.js-Sonderweg: echte Datenbank statt Mock-API** (Entscheidung vom 18.09.2026 — Next.js behält seinen ursprünglich geplanten DB-Stack, um die Kurstiefe zu Datenmodellierung und Migrationen abzudecken)
 
 - [ ] Neon-Projekt (serverless Postgres) anlegen, plus Docker-Compose-Alternative für lokales Postgres — `chore(next): configure database connection options`
-- [ ] Schema für `users`, `destinations`, `wishlist`, optional `trips` mit Prisma **oder** Drizzle definieren und erste Migration erzeugen — `feat(next): define database schema and initial migration`
-- [ ] Destinationen als Seed-Daten (Äquivalent zu `data.json`) einspielen — `feat(next): seed initial travel planner database`
+- [ ] Schema für `users`, `destinations`, `wishlist`, optional `trips` mit Prisma **und** Drizzle definieren und erste Migration erzeugen (Drizzle: `src/db/schema/`, Migrationen in `drizzle/`; Prisma: `prisma/schema.prisma`, `prisma/migrations/`) — `feat(next): define database schema and initial migration`
+- [ ] Destinationen als Seed-Daten (Äquivalent zu `data.json`) einspielen (Drizzle: `src/db/seed/`, Prisma: `prisma/seed.ts`) — `feat(next): seed initial travel planner database`
 - [ ] Datenzugriffsschicht für Server Components/Server Actions aufbauen (bei Drizzle inkl. `drizzle-zod` für generierte Zod-Schemas) — `feat(next): add database access layer`
 - [ ] Verbindungs- und Migrationsbefehle dokumentieren — `docs(next): document database setup and migrations`
 - [ ] Identische Beispieldaten und Zugriffsregeln über alle vier Projekte hinweg mit einer manuellen Paritätsprüfung abgleichen — `docs(api): add mock API parity checklist`
@@ -798,9 +839,10 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 **Nuxt-Sonderweg: echte Datenbank, geteilt mit Next.js** (Entscheidung vom 18.09.2026) — travel-planner-nuxt und travel-planner-next nutzen dieselbe Neon-Postgres-Datenbank; die Drizzle-Schema-Objekte existieren dennoch als eigene, duplizierte Dateien in beiden Projekten (keine gemeinsame Library).
 
 - [ ] Nuxt an dieselbe Neon-Datenbankverbindung wie travel-planner-next anschließen (gleiche Connection-URL, eigene Umgebungsvariable) — `chore(nuxt): configure shared database connection`
-- [ ] Eigene Drizzle-Tabellendefinitionen für `users`, `destinations`, `wishlist`, optional `trips` in travel-planner-nuxt anlegen (identisch zu travel-planner-next, dupliziert statt importiert) — `feat(nuxt): define database schema matching shared tables`
+- [ ] Drizzle- und Prisma-Dateien aus travel-planner-next nach travel-planner-nuxt kopieren (Tabellen nach `server/db/schema/`, Migrationen nach `drizzle/`, `prisma/` vollständig, Seed nach `server/db/seed/`); dupliziert statt importiert — `feat(nuxt): define database schema matching shared tables`
+- [ ] Regel: Ändert sich das Schema in travel-planner-next, werden Schema, Migrationen und Seed (Drizzle und Prisma) nach travel-planner-nuxt nachkopiert – im selben Commit oder direkt danach; Abweichungen fallen in der Paritätsprüfung auf
 - [ ] Datenzugriffsschicht für Nuxt-Server-Routen (`server/api`) mit Drizzle aufbauen; die `useFetch`/`useAsyncData`-Aufrufe aus Phase 5 ändern sich dadurch nicht, sie lesen weiterhin von Nuxts eigener Server-Route — `feat(nuxt): add database access layer`
-- [ ] Migrationshoheit festlegen — Annahme: travel-planner-next besitzt die Migrationen (passend zu seinem Kursziel „Datenmodellierung und Migrationen“), travel-planner-nuxt bildet die Tabellen nur ab und führt keine eigenen Migrationen aus — **bestätigt am 20.09.2026**
+- [ ] Migrationshoheit festlegen — Annahme: travel-planner-next besitzt die Migrationen (passend zu seinem Kursziel „Datenmodellierung und Migrationen“), travel-planner-nuxt bildet die Tabellen nur ab und führt keine eigenen Migrationen aus — **bestätigt am 20.09.2026**. **Ergänzung vom 19.12.2026:** Nuxt erhält eine Kopie der Migrationen und Seeds (Drizzle und Prisma), weil beide Workshops beide ORMs erklären und die Teilnehmer wählen. Im Referenz-Workspace migriert und befüllt weiterhin nur travel-planner-next die gemeinsame Datenbank; im Nuxt-Workshop (eigene Datenbank je Termin) führt die Nuxt-App die kopierten Migrationen und den Seed selbst aus.
 - [ ] Verbindungs- und Schema-Abgleich zwischen beiden Projekten dokumentieren — `docs(nuxt): document shared database setup`
 
 **Meilenstein:** Registrierung, Login, Destination-Abruf und geschützte Wishlist funktionieren in jedem Projekt mit seinem eigenen Backend (json-server bei Vue/React, gemeinsame echte DB bei Nuxt und Next.js).
@@ -1167,7 +1209,7 @@ Die vier Anwendungen sollen fachlich denselben Zustand erreichen. Gemeinsamer An
 
   **Ergänzt am 18.12.2026:** `useQuery` für den Katalog zusätzlich in Basics als Aufgabe mit Lösung; Pinia-Stores gehören zu Advanced, in Basics wird die Sitzung im local- bzw. sessionStorage gehalten (siehe Kurszuordnung Vue).
 - [ ] **`useMutation` in Vue Basics:** ob die einfachste Mutation (Login mit `mutateAsync`, `isLoading`, `error`, ohne Cache) zusätzlich in Basics gezeigt wird — offen gehalten am 18.12.2026.
-- [x] **Nuxt-Datenbank:** Nuxt teilt sich ab sofort dieselbe Neon-Postgres-Datenbank mit Next.js; ORM: Drizzle. Die Drizzle-Objekte existieren dupliziert in beiden Projekten (kein gemeinsames Package) — Entscheidung vom 18.09.2026. Betrifft Phase 1, 3, 8, 11, 15. Bestätigt am 20.09.2026: travel-planner-next besitzt die Migrationen, travel-planner-nuxt bildet die Tabellen nur ab (gilt für den Referenz-Workspace; abgeleitete Workshop-Repos erhalten ohnehin je eine eigene DB-Instanz, siehe Phase 15). Next.js' Prisma-Alternative bleibt zusätzlich zum gemeinsamen Drizzle-Pfad bestehen: sowohl travel-planner-next als auch travel-planner-nuxt pflegen Prisma- und Drizzle-Objekte parallel als Vergleichsbeispiel, ausgeführt wird in beiden Projekten aber nur der Drizzle-Pfad.
+- [x] **Nuxt-Datenbank:** Nuxt teilt sich ab sofort dieselbe Neon-Postgres-Datenbank mit Next.js; ORM: Drizzle. Die Drizzle-Objekte existieren dupliziert in beiden Projekten (kein gemeinsames Package) — Entscheidung vom 18.09.2026. Betrifft Phase 1, 3, 8, 11, 15. Bestätigt am 20.09.2026: travel-planner-next besitzt die Migrationen, travel-planner-nuxt bildet die Tabellen nur ab (gilt für den Referenz-Workspace; abgeleitete Workshop-Repos erhalten ohnehin je eine eigene DB-Instanz, siehe Phase 15). Next.js' Prisma-Alternative bleibt zusätzlich zum gemeinsamen Drizzle-Pfad bestehen: sowohl travel-planner-next als auch travel-planner-nuxt pflegen Prisma- und Drizzle-Objekte parallel als Vergleichsbeispiel, ausgeführt wird in beiden Projekten aber nur der Drizzle-Pfad. Ergänzung vom 19.12.2026: Beide Workshops erklären Drizzle und Prisma, die Teilnehmer entscheiden sich für eines; Nuxt bekommt dafür eine Kopie von Schema, Migrationen und Seed beider ORMs aus Next.js (siehe Phase 3, Nuxt-Sonderweg). Struktur beider Apps nach Framework-Konvention, ohne `features` (siehe Phase 1, „Eigenständige Projektstruktur“).
 - [x] **Neustart in neuem Repository:** Neues Repo `travel-planner`, das bisherige wird als `travel-planner-sandbox` zur Testumgebung — Entscheidung vom 11.12.2026.
 - [x] **Reihenfolge und Arbeitsweise:** Vertikal, eine App von A bis Z, Reihenfolge React → Next.js → Vue → Nuxt (ersetzt Vue → Nuxt → React → Next.js) — Entscheidung vom 11.12.2026.
 - [x] **Workshop-Repositories:** Ein festes Repo pro Workshop, vor jedem Termin aus dem aktuellen Stand und den Markern neu erzeugt (Force-Push), Stand je Termin als Datums-Tag (ersetzt datierte Repos) — Entscheidung vom 11.12.2026. Betrifft Phase 15.
