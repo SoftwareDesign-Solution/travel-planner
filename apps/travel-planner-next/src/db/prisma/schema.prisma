@@ -1,0 +1,96 @@
+// Prisma-Schema – gleiche Tabellen wie die Drizzle-Schemas in src/db/drizzle/schemas.
+//
+// Im Referenzprojekt migriert Drizzle die Datenbank; Prisma liest dieselben
+// Tabellen (Vergleich der beiden ORMs). Spalten sind in der Datenbank
+// snake_case (@map), im Code camelCase – wie `casing: 'snake_case'` bei Drizzle.
+// Verbindung und Pfade stehen in prisma.config.ts.
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Registrierte Benutzer. Gespeichert wird nur der Hash des Passworts.
+model User {
+  id           Int        @id @default(autoincrement())
+  /// Anmeldename; eindeutig, klein geschrieben.
+  email        String     @unique
+  firstName    String     @map("first_name")
+  lastName     String     @map("last_name")
+  /// Hash des Passworts; ohne ihn ist keine Anmeldung möglich.
+  passwordHash String     @map("password_hash")
+  entries      Wishlist[]
+  // Vor der Entscheidung für die selbst geschriebene Cookie-Sitzung (19.12.2026):
+  // sessions     Session[]
+
+  @@map("users")
+}
+
+/// Reiseziel-Katalog; für alle nur lesbar, befüllt über den Seed.
+model Destination {
+  id          Int        @id @default(autoincrement())
+  /// URL-Kennung, z. B. „lissabon-pt“.
+  slug        String     @unique
+  title       String
+  description String
+  country     String
+  /// Beste Reisezeit: Frühling, Sommer, Herbst oder Winter.
+  season      String
+  tags        String[]
+  /// Startpreis in Euro.
+  price       Int
+  /// Reisedauer in Tagen; bei einer Spanne die Mindestdauer.
+  duration    Int
+  /// Höchstdauer in Tagen, nur bei einer Spanne.
+  durationMax Int?       @map("duration_max")
+  imageUrl    String     @map("image_url")
+  /// Zusatzinformationen der Detailseite (Form wie destinationDetailsSchema).
+  details     Json
+  entries     Wishlist[]
+
+  @@map("destinations")
+}
+
+/// Persönliche Wishlist-Einträge: Kopie der Kartendaten plus Besitzer.
+/// Einträge aus dem Katalog haben destinationId, slug und details; eigene nicht.
+model Wishlist {
+  id            Int          @id @default(autoincrement())
+  /// Besitzer; Einträge verschwinden mit dem Benutzer.
+  userId        Int          @map("user_id")
+  /// Verweis auf den Katalog, fehlt bei eigenen Einträgen.
+  destinationId Int?         @map("destination_id")
+  slug          String?
+  title         String
+  description   String
+  country       String
+  season        String
+  tags          String[]
+  price         Int
+  duration      Int
+  durationMax   Int?         @map("duration_max")
+  imageUrl      String       @map("image_url")
+  details       Json?
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destination   Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+
+  // Ein Katalogziel nur einmal je Benutzer; eigene Einträge (NULL) sind nicht betroffen
+  @@unique([userId, destinationId])
+  @@map("wishlist")
+}
+
+// Vor der Entscheidung für die selbst geschriebene Cookie-Sitzung (19.12.2026):
+// Sitzungen in der Datenbank statt im verschlüsselten Cookie. Drizzle hat keine
+// Tabelle dafür; bei Bedarf in beiden ORMs gleich ergänzen.
+//
+// model Session {
+//   token   String   @id
+//   userId  Int
+//   expires DateTime @db.Timestamptz(6)
+//   user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+//
+//   @@map("sessions")
+// }

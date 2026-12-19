@@ -76,3 +76,7 @@ debug-storybook.log
 
 # JUnit reports from Storybook tests
 reports/
+
+# Prisma-Client (pnpm next:prisma:generate)
+apps/*/src/db/prisma/generated
+apps/*/server/db/prisma/generated
