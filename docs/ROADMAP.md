@@ -344,6 +344,31 @@ const destinations = ref<Destination[]>([])
 1. **Kurs auflösen:** fremde Kurs-Blöcke löschen; im eigenen Kurs-Block die führenden `// ` entfernen; Kurs-Marker entfernen.
 2. **Aufgaben auflösen:** je Stand (`main`, `solution-<N>`) Lösung oder Starter einsetzen; Aufgaben-Marker entfernen.
 
+**Aufgaben fremder Kurse:** Aufgaben-Marker gehören zu genau einem Kurs (`<kurs>/<nr>`). In den Exporten aller anderen Kurse bleibt die **Lösung** stehen, Starter und Marker werden entfernt; eine Datei mit fremdem `@exercise`-Header bleibt vollständig erhalten. So kann ein Kurs mit einem anderen Ausgangsstand starten, ohne dass ein eigener Kurs-Block nötig ist.
+
+Beispiel: Im Storybook-Workshop startet der Wishlist-Button als Herz ohne zugänglichen Namen; die Teilnehmer benennen ihn in Kapitel 09. In React Basics und Advanced steht immer der Text.
+
+```tsx
+/** @exercise-begin storybook-react/06.1 Wishlist-Button benennen */
+/** @solution-start */
+return (
+  <button type="button" onClick={onAdd} aria-label={`${title} zur Wishlist hinzufügen`} className="btn-primary …">
+    + Zur Wishlist
+  </button>
+);
+/** @solution-end */
+/** @exercise-starter
+return (
+  <button type="button" onClick={onAdd} className="btn-primary …">
+    <span aria-hidden="true">♥</span>
+  </button>
+);
+*/
+/** @exercise-end */
+```
+
+Ergebnis: `storybook-react` zeigt in `main` und bis `solution-5` das Herz, ab `solution-6` den Text; `react-basics` und `react-advanced` zeigen in jedem Stand den Text.
+
 Ergebnis für `vue-basics`, Stand `solution-2`:
 
 ```ts
@@ -1073,7 +1098,7 @@ Jedes dieser Repositories wird vor jedem Termin automatisch aus dem aktuellen St
    */
   ```
 - [ ] Jeden Export und jeden Lösungs-Branch nach dem Auflösen der Marker bauen, typprüfen und testen — das fängt auskommentierten Basic-Code ab, der im Referenzprojekt nie kompiliert wird — `feat(tooling): verify exported workshop builds`
-- [ ] Aufgaben-Marker im Export-Skript verarbeiten: je Stand (`main`, `solution-<N>`) Lösung oder Starter einsetzen, Dateien mit `@exercise <kurs>/<nr>`-Header in Ständen unter `<nr>` weglassen, Teilaufgaben-Nummern (`03.1`) beim Vergleich berücksichtigen, danach alle Marker entfernen — `feat(tooling): resolve exercise markers on export`
+- [ ] Aufgaben-Marker im Export-Skript verarbeiten: je Stand (`main`, `solution-<N>`) Lösung oder Starter einsetzen, Dateien mit `@exercise <kurs>/<nr>`-Header in Ständen unter `<nr>` weglassen, Teilaufgaben-Nummern (`03.1`) beim Vergleich berücksichtigen, Aufgaben fremder Kurse immer als Lösung übernehmen, danach alle Marker entfernen — `feat(tooling): resolve exercise markers on export`
 - [ ] Claude-Code-Skill „Workshop bereitstellen“ anlegen: Export-Skript ausführen, `main` = Starter-Stand (alle Aufgaben als Starter), ein Branch `solution-<N>-<name>` je Aufgabe, jeden Branch bauen und testen, per `gh` ins feste Workshop-Repo pushen (Force-Push, da neu erzeugt), Termin-Tag setzen (z. B. `2027-01-20`), README aktualisieren — `docs(workshops): add workshop provisioning skill`
 - [ ] Claude-Code-Skill „Dependencies aktualisieren“ anlegen (siehe Abschnitt „Vor jedem Workshop-Termin“) — `docs(workshops): add dependency update skill`
 - [ ] Aufgabenstellungen und Akzeptanzkriterien formulieren — `docs(workshops): add exercises and acceptance criteria`
