@@ -16,6 +16,7 @@
  *
  * ```bash
  * node tools/export-workshop.mjs --check                         # alle Marker prüfen
+ * node tools/export-workshop.mjs --course vue-basics --check     # nur einen Kurs prüfen
  * node tools/export-workshop.mjs --course react-basics            # Endstand (alle Lösungen)
  * node tools/export-workshop.mjs --course storybook-react --stage main
  * node tools/export-workshop.mjs --course storybook-react --stage solution-6
@@ -25,6 +26,9 @@
  *
  * Optionen: `--out <ordner>` (Standard `dist/workshops`), `--subtasks` (bei
  * `--stages all` auch Stände je Teilaufgabe).
+ *
+ * Kurzform über die Root-`package.json`, weitere Optionen werden angehängt:
+ * `pnpm export:storybook-react --stage main`, `pnpm export:react-basics --check`.
  *
  * Nur Node, keine zusätzlichen Pakete.
  */
@@ -533,7 +537,7 @@ function main() {
   if (args.help || (!args.check && !args.course)) {
     console.log(`Workshop-Export
 
-  node tools/export-workshop.mjs --check
+  node tools/export-workshop.mjs --check [--course <kurs>]
   node tools/export-workshop.mjs --course <kurs> [--stage main|final|solution-<N>[.<M>]] [--out <ordner>]
   node tools/export-workshop.mjs --course <kurs> --stages all [--subtasks]
   node tools/export-workshop.mjs --course <kurs> --list
@@ -545,7 +549,9 @@ Kurse: ${Object.keys(COURSES).join(', ')}`);
   // Prüfen: jeden Kurs im Endstand auflösen, ohne zu schreiben
   if (args.check) {
     const errors = [];
-    for (const course of Object.keys(COURSES)) {
+    // Mit --course nur diesen Kurs prüfen, sonst alle
+    for (const course of args.course ? [args.course] : Object.keys(COURSES)) {
+      if (!COURSES[course]) throw new Error(`Unbekannter Kurs „${course}“ (${Object.keys(COURSES).join(', ')})`);
       if (!fs.existsSync(path.join(ROOT, 'apps', COURSES[course]))) continue;
       for (const stageName of ['main', 'final']) {
         errors.push(...exportStage(course, parseStage(stageName), { write: false }).errors);

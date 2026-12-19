@@ -8,7 +8,14 @@
     "dev:vue": "nx run @travel-planner/travel-planner-vue:dev-all",
     "dev:nuxt": "nx run @travel-planner/travel-planner-nuxt:serve",
     "storybook:react": "nx run @travel-planner/travel-planner-react:storybook",
-    "chromatic:react": "nx run @travel-planner/travel-planner-react:chromatic"
+    "chromatic:react": "nx run @travel-planner/travel-planner-react:chromatic",
+    "export:react-basics": "node tools/export-workshop.mjs --course react-basics",
+    "export:react-advanced": "node tools/export-workshop.mjs --course react-advanced",
+    "export:next": "node tools/export-workshop.mjs --course next",
+    "export:vue-basics": "node tools/export-workshop.mjs --course vue-basics",
+    "export:vue-advanced": "node tools/export-workshop.mjs --course vue-advanced",
+    "export:nuxt": "node tools/export-workshop.mjs --course nuxt",
+    "export:storybook-react": "node tools/export-workshop.mjs --course storybook-react"
   },
   "private": true,
   "devDependencies": {
