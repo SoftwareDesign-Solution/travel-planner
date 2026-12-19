@@ -199,6 +199,89 @@ Vermutlich kein eigenes Workshop-Thema, eher Hintergrund für Rückfragen. Im Re
 
 **Ort im Code:** `components/Modal.vue` (Basics-Variante als Kommentar im Template).
 
+## Next.js und Nuxt
+
+Themen aus dem Aufbau der Datenbank-Schicht (19.12.2026). Umgesetzt zuerst in Next.js; Nuxt bekommt Kopien von Schema, Migrationen und Seed (siehe ROADMAP, Phase 3). Gute Vergleichsstellen zwischen beiden Workshops.
+
+### Ein Schema, zwei ORMs: Drizzle und Prisma auf denselben Tabellen
+
+Beide Workshops erklären Drizzle und Prisma, die Teilnehmer wählen eines. Im Referenzprojekt beschreiben beide ORMs dieselben Tabellen.
+
+- **Nur eines migriert.** Würden beide ihre Migrationen auf dieselbe Datenbank anwenden, wollten beide die Tabellen anlegen. Im Referenzprojekt migriert Drizzle (`pnpm next:db:migrate`); Prisma bekommt seine Migration nur als SQL-Datei:
+
+  ```bash
+  pnpm exec prisma migrate diff --from-empty --to-schema src/db/prisma/schema.prisma --script --output src/db/prisma/migrations/0_init/migration.sql
+  ```
+
+  Ausgeführt wird sie nur auf einer frischen Datenbank (`prisma migrate deploy`), z. B. im Workshop, wenn jemand Prisma wählt.
+- **Gleiche Spalten prüfen:** Die beiden `init`-Migrationen müssen dieselben Tabellen und Spalten erzeugen; nur die Namen der Constraints unterscheiden sich. Ein Prisma-Seed gegen die von Drizzle angelegten Tabellen ist der schnellste Gegentest.
+- **Vergleich für die Folie:** Drizzle beschreibt Tabellen in TypeScript (`pgTable`), Prisma in einer eigenen Sprache (`schema.prisma`) mit erzeugtem Client (`prisma generate`). Drizzle-Abfragen sehen aus wie SQL, Prisma-Abfragen wie Objekte (`findMany({ where })`).
+
+**Ort im Code:** `src/db/drizzle/schemas/`, `src/db/prisma/schema.prisma`, `drizzle.config.ts`, `prisma.config.ts`.
+
+### snake_case in der Datenbank, camelCase im Code
+
+In Postgres sind Spaltennamen üblicherweise klein mit Unterstrich (`user_id`); camelCase-Spalten müsste man in SQL immer in Anführungszeichen setzen (`"userId"`). Im TypeScript-Code soll es trotzdem `userId` heißen.
+
+- **Drizzle:** `casing: 'snake_case'` – an **zwei** Stellen, im Client (`drizzle({ …, casing })`) und in `drizzle.config.ts`. Fehlt es an einer, passen Abfragen und Migrationen nicht zusammen.
+- **Prisma:** je Feld `@map("user_id")`, je Modell `@@map("wishlist")` für den Tabellennamen.
+
+### Gepoolte und direkte Verbindung (Neon)
+
+- `DATABASE_URL`: gepoolte Verbindung (Host mit `-pooler`) für die App – viele kurze Anfragen, wenige echte Verbindungen.
+- `DIRECT_URL`: direkte Verbindung für Migrationen (`drizzle-kit`, `prisma migrate`), weil diese Sitzungs-Features brauchen, die über den Pooler nicht zuverlässig funktionieren.
+- Lokal mit Docker sind beide gleich.
+- **Kaltstart:** Neon fährt die Datenbank nach einigen Minuten ohne Anfragen herunter; die erste Anfrage danach dauert spürbar. `connect_timeout` im Connection-String hochsetzen, sonst wirkt die App im Live-Coding kaputt.
+
+**Ort im Code:** `apps/travel-planner-next/.env.example`.
+
+### Ein Treiber reicht: `pg` für lokal und Neon
+
+Neon bietet einen eigenen HTTP/WebSocket-Treiber (`@neondatabase/serverless`). Der ist nur für Edge-Runtimes nötig, in denen keine TCP-Verbindungen möglich sind. Server Components, Server Actions und Nuxt-Server-Routen laufen in Node.js – dort verbindet sich der normale Treiber `pg` mit der lokalen Docker-Postgres **und** mit Neon (`sslmode=require`). Eine Weiche zwischen zwei Treibern entfällt. Prisma nutzt dafür `@prisma/adapter-pg`.
+
+### `server-only`: Datenbank-Code nie im Browser
+
+`import 'server-only'` in `client.ts` und den Services lässt den Build abbrechen, sobald die Datei in Client-Code landet – statt Zugangsdaten an den Browser zu schicken.
+
+- **Installation:** Next.js behandelt den Import selbst, TypeScript kennt ihn aber nicht („Cannot find module 'server-only'“). Deshalb das Paket trotzdem installieren.
+- **Falle:** Außerhalb von Next.js (Seed-Skript, Tests mit Node) löst derselbe Import absichtlich einen Fehler aus. Die Seeds bauen deshalb eine eigene Verbindung auf, statt `client.ts` zu importieren.
+- **Nuxt:** nicht nötig – alles unter `server/` ist automatisch nur auf dem Server.
+
+### Datenbank-Client: über Hot Reloads speichern, erst beim ersten Aufruf verbinden
+
+- Im Entwicklungsmodus lädt Next.js Module bei jeder Änderung neu. Ein neuer Client je Reload erzeugt jedes Mal einen neuen Verbindungspool, bis die Datenbank keine Verbindungen mehr annimmt. Lösung: Client auf `globalThis` speichern.
+- `db()` als Funktion statt Konstante: Die Verbindung entsteht erst beim ersten Aufruf, `next build` läuft also auch ohne `DATABASE_URL`.
+
+**Ort im Code:** `src/db/drizzle/client.ts`, `src/db/prisma/client.ts`.
+
+### Seeds, die man beliebig oft ausführen kann
+
+- **Upsert statt Insert:** vorhandene Reiseziele anhand der `id` aktualisieren (Drizzle `onConflictDoUpdate`, Prisma `upsert`). Ein zweiter Lauf erzeugt keine Duplikate.
+- **Feste IDs:** Die IDs bleiben die aus der Mock-API, weil `details.similarDestinationIds` darauf verweist.
+- **Zähler nachziehen:** Wer IDs selbst setzt, muss den Zähler der Tabelle danach auf die höchste ID stellen, sonst scheitert das nächste normale Insert mit „duplicate key“:
+
+  ```sql
+  SELECT setval(pg_get_serial_sequence('destinations', 'id'), (SELECT MAX(id) FROM destinations));
+  ```
+
+- **Optionale Felder ausdrücklich leeren** (`durationMax ?? null`), sonst bliebe beim Aktualisieren ein alter Wert stehen.
+- **Daten prüfen:** vor dem Einspielen mit demselben Zod-Schema wie in der App.
+
+**Ort im Code:** `src/db/seed/destinations.json`, `src/db/drizzle/seed.ts`, `src/db/prisma/seed.ts`.
+
+### Route Groups in beiden Frameworks
+
+Gleiche Ordner in beiden Apps: `(auth)` für Login und Registrierung, `(main)` mit Header, darin `(protected)` für die Wishlist. Die Klammern ändern die URL nicht.
+
+- **Next.js:** Jede Gruppe hat ein eigenes `layout.tsx`; das Layout von `(protected)` prüft die Sitzung und leitet sonst zum Login. Vergleich: `proxy.ts` (früher `middleware.ts`) als frühe Prüfung vor dem Rendern.
+- **Nuxt (ab 3.13):** Eine Gruppe hat kein eigenes Layout. Login und Registrierung wählen `definePageMeta({ layout: 'auth' })`; eine globale Middleware schützt alle Seiten, deren `to.meta.groups` `protected` enthält.
+- **Merksatz:** Die Prüfung im Layout bzw. in der Middleware ist Komfort – abgesichert wird immer zusätzlich im Server Action bzw. in der Server-Route.
+
+### TypeScript-Fallen im Editor
+
+- **„Cannot find name 'describe'“ in Spec-Dateien:** Die Tests laufen, nur der Editor meldet Fehler. Ursache: Die `tsconfig.json` von Next.js ist die App-Konfiguration und schließt `*.spec.ts` aus; die Vitest-Typen stehen in `tsconfig.spec.json`, auf die nichts verweist. Lösung: `tsconfig.json` verweist auf `tsconfig.spec.json` (`references`), der Rückverweis entfällt (sonst Kreis, TS6202).
+- **TS6307 bei JSON-Importen:** In Projekten mit `composite` muss jede importierte JSON-Datei im `include` stehen. Die Seeds lesen `destinations.json` deshalb mit `readFileSync` und prüfen sie mit Zod – das ist ohnehin sauberer, weil die Daten von außen kommen.
+
 ## Ideen für Erweiterungen
 
 ### Eigene Ziele mit KI anreichern
