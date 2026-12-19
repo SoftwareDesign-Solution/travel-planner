@@ -390,8 +390,98 @@ Im Repository-Root liegt eine `CLAUDE.md`, an die sich Claude Code bei jedem Sch
 - Aktuelle Reihenfolge und welches Framework gerade bearbeitet wird
 - **Bewusste Versions-Pins mit Begründung**, die bei Dependency-Updates nicht angehoben werden dürfen: `json-server@0.17.4` und `json-server-auth@2.1.0` (json-server-auth ist mit json-server v1 nicht kompatibel)
 - Format und Regeln der Workshop-Marker und Aufgaben-Marker inkl. Faustregel
-- Projektstruktur-Regeln (`hooks/` in React, `composables/` in Vue)
+- Projektstruktur-Regeln (`hooks/` in React, `composables/` in Vue; Next.js und Nuxt nach Framework-Konvention, siehe „Projektstrukturen“)
 - Verweis auf die Skills für Workshop-Ableitung und Dependency-Updates (Phase 15)
+
+### Projektstrukturen
+
+Übersicht der vier Apps unter `apps/` (ohne Konfigurationsdateien, Tests und Storys).
+
+**React und Vue: Feature-Ordner.** Das Referenzprojekt ist immer der Advanced-Stand mit Feature-Ordnern; Code außerhalb eines Features importiert nur über dessen `index.ts`. Basics-Exporte erhalten eine flache Struktur, die das Export-Skript erzeugt (Phase 15, `tools/workshop-paths.json`).
+
+```
+apps/travel-planner-react/
+├─ mock-api/                    # data.json, routes.json (json-server-auth)
+├─ .storybook/                  # nur Storybook-Workshop
+└─ src/
+   ├─ app/                      # App.tsx, router.tsx, store.ts, actions.ts, style.css
+   │  ├─ layouts/               # MainLayout.tsx
+   │  └─ pages/                 # NotFoundPage.tsx
+   ├─ components/               # gemeinsame Komponenten (DestinationCard, Modal, Formularfelder …)
+   ├─ features/
+   │  └─ <feature>/             # auth, destinations, wishlist
+   │     ├─ components/  layouts/  pages/
+   │     ├─ hooks/              # Custom Hooks (Advanced)
+   │     ├─ services/           # Axios-Aufrufe (<domain>.service.ts)
+   │     ├─ store/              # Redux-Slice
+   │     ├─ index.ts            # öffentlicher Einstieg
+   │     └─ routes.tsx          # Routen des Features (Seiten per lazy)
+   ├─ schemas/                  # Zod-Schemas
+   ├─ services/                 # api-client.ts, endpoints.ts
+   ├─ utils/                    # Formatierung, Filter, Auth-Speicher, JWT
+   └─ mocks/                    # MSW-Handler, nur Storybook-Workshop
+
+apps/travel-planner-vue/
+├─ mock-api/                    # data.json, routes.json (json-server-auth)
+└─ src/
+   ├─ app/                      # App.vue, router.ts
+   │  ├─ layouts/
+   │  └─ pages/                 # NotFoundPage.vue
+   ├─ components/               # gemeinsame Komponenten
+   ├─ features/
+   │  └─ <feature>/             # auth, destinations, wishlist
+   │     ├─ components/  layouts/  pages/
+   │     ├─ guards/             # Router-Guards (auth)
+   │     ├─ queries/            # Pinia Colada useQuery (Advanced)
+   │     ├─ mutations/          # Pinia Colada useMutation (Advanced)
+   │     ├─ services/           # Axios-Aufrufe (<domain>.service.ts)
+   │     ├─ store/              # Pinia-Store (Advanced)
+   │     ├─ index.ts            # öffentlicher Einstieg
+   │     └─ routes.ts           # Routen des Features (Seiten per () => import())
+   ├─ schemas/                  # Zod-Schemas
+   ├─ services/                 # api-client.ts, endpoints.ts
+   └─ utils/
+```
+
+**Next.js und Nuxt: Struktur des Frameworks** (Entscheidung vom 19.12.2026). Kein `features`-Konzept; als Einzelkurse (`next`, `nuxt`) werden sie beim Export nicht umgebaut. Drizzle und Prisma entstehen in Next.js und werden nach Nuxt kopiert (siehe Phase 3).
+
+```
+apps/travel-planner-next/
+├─ drizzle.config.ts
+├─ drizzle/                     # Migrationen (drizzle-kit generate)
+├─ prisma/                      # schema.prisma, migrations/, seed.ts
+└─ src/
+   ├─ app/                      # Routen: page.tsx, layout.tsx, loading.tsx, error.tsx, route.ts
+   │  └─ wishlist/_components/  # nur dort genutzte Komponenten (privater Ordner mit _)
+   ├─ components/               # gemeinsame Komponenten
+   ├─ actions/                  # Server Actions ('use server')
+   ├─ lib/                      # session.ts, utils, Datenzugriff (*.service.ts)
+   ├─ schemas/                  # Zod-Schemas
+   ├─ types/
+   └─ db/
+      ├─ index.ts               # Verbindung (Neon bzw. lokales Postgres)
+      ├─ schema/                # Drizzle: users.ts, destinations.ts, wishlist.ts, trips.ts
+      └─ seed/                  # seed.ts, destinations.json (aus data.json, ohne Benutzer)
+
+apps/travel-planner-nuxt/
+├─ drizzle.config.ts
+├─ drizzle/                     # Kopie der Migrationen aus travel-planner-next
+├─ prisma/                      # Kopie aus travel-planner-next
+├─ app/
+│  ├─ pages/  layouts/  middleware/
+│  ├─ components/               # Unterordner erlaubt: destinations/Card.vue → <DestinationsCard>
+│  ├─ composables/
+│  └─ utils/
+├─ shared/                      # für app/ und server/ (Nuxt 4)
+│  ├─ schemas/                  # Zod-Schemas
+│  └─ types/
+└─ server/
+   ├─ api/                      # Server-Routen
+   ├─ utils/                    # db.ts, session.ts
+   └─ db/
+      ├─ schema/                # Kopie der Drizzle-Tabellen
+      └─ seed/                  # Kopie von seed.ts und destinations.json
+```
 
 ## Setup-Befehle (pnpm)
 
@@ -690,45 +780,7 @@ Ziel: Framework-spezifische Pakete sind korrekt zugeordnet, jedes Projekt besitz
 - [ ] Next.js-Struktur nach Framework-Konvention anlegen (siehe unten) — `chore(next): add self-contained project structure`
 - [ ] Nuxt-Struktur nach Framework-Konvention anlegen (siehe unten) — `chore(nuxt): add self-contained project structure`
 
-**Struktur Next.js und Nuxt (Entscheidung vom 19.12.2026):** Kein `features`-Konzept wie in React und Vue – beide Apps halten sich an die Verzeichnisse ihres Frameworks. Als Einzelkurse (`next`, `nuxt`) werden sie beim Export auch nicht umgebaut (keine flache Struktur).
-
-```
-apps/travel-planner-next/
-├─ drizzle.config.ts
-├─ drizzle/                     # Migrationen (drizzle-kit generate)
-├─ prisma/                      # schema.prisma, migrations/, seed.ts
-└─ src/
-   ├─ app/                      # Routen: page.tsx, layout.tsx, loading.tsx, error.tsx, route.ts
-   │  └─ wishlist/_components/  # nur dort genutzte Komponenten (privater Ordner mit _)
-   ├─ components/               # gemeinsame Komponenten
-   ├─ actions/                  # Server Actions ('use server')
-   ├─ lib/                      # session.ts, utils, Datenzugriff (*.service.ts)
-   ├─ schemas/                  # Zod-Schemas
-   ├─ types/
-   └─ db/
-      ├─ index.ts               # Verbindung (Neon bzw. lokales Postgres)
-      ├─ schema/                # Drizzle: users.ts, destinations.ts, wishlist.ts, trips.ts
-      └─ seed/                  # seed.ts, destinations.json (aus data.json, ohne Benutzer)
-
-apps/travel-planner-nuxt/
-├─ drizzle.config.ts
-├─ drizzle/                     # Kopie der Migrationen aus travel-planner-next
-├─ prisma/                      # Kopie aus travel-planner-next
-├─ app/
-│  ├─ pages/  layouts/  middleware/
-│  ├─ components/               # Unterordner erlaubt: destinations/Card.vue → <DestinationsCard>
-│  ├─ composables/
-│  └─ utils/
-├─ shared/                      # für app/ und server/ (Nuxt 4)
-│  ├─ schemas/                  # Zod-Schemas
-│  └─ types/
-└─ server/
-   ├─ api/                      # Server-Routen
-   ├─ utils/                    # db.ts, session.ts
-   └─ db/
-      ├─ schema/                # Kopie der Drizzle-Tabellen
-      └─ seed/                  # Kopie von seed.ts und destinations.json
-```
+**Struktur Next.js und Nuxt (Entscheidung vom 19.12.2026):** Kein `features`-Konzept wie in React und Vue – beide Apps halten sich an die Verzeichnisse ihres Frameworks; siehe „Projektstrukturen“ im Überblick.
 - [ ] Next.js-Struktur für `types`, `schemas`, `data`, `utils`, `actions`, `services` anlegen — `chore(next): add self-contained project structure`
 - [ ] Naming Convention für Service-Module einheitlich für alle vier Frameworks festlegen: Dateiname `<domain>.service.ts` (z. B. `destination.service.ts`, `wishlist.service.ts`, `auth.service.ts`, `trip.service.ts`), Export als einzelne benannte Funktionen (`getDestinations()`, `getDestinationBySlug(slug)`, `createDestination(input)` usw.) statt eines umschließenden Objekts. Gilt unabhängig von der Implementierung darunter (Axios gegen die Mock-API bei Vue/React, Drizzle-Zugriff bei Nuxt/Next.js) — `docs(workspace): define service module naming convention`
 - [ ] Nx-Modulgrenzen so konfigurieren, dass kein Projekt ein anderes Frontend importiert — `chore(workspace): enforce application independence`
