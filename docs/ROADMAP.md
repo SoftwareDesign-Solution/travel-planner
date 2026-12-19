@@ -443,7 +443,14 @@ apps/travel-planner-vue/
    └─ utils/
 ```
 
-**Next.js und Nuxt: Struktur des Frameworks** (Entscheidung vom 19.12.2026). Kein `features`-Konzept; als Einzelkurse (`next`, `nuxt`) werden sie beim Export nicht umgebaut. Beide gruppieren die Seiten mit denselben Route Groups (`(auth)`, `(main)`, `(protected)`). In Next.js regelt das `layout.tsx` der Gruppe Layout und Schutz; in Nuxt hat eine Gruppe kein eigenes Layout: Login und Registrierung wählen `layout: 'auth'` per `definePageMeta`, die globale Middleware `auth.global.ts` schützt alle Seiten, deren `to.meta.groups` `protected` enthält. Drizzle und Prisma entstehen in Next.js und werden nach Nuxt kopiert (siehe Phase 3).
+**Next.js und Nuxt: Struktur des Frameworks** (Entscheidung vom 19.12.2026). Kein `features`-Konzept; als Einzelkurse (`next`, `nuxt`) werden sie beim Export nicht umgebaut. Beide gruppieren die Seiten mit denselben Route Groups (`(auth)`, `(main)`, `(protected)`). In Next.js regelt das `layout.tsx` der Gruppe Layout und Schutz; in Nuxt hat eine Gruppe kein eigenes Layout: Login und Registrierung wählen `layout: 'auth'` per `definePageMeta`, die globale Middleware `auth.global.ts` schützt alle Seiten, deren `to.meta.groups` `protected` enthält.
+
+**Server-Seite Next.js und Nuxt (Entscheidung vom 19.12.2026):**
+
+- Gleiche Ressourcen wie die Mock-API von React und Vue: Auth, Destinations (öffentlich), Wishlist (nur eigene Einträge). Nuxt bietet sie als Server-Routen unter `/api/…` an (Seiten lesen per `useFetch`), Next.js liest in Server Components direkt über die Services und schreibt über Server Actions; Route Handlers (`app/api/…/route.ts`) nur, wenn ein Endpunkt von außen gebraucht wird.
+- Handler bzw. Actions bleiben dünn: Eingaben mit denselben Zod-Schemas wie im Formular prüfen (Nuxt: `readValidatedBody`, `getValidatedRouterParams`), Benutzer mit `requireUser` holen (ohne Sitzung 401 bzw. Weiterleitung), dann den Service aufrufen.
+- Services (`<domain>.service.ts`, einzelne Funktionen) kapseln den Datenzugriff und filtern Wishlist-Abfragen immer nach `userId` – fremde Einträge sind „nicht gefunden“ (wie die `600`-Regel von json-server-auth). Bearbeiten per `PUT`.
+- Sitzung in beiden Apps **selbst geschrieben** (verschlüsseltes Cookie; Nuxt mit `useSession` aus h3), damit beide Kurse denselben Mechanismus zeigen. `nuxt-auth-utils` (`useUserSession`, `requireUserSession`) kommt im Nuxt-Workshop nur als Ausblick vor. Drizzle und Prisma entstehen in Next.js und werden nach Nuxt kopiert (siehe Phase 3).
 
 ```
 apps/travel-planner-next/
@@ -471,8 +478,16 @@ apps/travel-planner-next/
    │           ├─ page.tsx      # /wishlist
    │           └─ _components/  # nur hier genutzt (privater Ordner mit _)
    ├─ components/               # gemeinsame Komponenten
-   ├─ actions/                  # Server Actions ('use server')
-   ├─ lib/                      # session.ts, utils, Datenzugriff (*.service.ts)
+   ├─ actions/                  # Server Actions ('use server'), dünn wie die Nuxt-Handler
+   │  ├─ auth.actions.ts        # register, login, logout
+   │  └─ wishlist.actions.ts    # add, create, replace (PUT), remove
+   ├─ services/                 # Datenzugriff mit Drizzle, <domain>.service.ts ('server-only')
+   │  ├─ auth.service.ts
+   │  ├─ destination.service.ts # auch direkt aus Server Components gelesen
+   │  └─ wishlist.service.ts
+   ├─ lib/
+   │  ├─ session.ts             # selbst geschrieben: verschlüsseltes Cookie, getSession, requireUser
+   │  └─ utils.ts
    ├─ schemas/                  # Zod-Schemas
    ├─ types/
    └─ db/
@@ -510,8 +525,15 @@ apps/travel-planner-nuxt/
 │  ├─ schemas/                  # Zod-Schemas
 │  └─ types/
 └─ server/
-   ├─ api/                      # Server-Routen
-   ├─ utils/                    # db.ts, session.ts
+   ├─ api/                      # Server-Routen, Methode im Dateinamen
+   │  ├─ auth/                  # register.post.ts, login.post.ts, logout.post.ts, me.get.ts
+   │  ├─ destinations/          # index.get.ts, [slug].get.ts (öffentlich)
+   │  └─ wishlist/              # index.get.ts, index.post.ts, [id].put.ts, [id].delete.ts
+   ├─ services/                 # Datenzugriff mit Drizzle, <domain>.service.ts (ausdrücklich importiert)
+   │  ├─ auth.service.ts
+   │  ├─ destination.service.ts
+   │  └─ wishlist.service.ts
+   ├─ utils/                    # auto-importiert: db.ts, session.ts (useSession aus h3, requireUser)
    └─ db/
       ├─ schema/                # Kopie der Drizzle-Tabellen
       └─ seed/                  # Kopie von seed.ts und destinations.json
