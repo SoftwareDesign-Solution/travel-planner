@@ -698,30 +698,37 @@ Beide Projekte zeigen auf dieselbe `DATABASE_URL` (Neon oder lokale Docker-Postg
 
 **7b. Alternative zu Neon: lokale PostgreSQL via Docker**
 
+`apps/travel-planner-next/docker-compose.yaml` (Nuxt nutzt im Referenzprojekt dieselbe Datenbank über `DATABASE_URL`; der Nuxt-Workshop bekommt eine Kopie):
+
 ```yaml
-# docker-compose.yml – z.B. im Next.js-App-Ordner, von Nuxt über dieselbe DATABASE_URL mitgenutzt
+name: travel-planner
+
 services:
-  postgres:
-    image: postgres:16
-    restart: unless-stopped
+  db:
+    image: postgres:17-alpine          # gleiche Hauptversion wie Neon (17)
     environment:
+      POSTGRES_DB: travel_planner
       POSTGRES_USER: travel_planner
       POSTGRES_PASSWORD: travel_planner
-      POSTGRES_DB: travel_planner
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"          # nur lokal erreichbar
     volumes:
-      - travel_planner_pgdata:/var/lib/postgresql/data
+      - travel:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "travel_planner", "-d", "travel_planner"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
 
 volumes:
-  travel_planner_pgdata:
+  travel:
 ```
 
 ```bash
-docker compose up -d
+docker compose -f apps/travel-planner-next/docker-compose.yaml up -d --wait
 ```
 
-`DATABASE_URL` lokal: `postgresql://travel_planner:travel_planner@localhost:5432/travel_planner`.
+Verbindungen stehen in `apps/travel-planner-next/.env` (Vorlage `.env.example`): `DATABASE_URL` für die App, `DIRECT_URL` für Migrationen (`drizzle-kit`, `prisma migrate`). Lokal sind beide gleich (`postgresql://travel_planner:travel_planner@localhost:5432/travel_planner`); bei Neon ist `DATABASE_URL` die gepoolte Verbindung (Host mit `-pooler`), `DIRECT_URL` die direkte. Ein Admin-Tool wie pgAdmin ist nicht vorgesehen – Drizzle Studio (`drizzle-kit studio`) und Prisma Studio (`prisma studio`) gehören ohnehin zum Kurs.
 
 *Treiber-Weiche (beide ORMs, je nach Neon oder lokal):* Neon nutzt den HTTP/WebSocket-Treiber (`@neondatabase/serverless`), die lokale Docker-Postgres die normale TCP-Verbindung (`pg`) – pro ORM eine kleine Weiche bei der DB-Client-Instanziierung nötig, in beiden Projekten (Nuxt und Next.js) identisch umzusetzen; Details dazu gehören in die Dokumentation aus Phase 3.
 
@@ -792,7 +799,14 @@ pnpm exec nx run-many -t lint typecheck test build
 | React | `pnpm exec nx run @travel-planner/travel-planner-react:api` | `pnpm exec nx run @travel-planner/travel-planner-react:dev-all` | 3001 |
 | Vue | `pnpm exec nx run @travel-planner/travel-planner-vue:api` | `pnpm exec nx run @travel-planner/travel-planner-vue:dev-all` | 3002 |
 
-**Datenbank (Next.js, Nuxt)**: Start-Befehle (Docker-Postgres, Migrationen, Seed) werden hier ergänzt, sobald sie in Phase 3 eingerichtet sind.
+**Datenbank (Next.js, Nuxt)** – ab Phase 3:
+
+```bash
+docker compose -f apps/travel-planner-next/docker-compose.yaml up -d --wait   # lokale PostgreSQL starten
+docker compose -f apps/travel-planner-next/docker-compose.yaml down            # stoppen (Daten bleiben im Volume)
+```
+
+Alternativ Neon: Verbindungen aus dem Neon-Dashboard in `apps/travel-planner-next/.env` eintragen (siehe `.env.example`). Befehle für Migrationen und Seed folgen mit den nächsten Phase-3-Punkten.
 
 ## Phase 0 – Workspace neu aufsetzen (Green Field)
 
@@ -872,9 +886,9 @@ Die Modelle entstehen direkt als Zod-Schema; der TypeScript-Typ wird per `z.infe
 
 > **Stand je App:** ✓ erledigt · ◐ teilweise · ☐ offen. Den Haken `[x]` erst setzen, wenn alle vier Apps erledigt sind.
 
-- [ ] `Destination`-Modell in allen vier Projekten definieren (`id`, `slug`, `title`, `description`, `country`, `season`, `tags`, `price` als Startpreis in Euro, `duration` in Tagen, optional `durationMax` bei Spannen, `imageUrl`, `details` mit `flightTime`, `language`, `monthlyRatings`, `priceDescription`, `costs`, `coordinates`, `highlights`, `similarDestinationIds`) — `feat(<projekt>): define destination schema` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
-- [ ] `User`-Modell für die Authentifizierung in allen vier Projekten definieren (`id`, `firstName`, `lastName`, `email`, `password`; zusätzlich `publicUserSchema` ohne Passwort) — `feat(<projekt>): define user schema` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
-- [ ] `Wishlist`-Modell **flach** definieren: ein Datensatz pro gemerktem Reiseziel als vollständige Kopie der Destination plus `userId` und optionalem `destinationId` (Verweis auf den Katalog, z. B. zur Duplikat-Erkennung) — `feat(<projekt>): define wishlist schema` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
+- [ ] `Destination`-Modell in allen vier Projekten definieren (`id`, `slug`, `title`, `description`, `country`, `season`, `tags`, `price` als Startpreis in Euro, `duration` in Tagen, optional `durationMax` bei Spannen, `imageUrl`, `details` mit `flightTime`, `language`, `monthlyRatings`, `priceDescription`, `costs`, `coordinates`, `highlights`, `similarDestinationIds`) — `feat(<projekt>): define destination schema` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
+- [ ] `User`-Modell für die Authentifizierung in allen vier Projekten definieren (`id`, `firstName`, `lastName`, `email`, `password`; zusätzlich `publicUserSchema` ohne Passwort) — `feat(<projekt>): define user schema` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
+- [ ] `Wishlist`-Modell **flach** definieren: ein Datensatz pro gemerktem Reiseziel als vollständige Kopie der Destination plus `userId` und optionalem `destinationId` (Verweis auf den Katalog, z. B. zur Duplikat-Erkennung) — `feat(<projekt>): define wishlist schema` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
 
   ```ts
   const wishlistSchema = destinationSchema.extend({
@@ -957,7 +971,7 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 
 **Next.js-Sonderweg: echte Datenbank statt Mock-API** (Entscheidung vom 18.09.2026 — Next.js behält seinen ursprünglich geplanten DB-Stack, um die Kurstiefe zu Datenmodellierung und Migrationen abzudecken)
 
-- [ ] Neon-Projekt (serverless Postgres) anlegen, plus Docker-Compose-Alternative für lokales Postgres — `chore(next): configure database connection options`
+- [x] Neon-Projekt (serverless Postgres) anlegen, plus Docker-Compose-Alternative für lokales Postgres — `chore(next): configure database connection options`
 - [ ] Schema für `users`, `destinations`, `wishlist`, optional `trips` mit Prisma **und** Drizzle definieren und erste Migration erzeugen (Drizzle: `src/db/schema/`, Migrationen in `drizzle/`; Prisma: `prisma/schema.prisma`, `prisma/migrations/`) — `feat(next): define database schema and initial migration`
 - [ ] Destinationen als Seed-Daten (Äquivalent zu `data.json`) einspielen (Drizzle: `src/db/seed/`, Prisma: `prisma/seed.ts`) — `feat(next): seed initial travel planner database`
 - [ ] Datenzugriffsschicht für Server Components/Server Actions aufbauen (bei Drizzle inkl. `drizzle-zod` für generierte Zod-Schemas) — `feat(next): add database access layer`
