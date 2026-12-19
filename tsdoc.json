@@ -21,6 +21,10 @@
       "syntaxKind": "modifier"
     },
     {
+      "tagName": "@exercise",
+      "syntaxKind": "block"
+    },
+    {
       "tagName": "@exercise-begin",
       "syntaxKind": "block"
     },
@@ -50,6 +54,7 @@
     "@chapter": true,
     "@workshop-begin": true,
     "@workshop-end": true,
+    "@exercise": true,
     "@exercise-begin": true,
     "@exercise-end": true,
     "@exercise-starter": true,

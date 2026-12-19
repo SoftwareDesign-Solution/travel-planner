@@ -245,6 +245,61 @@ const filteredDestinations = computed(() => destinations.value)
 - Workshop-Marker und Aufgaben-Marker dürfen kombiniert werden (siehe „Kombination“).
 - Die Marker können mit Claude Code gesetzt werden, z. B. „Aufgabe 3 ist die DestinationCard — markier sie und schreib einen Starter mit TODO“.
 
+#### Ganze Datei als Lösung
+
+Legen die Teilnehmer eine Datei selbst an, ist die ganze Datei die Lösung. Dann steht der Tag im **Datei-Header** (wie `@workshop`; bei Vue-SFCs am Anfang von `<script setup>`, gilt aber für die ganze Datei inkl. Template):
+
+```ts
+/**
+ * DestinationCard – Karte eines Reiseziels.
+ *
+ * @workshop react-basics
+ * @exercise react-basics/03 DestinationCard bauen
+ */
+```
+
+- Stand `solution-<N>` mit N < 3 und `main`: Die Datei **fehlt**. Ab `solution-3` ist sie vollständig vorhanden.
+- Die Stellen, die die Datei nutzen (Import und Verwendung, Export im Barrel `index.ts`, Eintrag in `routes.ts`), bekommen eigene Blöcke mit derselben Nummer – sonst baut der Stand ohne die Datei nicht.
+- Sollen die Teilnehmer mit einem **Gerüst** starten (z. B. Props schon vorhanden, Rest TODO), passt der Header-Tag nicht: Der Header bleibt normal, der Inhalt wird mit den Block-Markern (`@exercise-begin` … `@exercise-starter` … `@exercise-end`) geklammert. Die Datei existiert dann in jedem Stand.
+- Faustregel: Datei legen die Teilnehmer selbst an → `@exercise` im Header; Datei bekommen sie als Gerüst → Block-Marker.
+
+#### Teilaufgaben
+
+Teilaufgaben eines Aufgabenblatts bekommen eine Unternummer mit **Punkt**: `03.1`, `03.2`. Eine Nummer ohne Punkt bleibt die ganze Aufgabe.
+
+```tsx
+/** @exercise-begin react-basics/03.1 Props und Grundgerüst */
+/** @solution-start */
+export function DestinationCard({ destination }: Props) {
+  return (
+    <article>
+      <h3>{destination.title}</h3>
+
+      {/* @exercise-begin react-basics/03.2 Beschreibung und Preis */}
+      {/* @solution-start */}
+      <p>{destination.description}</p>
+      <Price value={destination.price} />
+      {/* @solution-end */}
+      {/* @exercise-end */}
+    </article>
+  );
+}
+/** @solution-end */
+/** @exercise-starter
+export function DestinationCard({ destination }: Props) {
+  // TODO: Aufgabe 3.1 – Karte mit Titel anlegen
+  return null;
+}
+*/
+/** @exercise-end */
+```
+
+- Reihenfolge: `03.1` < `03.2` < `04`. Die Regel „Nummer ≤ Stand zeigt die Lösung“ gilt unverändert.
+- Der Export erzeugt standardmäßig **einen Lösungsstand je Aufgabe**: `solution-3-<name>` enthält alle Teilaufgaben von 3. Zwischenstände (`solution-3-1-<name>`) nur, wenn sie ausdrücklich gewünscht sind.
+- Teilaufgaben-Marker lohnen sich, wenn das Aufgabenblatt je Teilaufgabe eine eigene (aufklappbare) Lösung zeigt oder Teilaufgaben später umsortiert werden sollen. Hat eine Teilaufgabe keinen eigenen Code-Abschnitt, braucht sie keinen Marker; dann klammert `03` alles.
+- Mit ganzen Dateien: Der Header-Tag nennt die Teilaufgabe, in der die Datei entsteht (`@exercise react-basics/03.1 …`); spätere Teilaufgaben klammern ihren Teil in der Datei mit Block-Markern.
+- Nummern: Hauptnummer zweistellig, Teilaufgabe einstellig (`03.1`); in Ordner- und Branch-Namen ohne führende Null, Punkt als Bindestrich (`solution-3-1-<name>`).
+
 ### Kombination von Workshop- und Aufgaben-Markern
 
 Block-Kommentare (`/* … */`) lassen sich nicht verschachteln — ein `*/` in einem auskommentierten Bereich beendet den äußeren Kommentar vorzeitig. Deshalb gelten drei Regeln:
@@ -1018,7 +1073,7 @@ Jedes dieser Repositories wird vor jedem Termin automatisch aus dem aktuellen St
    */
   ```
 - [ ] Jeden Export und jeden Lösungs-Branch nach dem Auflösen der Marker bauen, typprüfen und testen — das fängt auskommentierten Basic-Code ab, der im Referenzprojekt nie kompiliert wird — `feat(tooling): verify exported workshop builds`
-- [ ] Aufgaben-Marker im Export-Skript verarbeiten: je Stand (`main`, `solution-<N>`) Lösung oder Starter einsetzen, danach alle Marker entfernen — `feat(tooling): resolve exercise markers on export`
+- [ ] Aufgaben-Marker im Export-Skript verarbeiten: je Stand (`main`, `solution-<N>`) Lösung oder Starter einsetzen, Dateien mit `@exercise <kurs>/<nr>`-Header in Ständen unter `<nr>` weglassen, Teilaufgaben-Nummern (`03.1`) beim Vergleich berücksichtigen, danach alle Marker entfernen — `feat(tooling): resolve exercise markers on export`
 - [ ] Claude-Code-Skill „Workshop bereitstellen“ anlegen: Export-Skript ausführen, `main` = Starter-Stand (alle Aufgaben als Starter), ein Branch `solution-<N>-<name>` je Aufgabe, jeden Branch bauen und testen, per `gh` ins feste Workshop-Repo pushen (Force-Push, da neu erzeugt), Termin-Tag setzen (z. B. `2027-01-20`), README aktualisieren — `docs(workshops): add workshop provisioning skill`
 - [ ] Claude-Code-Skill „Dependencies aktualisieren“ anlegen (siehe Abschnitt „Vor jedem Workshop-Termin“) — `docs(workshops): add dependency update skill`
 - [ ] Aufgabenstellungen und Akzeptanzkriterien formulieren — `docs(workshops): add exercises and acceptance criteria`
