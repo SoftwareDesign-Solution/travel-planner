@@ -6,9 +6,17 @@
  * Login-Status: Angemeldet erscheinen „Ziel hinzufügen“ und das Benutzermenü,
  * sonst Anmelden und Registrieren. Den Status liest der Header aus dem Auth-Slice.
  * „Ziel hinzufügen“ öffnet das Modal für eigene Wishlist-Einträge.
+ *
+ * Next.js: Server Component. Logo und Konto-Links nutzen `next/link`; nur die
+ * Hauptnavigation braucht den aktuellen Pfad und steckt deshalb in der kleinen
+ * Client-Komponente {@link NavLink}. Bis zur Anmeldung (Phase 8) stehen beide
+ * Zustände des rechten Bereichs nebeneinander.
  */
 
 /* Imports */
+import Link from 'next/link';
+
+import { NavLink } from './NavLink';
 
 /* Constants */
 
@@ -18,12 +26,13 @@
 
 /* Functions */
 
-/** Klassen für Navigationslinks; der aktive Link bekommt den Unterstrich aus dem Entwurf. */
-function navLinkClassName({ isActive }: { isActive: boolean }) {
-  return isActive
-    ? 'focus-ring rounded-t border-b-2 border-coral pb-1 text-ink'
-    : 'focus-ring rounded border-b-2 border-transparent pb-1 hover:text-ink';
-}
+// Jetzt in NavLink.tsx (braucht usePathname, also eine Client-Komponente):
+// /** Klassen für Navigationslinks; der aktive Link bekommt den Unterstrich aus dem Entwurf. */
+// function navLinkClassName({ isActive }: { isActive: boolean }) {
+//   return isActive
+//     ? 'focus-ring rounded-t border-b-2 border-coral pb-1 text-ink'
+//     : 'focus-ring rounded border-b-2 border-transparent pb-1 hover:text-ink';
+// }
 
 /* Component */
 export function AppHeader() {
@@ -42,6 +51,7 @@ export function AppHeader() {
     <header className="border-b border-line bg-white">
       <div className="page-container flex items-center justify-between py-5">
         <div className="flex items-baseline gap-6">
+          {/* Vor der Verlinkung: Logo und Navigation ohne Ziel
           <a
             aria-label="Travel Planner – Startseite"
             className="focus-ring rounded"
@@ -60,12 +70,34 @@ export function AppHeader() {
             </a>
             <a href="/wishlist" className="focus-ring rounded">
               Meine Wishlist
-              {/* Hinweis nur ohne Anmeldung */}
                 <span className="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
                   Login nötig
                 </span>
-              
             </a>
+          </nav>
+          */}
+          <Link
+            href="/destinations"
+            aria-label="Travel Planner – Startseite"
+            className="focus-ring rounded"
+          >
+            <span className="font-display text-2xl">
+              Travel<span className="italic text-coral">Planner</span>
+            </span>
+          </Link>
+
+          <nav
+            aria-label="Hauptnavigation"
+            className="flex gap-5 text-sm font-medium text-ink-soft"
+          >
+            <NavLink href="/destinations">Ziele entdecken</NavLink>
+            <NavLink href="/wishlist">
+              Meine Wishlist
+              {/* Hinweis nur ohne Anmeldung (ab Phase 8 abhängig von der Sitzung) */}
+              <span className="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
+                Login nötig
+              </span>
+            </NavLink>
           </nav>
         </div>
 
@@ -83,6 +115,7 @@ export function AppHeader() {
             </button>
           </>
 
+          {/* Vor der Verlinkung mit next/link: normale Links (laden die ganze Seite neu)
           <>
             <a href="/login" className="btn-ghost">
               Anmelden
@@ -90,6 +123,15 @@ export function AppHeader() {
             <a href="/register" className="btn-primary">
               Registrieren
             </a>
+          </>
+          */}
+          <>
+            <Link href="/login" className="btn-ghost">
+              Anmelden
+            </Link>
+            <Link href="/register" className="btn-primary">
+              Registrieren
+            </Link>
           </>
           
         </div>
