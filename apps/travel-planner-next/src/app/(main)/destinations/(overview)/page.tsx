@@ -12,6 +12,10 @@
  * ({@link UrlDestinationFilters}) schreibt Änderungen in die Adresse; Next.js
  * rendert die Seite dann neu.
  *
+ * „Zur Wishlist“: Die Seite lädt die Wishlist des angemeldeten Benutzers mit
+ * und gibt jeder Karte mit, ob das Ziel schon gemerkt ist. Den Klick übernimmt
+ * {@link AddToWishlistButton} mit einer Server Action.
+ *
  * `dynamic = 'force-dynamic'`: Die Seite wird bei jeder Anfrage auf dem Server
  * gerendert. Ohne diese Angabe würde Next.js sie beim Build einmalig erzeugen –
  * dafür bräuchte schon `next build` eine erreichbare Datenbank, und neue
@@ -23,10 +27,13 @@ import type { Metadata } from 'next';
 
 import Link from 'next/link';
 
+import { AddToWishlistButton } from '@/components/AddToWishlistButton';
 import { DestinationCard } from '@/components/DestinationCard';
 import { EmptyState } from '@/components/EmptyState';
 import { UrlDestinationFilters } from '@/components/UrlDestinationFilters';
+import { getCurrentUser } from '@/lib/session';
 import { getDestinations } from '@/services/destination.service';
+import { getWishlist } from '@/services/wishlist.service';
 import { parseFilterParams, type SearchParamsRecord } from '@/utils/destination-filter-params';
 import { collectTags, filterDestinations } from '@/utils/filter-destinations';
 
@@ -47,13 +54,22 @@ interface DestinationsPageProps {
 /* Component */
 export default async function DestinationsPage({ searchParams }: DestinationsPageProps) {
   /* Daten */
-  const [destinations, params] = await Promise.all([getDestinations(), searchParams]);
+  // Vor der Wishlist: nur Katalog und Suchparameter
+  // const [destinations, params] = await Promise.all([getDestinations(), searchParams]);
+  const [destinations, params, user] = await Promise.all([
+    getDestinations(),
+    searchParams,
+    getCurrentUser(),
+  ]);
+  // Gemerkte Reiseziele des Benutzers (Gäste: keine)
+  const wishlist = user ? await getWishlist(user.id) : [];
 
   /* Derived Values */
   const filter = parseFilterParams(params);
   const visibleDestinations = filterDestinations(destinations, filter);
   // Tags aus allen Reisezielen, damit gewählte Tags beim Filtern nicht verschwinden
   const availableTags = collectTags(destinations);
+  const wishlistIds = new Set(wishlist.map((entry) => entry.destinationId));
 
   /* Render */
   return (
@@ -100,6 +116,14 @@ export default async function DestinationsPage({ searchParams }: DestinationsPag
                     href={`/destinations/${destination.slug}`}
                     // Erste Reihe sofort laden, der Rest beim Scrollen
                     eager={index < 3}
+                    actions={
+                      <AddToWishlistButton
+                        destinationId={destination.id}
+                        title={destination.title}
+                        added={wishlistIds.has(destination.id)}
+                        isAuthenticated={user !== null}
+                      />
+                    }
                   />
                 </li>
               ))}
