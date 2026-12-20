@@ -1,0 +1,21 @@
+/**
+ * Ladezustand der Katalog-Übersicht.
+ *
+ * @remarks
+ * Next.js legt automatisch ein `<Suspense>` mit dieser Datei als Fallback um
+ * die Seite. Der Header aus `(main)/layout.tsx` bleibt dabei stehen (React:
+ * `status === 'loading'` im Slice und `LoadingState` in der Seite).
+ */
+
+/* Imports */
+import { LoadingState } from '@/components/LoadingState';
+
+/* Component */
+export default function DestinationsLoading() {
+  /* Render */
+  return (
+    <section className="page-container py-10">
+      <LoadingState message="Reiseziele werden geladen …" />
+    </section>
+  );
+}
