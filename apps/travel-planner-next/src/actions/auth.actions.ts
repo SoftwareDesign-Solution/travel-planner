@@ -1,5 +1,5 @@
 /**
- * Auth-Actions – Server Actions für Login und Registrierung (später Abmelden).
+ * Auth-Actions – Server Actions für Login, Registrierung und Abmelden.
  *
  * @remarks
  * Laufen nur auf dem Server; das Formular ruft sie über `useActionState` auf.
@@ -24,7 +24,7 @@ import { redirect } from 'next/navigation';
 
 import { hashPassword, verifyPassword } from '@/lib/password';
 import { getRedirectTarget } from '@/lib/redirect';
-import { createSession } from '@/lib/session';
+import { createSession, deleteSession } from '@/lib/session';
 import { loginSchema, registerSchema } from '@/schemas/auth.schema';
 import { createUser, findUserByEmail } from '@/services/auth.service';
 
@@ -155,4 +155,22 @@ export async function register(
   await createSession(user.id, { remember: false });
   // redirect wirft intern – deshalb außerhalb von try/catch
   redirect(getRedirectTarget(formData.get('redirect')));
+}
+
+/**
+ * Meldet den Benutzer ab und führt zum Katalog.
+ *
+ * @remarks
+ * Löscht das Sitzungs-Cookie und leitet auf dem Server weiter. Nach einer
+ * Server Action mit `redirect` lädt Next.js die Seite samt Layout neu vom
+ * Server – der Header zeigt danach wieder Anmelden und Registrieren.
+ *
+ * React braucht dafür die eigene Route `/logout`, damit `ProtectedRoutes` nicht
+ * auf das Abmelden reagiert und zum Login umleitet. Hier gibt es dieses Problem
+ * nicht: Geschützte Seiten prüfen die Sitzung auf dem Server, und die
+ * Weiterleitung passiert, bevor eine geschützte Seite erneut gerendert wird.
+ */
+export async function logout(): Promise<void> {
+  await deleteSession();
+  redirect('/destinations');
 }

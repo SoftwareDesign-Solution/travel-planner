@@ -7,16 +7,21 @@
  * sonst Anmelden und Registrieren. Den Status liest der Header aus dem Auth-Slice.
  * „Ziel hinzufügen“ öffnet das Modal für eigene Wishlist-Einträge.
  *
- * Next.js: Server Component. Logo und Konto-Links nutzen `next/link`; nur die
- * Hauptnavigation braucht den aktuellen Pfad und steckt deshalb in der kleinen
- * Client-Komponente {@link NavLink}. Bis zur Anmeldung (Phase 8) stehen beide
- * Zustände des rechten Bereichs nebeneinander.
+ * Next.js: asynchrone Server Component. Den Benutzer liest sie direkt aus dem
+ * Sitzungs-Cookie (`getCurrentUser`, pro Anfrage zwischengespeichert) – kein
+ * Store, kein Laden im Browser (React: `selectIsAuthenticated` im Auth-Slice).
+ * Logo und Konto-Links nutzen `next/link`; nur die Hauptnavigation braucht den
+ * aktuellen Pfad ({@link NavLink}), nur das Menü Zustand ({@link UserMenu}) –
+ * beides kleine Client-Komponenten.
  */
 
 /* Imports */
 import Link from 'next/link';
 
+import { getCurrentUser } from '@/lib/session';
+
 import { NavLink } from './NavLink';
+import { UserMenu } from './UserMenu';
 
 /* Constants */
 
@@ -35,8 +40,11 @@ import { NavLink } from './NavLink';
 // }
 
 /* Component */
-export function AppHeader() {
+export async function AppHeader() {
   /* Hooks (Store, Router, Formulare, Custom Hooks) */
+
+  /* Daten */
+  const user = await getCurrentUser();
   
   /* State */
   
@@ -93,15 +101,24 @@ export function AppHeader() {
             <NavLink href="/destinations">Ziele entdecken</NavLink>
             <NavLink href="/wishlist">
               Meine Wishlist
-              {/* Hinweis nur ohne Anmeldung (ab Phase 8 abhängig von der Sitzung) */}
+              {/* Vor der Anmeldung: Hinweis immer sichtbar
               <span className="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
                 Login nötig
               </span>
+              */}
+              {/* Hinweis nur ohne Anmeldung */}
+              {!user && (
+                <span className="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
+                  Login nötig
+                </span>
+              )}
             </NavLink>
           </nav>
         </div>
 
         <div className="flex items-center gap-2.5">
+          {/* Vor der Anmeldung: beide Zustände gleichzeitig sichtbar
+          Eingeloggt:
           <>
             <button type="button" className="btn-primary">
               + Ziel hinzufügen
@@ -115,6 +132,17 @@ export function AppHeader() {
             </button>
           </>
 
+          Ausgeloggt:
+          <>
+            <Link href="/login" className="btn-ghost">
+              Anmelden
+            </Link>
+            <Link href="/register" className="btn-primary">
+              Registrieren
+            </Link>
+          </>
+          */}
+
           {/* Vor der Verlinkung mit next/link: normale Links (laden die ganze Seite neu)
           <>
             <a href="/login" className="btn-ghost">
@@ -125,15 +153,25 @@ export function AppHeader() {
             </a>
           </>
           */}
-          <>
-            <Link href="/login" className="btn-ghost">
-              Anmelden
-            </Link>
-            <Link href="/register" className="btn-primary">
-              Registrieren
-            </Link>
-          </>
-          
+
+          {user ? (
+            <>
+              {/* Öffnet später das Modal für eigene Wishlist-Einträge */}
+              <button type="button" className="btn-primary">
+                + Ziel hinzufügen
+              </button>
+              <UserMenu user={user} />
+            </>
+          ) : (
+            <>
+              <Link href="/login" className="btn-ghost">
+                Anmelden
+              </Link>
+              <Link href="/register" className="btn-primary">
+                Registrieren
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>
