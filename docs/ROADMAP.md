@@ -1013,9 +1013,9 @@ Ziel: Die Apps sehen identisch aus, ohne eine frameworksübergreifende UI-Kompon
 
 **Storybook (Entscheidung vom 11.12.2026):** Der Storybook-Workshop nutzt den Travel Planner im **Advanced-Stand** und wird zunächst nur mit React angeboten → Storybook vorerst nur in `travel-planner-react`. Eine Vue-Variante ist möglich und wird im Vue-Durchlauf entschieden (gleiche Einbindung über `@nx/storybook` mit Vite). In allen anderen Workshop-Exporten werden `.storybook/` und `*.stories.*` automatisch entfernt.
 
-- [ ] Globale Basisstile angleichen — `style(<projekt>): add global application styles` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
+- [ ] Globale Basisstile angleichen — `style(<projekt>): add global application styles` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
 - [ ] Responsive Seitenstruktur in `docs/design/responsive-layout.md` referenzieren (Breakpoints, max. Inhaltsbreite, Grid, Verhalten von Header/Filter/Karten; Referenz-Screenshots unter `docs/design/reference/`) — `docs(design): add responsive layout specification`
-- [ ] App-Header und Hauptnavigation umsetzen — `feat(<projekt>): add application shell`
+- [ ] App-Header und Hauptnavigation umsetzen — `feat(<projekt>): add application shell` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
 - [ ] Lade-, Fehler- und Leerzustände visuell umsetzen (Komponenten `LoadingState`, `ErrorState` mit `onRetry`, `EmptyState` mit optionaler Aktion) — `style(<projekt>): add state presentation patterns` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
 - [ ] Barrierefreie Fokuszustände und Tastaturbedienung prüfen (Utility `focus-ring`, Sprunglink „Zum Inhalt springen“, Prüfung mit `@storybook/addon-a11y`; gilt für jede neue Komponente weiter) — `fix(<projekt>): improve keyboard accessibility` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
 
@@ -1053,7 +1053,7 @@ Ziel: Alle Frameworks zeigen dieselben Reisezieldaten, verwenden aber ihre jewei
 
 **Next.js**
 
-- [ ] Server-seitigen Destination-Service implementieren (fragt jetzt die eigene DB statt einer Mock-API ab) — `feat(next): add server-side destination service`
+- [x] Server-seitigen Destination-Service implementieren (fragt jetzt die eigene DB statt einer Mock-API ab; umgesetzt mit der Datenzugriffsschicht in Phase 3: `src/services/destination.service.ts`) — `feat(next): add server-side destination service`
 - [ ] Reisezieldaten in einer Server Component laden — `feat(next): render destination overview on server`
 - [ ] `DestinationCard` und Listenansicht — `feat(next): add destination overview components`
 - [ ] Fehler- und Ladegrenzen ergänzen — `feat(next): add destination loading and error states`
