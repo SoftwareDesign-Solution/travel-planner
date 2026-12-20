@@ -1,10 +1,16 @@
 /**
- * Katalog-Übersicht `/destinations` – alle Reiseziele.
+ * Katalog-Übersicht `/destinations` – alle Reiseziele mit Filter.
  *
  * @remarks
  * Server Component: liest den Katalog direkt über den Destination-Service.
  * Laden und Fehler übernehmen `loading.tsx` und `error.tsx` dieses Ordners; den
  * Leerzustand entscheidet die Seite selbst, weil er kein Fehler ist.
+ *
+ * Filter, Suche und Sortierung stehen in der Adresse (`searchParams`) und werden
+ * hier auf dem Server angewendet – mit denselben Funktionen wie in der React-App
+ * (`filterDestinations`, `collectTags`). Die Filterleiste
+ * ({@link UrlDestinationFilters}) schreibt Änderungen in die Adresse; Next.js
+ * rendert die Seite dann neu.
  *
  * `dynamic = 'force-dynamic'`: Die Seite wird bei jeder Anfrage auf dem Server
  * gerendert. Ohne diese Angabe würde Next.js sie beim Build einmalig erzeugen –
@@ -15,9 +21,14 @@
 /* Imports */
 import type { Metadata } from 'next';
 
+import Link from 'next/link';
+
 import { DestinationCard } from '@/components/DestinationCard';
 import { EmptyState } from '@/components/EmptyState';
+import { UrlDestinationFilters } from '@/components/UrlDestinationFilters';
 import { getDestinations } from '@/services/destination.service';
+import { parseFilterParams, type SearchParamsRecord } from '@/utils/destination-filter-params';
+import { collectTags, filterDestinations } from '@/utils/filter-destinations';
 
 /* Route Segment Config */
 export const dynamic = 'force-dynamic';
@@ -27,10 +38,22 @@ export const metadata: Metadata = {
   title: 'Ziele entdecken',
 };
 
+/* Props */
+interface DestinationsPageProps {
+  /** Suchparameter der Adresse; seit Next.js 15 als Promise. */
+  searchParams: Promise<SearchParamsRecord>;
+}
+
 /* Component */
-export default async function DestinationsPage() {
+export default async function DestinationsPage({ searchParams }: DestinationsPageProps) {
   /* Daten */
-  const destinations = await getDestinations();
+  const [destinations, params] = await Promise.all([getDestinations(), searchParams]);
+
+  /* Derived Values */
+  const filter = parseFilterParams(params);
+  const visibleDestinations = filterDestinations(destinations, filter);
+  // Tags aus allen Reisezielen, damit gewählte Tags beim Filtern nicht verschwinden
+  const availableTags = collectTags(destinations);
 
   /* Render */
   return (
@@ -44,20 +67,36 @@ export default async function DestinationsPage() {
           description="Sobald Reiseziele im Katalog stehen, erscheinen sie hier."
         />
       ) : (
-        // Raster direkt in der Seite: Laden und Fehler übernehmen loading.tsx und error.tsx,
-        // eine eigene DestinationList wie in React lohnt sich erst mit der Wishlist (Phase 9)
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {destinations.map((destination, index) => (
-            <li key={destination.id} className="grid">
-              <DestinationCard
-                destination={destination}
-                href={`/destinations/${destination.slug}`}
-                // Erste Reihe sofort laden, der Rest beim Scrollen
-                eager={index < 3}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <UrlDestinationFilters filter={filter} availableTags={availableTags} />
+
+          {visibleDestinations.length === 0 ? (
+            <EmptyState
+              title="Keine passenden Reiseziele"
+              description="Ändere die Suche oder setze die Filter zurück."
+              action={
+                <Link href="/destinations" className="btn-primary inline-block">
+                  Filter zurücksetzen
+                </Link>
+              }
+            />
+          ) : (
+            // Raster direkt in der Seite: Laden und Fehler übernehmen loading.tsx und error.tsx,
+            // eine eigene DestinationList wie in React lohnt sich erst mit der Wishlist (Phase 9)
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleDestinations.map((destination, index) => (
+                <li key={destination.id} className="grid">
+                  <DestinationCard
+                    destination={destination}
+                    href={`/destinations/${destination.slug}`}
+                    // Erste Reihe sofort laden, der Rest beim Scrollen
+                    eager={index < 3}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </section>
   );
