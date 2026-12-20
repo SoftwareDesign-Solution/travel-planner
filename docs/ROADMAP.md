@@ -1054,9 +1054,9 @@ Ziel: Alle Frameworks zeigen dieselben Reisezieldaten, verwenden aber ihre jewei
 **Next.js**
 
 - [x] Server-seitigen Destination-Service implementieren (fragt jetzt die eigene DB statt einer Mock-API ab; umgesetzt mit der Datenzugriffsschicht in Phase 3: `src/services/destination.service.ts`) — `feat(next): add server-side destination service`
-- [ ] Reisezieldaten in einer Server Component laden — `feat(next): render destination overview on server`
+- [x] Reisezieldaten in einer Server Component laden (`app/(main)/destinations/(overview)/page.tsx` liest über `getDestinations()`, `dynamic = 'force-dynamic'`) — `feat(next): render destination overview on server`
 - [ ] `DestinationCard` und Listenansicht — `feat(next): add destination overview components`
-- [ ] Fehler- und Ladegrenzen ergänzen — `feat(next): add destination loading and error states`
+- [x] Fehler- und Ladegrenzen ergänzen (`loading.tsx` und `error.tsx` in `app/(main)/destinations/(overview)/`; Detailseite mit `<Suspense>` folgt in Phase 7) — `feat(next): add destination loading and error states`
 
 **Meilenstein:** Alle vier Apps zeigen dieselben Destinationen im gleichen Layout.
 
