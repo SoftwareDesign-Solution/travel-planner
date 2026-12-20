@@ -13,7 +13,8 @@
 /* Imports */
 // import { useEffect, useState } from 'react';
 // import { useEffect } from 'react';
-import { useEffect, useMemo, useState } from 'react';
+// import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 // import { Link, useNavigate } from 'react-router';
 import { Link } from 'react-router';
 
@@ -26,11 +27,13 @@ import { FormError } from '@/components/FormError';
 import { selectCurrentUser } from '@/features/auth';
 // import { DestinationList } from '@/features/destinations';
 import { DestinationList } from '@/components/DestinationList';
-import {
-  DEFAULT_DESTINATION_FILTER,
-  type DestinationFilter,
-} from '@/schemas/destination-filter.schema';
-import { collectTags, filterDestinations } from '@/utils/filter-destinations';
+// Vor dem Custom Hook useDestinationFilter:
+// import {
+//   DEFAULT_DESTINATION_FILTER,
+//   type DestinationFilter,
+// } from '@/schemas/destination-filter.schema';
+// import { collectTags, filterDestinations } from '@/utils/filter-destinations';
+import { useDestinationFilter } from '@/hooks/useDestinationFilter';
 
 import { EditDeleteActions } from '../components/EditDeleteActions';
 import { EditWishlistEntryDialog } from '../components/EditWishlistEntryDialog';
@@ -58,8 +61,13 @@ export function WishlistPage() {
   const removeError = useAppSelector(selectWishlistRemoveError);
   const pendingRemoveIds = useAppSelector(selectPendingRemoveIds);
 
+  /** Filter, gefilterte Liste und Tags über den Custom Hook (vorher direkt in der Seite, siehe unten). */
+  const { filter, setFilter, visibleItems, availableTags, hasNoMatches, resetFilter } =
+    useDestinationFilter(items);
+
   /* State */
-  const [filter, setFilter] = useState<DestinationFilter>(DEFAULT_DESTINATION_FILTER);
+  // Vor dem Custom Hook useDestinationFilter:
+  // const [filter, setFilter] = useState<DestinationFilter>(DEFAULT_DESTINATION_FILTER);
   // Eintrag im Bearbeiten-Dialog; null = Dialog geschlossen
   const [editingEntry, setEditingEntry] = useState<Wishlist | null>(null);
 
@@ -72,10 +80,11 @@ export function WishlistPage() {
   /* Derived Values */
   // „idle“ zählt mit, damit vor dem ersten Abruf kein Leerzustand aufblitzt
   const isLoading = status === 'idle' || status === 'loading';
-  const visibleItems = useMemo(() => filterDestinations(items, filter), [items, filter]);
-  const availableTags = useMemo(() => collectTags(items), [items]);
-  // Leerzustand unterscheiden: leere Wishlist vs. keine Treffer für die Filter
-  const hasNoMatches = items.length > 0 && visibleItems.length === 0;
+  // Vor dem Custom Hook useDestinationFilter:
+  // const visibleItems = useMemo(() => filterDestinations(items, filter), [items, filter]);
+  // const availableTags = useMemo(() => collectTags(items), [items]);
+  // // Leerzustand unterscheiden: leere Wishlist vs. keine Treffer für die Filter
+  // const hasNoMatches = items.length > 0 && visibleItems.length === 0;
 
   /* Functions / Event Handlers */
   // function handleRetry() {
@@ -219,7 +228,8 @@ export function WishlistPage() {
           hasNoMatches ? (
             <button
               type="button"
-              onClick={() => setFilter(DEFAULT_DESTINATION_FILTER)}
+              // onClick={() => setFilter(DEFAULT_DESTINATION_FILTER)}
+              onClick={resetFilter}
               className="btn-ghost cursor-pointer"
             >
               Filter zurücksetzen

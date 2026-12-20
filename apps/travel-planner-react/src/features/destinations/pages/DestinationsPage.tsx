@@ -10,7 +10,8 @@
 
 /* Imports */
 // import { useEffect, useState } from 'react';
-import { useEffect, useMemo, useState } from 'react';
+// import { useEffect, useMemo, useState } from 'react';
+import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import type { Destination } from '@/schemas/destination.schema';
@@ -44,11 +45,13 @@ import {
   // SORT_FIELDS,
   // type SortField,
 // } from '@/schemas/destination-filter.schema';
-import {
-  DEFAULT_DESTINATION_FILTER,
-  type DestinationFilter,
-} from '@/schemas/destination-filter.schema';
-import { collectTags, filterDestinations } from '@/utils/filter-destinations';
+// Vor dem Custom Hook useDestinationFilter:
+// import {
+//   DEFAULT_DESTINATION_FILTER,
+//   type DestinationFilter,
+// } from '@/schemas/destination-filter.schema';
+// import { collectTags, filterDestinations } from '@/utils/filter-destinations';
+import { useDestinationFilter } from '@/hooks/useDestinationFilter';
 
 import { DestinationList } from '@/components/DestinationList';
 // import { DestinationList } from '../components/DestinationList';
@@ -76,8 +79,19 @@ export function DestinationsPage() {
   const wishlistError = useAppSelector(selectWishlistAddError);
   const pendingIds = useAppSelector(selectPendingDestinationIds);
 
+  /** Filter, gefilterte Liste und Tags über den Custom Hook (vorher direkt in der Seite, siehe unten). */
+  const {
+    filter,
+    setFilter,
+    visibleItems: visibleDestinations,
+    availableTags,
+    hasNoMatches,
+    resetFilter: handleFilterReset,
+  } = useDestinationFilter(destinations);
+
   /* State */
-  const [filter, setFilter] = useState<DestinationFilter>(DEFAULT_DESTINATION_FILTER);
+  // Vor dem Custom Hook useDestinationFilter:
+  // const [filter, setFilter] = useState<DestinationFilter>(DEFAULT_DESTINATION_FILTER);
   // Basics: Wishlist-Einträge und Fehler lokal statt im Store
   // const [wishlistItems, setWishlistItems] = useState<Wishlist[]>([]);
   // const [wishlistError, setWishlistError] = useState<string | null>(null);
@@ -86,11 +100,12 @@ export function DestinationsPage() {
   /* Derived Values */
   // „idle“ zählt mit, damit vor dem ersten Abruf kein Leerzustand aufblitzt
   const isLoading = status === 'idle' || status === 'loading';
-  const visibleDestinations = useMemo(
-    () => filterDestinations(destinations, filter),
-    [destinations, filter],
-  );
-  const availableTags = useMemo(() => collectTags(destinations), [destinations]);
+  // Vor dem Custom Hook useDestinationFilter:
+  // const visibleDestinations = useMemo(
+  //   () => filterDestinations(destinations, filter),
+  //   [destinations, filter],
+  // );
+  // const availableTags = useMemo(() => collectTags(destinations), [destinations]);
   // // Weicht der Filter vom Ausgangszustand ab, wird „Filter zurücksetzen“ angeboten
   // const hasActiveFilter =
   //   filter.search.trim() !== '' ||
@@ -99,7 +114,8 @@ export function DestinationsPage() {
   //   filter.sortField !== DEFAULT_DESTINATION_FILTER.sortField ||
   //   filter.sortDirection !== DEFAULT_DESTINATION_FILTER.sortDirection;
   // Leerzustand unterscheiden: keine Daten vs. keine Treffer für die Filter
-  const hasNoMatches = destinations.length > 0 && visibleDestinations.length === 0;
+  // (jetzt im Custom Hook useDestinationFilter)
+  // const hasNoMatches = destinations.length > 0 && visibleDestinations.length === 0;
 
   /* Functions / Event Handlers */
   function handleRetry() {
@@ -127,9 +143,10 @@ export function DestinationsPage() {
   //   }));
   // }
 
-  function handleFilterReset() {
-    setFilter(DEFAULT_DESTINATION_FILTER);
-  }
+  // Vor dem Custom Hook useDestinationFilter (jetzt resetFilter):
+  // function handleFilterReset() {
+  //   setFilter(DEFAULT_DESTINATION_FILTER);
+  // }
 
   function isInWishlist(destinationId: number) {
     return wishlistItems.some((entry) => entry.destinationId === destinationId);
