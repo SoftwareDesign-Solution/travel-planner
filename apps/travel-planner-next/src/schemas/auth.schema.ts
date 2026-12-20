@@ -5,12 +5,18 @@
  * Bauen auf dem User-Schema auf, damit Regeln wie E-Mail-Format und
  * Passwort-Mindestlänge nur an einer Stelle stehen. Die Fehlermeldungen
  * erscheinen direkt unter den Formularfeldern.
+ *
+ * Next.js: Antwort mit `accessToken` und `AuthSession` aus der React-App sind
+ * auskommentiert – die gehören zu json-server-auth, dessen Token der Browser
+ * speichert. Next.js hält die Sitzung in einem verschlüsselten Cookie, das der
+ * Browser nie auslesen kann (`lib/session.ts`, `SessionPayload`).
  */
 
 /* Imports */
 import { z } from 'zod';
 
-import { publicUserSchema, userSchema } from './user.schema';
+// import { publicUserSchema, userSchema } from './user.schema';
+import { userSchema } from './user.schema';
 
 /* Schemas */
 
@@ -31,12 +37,13 @@ export const registerSchema = userSchema.omit({ id: true }).extend({
     .refine((accepted) => accepted, 'Bitte akzeptiere die Nutzungsbedingungen.'),
 });
 
-/** Antwort von `/login` und `/register` (json-server-auth). */
-export const authResponseSchema = z.object({
-  /** JWT, gültig 1 Stunde; enthält die Benutzer-ID als `sub`. */
-  accessToken: z.string().min(1),
-  user: publicUserSchema,
-});
+// Nur React/Vue (json-server-auth); Next.js: Cookie-Sitzung in lib/session.ts
+// /** Antwort von `/login` und `/register` (json-server-auth). */
+// export const authResponseSchema = z.object({
+//   /** JWT, gültig 1 Stunde; enthält die Benutzer-ID als `sub`. */
+//   accessToken: z.string().min(1),
+//   user: publicUserSchema,
+// });
 
 /* Types */
 
@@ -50,19 +57,20 @@ export type RegisterValues = z.infer<typeof registerSchema>;
 /** Rohwerte des Registrierungsformulars (für react-hook-form). */
 export type RegisterFormValues = z.input<typeof registerSchema>;
 
-/** Antwort von `/login` und `/register`. */
-export type AuthResponse = z.infer<typeof authResponseSchema>;
-
-/**
- * Sitzung in der App: Token, Benutzer und Ablaufzeitpunkt.
- *
- * @remarks
- * `expiresAt` stammt aus dem `exp` des Tokens (Millisekunden). Die Sitzung wird
- * im Auth-State gehalten und je nach „Angemeldet bleiben“ im `localStorage`
- * oder `sessionStorage` gespeichert.
- */
-export interface AuthSession {
-  accessToken: string;
-  user: AuthResponse['user'];
-  expiresAt: number;
-}
+// Nur React/Vue (json-server-auth); Next.js: SessionPayload in lib/session-crypto.ts
+// /** Antwort von `/login` und `/register`. */
+// export type AuthResponse = z.infer<typeof authResponseSchema>;
+//
+// /**
+//  * Sitzung in der App: Token, Benutzer und Ablaufzeitpunkt.
+//  *
+//  * @remarks
+//  * `expiresAt` stammt aus dem `exp` des Tokens (Millisekunden). Die Sitzung wird
+//  * im Auth-State gehalten und je nach „Angemeldet bleiben“ im `localStorage`
+//  * oder `sessionStorage` gespeichert.
+//  */
+// export interface AuthSession {
+//   accessToken: string;
+//   user: AuthResponse['user'];
+//   expiresAt: number;
+// }
