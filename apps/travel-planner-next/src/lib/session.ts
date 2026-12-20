@@ -44,7 +44,9 @@ export const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 /** Geheimnis aus der Umgebung; ohne es gibt es keine Anmeldung. */
 function getSecret(): string {
   const secret = process.env.SESSION_SECRET;
-  if (!secret) throw new Error('SESSION_SECRET fehlt – siehe apps/travel-planner-next/.env.example');
+  if (!secret) {
+    throw new Error('SESSION_SECRET fehlt – siehe apps/travel-planner-next/.env.example');
+  }
   return secret;
 }
 
