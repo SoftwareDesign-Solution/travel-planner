@@ -19,13 +19,39 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireUser } from '@/lib/session';
-import { addToWishlist, removeFromWishlist } from '@/services/wishlist.service';
+import { type WishlistFormInput, wishlistFormSchema } from '@/schemas/wishlist.schema';
+import {
+  addToWishlist,
+  createOwnWishlistEntry,
+  removeFromWishlist,
+} from '@/services/wishlist.service';
 
 /* Interfaces / Types */
 
 /** Ergebnis einer Wishlist-Action; ohne `error` hat alles geklappt. */
 export interface WishlistActionResult {
   error?: string;
+}
+
+/** Zustand des Wishlist-Formulars zwischen zwei Absendevorgängen (`useActionState`). */
+export interface WishlistFormState {
+  /** Gespeichert; das Formular ruft `onSuccess` auf. */
+  success?: boolean;
+  /** Formularweiter Fehler, z. B. Datenbank nicht erreichbar. */
+  error?: string;
+  /** Fehler je Feld aus der Prüfung auf dem Server. */
+  fieldErrors?: Partial<Record<keyof WishlistFormInput, string>>;
+}
+
+/* Functions */
+
+/** Erste Meldung je Feld aus einer fehlgeschlagenen Prüfung mit `wishlistFormSchema`. */
+function toFieldErrors(
+  fieldErrors: Partial<Record<string, string[]>>,
+): WishlistFormState['fieldErrors'] {
+  return Object.fromEntries(
+    Object.entries(fieldErrors).map(([field, messages]) => [field, messages?.[0]]),
+  );
 }
 
 /* Actions */
@@ -82,4 +108,41 @@ export async function removeWishlistEntry(id: number): Promise<WishlistActionRes
   revalidatePath('/wishlist');
   revalidatePath('/destinations');
   return {};
+}
+
+/**
+ * Legt einen eigenen Wishlist-Eintrag ohne Katalog-Bezug an („Ziel hinzufügen“).
+ *
+ * @remarks
+ * Prüft die Rohwerte aus dem Formular mit demselben `wishlistFormSchema` wie
+ * React Hook Form im Browser – dort lässt sich die Prüfung umgehen, hier nicht.
+ * Fehler gehen als `fieldErrors` zurück und erscheinen an den Feldern.
+ *
+ * Kein `redirect`: Der Dialog im Header (Layout) bliebe sonst offen. Das
+ * Formular schließt ihn bei `success` und führt dann zur Wishlist.
+ *
+ * @param _previous - Vorheriger Zustand (von `useActionState`, hier nicht gebraucht)
+ * @param input - Rohwerte des Formulars (Tags noch als Text)
+ * @returns Erfolg oder Fehler für das Formular
+ */
+export async function createWishlistEntry(
+  _previous: WishlistFormState,
+  input: WishlistFormInput,
+): Promise<WishlistFormState> {
+  const user = await requireUser('/wishlist');
+
+  const parsed = wishlistFormSchema.safeParse(input);
+  if (!parsed.success) {
+    return { fieldErrors: toFieldErrors(parsed.error.flatten().fieldErrors) };
+  }
+
+  try {
+    await createOwnWishlistEntry(parsed.data, user.id);
+  } catch (error) {
+    console.error(error);
+    return { error: 'Der Eintrag konnte nicht gespeichert werden. Bitte versuche es erneut.' };
+  }
+
+  revalidatePath('/wishlist');
+  return { success: true };
 }

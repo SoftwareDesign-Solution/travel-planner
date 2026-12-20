@@ -20,6 +20,7 @@ import Link from 'next/link';
 
 import { getCurrentUser } from '@/lib/session';
 
+import { AddWishlistEntryButton } from './AddWishlistEntryButton';
 import { NavLink } from './NavLink';
 import { UserMenu } from './UserMenu';
 
@@ -156,10 +157,13 @@ export async function AppHeader() {
 
           {user ? (
             <>
-              {/* Öffnet später das Modal für eigene Wishlist-Einträge */}
+              {/* Vor dem Modal: Button ohne Funktion
               <button type="button" className="btn-primary">
                 + Ziel hinzufügen
               </button>
+              */}
+              {/* Button und Dialog als Client-Komponente; der Header bleibt Server Component */}
+              <AddWishlistEntryButton />
               <UserMenu user={user} />
             </>
           ) : (
