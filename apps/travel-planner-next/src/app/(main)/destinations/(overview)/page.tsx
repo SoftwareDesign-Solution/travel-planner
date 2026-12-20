@@ -28,7 +28,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { AddToWishlistButton } from '@/components/AddToWishlistButton';
-import { DestinationCard } from '@/components/DestinationCard';
+// import { DestinationCard } from '@/components/DestinationCard';
+import { DestinationGrid } from '@/components/DestinationGrid';
 import { EmptyState } from '@/components/EmptyState';
 import { UrlDestinationFilters } from '@/components/UrlDestinationFilters';
 import { getCurrentUser } from '@/lib/session';
@@ -108,26 +109,40 @@ export default async function DestinationsPage({ searchParams }: DestinationsPag
 
             // Raster direkt in der Seite: Laden und Fehler übernehmen loading.tsx und error.tsx,
             // eine eigene DestinationList wie in React lohnt sich erst mit der Wishlist (Phase 9)
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleDestinations.map((destination, index) => (
-                <li key={destination.id} className="grid">
-                  <DestinationCard
-                    destination={destination}
-                    href={`/destinations/${destination.slug}`}
-                    // Erste Reihe sofort laden, der Rest beim Scrollen
-                    eager={index < 3}
-                    actions={
-                      <AddToWishlistButton
-                        destinationId={destination.id}
-                        title={destination.title}
-                        added={wishlistIds.has(destination.id)}
-                        isAuthenticated={user !== null}
-                      />
-                    }
-                  />
-                </li>
-              ))}
-            </ul>
+            // <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            //   {visibleDestinations.map((destination, index) => (
+            //     <li key={destination.id} className="grid">
+            //       <DestinationCard
+            //         destination={destination}
+            //         href={`/destinations/${destination.slug}`}
+            //         // Erste Reihe sofort laden, der Rest beim Scrollen
+            //         eager={index < 3}
+            //         actions={
+            //           <AddToWishlistButton
+            //             destinationId={destination.id}
+            //             title={destination.title}
+            //             added={wishlistIds.has(destination.id)}
+            //             isAuthenticated={user !== null}
+            //           />
+            //         }
+            //       />
+            //     </li>
+            //   ))}
+            // </ul>
+
+            // Raster als eigene Komponente, gemeinsam mit der Wishlist
+            <DestinationGrid
+              items={visibleDestinations}
+              getHref={(destination) => `/destinations/${destination.slug}`}
+              renderActions={(destination) => (
+                <AddToWishlistButton
+                  destinationId={destination.id}
+                  title={destination.title}
+                  added={wishlistIds.has(destination.id)}
+                  isAuthenticated={user !== null}
+                />
+              )}
+            />
           )}
         </>
       )}

@@ -19,7 +19,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireUser } from '@/lib/session';
-import { addToWishlist } from '@/services/wishlist.service';
+import { addToWishlist, removeFromWishlist } from '@/services/wishlist.service';
 
 /* Interfaces / Types */
 
@@ -54,5 +54,32 @@ export async function addDestinationToWishlist(
 
   revalidatePath('/destinations');
   revalidatePath('/wishlist');
+  return {};
+}
+
+/**
+ * Entfernt einen Eintrag aus der Wishlist des angemeldeten Benutzers.
+ *
+ * @remarks
+ * Gelöscht wird nur, wenn der Eintrag diesem Benutzer gehört
+ * (`removeFromWishlist` filtert nach `userId`) – eine fremde ID bewirkt nichts.
+ * Im Katalog wird das Ziel danach wieder als „Zur Wishlist“ angezeigt.
+ *
+ * @param id - ID des Wishlist-Eintrags
+ * @returns Fehlermeldung, falls das Entfernen nicht geklappt hat
+ */
+export async function removeWishlistEntry(id: number): Promise<WishlistActionResult> {
+  const user = await requireUser('/wishlist');
+
+  try {
+    const removed = await removeFromWishlist(id, user.id);
+    if (!removed) return { error: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.' };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Der Eintrag konnte nicht entfernt werden. Bitte versuche es erneut.' };
+  }
+
+  revalidatePath('/wishlist');
+  revalidatePath('/destinations');
   return {};
 }
