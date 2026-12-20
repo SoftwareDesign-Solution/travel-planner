@@ -1,5 +1,5 @@
 /**
- * Auth-Actions – Server Actions für Login (und später Registrierung und Abmelden).
+ * Auth-Actions – Server Actions für Login und Registrierung (später Abmelden).
  *
  * @remarks
  * Laufen nur auf dem Server; das Formular ruft sie über `useActionState` auf.
@@ -25,8 +25,8 @@ import { redirect } from 'next/navigation';
 import { hashPassword, verifyPassword } from '@/lib/password';
 import { getRedirectTarget } from '@/lib/redirect';
 import { createSession } from '@/lib/session';
-import { loginSchema } from '@/schemas/auth.schema';
-import { findUserByEmail } from '@/services/auth.service';
+import { loginSchema, registerSchema } from '@/schemas/auth.schema';
+import { createUser, findUserByEmail } from '@/services/auth.service';
 
 /* Interfaces / Types */
 
@@ -43,6 +43,7 @@ export interface LoginState {
 /* Constants */
 
 const INVALID_CREDENTIALS = 'E-Mail oder Passwort ist falsch.';
+const EMAIL_TAKEN = 'Für diese E-Mail-Adresse gibt es bereits ein Konto.';
 
 /** Hash eines Zufallspassworts für den Zeitausgleich bei unbekannter E-Mail. */
 let dummyHash: Promise<string> | undefined;
@@ -84,6 +85,74 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
   }
 
   await createSession(user.id, { remember });
+  // redirect wirft intern – deshalb außerhalb von try/catch
+  redirect(getRedirectTarget(formData.get('redirect')));
+}
+
+/** Zustand des Registrierungsformulars zwischen zwei Absendevorgängen (`useActionState`). */
+export interface RegisterState {
+  /** Formularweiter Fehler, z. B. bei bereits vergebener E-Mail. */
+  error?: string;
+  /** Fehler je Feld aus `registerSchema`. */
+  fieldErrors?: Partial<
+    Record<'firstName' | 'lastName' | 'email' | 'password' | 'acceptTerms', string>
+  >;
+  /** Eingaben zum Wiederbefüllen (ohne Passwort). */
+  values?: { firstName: string; lastName: string; email: string; acceptTerms: boolean };
+}
+
+/**
+ * Registriert einen Benutzer und meldet ihn direkt an.
+ *
+ * @remarks
+ * Ablauf wie beim Login: Eingaben mit `registerSchema` prüfen, Passwort mit
+ * `hashPassword` hashen, Benutzer anlegen, Sitzung starten, weiterleiten. Ist
+ * die E-Mail schon vergeben, liefert `createUser` `null` (Unique-Index auf
+ * `users.email`) – dieselbe Meldung wie in der React-App.
+ *
+ * Die Sitzung endet mit dem Browser („Angemeldet bleiben“ gibt es nur beim
+ * Login; React: Registrierung speichert im `sessionStorage`).
+ *
+ * @param _previous - Vorheriger Zustand (von `useActionState`, hier nicht gebraucht)
+ * @param formData - Felder `firstName`, `lastName`, `email`, `password`, `acceptTerms` und das versteckte `redirect`
+ * @returns Fehlerzustand; bei Erfolg wird stattdessen weitergeleitet
+ */
+export async function register(
+  _previous: RegisterState,
+  formData: FormData,
+): Promise<RegisterState> {
+  const values = {
+    firstName: String(formData.get('firstName') ?? ''),
+    lastName: String(formData.get('lastName') ?? ''),
+    email: String(formData.get('email') ?? ''),
+    acceptTerms: formData.get('acceptTerms') === 'on',
+  };
+
+  const parsed = registerSchema.safeParse({ ...values, password: formData.get('password') ?? '' });
+  if (!parsed.success) {
+    const { fieldErrors } = parsed.error.flatten();
+    return {
+      values,
+      fieldErrors: {
+        firstName: fieldErrors.firstName?.[0],
+        lastName: fieldErrors.lastName?.[0],
+        email: fieldErrors.email?.[0],
+        password: fieldErrors.password?.[0],
+        acceptTerms: fieldErrors.acceptTerms?.[0],
+      },
+    };
+  }
+
+  const { firstName, lastName, email, password } = parsed.data;
+  const user = await createUser({
+    firstName,
+    lastName,
+    email,
+    passwordHash: await hashPassword(password),
+  });
+  if (!user) return { values, error: EMAIL_TAKEN };
+
+  await createSession(user.id, { remember: false });
   // redirect wirft intern – deshalb außerhalb von try/catch
   redirect(getRedirectTarget(formData.get('redirect')));
 }
