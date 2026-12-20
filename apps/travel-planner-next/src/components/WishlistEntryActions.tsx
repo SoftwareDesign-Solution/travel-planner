@@ -5,7 +5,8 @@
  * Client-Komponente um {@link EditDeleteActions}: Nach der Rückfrage ruft sie
  * `removeWishlistEntry` auf; `useTransition` liefert „Wird entfernt …“. Danach
  * rendert Next.js die Seite neu, die Karte ist verschwunden. „Bearbeiten“
- * bleibt bis zu den Formularen (Phase 10) gesperrt.
+ * öffnet {@link EditWishlistEntryDialog} mit den Startwerten, die die Seite auf
+ * dem Server vorbereitet hat (`toWishlistFormInput`).
  *
  * Ein Fehler erscheint direkt unter den Buttons (React: `FormError` über der Liste).
  */
@@ -15,9 +16,12 @@
 /* Imports */
 import { useState, useTransition } from 'react';
 
+import type { WishlistFormInput } from '@/schemas/wishlist.schema';
+
 import { removeWishlistEntry } from '@/actions/wishlist.actions';
 
 import { EditDeleteActions } from './EditDeleteActions';
+import { EditWishlistEntryDialog } from './EditWishlistEntryDialog';
 
 /* Props */
 export interface WishlistEntryActionsProps {
@@ -25,15 +29,18 @@ export interface WishlistEntryActionsProps {
   id: number;
   /** Name des Eintrags für den Screenreader. */
   title: string;
+  /** Startwerte für „Bearbeiten“ (`toWishlistFormInput(entry)`). */
+  formValues: WishlistFormInput;
 }
 
 /* Component */
-export function WishlistEntryActions({ id, title }: WishlistEntryActionsProps) {
+export function WishlistEntryActions({ id, title, formValues }: WishlistEntryActionsProps) {
   /* Hooks */
   const [isPending, startTransition] = useTransition();
 
   /* State */
   const [error, setError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   /* Functions / Event Handlers */
   function handleDelete() {
@@ -47,12 +54,26 @@ export function WishlistEntryActions({ id, title }: WishlistEntryActionsProps) {
   /* Render */
   return (
     <div>
+      {/* Vor dem Bearbeiten-Formular: „Bearbeiten“ gesperrt
       <EditDeleteActions title={title} deleting={isPending} onDelete={handleDelete} />
+      */}
+      <EditDeleteActions
+        title={title}
+        onEdit={() => setIsEditing(true)}
+        deleting={isPending}
+        onDelete={handleDelete}
+      />
       {error && (
         <p role="alert" className="error-msg">
           <span aria-hidden="true">!</span> {error}
         </p>
       )}
+      <EditWishlistEntryDialog
+        id={id}
+        defaultValues={formValues}
+        open={isEditing}
+        onClose={() => setIsEditing(false)}
+      />
     </div>
   );
 }

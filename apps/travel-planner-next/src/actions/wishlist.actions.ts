@@ -24,6 +24,7 @@ import {
   addToWishlist,
   createOwnWishlistEntry,
   removeFromWishlist,
+  replaceWishlistEntry,
 } from '@/services/wishlist.service';
 
 /* Interfaces / Types */
@@ -141,6 +142,48 @@ export async function createWishlistEntry(
   } catch (error) {
     console.error(error);
     return { error: 'Der Eintrag konnte nicht gespeichert werden. Bitte versuche es erneut.' };
+  }
+
+  revalidatePath('/wishlist');
+  return { success: true };
+}
+
+/**
+ * Speichert die geänderten Felder eines Wishlist-Eintrags („Bearbeiten“).
+ *
+ * @remarks
+ * Die ID kommt nicht aus dem Formular, sondern wird im Client mit `bind`
+ * vorab gebunden (`editWishlistEntry.bind(null, id)`); `useActionState` ruft die
+ * gebundene Funktion dann wie gewohnt mit Zustand und Werten auf.
+ *
+ * Wie beim Anlegen prüft der Server die Rohwerte erneut mit
+ * `wishlistFormSchema`. Gespeichert wird mit `replaceWishlistEntry`
+ * (`PUT`-Semantik), damit eine geleerte Höchstdauer wirklich entfällt – und nur,
+ * wenn der Eintrag dem angemeldeten Benutzer gehört.
+ *
+ * @param id - ID des Eintrags (per `bind` gebunden)
+ * @param _previous - Vorheriger Zustand (von `useActionState`, hier nicht gebraucht)
+ * @param input - Rohwerte des Formulars (Tags noch als Text)
+ * @returns Erfolg oder Fehler für das Formular
+ */
+export async function editWishlistEntry(
+  id: number,
+  _previous: WishlistFormState,
+  input: WishlistFormInput,
+): Promise<WishlistFormState> {
+  const user = await requireUser('/wishlist');
+
+  const parsed = wishlistFormSchema.safeParse(input);
+  if (!parsed.success) {
+    return { fieldErrors: toFieldErrors(parsed.error.flatten().fieldErrors) };
+  }
+
+  try {
+    const entry = await replaceWishlistEntry(id, user.id, parsed.data);
+    if (!entry) return { error: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.' };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Die Änderungen konnten nicht gespeichert werden. Bitte versuche es erneut.' };
   }
 
   revalidatePath('/wishlist');

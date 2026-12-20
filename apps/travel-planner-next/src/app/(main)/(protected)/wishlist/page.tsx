@@ -12,8 +12,9 @@
  * `(protected)` hat ihn schon geprüft, dank `cache` kostet der zweite Aufruf
  * nichts. Geladen werden nur seine Einträge (`getWishlist(user.id)`).
  *
- * Karten-Aktionen: „Löschen“ mit Rückfrage über {@link WishlistEntryActions},
- * „Bearbeiten“ folgt mit den Formularen (Phase 10). Nur Kopien aus dem Katalog
+ * Karten-Aktionen über {@link WishlistEntryActions}: „Löschen“ mit Rückfrage,
+ * „Bearbeiten“ im Dialog. Die Startwerte bereitet die Seite hier auf dem Server
+ * vor (`toWishlistFormInput`), so geht nur das Nötige an den Browser. Nur Kopien aus dem Katalog
  * verlinken auf die Detailseite; eigene Einträge haben keine.
  *
  * React-App zum Vergleich: `WishlistPage` mit `fetchWishlist` im Slice,
@@ -30,6 +31,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { UrlDestinationFilters } from '@/components/UrlDestinationFilters';
 import { WishlistEntryActions } from '@/components/WishlistEntryActions';
 import { requireUser } from '@/lib/session';
+import { toWishlistFormInput } from '@/schemas/wishlist.schema';
 import { getWishlist } from '@/services/wishlist.service';
 import { parseFilterParams, type SearchParamsRecord } from '@/utils/destination-filter-params';
 import { collectTags, filterDestinations } from '@/utils/filter-destinations';
@@ -106,8 +108,16 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
                 getHref={(entry) =>
                   entry.destinationId ? `/destinations/${entry.slug}` : undefined
                 }
+                // Vor dem Bearbeiten: nur Löschen
+                // renderActions={(entry) => (
+                //   <WishlistEntryActions id={entry.id} title={entry.title} />
+                // )}
                 renderActions={(entry) => (
-                  <WishlistEntryActions id={entry.id} title={entry.title} />
+                  <WishlistEntryActions
+                    id={entry.id}
+                    title={entry.title}
+                    formValues={toWishlistFormInput(entry)}
+                  />
                 )}
               />
             </>
