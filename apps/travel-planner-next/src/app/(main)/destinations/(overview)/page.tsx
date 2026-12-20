@@ -81,6 +81,15 @@ export default async function DestinationsPage({ searchParams }: DestinationsPag
               }
             />
           ) : (
+            // Vor DestinationCard: einfache Liste mit Name und Land
+            // <ul className="list-disc pl-6">
+            //   {visibleDestinations.map((destination) => (
+            //     <li key={destination.id}>
+            //       {destination.title}, {destination.country}
+            //     </li>
+            //   ))}
+            // </ul>
+
             // Raster direkt in der Seite: Laden und Fehler übernehmen loading.tsx und error.tsx,
             // eine eigene DestinationList wie in React lohnt sich erst mit der Wishlist (Phase 9)
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
