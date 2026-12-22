@@ -13,8 +13,8 @@
  * dieselbe `DestinationFilters`.
  *
  * Karten-Aktionen: „Löschen“ mit Rückfrage in der Karte (`EditDeleteActions`),
- * danach `DELETE /api/wishlist/:id` und `refresh()`. „Bearbeiten“ folgt mit den
- * Formularen (Phase 10). Nur Kopien aus dem Katalog verlinken auf die
+ * danach `DELETE /api/wishlist/:id` und `refresh()`. „Bearbeiten“ öffnet
+ * `EditWishlistEntryDialog`. Nur Kopien aus dem Katalog verlinken auf die
  * Detailseite; eigene Einträge haben keine.
  *
  * Vue-App zum Vergleich: `useWishlistQuery` und `useRemoveFromWishlistMutation`
@@ -23,6 +23,7 @@
 
 /* Imports */
 import type { DestinationFilter } from '#shared/schemas/destination-filter.schema';
+import type { Wishlist } from '#shared/schemas/wishlist.schema';
 
 /* Composables */
 useHead({ title: 'Meine Wishlist' });
@@ -37,6 +38,8 @@ const { data: entries, status, refresh } = await useWishlist();
 const removingIds = ref<number[]>([]);
 /** Fehlermeldung beim Entfernen. */
 const removeError = ref<string | null>(null);
+/** Eintrag im Bearbeiten-Dialog; `null` = Dialog geschlossen. */
+const editingEntry = ref<Wishlist | null>(null);
 
 /* Computed Properties */
 
@@ -163,9 +166,18 @@ async function handleRemove(id: number) {
               :eager="index < 3"
             >
               <template #actions>
+                <!-- Vor dem Bearbeiten-Dialog: „Bearbeiten“ gesperrt
                 <EditDeleteActions
                   :title="entry.title"
                   :deleting="removingIds.includes(entry.id)"
+                  @delete="handleRemove(entry.id)"
+                />
+                -->
+                <EditDeleteActions
+                  :title="entry.title"
+                  editable
+                  :deleting="removingIds.includes(entry.id)"
+                  @edit="editingEntry = entry"
                   @delete="handleRemove(entry.id)"
                 />
               </template>
@@ -174,5 +186,10 @@ async function handleRemove(id: number) {
         </ul>
       </template>
     </template>
+
+    <EditWishlistEntryDialog
+      :entry="editingEntry"
+      @close="editingEntry = null"
+    />
   </section>
 </template>

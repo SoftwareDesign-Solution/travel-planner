@@ -8,6 +8,7 @@
  * sonst Anmelden und Registrieren. Den Status liefert `useUserSession` von
  * nuxt-auth-utils – schon beim Server-Rendern, das HTML zeigt also gleich den
  * richtigen Zustand (Vue: Auth-Store, Next.js: `getCurrentUser` im Server-Header).
+ * „Ziel hinzufügen“ öffnet das Modal für eigene Wishlist-Einträge.
  *
  * Nuxt: `NuxtLink` statt `RouterLink` – Komponenten wie diese und `NuxtLink`
  * werden automatisch importiert. Mit `custom` liefert `NuxtLink` wie
@@ -17,6 +18,11 @@
 
 /* Composables */
 const { loggedIn, user } = useUserSession();
+
+/* State */
+
+/** Modal „Ziel hinzufügen“ geöffnet. */
+const isAddDialogOpen = ref(false);
 
 /* Functions */
 
@@ -116,14 +122,26 @@ function navLinkClass(isActive: boolean): string {
         -->
 
         <template v-if="loggedIn && user">
-          <!-- Öffnet später das Modal für eigene Wishlist-Einträge -->
+          <!-- Vor dem Modal: Button ohne Funktion
           <button
             type="button"
             class="btn-primary"
           >
             + Ziel hinzufügen
           </button>
+          -->
+          <button
+            type="button"
+            class="btn-primary cursor-pointer"
+            @click="isAddDialogOpen = true"
+          >
+            + Ziel hinzufügen
+          </button>
           <UserMenu :user="user" />
+          <AddWishlistEntryDialog
+            :open="isAddDialogOpen"
+            @close="isAddDialogOpen = false"
+          />
         </template>
         <template v-else>
           <NuxtLink

@@ -18,8 +18,10 @@
  * (sonst wäre es ein „Soft 404“ mit Status 200).
  *
  * Titel und Beschreibung für Browser-Tab und Suchmaschinen setzt `useSeoMeta`
- * (Next.js: `generateMetadata`). Aufbau und Template wie in der Vue-App;
- * „Zur Wishlist“ ist bis Phase 9 ein Platzhalter.
+ * (Next.js: `generateMetadata`). Aufbau und Template wie in der Vue-App.
+ *
+ * „Zur Wishlist“ wie im Katalog: angemeldet `POST /api/wishlist` und danach
+ * die gemeinsame Wishlist neu laden (`useWishlist`), Gäste zum Login.
  */
 
 /* Composables */
@@ -33,12 +35,29 @@ const {
   refresh,
 } = await useFetch(() => `/api/destinations/${slug.value}`);
 
+const { loggedIn } = useUserSession();
+const { data: wishlist, refresh: refreshWishlist } = await useWishlist();
+
 const { data: similarDestinations } = useFetch(
   () => `/api/destinations/${slug.value}/similar`,
   { lazy: true, default: () => [] },
 );
 
+/* State */
+
+/** Speichern in die Wishlist läuft. */
+const isAdding = ref(false);
+/** Fehlermeldung beim Merken. */
+const wishlistError = ref<string | null>(null);
+
 /* Computed Properties */
+
+/** Reiseziel ist schon gemerkt; ohne Anmeldung nie. */
+const isInWishlist = computed(
+  () =>
+    loggedIn.value &&
+    wishlist.value.some((entry) => entry.destinationId === destination.value?.id),
+);
 
 /** Unbekannter Slug: Die Server-Route meldet 404, das ist kein Fehler zum Wiederholen. */
 const isNotFound = computed(() => error.value?.statusCode === 404);
@@ -57,6 +76,31 @@ const facts = computed(() =>
       ]
     : [],
 );
+
+/* Functions */
+
+/** Merkt das Reiseziel; Gäste gehen zum Login und kommen danach hierher zurück. */
+async function handleAddToWishlist() {
+  if (!destination.value) return;
+  if (!loggedIn.value) {
+    await navigateTo({ path: '/login', query: { redirect: route.fullPath } });
+    return;
+  }
+
+  wishlistError.value = null;
+  isAdding.value = true;
+  try {
+    await $fetch('/api/wishlist', {
+      method: 'POST',
+      body: { destinationId: destination.value.id },
+    });
+    await refreshWishlist();
+  } catch (error) {
+    wishlistError.value = toServerErrorMessage(error);
+  } finally {
+    isAdding.value = false;
+  }
+}
 
 /* SEO */
 useSeoMeta({
@@ -224,7 +268,7 @@ if (import.meta.server && isNotFound.value) {
               </div>
             </dl>
 
-            <!-- Platzhalter bis Phase 9: dort AddToWishlistAction mit Login-Weiterleitung -->
+            <!-- Platzhalter bis Phase 9
             <div class="mt-6">
               <button
                 type="button"
@@ -233,6 +277,19 @@ if (import.meta.server && isNotFound.value) {
               >
                 + Zur Wishlist
               </button>
+            </div>
+            -->
+            <div class="mt-6">
+              <AddToWishlistAction
+                :title="destination.title"
+                :added="isInWishlist"
+                :pending="isAdding"
+                @add="handleAddToWishlist"
+              />
+              <FormError
+                class="mt-3"
+                :message="wishlistError"
+              />
             </div>
           </section>
 

@@ -1,13 +1,34 @@
 /**
- * PUT /api/wishlist/:id – einen eigenen Eintrag ändern (folgt mit Phase 10).
+ * PUT /api/wishlist/:id – einen Eintrag der eigenen Wishlist ändern.
  *
  * @remarks
- * Bis zum Bearbeiten-Formular antwortet die Route mit `501`. Dann prüft sie
- * den Body mit `wishlistFormSchema` und speichert über `replaceWishlistEntry`.
+ * Prüft die Rohwerte des Formulars mit demselben `wishlistFormSchema` wie Vue
+ * Hook Form im Browser – dort lässt sich die Prüfung umgehen, hier nicht.
+ * Gespeichert wird mit `replaceWishlistEntry` (`PUT`-Semantik), damit eine
+ * geleerte Höchstdauer wirklich entfällt – und nur, wenn der Eintrag dem
+ * angemeldeten Benutzer gehört; sonst `404`.
  */
+
+/* Imports */
+import { wishlistFormSchema } from '#shared/schemas/wishlist.schema';
+
+import { replaceWishlistEntry } from '../../services/wishlist.service';
 
 /* Handler */
 export default defineEventHandler(async (event) => {
-  await requireUserSession(event);
-  throw createError({ statusCode: 501, statusMessage: 'Bearbeiten folgt.' });
+  // Vor dem Bearbeiten-Formular: Platzhalter
+  // await requireUserSession(event);
+  // throw createError({ statusCode: 501, statusMessage: 'Bearbeiten folgt.' });
+  const { user } = await requireUserSession(event);
+  const id = Number(getRouterParam(event, 'id'));
+  const values = await readValidatedForm(event, wishlistFormSchema);
+
+  const entry = Number.isInteger(id) ? await replaceWishlistEntry(id, user.id, values) : null;
+  if (!entry) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.',
+    });
+  }
+  return entry;
 });
