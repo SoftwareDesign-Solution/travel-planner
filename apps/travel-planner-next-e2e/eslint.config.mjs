@@ -1,8 +1,12 @@
-import cypress from 'eslint-plugin-cypress/flat';
+import playwright from 'eslint-plugin-playwright';
 import baseConfig from '../../eslint.config.mjs';
 
+// Vor Playwright: Regeln für Cypress
+// import cypress from 'eslint-plugin-cypress/flat';
+
 const eslintConfig = [
-  cypress.configs['recommended'],
+  // cypress.configs['recommended'],
+  playwright.configs['flat/recommended'],
   ...baseConfig,
   {
     // Override or add rules here

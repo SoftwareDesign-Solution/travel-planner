@@ -2,21 +2,14 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "rootDir": ".",
-    "outDir": "out-tsc/cypress",
+    "outDir": "out-tsc/playwright",
     "allowJs": true,
-    "types": ["cypress", "node"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
     "sourceMap": false
   },
-  "include": [
-    "**/*.ts",
-    "**/*.js",
-    "cypress.config.ts",
-    "**/*.cy.ts",
-    "**/*.cy.tsx",
-    "**/*.cy.js",
-    "**/*.cy.jsx",
-    "**/*.d.ts"
-  ],
+  "include": ["**/*.ts", "**/*.js", "playwright.config.ts"],
   "exclude": [
     "out-tsc",
     "test-output",
