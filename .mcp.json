@@ -3,6 +3,15 @@
     "nuxt-docs": {
       "type": "http",
       "url": "https://nuxt.com/mcp"
+    },
+    "playwright": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@playwright/mcp@latest"
+      ]
     }
   }
 }
