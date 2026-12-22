@@ -21,6 +21,10 @@ export default defineNuxtConfig({
     autoImport: true,
   },
   css: ['~/assets/css/styles.css'],
+  // Nur auf dem Server lesbar; wird aus NUXT_DATABASE_URL (.env) überschrieben
+  runtimeConfig: {
+    databaseUrl: '',
+  },
   vite: {
     plugins: [tsconfigPaths({ loose: true }), tailwindcss()],
   },

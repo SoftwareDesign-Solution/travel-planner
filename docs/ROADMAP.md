@@ -761,10 +761,10 @@ Alle Befehle aus dem Workspace-Root. Projektnamen sind die Paketnamen (`@travel-
 | ESLint | `react:lint` | `vue:lint` | `next:lint` | `nuxt:lint` |
 | E2E-Tests (Cypress) | `react:e2e` | `vue:e2e` | `next:e2e` | `nuxt:e2e` |
 | Datenbank starten / stoppen (Docker) | – | – | `next:db:up`<br>`next:db:down` | – |
-| Migration erzeugen / ausführen | – | – | `next:db:generate`<br>`next:db:migrate` | – |
-| Seed (Reiseziele einspielen) | – | – | `next:db:seed` (Drizzle)<br>`next:prisma:seed` (Prisma) | – |
-| Drizzle Studio | – | – | `next:db:studio` | – |
-| Prisma: Client erzeugen / Migrationen / Studio | – | – | `next:prisma:generate`<br>`next:prisma:migrate`<br>`next:prisma:studio` | – |
+| Migration erzeugen / ausführen | – | – | `next:db:generate`<br>`next:db:migrate` | `nuxt:db:migrate` (nur Workshop) |
+| Seed (Reiseziele einspielen) | – | – | `next:db:seed` (Drizzle)<br>`next:prisma:seed` (Prisma) | `nuxt:db:seed` (Drizzle)<br>`nuxt:prisma:seed` (Prisma) |
+| Drizzle Studio | – | – | `next:db:studio` | `nuxt:db:studio` |
+| Prisma: Client erzeugen / Migrationen / Studio | – | – | `next:prisma:generate`<br>`next:prisma:migrate`<br>`next:prisma:studio` | `nuxt:prisma:generate`<br>`nuxt:prisma:migrate` (nur Workshop)<br>`nuxt:prisma:studio` |
 | Storybook | `react:storybook` | – | – | – |
 | Storybook-Tests (Play, a11y) | `react:storybook:test` | – | – | – |
 | Chromatic | `react:chromatic` | – | – | – |
@@ -993,11 +993,11 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 
 **Nuxt-Sonderweg: echte Datenbank, geteilt mit Next.js** (Entscheidung vom 18.09.2026) — travel-planner-nuxt und travel-planner-next nutzen dieselbe Neon-Postgres-Datenbank; die Drizzle-Schema-Objekte existieren dennoch als eigene, duplizierte Dateien in beiden Projekten (keine gemeinsame Library).
 
-- [ ] Nuxt an dieselbe Neon-Datenbankverbindung wie travel-planner-next anschließen (gleiche Connection-URL, eigene Umgebungsvariable) — `chore(nuxt): configure shared database connection`
-- [ ] Drizzle- und Prisma-Dateien aus travel-planner-next nach travel-planner-nuxt kopieren (Tabellen nach `server/db/drizzle/schemas/`, Migrationen nach `server/db/drizzle/migrations/`, `src/db/prisma/` vollständig nach `server/db/prisma/`, Seed nach `server/db/seed/`); dupliziert statt importiert — `feat(nuxt): define database schema matching shared tables`
+- [x] Nuxt an dieselbe Neon-Datenbankverbindung wie travel-planner-next anschließen (gleiche Connection-URL, eigene Umgebungsvariable; umgesetzt: `NUXT_DATABASE_URL` → `runtimeConfig.databaseUrl`, `.env.example` mit Docker- und Neon-Variante) — `chore(nuxt): configure shared database connection`
+- [x] Drizzle- und Prisma-Dateien aus travel-planner-next nach travel-planner-nuxt kopieren (Prisma-Client unter `server/db/prisma/client.ts`, Seeds mit relativem Import statt `#shared`; Tabellen nach `server/db/drizzle/schemas/`, Migrationen nach `server/db/drizzle/migrations/`, `src/db/prisma/` vollständig nach `server/db/prisma/`, Seed nach `server/db/seed/`); dupliziert statt importiert — `feat(nuxt): define database schema matching shared tables`
 - [ ] Regel: Ändert sich das Schema in travel-planner-next, werden Schema, Migrationen und Seed (Drizzle und Prisma) nach travel-planner-nuxt nachkopiert – im selben Commit oder direkt danach; Abweichungen fallen in der Paritätsprüfung auf
-- [ ] Datenzugriffsschicht für Nuxt-Server-Routen (`server/api`) mit Drizzle aufbauen; die `useFetch`/`useAsyncData`-Aufrufe aus Phase 5 ändern sich dadurch nicht, sie lesen weiterhin von Nuxts eigener Server-Route — `feat(nuxt): add database access layer`
-- [ ] Migrationshoheit festlegen — Annahme: travel-planner-next besitzt die Migrationen (passend zu seinem Kursziel „Datenmodellierung und Migrationen“), travel-planner-nuxt bildet die Tabellen nur ab und führt keine eigenen Migrationen aus — **bestätigt am 20.09.2026**. **Ergänzung vom 19.12.2026:** Nuxt erhält eine Kopie der Migrationen und Seeds (Drizzle und Prisma), weil beide Workshops beide ORMs erklären und die Teilnehmer wählen. Im Referenz-Workspace migriert und befüllt weiterhin nur travel-planner-next die gemeinsame Datenbank; im Nuxt-Workshop (eigene Datenbank je Termin) führt die Nuxt-App die kopierten Migrationen und den Seed selbst aus.
+- [x] Datenzugriffsschicht für Nuxt-Server-Routen (`server/api`) mit Drizzle aufbauen (Drizzle-Client als `server/utils/db.ts`, Services in `server/services/` mit ausdrücklichen Importen, Prisma-Varianten auskommentiert); die `useFetch`/`useAsyncData`-Aufrufe aus Phase 5 ändern sich dadurch nicht, sie lesen weiterhin von Nuxts eigener Server-Route — `feat(nuxt): add database access layer`
+- [x] Migrationshoheit festlegen — Annahme: travel-planner-next besitzt die Migrationen (passend zu seinem Kursziel „Datenmodellierung und Migrationen“), travel-planner-nuxt bildet die Tabellen nur ab und führt keine eigenen Migrationen aus — **bestätigt am 20.09.2026**. **Ergänzung vom 19.12.2026:** Nuxt erhält eine Kopie der Migrationen und Seeds (Drizzle und Prisma), weil beide Workshops beide ORMs erklären und die Teilnehmer wählen. Im Referenz-Workspace migriert und befüllt weiterhin nur travel-planner-next die gemeinsame Datenbank; im Nuxt-Workshop (eigene Datenbank je Termin) führt die Nuxt-App die kopierten Migrationen und den Seed selbst aus (`nuxt:db:migrate`/`nuxt:db:seed` bzw. `nuxt:prisma:migrate`/`nuxt:prisma:seed`).
 - [ ] Verbindungs- und Schema-Abgleich zwischen beiden Projekten dokumentieren — `docs(nuxt): document shared database setup`
 
 **Meilenstein:** Registrierung, Login, Destination-Abruf und geschützte Wishlist funktionieren in jedem Projekt mit seinem eigenen Backend (json-server bei Vue/React, gemeinsame echte DB bei Nuxt und Next.js).

@@ -52,10 +52,10 @@ Alle Befehle aus dem Workspace-Root, aufgerufen mit `pnpm <script>` (z. B. `pnpm
 | ESLint | `react:lint` | `vue:lint` | `next:lint` | `nuxt:lint` |
 | E2E-Tests (Cypress) | `react:e2e` | `vue:e2e` | `next:e2e` | `nuxt:e2e` |
 | Datenbank starten / stoppen (Docker) | – | – | `next:db:up`<br>`next:db:down` | – |
-| Migration erzeugen / ausführen | – | – | `next:db:generate`<br>`next:db:migrate` | – |
-| Seed (Reiseziele einspielen) | – | – | `next:db:seed` (Drizzle)<br>`next:prisma:seed` (Prisma) | – |
-| Drizzle Studio | – | – | `next:db:studio` | – |
-| Prisma: Client erzeugen / Migrationen / Studio | – | – | `next:prisma:generate`<br>`next:prisma:migrate`<br>`next:prisma:studio` | – |
+| Migration erzeugen / ausführen | – | – | `next:db:generate`<br>`next:db:migrate` | `nuxt:db:migrate` (nur Workshop) |
+| Seed (Reiseziele einspielen) | – | – | `next:db:seed` (Drizzle)<br>`next:prisma:seed` (Prisma) | `nuxt:db:seed` (Drizzle)<br>`nuxt:prisma:seed` (Prisma) |
+| Drizzle Studio | – | – | `next:db:studio` | `nuxt:db:studio` |
+| Prisma: Client erzeugen / Migrationen / Studio | – | – | `next:prisma:generate`<br>`next:prisma:migrate`<br>`next:prisma:studio` | `nuxt:prisma:generate`<br>`nuxt:prisma:migrate` (nur Workshop)<br>`nuxt:prisma:studio` |
 | Storybook | `react:storybook` | – | – | – |
 | Storybook-Tests (Play, a11y) | `react:storybook:test` | – | – | – |
 | Chromatic | `react:chromatic` | – | – | – |
