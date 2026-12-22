@@ -1,4 +1,5 @@
 import tsconfigPaths from 'vite-tsconfig-paths';
+import { fileURLToPath } from 'node:url';
 import { defineNuxtConfig } from 'nuxt/config';
 import tailwindcss from "@tailwindcss/vite";
 
@@ -15,7 +16,10 @@ export default defineNuxtConfig({
   typescript: {
     typeCheck: false, // Typecheck läuft über `nx typecheck`
     tsConfig: {
-      extends: '../../../tsconfig.base.json', // Nuxt copies this string as-is to the `./.nuxt/tsconfig.json`, therefore it needs to be relative to that directory
+      // Vor den E2E-Tests: relativ zu .nuxt/ – passt nicht, wenn @nuxt/test-utils in .nuxt/test/<id>/ baut
+      // extends: '../../../tsconfig.base.json', // Nuxt copies this string as-is to the `./.nuxt/tsconfig.json`, therefore it needs to be relative to that directory
+      // Absoluter Pfad: gilt für jeden Build-Ordner
+      extends: fileURLToPath(new URL('../../tsconfig.base.json', import.meta.url)),
     },
   },
   imports: {

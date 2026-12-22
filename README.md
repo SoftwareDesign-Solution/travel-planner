@@ -50,7 +50,7 @@ Alle Befehle aus dem Workspace-Root, aufgerufen mit `pnpm <script>` (z. B. `pnpm
 | Produktions-Build | `react:build` | `vue:build` | `next:build` | `nuxt:build` |
 | Unit-Tests (Vitest) | `react:test` | `vue:test` | `next:test` | `nuxt:test` |
 | ESLint | `react:lint` | `vue:lint` | `next:lint` | `nuxt:lint` |
-| E2E-Tests (Cypress) | `react:e2e` | `vue:e2e` | `next:e2e` | `nuxt:e2e` |
+| E2E-Tests (React/Vue: Cypress, Next.js/Nuxt: Playwright) | `react:e2e` | `vue:e2e` | `next:e2e` | `nuxt:e2e` |
 | Datenbank starten / stoppen (Docker) | – | – | `next:db:up`<br>`next:db:down` | – |
 | Migration erzeugen / ausführen | – | – | `next:db:generate`<br>`next:db:migrate` | `nuxt:db:migrate` (nur Workshop) |
 | Seed (Reiseziele einspielen) | – | – | `next:db:seed` (Drizzle)<br>`next:prisma:seed` (Prisma) | `nuxt:db:seed` (Drizzle)<br>`nuxt:prisma:seed` (Prisma) |
