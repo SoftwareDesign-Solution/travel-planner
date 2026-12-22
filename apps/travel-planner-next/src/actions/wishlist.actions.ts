@@ -79,7 +79,10 @@ export async function addDestinationToWishlist(
     return { error: 'Das Reiseziel konnte nicht gemerkt werden. Bitte versuche es erneut.' };
   }
 
-  revalidatePath('/destinations');
+  // Vor „Zur Wishlist“ auf der Detailseite:
+  // revalidatePath('/destinations');
+  // 'layout': Katalog und alle Detailseiten unter /destinations
+  revalidatePath('/destinations', 'layout');
   revalidatePath('/wishlist');
   return {};
 }

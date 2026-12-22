@@ -6,9 +6,6 @@
  * eigenen, über das Formular angemeldeten Benutzer (Fixture `user`). Schon
  * gemerkte Ziele entstehen über den Katalog (`addToWishlistViaUi`) – Next.js
  * hat dafür keine API-Route, nur die Server Action.
- *
- * Die Detailseite von Next.js hat noch keinen Button „Zur Wishlist“ (Platzhalter
- * aus Phase 7); der Test dazu ist deshalb als `fixme` markiert.
  */
 
 /* Imports */
@@ -49,10 +46,16 @@ test.describe('Wishlist-Ablauf', () => {
     await expect(app.card(lissabon.title)).toBeVisible();
   });
 
-  test.fixme('merkt ein Reiseziel auf der Detailseite', async ({ page, app, user: _user }) => {
+  test('merkt ein Reiseziel auf der Detailseite', async ({ page, app, user: _user }) => {
     await page.goto(`/destinations/${cheapest.slug}`);
-    await app.addToWishlistButton(cheapest.title).click();
-    await expect(page.getByRole('button', { name: 'In deiner Wishlist' })).toBeDisabled();
+    // Klick vor der Hydration geht verloren (siehe `AppPage.search`): wiederholen,
+    // bis der Button umschaltet. Doppeltes Merken verhindert der Server.
+    await expect(async () => {
+      await app.addToWishlistButton(cheapest.title).click({ timeout: 1_000 });
+      await expect(page.getByRole('button', { name: 'In deiner Wishlist' })).toBeDisabled({
+        timeout: 2_000,
+      });
+    }).toPass();
 
     await page.goto('/wishlist');
     await expect(app.card(cheapest.title)).toBeVisible();
@@ -65,8 +68,7 @@ test.describe('Wishlist-Ablauf', () => {
     await app.card(lissabon.title).getByRole('link').click();
 
     await expect(page).toHaveURL(new RegExp(`/destinations/${lissabon.slug}$`));
-    // Detailseite ohne Wishlist-Button (siehe oben): nur die Seite prüfen
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(lissabon.title);
+    await expect(page.getByRole('button', { name: 'In deiner Wishlist' })).toBeVisible();
   });
 
   test('durchsucht die Wishlist', async ({ page, app, user: _user }) => {

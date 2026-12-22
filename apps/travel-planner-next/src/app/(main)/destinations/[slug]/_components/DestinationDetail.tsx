@@ -13,6 +13,10 @@
  * Für Suchmaschinen wäre `notFound()` vor dem ersten `<Suspense>` besser – das
  * ist der Weg mit `loading.tsx`.
  *
+ * „Zur Wishlist“ in der Seitenleiste ist {@link AddToWishlistButton} wie auf den
+ * Katalogkarten; ob das Ziel schon gemerkt ist, liest die Komponente hier auf
+ * dem Server (`findWishlistEntry`).
+ *
  * Die „Ähnlichen Ziele“ haben ein eigenes `<Suspense>` und eine eigene
  * Boundary: Der Inhalt steht, sobald das Reiseziel da ist, die ähnlichen Ziele
  * kommen nach; ein Fehler dort ersetzt nur diesen Abschnitt.
@@ -23,8 +27,11 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { AddToWishlistButton } from '@/components/AddToWishlistButton';
 import { LoadingState } from '@/components/LoadingState';
 import { SectionErrorBoundary } from '@/components/SectionErrorBoundary';
+import { getCurrentUser } from '@/lib/session';
+import { findWishlistEntry } from '@/services/wishlist.service';
 import { formatCoordinates } from '@/utils/format-coordinates';
 import { formatDuration } from '@/utils/format-duration';
 import { formatPrice } from '@/utils/format-price';
@@ -44,6 +51,10 @@ export async function DestinationDetail({ slug }: DestinationDetailProps) {
   /* Daten */
   const destination = await getDestination(slug);
   if (!destination) notFound();
+
+  // Gemerkt? Nur für angemeldete Benutzer; Gäste führt der Button zum Login
+  const user = await getCurrentUser();
+  const wishlistEntry = user ? await findWishlistEntry(destination.id, user.id) : null;
 
   const { details } = destination;
 
@@ -156,11 +167,20 @@ export async function DestinationDetail({ slug }: DestinationDetailProps) {
               ))}
             </dl>
 
-            {/* „Zur Wishlist“ folgt mit Phase 9 (React: AddToWishlistAction über useWishlistAction)
+            {/* Vor Phase 9 (Platzhalter):
+              „Zur Wishlist“ folgt mit Phase 9 (React: AddToWishlistAction über useWishlistAction)
             <div className="mt-6">
               <AddToWishlistAction … />
             </div>
             */}
+            <div className="mt-6">
+              <AddToWishlistButton
+                destinationId={destination.id}
+                title={destination.title}
+                added={wishlistEntry !== null}
+                isAuthenticated={user !== null}
+              />
+            </div>
           </section>
 
           <section className="overflow-hidden rounded-xl border border-line bg-white">
