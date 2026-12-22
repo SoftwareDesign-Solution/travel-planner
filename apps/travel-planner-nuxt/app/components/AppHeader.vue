@@ -5,14 +5,18 @@
  * @remarks
  * Gleich für Katalog und Wishlist; nur der rechte Bereich wechselt mit dem
  * Login-Status: Angemeldet erscheinen „Ziel hinzufügen“ und das Benutzermenü,
- * sonst Anmelden und Registrieren. Bis zur Anmeldung (Phase 8) stehen beide
- * Zustände nebeneinander.
+ * sonst Anmelden und Registrieren. Den Status liefert `useUserSession` von
+ * nuxt-auth-utils – schon beim Server-Rendern, das HTML zeigt also gleich den
+ * richtigen Zustand (Vue: Auth-Store, Next.js: `getCurrentUser` im Server-Header).
  *
  * Nuxt: `NuxtLink` statt `RouterLink` – Komponenten wie diese und `NuxtLink`
  * werden automatisch importiert. Mit `custom` liefert `NuxtLink` wie
  * `RouterLink` `href`, `navigate` und `isActive`, damit der aktive Eintrag
  * unterstrichen werden kann (React: `NavLink`, Next.js: `usePathname`).
  */
+
+/* Composables */
+const { loggedIn, user } = useUserSession();
 
 /* Functions */
 
@@ -67,8 +71,11 @@ function navLinkClass(isActive: boolean): string {
               @click="navigate"
             >
               Meine Wishlist
-              <!-- Hinweis nur ohne Anmeldung (ab Phase 8 abhängig von der Sitzung) -->
-              <span class="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
+              <!-- Hinweis nur ohne Anmeldung -->
+              <span
+                v-if="!loggedIn"
+                class="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute"
+              >
                 Login nötig
               </span>
             </a>
@@ -77,7 +84,8 @@ function navLinkClass(isActive: boolean): string {
       </div>
 
       <div class="flex items-center gap-2.5">
-        <!-- Eingeloggt -->
+        <!-- Vor der Anmeldung: beide Zustände gleichzeitig sichtbar
+        Eingeloggt:
         <button
           type="button"
           class="btn-primary"
@@ -92,7 +100,7 @@ function navLinkClass(isActive: boolean): string {
           TP
         </button>
 
-        <!-- Ausgeloggt -->
+        Ausgeloggt:
         <NuxtLink
           to="/login"
           class="btn-ghost"
@@ -105,6 +113,32 @@ function navLinkClass(isActive: boolean): string {
         >
           Registrieren
         </NuxtLink>
+        -->
+
+        <template v-if="loggedIn && user">
+          <!-- Öffnet später das Modal für eigene Wishlist-Einträge -->
+          <button
+            type="button"
+            class="btn-primary"
+          >
+            + Ziel hinzufügen
+          </button>
+          <UserMenu :user="user" />
+        </template>
+        <template v-else>
+          <NuxtLink
+            to="/login"
+            class="btn-ghost"
+          >
+            Anmelden
+          </NuxtLink>
+          <NuxtLink
+            to="/register"
+            class="btn-primary"
+          >
+            Registrieren
+          </NuxtLink>
+        </template>
       </div>
     </div>
   </header>
