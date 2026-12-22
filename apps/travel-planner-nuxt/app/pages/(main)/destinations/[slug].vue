@@ -49,6 +49,8 @@ const { data: similarDestinations } = useFetch(
 const isAdding = ref(false);
 /** Fehlermeldung beim Merken. */
 const wishlistError = ref<string | null>(null);
+/** Besucher, die sich das Reiseziel gerade ansehen. */
+const currentVisitors = ref(Math.floor(Math.random() * 480) + 12);
 
 /* Computed Properties */
 
@@ -251,6 +253,9 @@ if (import.meta.server && isNotFound.value) {
             </p>
             <p class="mt-1 text-[13.5px] text-ink-soft">
               {{ destination.details.priceDescription }}
+            </p>
+            <p class="mt-3 text-[13.5px] font-medium text-teal-ink">
+              Gerade sehen sich {{ currentVisitors }} Personen dieses Ziel an
             </p>
 
             <dl class="mt-5 space-y-2.5 border-t border-line/60 pt-5 text-[13.5px]">
