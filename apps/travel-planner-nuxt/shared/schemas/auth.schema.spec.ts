@@ -16,13 +16,13 @@ const validRegistration = {
 
 describe('loginSchema', () => {
   it('normalisiert die E-Mail-Adresse', () => {
-    const result = loginSchema.parse({ email: ' Ada@Example.COM', password: 'x', remember: false });
+    const result = loginSchema.parse({ email: ' Ada@Example.COM', password: 'x' });
     expect(result.email).toBe('ada@example.com');
   });
 
   it('verlangt ein Passwort, aber keine Mindestlänge', () => {
-    expect(loginSchema.safeParse({ email: 'ada@example.com', password: '', remember: false }).success).toBe(false);
-    expect(loginSchema.safeParse({ email: 'ada@example.com', password: 'x', remember: false }).success).toBe(true);
+    expect(loginSchema.safeParse({ email: 'ada@example.com', password: '' }).success).toBe(false);
+    expect(loginSchema.safeParse({ email: 'ada@example.com', password: 'x' }).success).toBe(true);
   });
 });
 

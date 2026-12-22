@@ -26,8 +26,10 @@ export const loginSchema = z.object({
   email: userSchema.shape.email,
   // Beim Login keine Längenprüfung: Ein falsches Passwort meldet der Server
   password: z.string().min(1, 'Bitte gib dein Passwort ein.'),
-  /** Sitzung über das Schließen des Browsers hinaus behalten. */
-  remember: z.boolean(),
+  // Nuxt: keine Checkbox „Angemeldet bleiben“ – die Laufzeit der Sitzung regelt
+  // nuxt-auth-utils für alle gleich (runtimeConfig.session)
+  // /** Sitzung über das Schließen des Browsers hinaus behalten. */
+  // remember: z.boolean(),
 });
 
 /** Registrierungsformular. */
@@ -37,7 +39,7 @@ export const registerSchema = userSchema.omit({ id: true }).extend({
     .refine((accepted) => accepted, 'Bitte akzeptiere die Nutzungsbedingungen.'),
 });
 
-// Nur React/Vue (json-server-auth); Next.js: Cookie-Sitzung in lib/session.ts
+// Nur React/Vue (json-server-auth); Next.js: Cookie-Sitzung in lib/session.ts; Nuxt: nuxt-auth-utils
 // /** Antwort von `/login` und `/register` (json-server-auth). */
 // export const authResponseSchema = z.object({
 //   /** JWT, gültig 1 Stunde; enthält die Benutzer-ID als `sub`. */
@@ -57,7 +59,7 @@ export type RegisterValues = z.infer<typeof registerSchema>;
 /** Rohwerte des Registrierungsformulars (für react-hook-form). */
 export type RegisterFormValues = z.input<typeof registerSchema>;
 
-// Nur React/Vue (json-server-auth); Next.js: SessionPayload in lib/session-crypto.ts
+// Nur React/Vue (json-server-auth); Next.js: SessionPayload in lib/session-crypto.ts; Nuxt: User in shared/types/auth.d.ts
 // /** Antwort von `/login` und `/register`. */
 // export type AuthResponse = z.infer<typeof authResponseSchema>;
 //

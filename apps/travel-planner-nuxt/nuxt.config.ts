@@ -6,7 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineNuxtConfig({
   workspaceDir: '../../',
   devtools: { enabled: true },
-  modules: ['@nx/nuxt/ready-signal'],
+  // nuxt-auth-utils: Sitzung im verschlüsselten Cookie (setUserSession, useUserSession, …)
+  modules: ['@nx/nuxt/ready-signal', 'nuxt-auth-utils'],
   devServer: {
     host: 'localhost',
     port: 4200,

@@ -1,0 +1,40 @@
+/**
+ * POST /api/auth/register – Konto anlegen und direkt anmelden.
+ *
+ * @remarks
+ * Prüft die Eingaben mit `registerSchema`, hasht das Passwort mit
+ * `hashPassword` von nuxt-auth-utils (scrypt) und legt den Benutzer an. Ist die
+ * E-Mail vergeben, antwortet die Route mit `409`. Danach startet
+ * `setUserSession` die Sitzung im verschlüsselten Cookie; der Browser liest sie
+ * mit `useUserSession().fetch()`.
+ *
+ * Nuxt und Next.js teilen die Datenbank, die Anmeldung aber nicht: Konten
+ * beider Apps nutzen verschiedene Hash-Formate und funktionieren nur in der
+ * App, in der sie angelegt wurden.
+ */
+
+/* Imports */
+import { registerSchema } from '#shared/schemas/auth.schema';
+
+import { createUser } from '../../services/auth.service';
+
+/* Handler */
+export default defineEventHandler(async (event) => {
+  const { firstName, lastName, email, password } = await readValidatedForm(event, registerSchema);
+
+  const user = await createUser({
+    firstName,
+    lastName,
+    email,
+    passwordHash: await hashPassword(password),
+  });
+  if (!user) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'Für diese E-Mail-Adresse gibt es bereits ein Konto.',
+    });
+  }
+
+  await setUserSession(event, { user });
+  return user;
+});
