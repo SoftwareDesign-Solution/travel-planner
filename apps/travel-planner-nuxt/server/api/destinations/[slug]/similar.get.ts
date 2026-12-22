@@ -12,10 +12,20 @@
  */
 
 /* Imports */
+import type { Destination } from '#shared/schemas/destination.schema';
+
 import {
   getDestinationBySlug,
   getDestinationsByIds,
 } from '../../../services/destination.service';
+
+/* Functions */
+
+/** Flugzeit in Stunden, z. B. „ca. 13 h“ → 13. */
+function getFlightHours(destination: Destination): number {
+  const [, hours] = destination.details.flightTime.match(/ca\. (\d+) h/)!;
+  return Number(hours);
+}
 
 /* Handler */
 export default defineEventHandler(async (event) => {
@@ -25,5 +35,8 @@ export default defineEventHandler(async (event) => {
   if (!destination) {
     throw createError({ statusCode: 404, message: 'Reiseziel nicht gefunden' });
   }
-  return getDestinationsByIds(destination.details.similarDestinationIds);
+  // return getDestinationsByIds(destination.details.similarDestinationIds);
+  const similar = await getDestinationsByIds(destination.details.similarDestinationIds);
+  // Kürzeste Anreise zuerst
+  return similar.sort((a, b) => getFlightHours(a) - getFlightHours(b));
 });
