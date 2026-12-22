@@ -20,6 +20,12 @@ export default defineNuxtConfig({
   imports: {
     autoImport: true,
   },
+  // Sprache der Seite (Titel-Vorlage in app.vue, Funktionen sind hier nicht erlaubt)
+  app: {
+    head: {
+      htmlAttrs: { lang: 'de' },
+    },
+  },
   css: ['~/assets/css/styles.css'],
   // Nur auf dem Server lesbar; wird aus NUXT_DATABASE_URL (.env) überschrieben
   runtimeConfig: {

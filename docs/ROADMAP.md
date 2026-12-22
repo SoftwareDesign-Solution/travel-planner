@@ -1007,17 +1007,17 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 Ziel: Die Apps sehen identisch aus, ohne eine frameworksübergreifende UI-Komponentenbibliothek einzuführen.
 
 - [x] Tailwind CSS 4 in allen vier Apps konfigurieren — `chore(<projekt>): configure Tailwind CSS` (in Phase 0 erledigt)
-- [ ] Gemeinsame Design-Tokens (`@theme`) und Utility-Klassen (`@utility`) je App definieren (siehe Setup-Befehle, Schritt 4) — `style(<projekt>): add Tailwind design tokens and utility classes` (aus Phase 0 verschoben) — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ☐
+- [ ] Gemeinsame Design-Tokens (`@theme`) und Utility-Klassen (`@utility`) je App definieren (siehe Setup-Befehle, Schritt 4) (Nuxt: `app/assets/css/styles.css` aus Vue, mit `--spacing-destination` wie Next.js) — `style(<projekt>): add Tailwind design tokens and utility classes` (aus Phase 0 verschoben) — Stand: React ✓ · Next.js ☐ · Vue ☐ · Nuxt ✓
 - [x] (React) Storybook einbinden, sobald die ersten Komponenten existieren: `pnpm exec nx add @nx/storybook` und `pnpm exec nx g @nx/storybook:configuration travel-planner-react` (Vite), Tailwind-Styles in `.storybook/preview` laden — `chore(react): add Storybook`
 - [x] (React) Stories für die zentralen Komponenten anlegen (u. a. `DestinationCard`, `DestinationFilter`, Header, Formularfelder, Lade-/Fehler-/Leerzustände) — `docs(react): add component stories`
 
 **Storybook (Entscheidung vom 11.12.2026):** Der Storybook-Workshop nutzt den Travel Planner im **Advanced-Stand** und wird zunächst nur mit React angeboten → Storybook vorerst nur in `travel-planner-react`. Eine Vue-Variante ist möglich und wird im Vue-Durchlauf entschieden (gleiche Einbindung über `@nx/storybook` mit Vite). In allen anderen Workshop-Exporten werden `.storybook/` und `*.stories.*` automatisch entfernt.
 
-- [ ] Globale Basisstile angleichen — `style(<projekt>): add global application styles` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
+- [ ] Globale Basisstile angleichen (Nuxt: `lang="de"` in `nuxt.config.ts`, Titel-Vorlage per `useHead` in `app.vue`) — `style(<projekt>): add global application styles` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
 - [ ] Responsive Seitenstruktur in `docs/design/responsive-layout.md` referenzieren (Breakpoints, max. Inhaltsbreite, Grid, Verhalten von Header/Filter/Karten; Referenz-Screenshots unter `docs/design/reference/`) — `docs(design): add responsive layout specification`
-- [ ] App-Header und Hauptnavigation umsetzen — `feat(<projekt>): add application shell` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
-- [ ] Lade-, Fehler- und Leerzustände visuell umsetzen (Komponenten `LoadingState`, `ErrorState` mit `onRetry`, `EmptyState` mit optionaler Aktion) — `style(<projekt>): add state presentation patterns` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
-- [ ] Barrierefreie Fokuszustände und Tastaturbedienung prüfen (Utility `focus-ring`, Sprunglink „Zum Inhalt springen“, Prüfung mit `@storybook/addon-a11y`; gilt für jede neue Komponente weiter) — `fix(<projekt>): improve keyboard accessibility` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
+- [ ] App-Header und Hauptnavigation umsetzen (Nuxt: `app/components/AppHeader.vue` mit `NuxtLink` (`custom` für den aktiven Eintrag) im Layout `default.vue`; beide Konto-Zustände bis Phase 8 nebeneinander) — `feat(<projekt>): add application shell` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
+- [ ] Lade-, Fehler- und Leerzustände visuell umsetzen (Komponenten `LoadingState`, `ErrorState` mit `onRetry`, `EmptyState` mit optionaler Aktion) (Nuxt: aus Vue kopiert, in `LoadingState` `className` zu `class` korrigiert) — `style(<projekt>): add state presentation patterns` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
+- [ ] Barrierefreie Fokuszustände und Tastaturbedienung prüfen (Utility `focus-ring`, Sprunglink „Zum Inhalt springen“, Prüfung mit `@storybook/addon-a11y`; gilt für jede neue Komponente weiter) (Nuxt: `focus-ring` und Sprunglink „Zum Inhalt springen“ im Layout `default.vue`) — `fix(<projekt>): improve keyboard accessibility` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ✓
 
 **Meilenstein:** Vier leere Anwendungshüllen sind visuell identisch und responsiv.
 

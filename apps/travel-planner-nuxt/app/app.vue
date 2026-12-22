@@ -6,7 +6,16 @@
  * `<NuxtLayout>` wählt das Layout aus `app/layouts/` (Standard: `default.vue`,
  * Login und Registrierung später `auth.vue` per `definePageMeta`), `<NuxtPage>`
  * rendert die Seite aus `app/pages/` (Vue: `<RouterView />` im Layout).
+ *
+ * `useHead` setzt die Titel-Vorlage für alle Seiten: Eine Seite mit
+ * `useHead({ title: 'Ziele entdecken' })` heißt im Browser-Tab
+ * „Ziele entdecken · Travel Planner“ (Next.js: `metadata.title.template`).
  */
+
+/* Composables */
+useHead({
+  titleTemplate: (title) => (title ? `${title} · Travel Planner` : 'Travel Planner'),
+});
 </script>
 
 <template>
