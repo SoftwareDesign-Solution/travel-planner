@@ -1,0 +1,23 @@
+/**
+ * GET /api/destinations/:slug – ein Reiseziel anhand seines Slugs (öffentlich).
+ *
+ * @remarks
+ * Den Platzhalter `[slug]` im Dateinamen liest `getRouterParam` aus der
+ * Adresse. Gibt es kein Reiseziel, antwortet die Route mit `404` – die
+ * Detailseite zeigt dann „Reiseziel nicht gefunden“ statt einer Fehlermeldung
+ * (Next.js: `notFound()`, React/Vue: 404 der Mock-API).
+ */
+
+/* Imports */
+import { getDestinationBySlug } from '../../services/destination.service';
+
+/* Handler */
+export default defineEventHandler(async (event) => {
+  const slug = getRouterParam(event, 'slug') ?? '';
+  const destination = await getDestinationBySlug(slug);
+
+  if (!destination) {
+    throw createError({ statusCode: 404, statusMessage: 'Reiseziel nicht gefunden' });
+  }
+  return destination;
+});
