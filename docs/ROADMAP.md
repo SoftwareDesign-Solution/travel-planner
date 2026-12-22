@@ -1064,16 +1064,16 @@ Ziel: Alle Frameworks zeigen dieselben Reisezieldaten, verwenden aber ihre jewei
 
 Ziel: Jedes Projekt besitzt eine eigene Filteroberfläche, wiederverwendbar zwischen Destination- und Wishlist-Seite. Verhalten und Gestaltung bleiben fachlich identisch.
 
-- [ ] Fachlich identisches Filtermodell definieren (Suchtext, Saison, Tags, Sortierfeld, Sortierrichtung) (React: `destinationFilterSchema`, `DestinationFilter` und `DEFAULT_DESTINATION_FILTER` in `src/schemas/destination-filter.schema.ts`) — `feat(<projekt>): define destination filter model` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
-- [ ] Pure Filter- und Sortierfunktionen implementieren (React: `src/utils/filter-destinations.ts` mit `filterDestinations`, `sortDestinations`, `collectTags`; Tags UND-verknüpft; mit Tests) — `feat(<projekt>): add destination filtering utilities` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
-- [ ] Suchfeld (Titel, Land, Beschreibung) — `feat(<projekt>): add destination text search` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
-- [ ] Saisonfilter — `feat(<projekt>): add destination season filter` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
-- [ ] Tag-Filter — `feat(<projekt>): add destination tag filter` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
-- [ ] Sortierung nach Name und Preis — `feat(<projekt>): add destination sorting` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
-- [ ] Umschaltung der Sortierrichtung — `feat(<projekt>): add sort direction control` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
-- [ ] Filter-zurücksetzen-Funktion — `feat(<projekt>): add filter reset action` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
-- [ ] Filter als wiederverwendbare Framework-Komponente auslagern (React: `src/components/DestinationFilters.tsx`, kontrolliert über `filter`/`onFilterChange`, Überschrift über `heading`; Vue: `src/components/DestinationFilters.vue`, `v-model` über `defineModel`, Überschrift über Slot `heading`) — `refactor(<projekt>): extract reusable destination filters` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
-- [ ] Filterzustand optional mit URL-Parametern synchronisieren (Next.js ✓: Filter in `searchParams`, Filtern auf dem Server; `utils/destination-filter-params.ts` und `components/UrlDestinationFilters.tsx` um die unveränderte `DestinationFilters` aus React) — Nuxt: `feat(nuxt): synchronize filters with route query`; Next.js: `feat(next): synchronize filters with search params`
+- [ ] Fachlich identisches Filtermodell definieren (Suchtext, Saison, Tags, Sortierfeld, Sortierrichtung) (React: `destinationFilterSchema`, `DestinationFilter` und `DEFAULT_DESTINATION_FILTER` in `src/schemas/destination-filter.schema.ts`) (Nuxt: `shared/schemas/destination-filter.schema.ts` aus Phase 2) — `feat(<projekt>): define destination filter model` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
+- [ ] Pure Filter- und Sortierfunktionen implementieren (React: `src/utils/filter-destinations.ts` mit `filterDestinations`, `sortDestinations`, `collectTags`; Tags UND-verknüpft; mit Tests) (Nuxt: `app/utils/filter-destinations.ts` aus Next.js mit Tests) — `feat(<projekt>): add destination filtering utilities` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
+- [ ] Suchfeld (Titel, Land, Beschreibung) — `feat(<projekt>): add destination text search` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
+- [ ] Saisonfilter — `feat(<projekt>): add destination season filter` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
+- [ ] Tag-Filter — `feat(<projekt>): add destination tag filter` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
+- [ ] Sortierung nach Name und Preis — `feat(<projekt>): add destination sorting` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
+- [ ] Umschaltung der Sortierrichtung — `feat(<projekt>): add sort direction control` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
+- [ ] Filter-zurücksetzen-Funktion (Nuxt: `router.replace({ query: {} })`) — `feat(<projekt>): add filter reset action` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
+- [ ] Filter als wiederverwendbare Framework-Komponente auslagern (React: `src/components/DestinationFilters.tsx`, kontrolliert über `filter`/`onFilterChange`, Überschrift über `heading`; Vue: `src/components/DestinationFilters.vue`, `v-model` über `defineModel`, Überschrift über Slot `heading`) (Nuxt: `app/components/DestinationFilters.vue` unverändert aus Vue, nur Importe über `#shared`) — `refactor(<projekt>): extract reusable destination filters` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
+- [ ] Filterzustand optional mit URL-Parametern synchronisieren (Next.js ✓: Filter in `searchParams`, Filtern auf dem Server; `utils/destination-filter-params.ts` und `components/UrlDestinationFilters.tsx` um die unveränderte `DestinationFilters` aus React. Nuxt ✓: Filter in `route.query`, beschreibbares `computed` mit `router.replace` für `v-model`, gefiltert mit `filterDestinations` ohne neue Anfrage; `app/utils/destination-filter-params.ts` mit `null`-Werten aus Vue Router) — Nuxt: `feat(nuxt): synchronize filters with route query`; Next.js: `feat(next): synchronize filters with search params`
 
 **Meilenstein:** Destination- und spätere Wishlist-Ansicht können dieselbe Filterlogik nutzen.
 
