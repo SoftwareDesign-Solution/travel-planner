@@ -14,7 +14,7 @@ Ausführliche Planung: `docs/ROADMAP.md` · Code-Vorlagen: `docs/TEMPLATE.md`
 
 ## Aktueller Stand
 
-- Aktuelles Framework: **React** (`apps/travel-planner-react`)
+- Aktuelles Framework: **Nuxt** (`apps/travel-planner-nuxt`)
 - Diese Zeile bei jedem Wechsel des Durchlaufs aktualisieren.
 
 ## Commits
