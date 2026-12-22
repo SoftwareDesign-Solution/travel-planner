@@ -12,6 +12,13 @@
         "-y",
         "@playwright/mcp@latest"
       ]
+    },
+    "nuxt-devtools": {
+      "type": "http",
+      "url": "http://localhost:4200/__devtools/__mcp",
+      "headers": {
+        "Origin": "http://localhost:4200"
+      }
     }
   }
 }

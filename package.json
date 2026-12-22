@@ -60,7 +60,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.0",
     "@next/eslint-plugin-next": "^16.4.0",
-    "@nuxt/devtools": "^3.0.0",
+    "@nuxt/devtools": "^4.3.0",
     "@nuxt/eslint-config": "^1.16.0",
     "@nuxt/kit": "^4.0.0",
     "@nuxt/schema": "^4.0.0",
