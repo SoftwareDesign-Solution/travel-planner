@@ -1046,9 +1046,9 @@ Ziel: Alle Frameworks zeigen dieselben Reisezieldaten, verwenden aber ihre jewei
 
 **Nuxt**
 
-- [ ] Runtime-Konfiguration für API-Basis-URL — `chore(nuxt): configure development API URL`
-- [ ] Destination-Daten mit `useFetch`/`useAsyncData` laden — `feat(nuxt): load destinations with Nuxt data fetching`
-- [ ] `DestinationCard` und Listenansicht — `feat(nuxt): add destination overview`
+- [x] Runtime-Konfiguration für API-Basis-URL (entfällt: Nuxt ruft die eigenen Server-Routen über relative Pfade wie `/api/destinations` auf; `runtimeConfig` enthält nur `databaseUrl` aus Phase 3) — `chore(nuxt): configure development API URL`
+- [x] Destination-Daten mit `useFetch`/`useAsyncData` laden (Server-Route `server/api/destinations/index.get.ts` über `getDestinations()`, Seite `(main)/destinations/index.vue` mit `useFetch`, Lade-, Fehler- und Leerzustand, „Erneut versuchen“ per `refresh()`) — `feat(nuxt): load destinations with Nuxt data fetching`
+- [x] `DestinationCard` und Listenansicht (`app/components/DestinationCard.vue` aus Vue mit `NuxtLink` und Prop `eager`; Raster direkt in der Seite) — `feat(nuxt): add destination overview`
 - [ ] SSR-Verhalten und Hydration prüfen — bei Korrekturen: `fix(nuxt): correct destination hydration behavior`
 
 **Next.js**
