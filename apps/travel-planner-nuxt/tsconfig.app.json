@@ -8,9 +8,22 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
-    "tsBuildInfoFile": "out-tsc/tsconfig.app.tsbuildinfo"
+    "tsBuildInfoFile": "out-tsc/tsconfig.app.tsbuildinfo",
+    "paths": {
+      "~/*": [
+        "./app/*"
+      ],
+      "#shared/*": [
+        "./shared/*"
+      ]
+    }
   },
-  "include": [".nuxt/nuxt.d.ts", "app/**/*", "server/**/*"],
+  "include": [
+    ".nuxt/nuxt.d.ts",
+    "app/**/*",
+    "server/**/*",
+    "shared/**/*"
+  ],
   "exclude": [
     "out-tsc",
     "dist",
@@ -34,6 +47,8 @@
     "server/**/*.spec.js",
     "server/**/*.test.jsx",
     "server/**/*.spec.jsx",
+    "shared/**/*.test.ts",
+    "shared/**/*.spec.ts",
     "eslint.config.js",
     "eslint.config.cjs",
     "eslint.config.mjs",

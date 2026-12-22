@@ -899,9 +899,9 @@ Die Modelle entstehen direkt als Zod-Schema; der TypeScript-Typ wird per `z.infe
 
 > **Stand je App:** ✓ erledigt · ◐ teilweise · ☐ offen. Den Haken `[x]` erst setzen, wenn alle vier Apps erledigt sind.
 
-- [ ] `Destination`-Modell in allen vier Projekten definieren (`id`, `slug`, `title`, `description`, `country`, `season`, `tags`, `price` als Startpreis in Euro, `duration` in Tagen, optional `durationMax` bei Spannen, `imageUrl`, `details` mit `flightTime`, `language`, `monthlyRatings`, `priceDescription`, `costs`, `coordinates`, `highlights`, `similarDestinationIds`) — `feat(<projekt>): define destination schema` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
-- [ ] `User`-Modell für die Authentifizierung in allen vier Projekten definieren (`id`, `firstName`, `lastName`, `email`, `password`; zusätzlich `publicUserSchema` ohne Passwort) — `feat(<projekt>): define user schema` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
-- [ ] `Wishlist`-Modell **flach** definieren: ein Datensatz pro gemerktem Reiseziel als vollständige Kopie der Destination plus `userId` und optionalem `destinationId` (Verweis auf den Katalog, z. B. zur Duplikat-Erkennung) — `feat(<projekt>): define wishlist schema` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ☐
+- [ ] `Destination`-Modell in allen vier Projekten definieren (`id`, `slug`, `title`, `description`, `country`, `season`, `tags`, `price` als Startpreis in Euro, `duration` in Tagen, optional `durationMax` bei Spannen, `imageUrl`, `details` mit `flightTime`, `language`, `monthlyRatings`, `priceDescription`, `costs`, `coordinates`, `highlights`, `similarDestinationIds`) (Nuxt: Schemas aus Next.js nach `shared/schemas/` (für `app/` und `server/`), `CardDestination` aus Vue nach `shared/types/`) — `feat(<projekt>): define destination schema` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
+- [ ] `User`-Modell für die Authentifizierung in allen vier Projekten definieren (`id`, `firstName`, `lastName`, `email`, `password`; zusätzlich `publicUserSchema` ohne Passwort) — `feat(<projekt>): define user schema` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
+- [ ] `Wishlist`-Modell **flach** definieren: ein Datensatz pro gemerktem Reiseziel als vollständige Kopie der Destination plus `userId` und optionalem `destinationId` (Verweis auf den Katalog, z. B. zur Duplikat-Erkennung) — `feat(<projekt>): define wishlist schema` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
 
   ```ts
   const wishlistSchema = destinationSchema.extend({
@@ -912,10 +912,10 @@ Die Modelle entstehen direkt als Zod-Schema; der TypeScript-Typ wird per `z.infe
   ```
 
   Entscheidung vom 12.12.2026 (ersetzt `WishlistEntry`): Beim Hinzufügen wird die ausgewählte Destination komplett kopiert und bekommt eine eigene `id`; Änderungen an der Kopie betreffen den Katalog nicht. Eigene Einträge ohne Katalog-Bezug sind möglich (`destinationId` fehlt). json-server: normale Collection `/wishlist` mit CRUD je Eintrag, geschützt über `userId`. Postgres: eine Tabelle `wishlist` mit `user_id` (FK auf `users`) und optionalem `destination_id` (FK auf `destinations`, `ON DELETE SET NULL`).
-- [ ] Zod-Schemas zu allen schreibbaren Modellen ergänzen — `feat(<projekt>): add write-specific validation schemas` (Login/Registrierung folgen in Phase 8) — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
-- [ ] Seasons, Sortierfelder und Sortierrichtungen typisieren — `feat(<projekt>): add destination filter constants` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
-- [ ] Formatierungsfunktionen für Preis (`formatPrice`, z. B. „ab 749 €“) und Dauer (`formatDuration`, z. B. „5 Tage“, „7–10 Tage“) ergänzen — `feat(<projekt>): add travel data formatters` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
-- [ ] Identische Destination-Demodaten ablegen (React/Vue: `mock-api/data.json`; Next.js/Nuxt: Seed-Daten) — `feat(<projekt>): add destination fixture data` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
+- [ ] Zod-Schemas zu allen schreibbaren Modellen ergänzen — `feat(<projekt>): add write-specific validation schemas` (Login/Registrierung folgen in Phase 8) — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ✓
+- [ ] Seasons, Sortierfelder und Sortierrichtungen typisieren — `feat(<projekt>): add destination filter constants` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ✓
+- [ ] Formatierungsfunktionen für Preis (`formatPrice`, z. B. „ab 749 €“) und Dauer (`formatDuration`, z. B. „5 Tage“, „7–10 Tage“) ergänzen (Nuxt: `app/utils/` (auto-importiert), Schema-Importe über `#shared/schemas/…`) — `feat(<projekt>): add travel data formatters` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ✓
+- [ ] Identische Destination-Demodaten ablegen (React/Vue: `mock-api/data.json`; Next.js/Nuxt: Seed-Daten) (Nuxt: Kopie von `destinations.json` in `server/db/seed/`) — `feat(<projekt>): add destination fixture data` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ✓
 - [ ] Checkliste `docs/checklists/domain-parity.md` zum manuellen Abgleich der vier Datenmodelle ergänzen (Dateipfad, Schema-Name, Abweichungsbegründung je Prüfkriterium) — `docs(models): add domain parity checklist` — Stand: React ☐ · Next.js ☐ · Vue ☐ · Nuxt ☐
 
 | Prüfkriterium | Vue | React | Nuxt | Next.js |

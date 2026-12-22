@@ -13,7 +13,15 @@
     "jsxImportSource": "vue",
     "module": "esnext",
     "moduleResolution": "bundler",
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "paths": {
+      "~/*": [
+        "./app/*"
+      ],
+      "#shared/*": [
+        "./shared/*"
+      ]
+    }
   },
   "include": [
     ".nuxt/nuxt.d.ts",
@@ -29,7 +37,13 @@
     "src/**/*.spec.js",
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx",
-    "src/**/*.d.ts"
+    "src/**/*.d.ts",
+    "app/**/*.test.ts",
+    "app/**/*.spec.ts",
+    "server/**/*.test.ts",
+    "server/**/*.spec.ts",
+    "shared/**/*.test.ts",
+    "shared/**/*.spec.ts"
   ],
   "references": [
     {
