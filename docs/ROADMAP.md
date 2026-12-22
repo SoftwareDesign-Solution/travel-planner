@@ -881,7 +881,7 @@ Ziel: Framework-spezifische Pakete sind korrekt zugeordnet, jedes Projekt besitz
 - [ ] React-Struktur für `types`, `schemas`, `data`, `utils`, `services`, `hooks`, `features` anlegen — `chore(react): add self-contained project structure`
 - [ ] Vue-Struktur für `types`, `schemas`, `data`, `utils`, `services`, `composables`, `features` anlegen — `chore(vue): add self-contained project structure`
 - [ ] Next.js-Struktur nach Framework-Konvention anlegen (siehe unten) — `chore(next): add self-contained project structure`
-- [ ] Nuxt-Struktur nach Framework-Konvention anlegen (siehe unten) — `chore(nuxt): add self-contained project structure`
+- [x] Nuxt-Struktur nach Framework-Konvention anlegen (siehe unten; `app.vue` mit `<NuxtLayout>`/`<NuxtPage>`, Layouts `default.vue` und `auth.vue` als Gerüst, Seiten als Platzhalter, leere Ordner mit `.gitkeep`) — `chore(nuxt): add self-contained project structure`
 
 **Struktur Next.js und Nuxt (Entscheidung vom 19.12.2026):** Kein `features`-Konzept wie in React und Vue – beide Apps halten sich an die Verzeichnisse ihres Frameworks; siehe „Projektstrukturen“ im Überblick.
 - [ ] Next.js-Struktur für `types`, `schemas`, `data`, `utils`, `actions`, `services` anlegen — `chore(next): add self-contained project structure`
