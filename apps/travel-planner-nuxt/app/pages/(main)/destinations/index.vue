@@ -21,6 +21,12 @@
  * wie in den anderen Apps; die Server-Route liefert immer den ganzen Katalog,
  * deshalb löst eine Filteränderung keine neue Anfrage aus (Next.js: Filtern auf
  * dem Server über `searchParams`).
+ *
+ * „Zur Wishlist“: Angemeldet speichert `$fetch` an `POST /api/wishlist`,
+ * danach lädt `useWishlist` die gemeinsame Wishlist neu und die Karte zeigt
+ * „In deiner Wishlist“. Gäste landen auf dem Login und kommen mit denselben
+ * Filtern zurück. Doppelte Einträge verhindern der gesperrte Button während
+ * des Speicherns und der Unique-Index auf dem Server.
  */
 
 /* Imports */
@@ -30,11 +36,20 @@ import type { DestinationFilter } from '#shared/schemas/destination-filter.schem
 useHead({ title: 'Ziele entdecken' });
 const route = useRoute();
 const router = useRouter();
+const { loggedIn } = useUserSession();
 
 const { data: destinations, status, refresh } = await useFetch('/api/destinations', {
   // Ohne Daten (z. B. nach einem Fehler) eine leere Liste statt `undefined`
   default: () => [],
 });
+const { data: wishlist, refresh: refreshWishlist } = await useWishlist();
+
+/* State */
+
+/** Reiseziele, die gerade gemerkt werden. */
+const pendingIds = ref<number[]>([]);
+/** Fehlermeldung beim Merken. */
+const wishlistError = ref<string | null>(null);
 
 /* Computed Properties */
 
@@ -50,12 +65,35 @@ const filter = computed<DestinationFilter>({
 const visibleDestinations = computed(() => filterDestinations(destinations.value, filter.value));
 // Tags aus allen Reisezielen, damit gewählte Tags beim Filtern nicht verschwinden
 const availableTags = computed(() => collectTags(destinations.value));
+/** IDs der gemerkten Reiseziele; ohne Anmeldung keine. */
+const wishlistIds = computed(
+  () => new Set(loggedIn.value ? wishlist.value.map((entry) => entry.destinationId) : []),
+);
 
 /* Functions */
 
 /** Alle Filter zurücksetzen: Adresse ohne Suchparameter. */
 function resetFilter() {
   void router.replace({ query: {} });
+}
+
+/** Merkt ein Reiseziel; Gäste gehen zum Login und kommen danach hierher zurück. */
+async function handleAddToWishlist(destinationId: number) {
+  if (!loggedIn.value) {
+    await navigateTo({ path: '/login', query: { redirect: route.fullPath } });
+    return;
+  }
+
+  wishlistError.value = null;
+  pendingIds.value = [...pendingIds.value, destinationId];
+  try {
+    await $fetch('/api/wishlist', { method: 'POST', body: { destinationId } });
+    await refreshWishlist();
+  } catch (error) {
+    wishlistError.value = toServerErrorMessage(error);
+  } finally {
+    pendingIds.value = pendingIds.value.filter((id) => id !== destinationId);
+  }
 }
 </script>
 
@@ -93,6 +131,10 @@ function resetFilter() {
         :available-tags="availableTags"
       />
 
+      <div class="mb-6 empty:hidden">
+        <FormError :message="wishlistError" />
+      </div>
+
       <EmptyState
         v-if="visibleDestinations.length === 0"
         title="Keine passenden Reiseziele"
@@ -119,11 +161,27 @@ function resetFilter() {
           :key="destination.id"
           class="grid"
         >
+          <!-- Vor der Wishlist: Karte ohne Aktion
           <DestinationCard
             :destination="destination"
             :to="`/destinations/${destination.slug}`"
             :eager="index < 3"
           />
+          -->
+          <DestinationCard
+            :destination="destination"
+            :to="`/destinations/${destination.slug}`"
+            :eager="index < 3"
+          >
+            <template #actions>
+              <AddToWishlistAction
+                :title="destination.title"
+                :added="wishlistIds.has(destination.id)"
+                :pending="pendingIds.includes(destination.id)"
+                @add="handleAddToWishlist(destination.id)"
+              />
+            </template>
+          </DestinationCard>
         </li>
       </ul>
     </template>
