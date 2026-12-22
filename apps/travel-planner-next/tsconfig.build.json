@@ -1,0 +1,6 @@
+{
+  // Nur für `next build`: dieselben Einstellungen wie tsconfig.json, aber ohne
+  // `references`. Die werden über `extends` nicht vererbt – so prüft Next.js
+  // die Typen nicht gegen das Spec-Projekt (sonst Fehler TS6305).
+  "extends": "./tsconfig.json"
+}
