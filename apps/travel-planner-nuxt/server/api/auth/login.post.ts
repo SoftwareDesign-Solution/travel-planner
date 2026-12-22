@@ -43,10 +43,10 @@ export default defineEventHandler(async (event) => {
   if (!user) {
     dummyHash ??= hashPassword(crypto.randomUUID());
     await passwordMatches(await dummyHash, password);
-    throw createError({ statusCode: 401, statusMessage: INVALID_CREDENTIALS });
+    throw createError({ statusCode: 401, message: INVALID_CREDENTIALS });
   }
   if (!(await passwordMatches(user.passwordHash, password))) {
-    throw createError({ statusCode: 401, statusMessage: INVALID_CREDENTIALS });
+    throw createError({ statusCode: 401, message: INVALID_CREDENTIALS });
   }
 
   const { passwordHash: _passwordHash, ...publicUser } = user;

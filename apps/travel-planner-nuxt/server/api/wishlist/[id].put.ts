@@ -27,7 +27,7 @@ export default defineEventHandler(async (event) => {
   if (!entry) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.',
+      message: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.',
     });
   }
   return entry;

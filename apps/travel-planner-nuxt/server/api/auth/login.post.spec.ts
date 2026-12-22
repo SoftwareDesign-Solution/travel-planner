@@ -30,7 +30,7 @@ describe('POST /api/auth/login', () => {
   it('lehnt ein falsches Passwort mit 401 ab', async () => {
     await expect(login({ email: 'ada@example.com', password: 'falsch' })).rejects.toMatchObject({
       statusCode: 401,
-      statusMessage: 'E-Mail oder Passwort ist falsch.',
+      message: 'E-Mail oder Passwort ist falsch.',
     } satisfies Partial<RouteError>);
     expect(auth.setUserSession).not.toHaveBeenCalled();
   });
@@ -40,7 +40,7 @@ describe('POST /api/auth/login', () => {
 
     await expect(login({ email: 'neu@example.com', password: 'egal' })).rejects.toMatchObject({
       statusCode: 401,
-      statusMessage: 'E-Mail oder Passwort ist falsch.',
+      message: 'E-Mail oder Passwort ist falsch.',
     });
   });
 

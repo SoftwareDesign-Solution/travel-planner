@@ -7,6 +7,10 @@
  * und schickt die erste Meldung je Feld in `data.fieldErrors` mit; das
  * Formular zeigt sie an den Feldern an. Wie alles in `server/utils/` wird die
  * Funktion automatisch importiert.
+ *
+ * Meldungen stehen in `message`, nicht in `statusMessage`: h3 entfernt aus
+ * `statusMessage` alle Zeichen außerhalb von ASCII (es landet in der
+ * HTTP-Statuszeile) – aus „prüfe“ würde „prfe“. `message` steht im JSON-Body.
  */
 
 /* Imports */
@@ -35,7 +39,7 @@ export async function readValidatedForm<T extends z.ZodType>(
     const { fieldErrors } = result.error.flatten() as { fieldErrors: Record<string, string[]> };
     throw createError({
       statusCode: 422,
-      statusMessage: 'Bitte prüfe deine Eingaben.',
+      message: 'Bitte prüfe deine Eingaben.',
       data: {
         fieldErrors: Object.fromEntries(
           Object.entries(fieldErrors).map(([field, messages]) => [field, messages[0]]),

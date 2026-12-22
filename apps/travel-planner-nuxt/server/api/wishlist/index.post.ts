@@ -44,7 +44,7 @@ export default defineEventHandler(async (event) => {
 
   const entry = await addToWishlist(destinationId, user.id);
   if (!entry) {
-    throw createError({ statusCode: 404, statusMessage: 'Dieses Reiseziel gibt es nicht mehr.' });
+    throw createError({ statusCode: 404, message: 'Dieses Reiseziel gibt es nicht mehr.' });
   }
 
   setResponseStatus(event, 201);

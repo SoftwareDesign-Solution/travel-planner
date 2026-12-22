@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
   const destination = await getDestinationBySlug(slug);
 
   if (!destination) {
-    throw createError({ statusCode: 404, statusMessage: 'Reiseziel nicht gefunden' });
+    throw createError({ statusCode: 404, message: 'Reiseziel nicht gefunden' });
   }
   return getDestinationsByIds(destination.details.similarDestinationIds);
 });

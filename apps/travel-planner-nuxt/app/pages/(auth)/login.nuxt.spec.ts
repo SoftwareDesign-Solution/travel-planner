@@ -25,7 +25,7 @@ describe('Login-Seite', () => {
     registerEndpoint('/api/auth/login', {
       method: 'POST',
       handler: () => {
-        throw createError({ statusCode: 401, statusMessage: 'E-Mail oder Passwort ist falsch.' });
+        throw createError({ statusCode: 401, message: 'E-Mail oder Passwort ist falsch.' });
       },
     });
     const wrapper = await mountSuspended(LoginPage);

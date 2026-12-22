@@ -47,7 +47,7 @@ describe('POST /api/auth/register', () => {
 
     await expect(register(VALID_BODY)).rejects.toMatchObject({
       statusCode: 409,
-      statusMessage: 'Für diese E-Mail-Adresse gibt es bereits ein Konto.',
+      message: 'Für diese E-Mail-Adresse gibt es bereits ein Konto.',
     } satisfies Partial<RouteError>);
     expect(auth.setUserSession).not.toHaveBeenCalled();
   });

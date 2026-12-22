@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
   if (!Number.isInteger(id) || !(await removeFromWishlist(id, user.id))) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.',
+      message: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.',
     });
   }
 

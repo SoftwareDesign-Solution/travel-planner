@@ -6,7 +6,7 @@
  * `message` (`FieldErrorValue`). Die Formularfelder erwarten nur den Text.
  *
  * Nuxt: dazu {@link toServerErrorMessage} für Fehler der eigenen Server-Routen
- * (`$fetch` wirft einen `FetchError` mit `statusMessage`).
+ * (`$fetch` wirft einen `FetchError`, die Meldung steht in `data.message`).
  */
 
 /* Imports */
@@ -29,16 +29,19 @@ export function toErrorMessage(error: FieldErrorValue | undefined): string | und
  * Liefert die Meldung eines Fehlers aus `$fetch`, z. B. „E-Mail oder Passwort ist falsch.“.
  *
  * @remarks
- * Die Server-Routen setzen die deutsche Meldung als `statusMessage`
- * (`createError`). Ohne Antwort (z. B. Server nicht erreichbar) gibt es eine
- * allgemeine Meldung.
+ * Die Server-Routen setzen die deutsche Meldung als `message` (`createError`);
+ * sie kommt im JSON-Body als `data.message` an. Nicht `statusMessage`: Das
+ * steht in der HTTP-Statuszeile, dort entfernt h3 Umlaute („Für“ → „Fr“).
+ * Ohne Antwort (z. B. Server nicht erreichbar) gibt es eine allgemeine Meldung.
  *
  * @param error - Gefangener Fehler aus `$fetch`
  * @returns Meldung für `FormError`
  */
 export function toServerErrorMessage(error: unknown): string {
-  const statusMessage = (error as { statusMessage?: unknown } | null)?.statusMessage;
-  return typeof statusMessage === 'string' && statusMessage
-    ? statusMessage
+  // Vor der Korrektur: Meldung aus der Statuszeile (ohne Umlaute)
+  // const statusMessage = (error as { statusMessage?: unknown } | null)?.statusMessage;
+  const message = (error as { data?: { message?: unknown } } | null)?.data?.message;
+  return typeof message === 'string' && message
+    ? message
     : 'Das hat nicht geklappt. Bitte versuche es erneut.';
 }

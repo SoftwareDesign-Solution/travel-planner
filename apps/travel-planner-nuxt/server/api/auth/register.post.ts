@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
   if (!user) {
     throw createError({
       statusCode: 409,
-      statusMessage: 'Für diese E-Mail-Adresse gibt es bereits ein Konto.',
+      message: 'Für diese E-Mail-Adresse gibt es bereits ein Konto.',
     });
   }
 

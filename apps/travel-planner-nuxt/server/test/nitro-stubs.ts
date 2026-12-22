@@ -38,7 +38,6 @@ export interface FakeEvent {
 /** Fehler aus `createError`, wie h3 ihn wirft. */
 export interface RouteError extends Error {
   statusCode: number;
-  statusMessage?: string;
   data?: { fieldErrors?: Record<string, string> };
 }
 
@@ -64,15 +63,15 @@ export function fakeEvent(event: FakeEvent = {}): FakeEvent {
   return { ...event };
 }
 
-/** Wie `createError` aus h3: ein Fehler mit `statusCode` und `statusMessage`. */
-function createError(input: Omit<RouteError, 'name' | 'message'>): RouteError {
-  return Object.assign(new Error(input.statusMessage ?? String(input.statusCode)), input);
+/** Wie `createError` aus h3: ein Fehler mit `statusCode` und `message`. */
+function createError(input: Omit<RouteError, 'name'>): RouteError {
+  return Object.assign(new Error(input.message), input);
 }
 
 /** Sitzung abmelden: `requireUserSession` wirft danach `401`. */
 export function signOut() {
   auth.requireUserSession.mockRejectedValue(
-    createError({ statusCode: 401, statusMessage: 'Unauthorized' }),
+    createError({ statusCode: 401, message: 'Unauthorized' }),
   );
 }
 
