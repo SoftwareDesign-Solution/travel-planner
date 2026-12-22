@@ -1025,8 +1025,8 @@ Ziel: Die Apps sehen identisch aus, ohne eine frameworksübergreifende UI-Kompon
 
 Ziel: Alle Frameworks zeigen dieselben Reisezieldaten, verwenden aber ihre jeweils passende Datenladetechnik.
 
-- [ ] Gemeinsame `apiClient`-Instanz je App (fixe Basis-URL zum Mock-Server, zentrales Fehlerformat) definieren, damit Feature-Services wie der Destination-Service die Adresse nicht selbst pflegen müssen (React: `src/services/api-client.ts` mit `ApiError`/`toApiError`, Basis-URL über `VITE_API_URL`, Standard `http://localhost:3001`) — `feat(<projekt>): add shared api client` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
-- [ ] Endpunktkonstanten bzw. Query-Keys ergänzen (React: `src/services/endpoints.ts` mit `API_ENDPOINTS`) — `feat(<projekt>): add API endpoint constants` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt ☐
+- [ ] Gemeinsame `apiClient`-Instanz je App (fixe Basis-URL zum Mock-Server, zentrales Fehlerformat) definieren, damit Feature-Services wie der Destination-Service die Adresse nicht selbst pflegen müssen (React: `src/services/api-client.ts` mit `ApiError`/`toApiError`, Basis-URL über `VITE_API_URL`, Standard `http://localhost:3001`) (Nuxt: entfällt – `useFetch`/`$fetch` rufen die eigenen Server-Routen über relative Pfade auf, Fehler kommen als `FetchError`) — `feat(<projekt>): add shared api client` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt –
+- [ ] Endpunktkonstanten bzw. Query-Keys ergänzen (React: `src/services/endpoints.ts` mit `API_ENDPOINTS`) (Nuxt: entfällt – die Pfade ergeben sich aus den Dateinamen unter `server/api/`, Nuxt kennt sie typisiert) — `feat(<projekt>): add API endpoint constants` — Stand: React ✓ · Next.js ☐ · Vue ✓ · Nuxt –
 
 **Vue**
 
