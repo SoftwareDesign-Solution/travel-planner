@@ -9,6 +9,9 @@
  *
  * Next.js: unverändert aus der React-App, nur mit `'use client'` (Zustand für
  * die Rückfrage). Mit der Server Action verbindet sie {@link WishlistEntryActions}.
+ *
+ * Ab Phase 11 auch für Reisen; `confirmHint` ergänzt die Rückfrage, z. B. „Das
+ * Ziel bleibt in deiner Wishlist.“
  */
 
 'use client';
@@ -26,6 +29,8 @@ export interface EditDeleteActionsProps {
   onDelete: () => void;
   /** Löschen läuft gerade. */
   deleting?: boolean;
+  /** Zusatz zur Rückfrage „Wirklich entfernen?“. */
+  confirmHint?: string;
 }
 
 /* Component */
@@ -34,6 +39,7 @@ export function EditDeleteActions({
   onEdit,
   onDelete,
   deleting = false,
+  confirmHint,
 }: EditDeleteActionsProps) {
   /* Hooks (Store, Router, Formulare, Custom Hooks) */
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -57,7 +63,13 @@ export function EditDeleteActions({
   if (isConfirming) {
     return (
       <div role="group" aria-label={`${title} entfernen?`} className="flex flex-wrap items-center justify-end gap-2 pt-1">
+        {/* Vor Phase 11: ohne Zusatz
         <span className="basis-full text-[13px] font-medium text-ink">Wirklich entfernen?</span>
+        */}
+        <span className="basis-full text-[13px] font-medium text-ink">
+          Wirklich entfernen?
+          {confirmHint && <span className="font-normal text-ink-soft"> {confirmHint}</span>}
+        </span>
         <button
           ref={cancelRef}
           type="button"

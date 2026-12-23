@@ -17,13 +17,16 @@ import 'server-only';
 import { drizzle } from 'drizzle-orm/node-postgres';
 
 import { destinations } from './schemas/destinations';
+import { trips } from './schemas/trips';
 import { users } from './schemas/users';
 import { wishlist } from './schemas/wishlist';
 
 /* Konstanten */
 
 /** Alle Tabellen; damit kennt Drizzle die Tabellen auch für `db.query.<tabelle>`. */
-const schema = { destinations, users, wishlist };
+// Vor Phase 11: ohne Reisen
+// const schema = { destinations, users, wishlist };
+const schema = { destinations, trips, users, wishlist };
 
 /* Funktionen */
 

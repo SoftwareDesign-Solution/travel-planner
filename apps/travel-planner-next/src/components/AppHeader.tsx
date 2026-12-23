@@ -114,6 +114,15 @@ export async function AppHeader() {
                 </span>
               )}
             </NavLink>
+            {/* Ab Phase 11: geplante Reisen, wie die Wishlist nur mit Anmeldung */}
+            <NavLink href="/trips">
+              Meine Reisen
+              {!user && (
+                <span className="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
+                  Login nötig
+                </span>
+              )}
+            </NavLink>
           </nav>
         </div>
 

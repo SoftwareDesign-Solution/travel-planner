@@ -31,5 +31,7 @@ export function proxy(request: NextRequest) {
 /* Config */
 export const config = {
   // Nur geschützte Seiten; neue Bereiche unter (protected) hier ergänzen
-  matcher: ['/wishlist/:path*'],
+  // Vor Phase 11: nur die Wishlist
+  // matcher: ['/wishlist/:path*'],
+  matcher: ['/wishlist/:path*', '/trips/:path*'],
 };

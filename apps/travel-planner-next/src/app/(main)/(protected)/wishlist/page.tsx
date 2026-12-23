@@ -17,6 +17,10 @@
  * vor (`toWishlistFormInput`), so geht nur das Nötige an den Browser. Nur Kopien aus dem Katalog
  * verlinken auf die Detailseite; eigene Einträge haben keine.
  *
+ * Ab Phase 11 lädt die Seite die Reisen mit: „Reise planen“ ({@link PlanTripButton})
+ * steht über Bearbeiten/Löschen, bei geplanter Reise zeigt die Karte „Geplant: …“
+ * ({@link TripPlannedHint}). Den heutigen Tag gibt die Seite auf dem Server vor.
+ *
  * React-App zum Vergleich: `WishlistPage` mit `fetchWishlist` im Slice,
  * Filterzustand über den Custom Hook `useDestinationFilter`.
  */
@@ -28,13 +32,18 @@ import Link from 'next/link';
 
 import { DestinationGrid } from '@/components/DestinationGrid';
 import { EmptyState } from '@/components/EmptyState';
+import { PlanTripButton } from '@/components/PlanTripButton';
+import { TripPlannedHint } from '@/components/TripPlannedHint';
 import { UrlDestinationFilters } from '@/components/UrlDestinationFilters';
 import { WishlistEntryActions } from '@/components/WishlistEntryActions';
 import { requireUser } from '@/lib/session';
 import { toWishlistFormInput } from '@/schemas/wishlist.schema';
+import { getTrips } from '@/services/trip.service';
 import { getWishlist } from '@/services/wishlist.service';
 import { parseFilterParams, type SearchParamsRecord } from '@/utils/destination-filter-params';
 import { collectTags, filterDestinations } from '@/utils/filter-destinations';
+import { toIsoDate } from '@/utils/iso-date';
+import { findNextTrip } from '@/utils/trip-dates';
 
 /* Metadata */
 export const metadata: Metadata = {
@@ -51,13 +60,22 @@ interface WishlistPageProps {
 export default async function WishlistPage({ searchParams }: WishlistPageProps) {
   /* Daten */
   const user = await requireUser('/wishlist');
-  const [entries, params] = await Promise.all([getWishlist(user.id), searchParams]);
+  // Vor Phase 11: nur die Wishlist
+  // const [entries, params] = await Promise.all([getWishlist(user.id), searchParams]);
+  // Ab Phase 11: Reisen für „Geplant: …“ parallel mitladen
+  const [entries, trips, params] = await Promise.all([
+    getWishlist(user.id),
+    getTrips(user.id),
+    searchParams,
+  ]);
 
   /* Derived Values */
   const filter = parseFilterParams(params);
   const visibleEntries = filterDestinations(entries, filter);
   // Tags aus allen Einträgen, damit gewählte Tags beim Filtern nicht verschwinden
   const availableTags = collectTags(entries);
+  // Heutiger Tag vom Server (gleicher Wert für Hinweis und Formular, kein Hydration Mismatch)
+  const today = toIsoDate(new Date());
 
   /* Render */
   return (
@@ -112,13 +130,43 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
                 // renderActions={(entry) => (
                 //   <WishlistEntryActions id={entry.id} title={entry.title} />
                 // )}
-                renderActions={(entry) => (
-                  <WishlistEntryActions
-                    id={entry.id}
-                    title={entry.title}
-                    formValues={toWishlistFormInput(entry)}
-                  />
-                )}
+                // Vor Phase 11: nur Bearbeiten und Löschen
+                // renderActions={(entry) => (
+                //   <WishlistEntryActions
+                //     id={entry.id}
+                //     title={entry.title}
+                //     formValues={toWishlistFormInput(entry)}
+                //   />
+                // )}
+                renderActions={(entry) => {
+                  const nextTrip = findNextTrip(
+                    trips.filter((trip) => trip.wishlistId === entry.id),
+                    today,
+                  );
+                  return (
+                    <div className="flex flex-col gap-2 pt-1">
+                      {nextTrip && <TripPlannedHint startDate={nextTrip.startDate} />}
+                      {/* Nur die Kartendaten an den Browser, nicht `details` */}
+                      <PlanTripButton
+                        entry={{
+                          id: entry.id,
+                          title: entry.title,
+                          country: entry.country,
+                          imageUrl: entry.imageUrl,
+                          price: entry.price,
+                          duration: entry.duration,
+                          durationMax: entry.durationMax,
+                        }}
+                        today={today}
+                      />
+                      <WishlistEntryActions
+                        id={entry.id}
+                        title={entry.title}
+                        formValues={toWishlistFormInput(entry)}
+                      />
+                    </div>
+                  );
+                }}
               />
             </>
           )}

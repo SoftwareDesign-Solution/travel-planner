@@ -24,6 +24,7 @@ model User {
   /// Hash des Passworts; ohne ihn ist keine Anmeldung möglich.
   passwordHash String     @map("password_hash")
   entries      Wishlist[]
+  trips        Trip[]
   // Vor der Entscheidung für die selbst geschriebene Cookie-Sitzung (19.12.2026):
   // sessions     Session[]
 
@@ -76,10 +77,33 @@ model Wishlist {
   details       Json?
   user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   destination   Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  trips         Trip[]
 
   // Ein Katalogziel nur einmal je Benutzer; eigene Einträge (NULL) sind nicht betroffen
   @@unique([userId, destinationId])
   @@map("wishlist")
+}
+
+/// Geplante Reisen: normalisiert, die Kartendaten kommen per Join aus wishlist.
+/// Dasselbe Ziel kann mehrmals geplant werden (kein Unique-Index auf wishlistId).
+/// Die Check-Regel end_date > start_date steht nur in der SQL-Migration von
+/// Drizzle; Prisma kennt keine Check-Regeln im Schema.
+model Trip {
+  id         Int      @id @default(autoincrement())
+  /// Besitzer; Reisen verschwinden mit dem Benutzer.
+  userId     Int      @map("user_id")
+  /// Ziel aus der Wishlist; solange Reisen darauf verweisen, bleibt es bestehen.
+  wishlistId Int      @map("wishlist_id")
+  startDate  DateTime @map("start_date") @db.Date
+  endDate    DateTime @map("end_date") @db.Date
+  notes      String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // NoAction statt Restrict: kaskadierendes Löschen eines Benutzers darf nicht scheitern
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: NoAction)
+
+  @@index([userId], map: "trips_user_id_idx")
+  @@index([wishlistId], map: "trips_wishlist_id_idx")
+  @@map("trips")
 }
 
 // Vor der Entscheidung für die selbst geschriebene Cookie-Sitzung (19.12.2026):

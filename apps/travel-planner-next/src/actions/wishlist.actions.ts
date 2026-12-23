@@ -26,6 +26,7 @@ import {
   removeFromWishlist,
   replaceWishlistEntry,
 } from '@/services/wishlist.service';
+import { hasTripsForWishlistEntry } from '@/services/trip.service';
 
 /* Interfaces / Types */
 
@@ -44,7 +45,19 @@ export interface WishlistFormState {
   fieldErrors?: Partial<Record<keyof WishlistFormInput, string>>;
 }
 
+/* Constants */
+
+/** Meldung, wenn für einen Eintrag noch Reisen geplant sind (Phase 11). */
+const WISHLIST_ENTRY_HAS_TRIPS = 'Für dieses Ziel sind noch Reisen geplant.';
+
 /* Functions */
+
+/** Verletzt ein Löschen einen Fremdschlüssel (Postgres-Code 23503)? */
+function isForeignKeyViolation(error: unknown): boolean {
+  // Drizzle verpackt den Fehler des Treibers in `cause`
+  const candidate = error as { code?: string; cause?: { code?: string } } | null;
+  return candidate?.code === '23503' || candidate?.cause?.code === '23503';
+}
 
 /** Erste Meldung je Feld aus einer fehlgeschlagenen Prüfung mit `wishlistFormSchema`. */
 function toFieldErrors(
@@ -102,9 +115,13 @@ export async function removeWishlistEntry(id: number): Promise<WishlistActionRes
   const user = await requireUser('/wishlist');
 
   try {
+    // Ab Phase 11: Einträge mit geplanten Reisen bleiben (verständliche Meldung statt Datenbankfehler)
+    if (await hasTripsForWishlistEntry(id, user.id)) return { error: WISHLIST_ENTRY_HAS_TRIPS };
     const removed = await removeFromWishlist(id, user.id);
     if (!removed) return { error: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.' };
   } catch (error) {
+    // Reise zwischen Prüfung und Löschen angelegt: Der Fremdschlüssel verhindert das Löschen
+    if (isForeignKeyViolation(error)) return { error: WISHLIST_ENTRY_HAS_TRIPS };
     console.error(error);
     return { error: 'Der Eintrag konnte nicht entfernt werden. Bitte versuche es erneut.' };
   }
