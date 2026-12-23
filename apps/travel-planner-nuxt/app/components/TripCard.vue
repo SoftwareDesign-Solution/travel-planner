@@ -17,6 +17,7 @@ import { computed } from 'vue';
 import type { Trip } from '#shared/schemas/trip.schema';
 
 import { countNights, formatNights, formatTripRange, type TripStatus } from '~/utils/trip-dates';
+
 import TripStatusBadge from './TripStatusBadge.vue';
 
 /* Props */

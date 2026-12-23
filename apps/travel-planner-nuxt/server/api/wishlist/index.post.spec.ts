@@ -3,9 +3,8 @@
  */
 
 /* Imports */
-import { fakeEvent, type FakeEvent, type RouteError, signOut, TEST_USER } from '../../test/nitro-stubs';
-
 import { addToWishlist, createOwnWishlistEntry } from '../../services/wishlist.service';
+import { fakeEvent, type FakeEvent, type RouteError, signOut, TEST_USER } from '../../test/nitro-stubs';
 import handler from './index.post';
 
 vi.mock('../../services/wishlist.service', () => ({

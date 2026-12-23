@@ -3,9 +3,8 @@
  */
 
 /* Imports */
-import { fakeEvent, type RouteError, TEST_USER } from '../../test/nitro-stubs';
-
 import { replaceWishlistEntry } from '../../services/wishlist.service';
+import { fakeEvent, type RouteError, TEST_USER } from '../../test/nitro-stubs';
 import handler from './[id].put';
 
 vi.mock('../../services/wishlist.service', () => ({ replaceWishlistEntry: vi.fn() }));

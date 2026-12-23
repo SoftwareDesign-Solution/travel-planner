@@ -3,9 +3,8 @@
  */
 
 /* Imports */
-import { auth, fakeEvent, type RouteError, TEST_USER } from '../../test/nitro-stubs';
-
 import { findUserByEmail } from '../../services/auth.service';
+import { auth, fakeEvent, type RouteError, TEST_USER } from '../../test/nitro-stubs';
 import handler from './login.post';
 
 vi.mock('../../services/auth.service', () => ({ findUserByEmail: vi.fn() }));

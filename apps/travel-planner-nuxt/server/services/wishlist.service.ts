@@ -17,9 +17,9 @@
  * (Import: `db as prisma` aus `../db/prisma/client`).
  */
 
-/* Imports */
 // import 'server-only'; – nicht nötig, Code in server/ landet nie im Browser
 
+/* Imports */
 import { and, asc, eq } from 'drizzle-orm';
 import { createSelectSchema } from 'drizzle-zod';
 
@@ -31,12 +31,12 @@ import type {
   WishlistFormValues,
 } from '#shared/schemas/wishlist.schema';
 
-import { db } from '../utils/db';
-import { wishlist } from '../db/drizzle/schemas/wishlist';
 // import type { Prisma } from '../db/prisma/generated/client';
 // import { db as prisma } from '../db/prisma/client';
 import { destinationDetailsSchema, seasonSchema } from '#shared/schemas/destination.schema';
 
+import { wishlist } from '../db/drizzle/schemas/wishlist';
+import { db } from '../utils/db';
 import { getDestinationById } from './destination.service';
 
 /* Schemas */

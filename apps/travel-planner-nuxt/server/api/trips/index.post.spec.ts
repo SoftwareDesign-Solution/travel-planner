@@ -3,11 +3,10 @@
  */
 
 /* Imports */
-import { fakeEvent, type RouteError, TEST_USER } from '../../test/nitro-stubs';
-
 import { toIsoDate } from '#shared/utils/iso-date';
 
 import { createTrip } from '../../services/trip.service';
+import { fakeEvent, type RouteError, TEST_USER } from '../../test/nitro-stubs';
 import handler from './index.post';
 
 vi.mock('../../services/trip.service', () => ({ createTrip: vi.fn() }));

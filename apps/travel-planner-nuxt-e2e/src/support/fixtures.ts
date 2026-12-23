@@ -14,8 +14,9 @@
  */
 
 /* Imports */
-import { expect, test as nuxtTest } from '@nuxt/test-utils/playwright';
 import type { APIRequestContext } from '@playwright/test';
+
+import { expect, test as nuxtTest } from '@nuxt/test-utils/playwright';
 
 import { AppPage } from './app-page';
 
@@ -69,6 +70,8 @@ export async function addToWishlist(request: APIRequestContext, destinationId: n
 
 /* Fixtures */
 export const test = nuxtTest.extend<Fixtures>({
+  // Playwright verlangt hier ein Objekt-Muster, auch wenn die Fixture keine anderen braucht
+  // eslint-disable-next-line no-empty-pattern
   newUser: async ({}, use) => {
     await use(createUserData());
   },

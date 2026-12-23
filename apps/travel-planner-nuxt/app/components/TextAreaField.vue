@@ -25,7 +25,8 @@ withDefaults(
     /** Sichtbare Zeilen. */
     rows?: number;
   }>(),
-  { rows: 4 },
+  // error: ohne Fehler keine Meldung (vue/require-default-prop)
+  { rows: 4, error: undefined },
 );
 
 /* Slots */

@@ -1,5 +1,27 @@
 <script lang="ts">
-import type { WishlistFormInput } from '#shared/schemas/wishlist.schema';
+/* Imports */
+// Alle Importe stehen in diesem Block: Vue behandelt beide Script-Blöcke als ein
+// Modul, Importe müssen am Anfang stehen (import/first). `<script setup>` sieht sie.
+// Vorher: Typ-Import hier, die übrigen Importe am Anfang von `<script setup>`
+// import type { WishlistFormInput } from '#shared/schemas/wishlist.schema';
+import { type FieldErrorValue, useForm } from '@vuehookform/core';
+import { computed } from 'vue';
+
+import { SEASONS } from '#shared/schemas/destination.schema';
+import {
+  WISHLIST_MAX_TAGS,
+  type WishlistFormInput,
+  wishlistFormSchema,
+  type WishlistFormValues,
+} from '#shared/schemas/wishlist.schema';
+import { toErrorMessage } from '~/utils/form-errors';
+
+import DurationPresets from './DurationPresets.vue';
+import FormError from './FormError.vue';
+import InputField from './InputField.vue';
+import TextAreaField from './TextAreaField.vue';
+
+/* Constants */
 
 /** Startwerte für einen neuen Eintrag. */
 export const EMPTY_WISHLIST_FORM: WishlistFormInput = {
@@ -42,21 +64,7 @@ export const EMPTY_WISHLIST_FORM: WishlistFormInput = {
  */
 
 /* Imports */
-import { type FieldErrorValue, useForm } from '@vuehookform/core';
-import { computed } from 'vue';
-
-import FormError from './FormError.vue';
-import InputField from './InputField.vue';
-import TextAreaField from './TextAreaField.vue';
-import { SEASONS } from '#shared/schemas/destination.schema';
-import {
-  WISHLIST_MAX_TAGS,
-  wishlistFormSchema,
-  type WishlistFormValues,
-} from '#shared/schemas/wishlist.schema';
-import { toErrorMessage } from '~/utils/form-errors';
-
-import DurationPresets from './DurationPresets.vue';
+// Stehen im ersten Script-Block (siehe dort)
 
 /* Props */
 const props = withDefaults(

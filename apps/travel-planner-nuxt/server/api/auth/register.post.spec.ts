@@ -3,9 +3,8 @@
  */
 
 /* Imports */
-import { auth, fakeEvent, type RouteError, TEST_USER } from '../../test/nitro-stubs';
-
 import { createUser } from '../../services/auth.service';
+import { auth, fakeEvent, type RouteError, TEST_USER } from '../../test/nitro-stubs';
 import handler from './register.post';
 
 vi.mock('../../services/auth.service', () => ({ createUser: vi.fn() }));

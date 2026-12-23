@@ -12,7 +12,7 @@
  */
 
 /* Imports */
-import { type Trip, type TripFormInput, toTripFormInput } from '#shared/schemas/trip.schema';
+import { toTripFormInput, type Trip, type TripFormInput } from '#shared/schemas/trip.schema';
 
 /* Props */
 const props = defineProps<{

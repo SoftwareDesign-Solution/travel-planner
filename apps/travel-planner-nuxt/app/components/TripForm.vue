@@ -23,19 +23,19 @@
 import { useForm } from '@vuehookform/core';
 import { computed } from 'vue';
 
-import FormError from './FormError.vue';
-import InputField from './InputField.vue';
-import TextAreaField from './TextAreaField.vue';
 import {
   createTripFormSchema,
   isoDateSchema,
   type TripFormInput,
   type TripFormValues,
 } from '#shared/schemas/trip.schema';
-import { formatDuration } from '~/utils/format-duration';
 import { toErrorMessage } from '~/utils/form-errors';
-
+import { formatDuration } from '~/utils/format-duration';
 import { countNights, formatNights, getDurationFit } from '~/utils/trip-dates';
+
+import FormError from './FormError.vue';
+import InputField from './InputField.vue';
+import TextAreaField from './TextAreaField.vue';
 
 /* Props */
 const props = withDefaults(

@@ -11,15 +11,15 @@
  * (Import: `db as prisma` aus `../db/prisma/client`).
  */
 
-/* Imports */
 // import 'server-only'; – nicht nötig, Code in server/ landet nie im Browser
 
+/* Imports */
 import { eq } from 'drizzle-orm';
 
 import type { PublicUser } from '#shared/schemas/user.schema';
 
-import { db } from '../utils/db';
 import { users } from '../db/drizzle/schemas/users';
+import { db } from '../utils/db';
 // import { Prisma } from '../db/prisma/generated/client';
 // import { db as prisma } from '../db/prisma/client';
 

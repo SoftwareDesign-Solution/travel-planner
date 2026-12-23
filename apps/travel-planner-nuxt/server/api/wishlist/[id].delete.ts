@@ -44,7 +44,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 409, message: HAS_TRIPS });
   }
 
-  let removed = false;
+  let removed: boolean;
   try {
     removed = Number.isInteger(id) && (await removeFromWishlist(id, user.id));
   } catch (error) {

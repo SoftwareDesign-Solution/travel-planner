@@ -3,10 +3,9 @@
  */
 
 /* Imports */
-import { fakeEvent, type RouteError, TEST_USER } from '../../test/nitro-stubs';
-
 import { hasTripsForWishlistEntry } from '../../services/trip.service';
 import { removeFromWishlist } from '../../services/wishlist.service';
+import { fakeEvent, type RouteError, TEST_USER } from '../../test/nitro-stubs';
 import handler from './[id].delete';
 
 vi.mock('../../services/wishlist.service', () => ({ removeFromWishlist: vi.fn() }));

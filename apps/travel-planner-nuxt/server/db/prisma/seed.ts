@@ -15,9 +15,8 @@
  */
 
 /* Imports */
-import { readFileSync } from 'node:fs';
-
 import { PrismaPg } from '@prisma/adapter-pg';
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
 // Relativ statt #shared: der Seed läuft mit jiti, ohne die Aliase von Nuxt

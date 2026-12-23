@@ -1,7 +1,7 @@
-import tsconfigPaths from 'vite-tsconfig-paths';
+import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from 'node:url';
 import { defineNuxtConfig } from 'nuxt/config';
-import tailwindcss from "@tailwindcss/vite";
+import tsconfigPaths from 'vite-tsconfig-paths';
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({

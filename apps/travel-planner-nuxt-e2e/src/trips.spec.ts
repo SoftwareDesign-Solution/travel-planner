@@ -16,7 +16,7 @@ import type { Page } from '@playwright/test';
 
 import { CATALOG } from './support/catalog';
 import { addToWishlist, expect, test } from './support/fixtures';
-import { insertTrip } from './support/test-trips';
+import { databaseUrl, insertTrip } from './support/test-trips';
 
 /* Constants */
 const { lissabon } = CATALOG;
@@ -39,7 +39,7 @@ function card(page: Page, title: string) {
 
 /** Legt für den Testbenutzer eine Reise zu Lissabon direkt in der Datenbank an. */
 function insertLisbonTrip(email: string, startDays: number, endDays: number) {
-  return insertTrip(process.env['NUXT_DATABASE_URL']!, {
+  return insertTrip(databaseUrl(), {
     email,
     title: lissabon.title,
     startDate: inDays(startDays),

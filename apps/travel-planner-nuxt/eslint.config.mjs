@@ -1,4 +1,5 @@
 import { createConfigForNuxt } from '@nuxt/eslint-config/flat';
+
 import baseConfig from '../../eslint.config.mjs';
 
 export default createConfigForNuxt({

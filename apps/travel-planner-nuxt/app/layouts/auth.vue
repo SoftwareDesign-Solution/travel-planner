@@ -24,15 +24,16 @@ const isTeal = computed(() => screen.value.tone === 'teal');
 </script>
 
 <template>
-  <!-- Vor dem Foto: nur der Inhalt
-  <main
-    id="main-content"
-    class="min-h-screen"
-  >
-    <slot />
-  </main>
-  -->
   <main class="grid min-h-screen bg-paper md:grid-cols-[0.9fr_1fr]">
+    <!-- Vor dem Foto: nur der Inhalt (Kommentar innerhalb von <main>, ein Layout braucht
+    genau ein Wurzelelement – vue/no-multiple-template-root)
+    <main
+      id="main-content"
+      class="min-h-screen"
+    >
+      <slot />
+    </main>
+    -->
     <div
       class="relative hidden flex-col justify-between overflow-hidden p-12 md:flex"
       :class="isTeal ? 'bg-teal-dark' : 'bg-coral-dark'"
