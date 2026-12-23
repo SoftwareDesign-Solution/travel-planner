@@ -43,6 +43,7 @@ const { data: destinations, status, refresh } = await useFetch('/api/destination
   default: () => [],
 });
 const { data: wishlist, refresh: refreshWishlist } = await useWishlist();
+const { recentlyViewed } = useRecentlyViewed();
 
 /* State */
 
@@ -126,6 +127,28 @@ async function handleAddToWishlist(destinationId: number) {
     />
 
     <template v-else>
+      <section
+        v-if="recentlyViewed.length > 0"
+        class="mb-6"
+      >
+        <h2 class="label-cap">
+          Zuletzt angesehen
+        </h2>
+        <ul class="mt-2 flex flex-wrap gap-2">
+          <li
+            v-for="destination in recentlyViewed"
+            :key="destination.id"
+          >
+            <NuxtLink
+              :to="`/destinations/${destination.slug}`"
+              class="tag"
+            >
+              {{ destination.title }}
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
+
       <DestinationFilters
         v-model="filter"
         :available-tags="availableTags"

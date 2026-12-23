@@ -38,6 +38,10 @@ const {
 const { loggedIn } = useUserSession();
 const { data: wishlist, refresh: refreshWishlist } = await useWishlist();
 
+// Für „Zuletzt angesehen“ im Katalog
+const { addRecentlyViewed } = useRecentlyViewed();
+if (destination.value) addRecentlyViewed(destination.value);
+
 const { data: similarDestinations } = useFetch(
   () => `/api/destinations/${slug.value}/similar`,
   { lazy: true, default: () => [] },
