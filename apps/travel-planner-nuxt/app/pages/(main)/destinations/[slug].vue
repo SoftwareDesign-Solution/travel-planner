@@ -49,6 +49,8 @@ const { data: similarDestinations } = useFetch(
 const isAdding = ref(false);
 /** Fehlermeldung beim Merken. */
 const wishlistError = ref<string | null>(null);
+/** Bestätigung nach dem Merken. */
+const wishlistMessage = ref<string | null>(null);
 
 /* Computed Properties */
 
@@ -95,6 +97,7 @@ async function handleAddToWishlist() {
       body: { destinationId: destination.value.id },
     });
     await refreshWishlist();
+    wishlistMessage.value = formatWishlistMessage(destination.value.title);
   } catch (error) {
     wishlistError.value = toServerErrorMessage(error);
   } finally {
@@ -290,6 +293,13 @@ if (import.meta.server && isNotFound.value) {
                 class="mt-3"
                 :message="wishlistError"
               />
+              <p
+                v-if="wishlistMessage"
+                role="status"
+                class="mt-3 text-[13.5px] font-medium text-teal-ink"
+              >
+                {{ wishlistMessage }}
+              </p>
             </div>
           </section>
 
