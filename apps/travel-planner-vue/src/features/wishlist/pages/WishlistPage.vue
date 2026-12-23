@@ -13,6 +13,12 @@
  * wird über die Pinia-Colada-Mutation `useRemoveFromWishlistMutation` (vorher
  * Store-Aktion `removeWishlistEntry`). „Bearbeiten“ öffnet
  * `EditWishlistEntryDialog` mit den Werten des Eintrags.
+ *
+ * Ab Phase 11: „Reise planen“ als primäre Aktion über Bearbeiten/Löschen
+ * (`PlanTripDialog` aus dem Trips-Feature); ist eine Reise geplant, zeigt die
+ * Karte „Geplant: …“ mit Link zu `/trips`. Dafür nutzt die Seite die
+ * Trips-Query mit. Ein Eintrag mit Reisen lässt sich nicht löschen; die Meldung
+ * erscheint in seiner Karte.
  */
 
 /* Imports */
@@ -40,7 +46,11 @@ import { collectTags, filterDestinations } from '@/utils/filter-destinations'
 
 // import { getWishlist } from '../services/wishlist.service';
 // import { getWishlist, removeFromWishlist } from '../services/wishlist.service';
-import EditDeleteActions from '../components/EditDeleteActions.vue';
+// Seit Phase 11 in src/components:
+// import EditDeleteActions from '../components/EditDeleteActions.vue';
+import EditDeleteActions from '@/components/EditDeleteActions.vue';
+import { findNextTrip, PlanTripDialog, TripPlannedHint, useTripsQuery } from '@/features/trips';
+import { toIsoDate } from '@/utils/iso-date';
 import EditWishlistEntryDialog from '../components/EditWishlistEntryDialog.vue';
 import { useRemoveFromWishlistMutation } from '../mutations/wishlist.mutations';
 import { useWishlistQuery } from '../queries/wishlist.query';
@@ -73,12 +83,18 @@ const { currentUser } = storeToRefs(useAuthStore());
 const { data: items, error: queryError, isPending, refetch } = useWishlistQuery();
 /** Advanced: Löschen über Pinia Colada; Fehler und laufende Anfragen liefert die Mutation. */
 const removeMutation = useRemoveFromWishlistMutation();
+/** Eintrag zum letzten Löschfehler (Meldung in seiner Karte). */
+const removeFailedId = removeMutation.failedId;
+/** Ab Phase 11: Reisen für „Geplant: …“ (gemeinsamer Cache mit „Meine Reisen“). */
+const { data: trips } = useTripsQuery();
 
 /* State */
 // Kopie, damit Eingaben die Standardwerte nicht verändern
 const filter = ref<DestinationFilter>({ ...DEFAULT_DESTINATION_FILTER })
 /** Eintrag im Bearbeiten-Dialog; `null` = Dialog geschlossen. */
 const editingEntry = ref<Wishlist | null>(null);
+/** Eintrag im Dialog „Reise planen“; `null` = Dialog geschlossen. */
+const planningEntry = ref<Wishlist | null>(null);
 
 // Basics: Wishlist lokal in der Seite
 // const destinations = ref<Wishlist[]>([])
@@ -89,6 +105,14 @@ const editingEntry = ref<Wishlist | null>(null);
 /* Computed Properties */
 /** Fehler beim Entfernen aus der Mutation. */
 const removeError = computed(() => removeMutation.error.value?.message ?? null);
+/** Löschfehler ohne sichtbare Karte (z. B. Eintrag schon verschwunden oder ausgefiltert). */
+const removeErrorWithoutCard = computed(
+  () =>
+    removeError.value !== null &&
+    !visibleDestinations.value?.some((entry) => entry.id === removeFailedId.value),
+);
+/** Heutiger Tag für „Geplant: …“ (nur laufende und kommende Reisen). */
+const today = toIsoDate(new Date());
 
 // /** `idle` zählt mit, damit vor dem ersten Abruf kein Leerzustand aufblitzt. */
 // const isLoading = computed(() => status.value === 'idle' || status.value === 'loading');
@@ -144,6 +168,14 @@ function handleRetry() {
 function handleRemove(entry: Wishlist) {
   if (!currentUser.value) return;
   removeMutation.mutate({ id: entry.id, userId: currentUser.value.id });
+}
+
+/** Nächste Reise zu einem Eintrag (läuft gerade oder beginnt als nächste). */
+function nextTripOf(entry: Wishlist) {
+  return findNextTrip(
+    (trips.value ?? []).filter((trip) => trip.wishlistId === entry.id),
+    today,
+  );
 }
 
 /** Kopien aus dem Katalog öffnen die Detailseite; eigene Einträge haben keine. */
@@ -221,7 +253,16 @@ function getLink(entry: Wishlist): string | undefined {
       :available-tags="availableTags"
     />
 
+    <!-- Vor Phase 11: Fehler beim Löschen über der Liste (jetzt in der Karte)
     <div class="mb-6 empty:hidden">
+      <FormError :message="removeError" />
+    </div>
+    -->
+    <!-- Fehler ohne betroffene Karte (z. B. Eintrag schon verschwunden) weiter oben -->
+    <div
+      v-if="removeErrorWithoutCard"
+      class="mb-6"
+    >
       <FormError :message="removeError" />
     </div>
 
@@ -243,7 +284,7 @@ function getLink(entry: Wishlist): string | undefined {
           @delete="handleRemove(destination)"
         />
         -->
-        <!-- Basics: gleiche Aktion, Löschen über die lokale `handleRemove`-Variante -->
+        <!-- Vor Phase 11: nur Bearbeiten und Löschen
         <EditDeleteActions
           :title="destination.title"
           editable
@@ -251,6 +292,33 @@ function getLink(entry: Wishlist): string | undefined {
           @edit="editingEntry = destination"
           @delete="handleRemove(destination)"
         />
+        -->
+        <div class="flex flex-col gap-2 pt-1">
+          <TripPlannedHint
+            v-if="nextTripOf(destination)"
+            :start-date="nextTripOf(destination)!.startDate"
+          />
+          <button
+            type="button"
+            :aria-label="`Reise planen: ${destination.title}`"
+            class="btn-primary cursor-pointer py-3"
+            @click="planningEntry = destination"
+          >
+            Reise planen
+          </button>
+          <!-- Basics: gleiche Aktion, Löschen über die lokale `handleRemove`-Variante -->
+          <EditDeleteActions
+            :title="destination.title"
+            editable
+            :deleting="removeMutation.isPending(destination.id)"
+            @edit="editingEntry = destination"
+            @delete="handleRemove(destination)"
+          />
+          <FormError
+            v-if="removeFailedId === destination.id"
+            :message="removeError"
+          />
+        </div>
       </template>
       <template #empty-action>
         <RouterLink
@@ -265,6 +333,10 @@ function getLink(entry: Wishlist): string | undefined {
     <EditWishlistEntryDialog
       :entry="editingEntry"
       @close="editingEntry = null"
+    />
+    <PlanTripDialog
+      :entry="planningEntry"
+      @close="planningEntry = null"
     />
   </section>
 </template>

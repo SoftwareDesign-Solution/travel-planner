@@ -13,7 +13,8 @@
 /* Components */
 export { default as AddToWishlistAction } from './components/AddToWishlistAction.vue';
 export { default as AddWishlistEntryDialog } from './components/AddWishlistEntryDialog.vue';
-export { default as EditDeleteActions } from './components/EditDeleteActions.vue';
+// Seit Phase 11 in src/components (auch von den Reisen genutzt):
+// export { default as EditDeleteActions } from './components/EditDeleteActions.vue';
 export { default as EditWishlistEntryDialog } from './components/EditWishlistEntryDialog.vue';
 
 /* Mutations */
@@ -26,6 +27,7 @@ export {
   useCreateWishlistEntryMutation,
   useEditWishlistEntryMutation,
   useRemoveFromWishlistMutation,
+  WISHLIST_ENTRY_HAS_TRIPS,
 } from './mutations/wishlist.mutations';
 
 /* Queries */

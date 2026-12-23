@@ -20,7 +20,8 @@ import type { Wishlist, WishlistFormValues } from '@/schemas/wishlist.schema';
 
 // import { useAuthStore } from '@/features/auth/store/auth.store';
 import { useAuthStore } from '@/features/auth';
-import { toApiError } from '@/services/api-client';
+import { hasTripsForWishlistEntry } from '@/features/trips';
+import { ApiError, toApiError } from '@/services/api-client';
 
 import {
   addToWishlist,
@@ -173,6 +174,11 @@ export const useWishlistStore = defineStore('wishlist', () => {
     removeError.value = null;
     pendingRemoveIds.value.push(id);
     try {
+      // Ab Phase 11: Einträge mit geplanten Reisen bleiben (wie in der Lösch-Mutation)
+      const existing = items.value.find((item) => item.id === id);
+      if (existing && (await hasTripsForWishlistEntry(id, existing.userId))) {
+        throw new ApiError('Für dieses Ziel sind noch Reisen geplant.', 409);
+      }
       await removeFromWishlist(id);
       items.value = items.value.filter((entry) => entry.id !== id);
     } catch (cause) {

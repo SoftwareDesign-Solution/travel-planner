@@ -1,0 +1,41 @@
+<script setup lang="ts">
+/**
+ * TripDestinationPreview – Ziel der Reise oben im Modal „Reise planen“.
+ *
+ * @remarks
+ * Kleines Bild, Titel mit Land, Preis und empfohlene Dauer. Nimmt einen
+ * Wishlist-Eintrag (neue Reise) oder eine Reise (Bearbeiten) – beide haben
+ * dieselben Kartendaten.
+ */
+
+/* Imports */
+import type { Trip } from '@/schemas/trip.schema';
+
+import { formatDuration } from '@/utils/format-duration';
+import { formatPrice } from '@/utils/format-price';
+
+/* Props */
+defineProps<{
+  /** Kartendaten des Ziels. */
+  destination: Pick<Trip, 'title' | 'country' | 'imageUrl' | 'price' | 'duration' | 'durationMax'>;
+}>();
+</script>
+
+<template>
+  <div class="flex items-center gap-4 rounded-xl border border-line bg-paper p-3">
+    <img
+      :src="destination.imageUrl"
+      alt=""
+      class="slot aspect-[4/3] w-20 shrink-0 rounded-lg object-cover"
+    >
+    <div class="min-w-0">
+      <p class="font-display text-2xl leading-tight">
+        {{ destination.title }}<span class="text-ink-mute">, {{ destination.country }}</span>
+      </p>
+      <p class="mt-1 font-mono text-[12.5px] text-ink-soft">
+        {{ formatPrice(destination.price, { from: true }) }} ·
+        {{ formatDuration(destination.duration, destination.durationMax) }}
+      </p>
+    </div>
+  </div>
+</template>

@@ -23,6 +23,12 @@ export const API_ENDPOINTS = {
     /** Einzelner Wishlist-Eintrag. */
     detail: (id: number) => `/wishlist/${id}`,
   },
+  trips: {
+    /** Geplante Reisen (nur mit Login). */
+    list: '/trips',
+    /** Einzelne Reise. */
+    detail: (id: number) => `/trips/${id}`,
+  },
   auth: {
     /** Anmeldung, liefert `accessToken` und `user`. */
     login: '/login',

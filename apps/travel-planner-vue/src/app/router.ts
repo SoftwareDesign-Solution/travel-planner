@@ -19,6 +19,7 @@ import MainLayout from '@/app/layouts/MainLayout.vue';
 // import { authRoutes } from '@/features/auth/routes';
 import { authGuard, authRoutes } from '@/features/auth';
 import { destinationRoutes } from '@/features/destinations';
+import { tripsRoutes } from '@/features/trips';
 // import { wishlistRoutes } from '@/features/wishlist/routes';
 import { wishlistRoutes } from '@/features/wishlist';
 
@@ -47,6 +48,8 @@ export const router = createRouter({
         ...destinationRoutes,
         // Geschützt (`meta.requiresAuth`): ohne Anmeldung Umleitung zum Login
         ...wishlistRoutes,
+        // Ab Phase 11: geplante Reisen, ebenfalls geschützt
+        ...tripsRoutes,
         // Catch-all: alle übrigen Adressen (React: `path: '*'`). Vue Router sortiert nach
         // Genauigkeit, feste Pfade (auch /login im AuthLayout) gewinnen immer
         {

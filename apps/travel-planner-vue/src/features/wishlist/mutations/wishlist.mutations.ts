@@ -9,6 +9,10 @@
  * damit Cache und Server übereinstimmen. Basics-Variante: die Aktionen
  * `addDestinationToWishlist` und `removeWishlistEntry` des Wishlist-Stores.
  *
+ * Ab Phase 11 lässt sich ein Eintrag mit geplanten Reisen nicht löschen: Die
+ * Lösch-Mutation fragt vorher die Reisen ab und merkt sich in `failedId`, zu
+ * welchem Eintrag der Fehler gehört (Meldung in der Karte).
+ *
  * Eine Mutation hat nur einen Ladezustand (`isLoading`), es können aber mehrere
  * Karten gleichzeitig speichern. Deshalb merkt sich jede Composable die IDs, für
  * die gerade eine Anfrage läuft (`onMutate`/`onSettled`), und bietet `isPending(id)`.
@@ -22,6 +26,9 @@ import { ref } from 'vue';
 
 import type { Destination } from '@/schemas/destination.schema';
 import type { Wishlist, WishlistFormValues } from '@/schemas/wishlist.schema';
+
+import { hasTripsForWishlistEntry } from '@/features/trips';
+import { ApiError } from '@/services/api-client';
 
 import {
   addToWishlist,
@@ -64,6 +71,11 @@ export interface RemoveFromWishlistVariables {
   /** ID des angemeldeten Benutzers, für den Cache-Key. */
   userId: number;
 }
+
+/* Constants */
+
+/** Meldung, wenn für einen Eintrag noch Reisen geplant sind. */
+export const WISHLIST_ENTRY_HAS_TRIPS = 'Für dieses Ziel sind noch Reisen geplant.';
 
 /* Mutations */
 
@@ -158,17 +170,32 @@ export function useEditWishlistEntryMutation() {
  * Mutation „Löschen“ eines Wishlist-Eintrags.
  *
  * @returns Pinia-Colada-Mutation; `mutate({ id, userId })` entfernt den Eintrag,
- * `isPending(id)` meldet laufende Anfragen je Eintrag
+ * `isPending(id)` meldet laufende Anfragen je Eintrag, `failedId` den Eintrag
+ * zum letzten Fehler
  */
 export function useRemoveFromWishlistMutation() {
   const queryCache = useQueryCache();
   /** Wishlist-IDs, deren Entfernen gerade läuft. */
   const pendingIds = ref<number[]>([]);
+  /** Eintrag, zu dem der letzte Fehler gehört (Meldung in der Karte). */
+  const failedId = ref<number | null>(null);
 
   const mutation = useMutation({
-    mutation: ({ id }: RemoveFromWishlistVariables) => removeFromWishlist(id),
+    // Vor Phase 11: direkt löschen
+    // mutation: ({ id }: RemoveFromWishlistVariables) => removeFromWishlist(id),
+    // Ab Phase 11: Einträge mit geplanten Reisen bleiben (wie 409 in Next.js/Nuxt)
+    mutation: async ({ id, userId }: RemoveFromWishlistVariables) => {
+      if (await hasTripsForWishlistEntry(id, userId)) {
+        throw new ApiError(WISHLIST_ENTRY_HAS_TRIPS, 409);
+      }
+      await removeFromWishlist(id);
+    },
     onMutate: ({ id }) => {
+      failedId.value = null;
       pendingIds.value = [...pendingIds.value, id];
+    },
+    onError: (_error, { id }) => {
+      failedId.value = id;
     },
     onSuccess: (_data, { id, userId }) => {
       queryCache.setQueryData<Wishlist[]>(wishlistKey(userId), (items = []) =>
@@ -186,5 +213,5 @@ export function useRemoveFromWishlistMutation() {
     return pendingIds.value.includes(id);
   }
 
-  return { ...mutation, isPending };
+  return { ...mutation, isPending, failedId };
 }

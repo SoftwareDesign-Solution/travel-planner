@@ -137,6 +137,27 @@ function navLinkClass(isActive: boolean): string {
               </span>
             </a>
           </RouterLink>
+          <!-- Ab Phase 11: geplante Reisen, wie die Wishlist nur mit Anmeldung -->
+          <RouterLink
+            v-slot="{ href, navigate, isActive }"
+            to="/trips"
+            custom
+          >
+            <a
+              :href="href"
+              :class="navLinkClass(isActive)"
+              :aria-current="isActive ? 'page' : undefined"
+              @click="navigate"
+            >
+              Meine Reisen
+              <span
+                v-if="!isAuthenticated"
+                class="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute"
+              >
+                Login nötig
+              </span>
+            </a>
+          </RouterLink>
         </nav>
       </div>
 
