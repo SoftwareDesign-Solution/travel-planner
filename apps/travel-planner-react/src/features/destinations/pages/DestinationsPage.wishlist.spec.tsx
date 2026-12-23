@@ -15,7 +15,7 @@ import type { AuthSession } from '@/schemas/auth.schema';
 import type { Destination } from '@/schemas/destination.schema';
 
 import { loginUser } from '@/features/auth';
-import { ApiError, apiClient } from '@/services/api-client';
+import { apiClient, ApiError } from '@/services/api-client';
 import { renderWithProviders } from '@/test-utils';
 
 import { DestinationsPage } from './DestinationsPage';

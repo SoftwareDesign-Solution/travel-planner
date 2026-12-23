@@ -61,7 +61,7 @@ const trips = [
 
 /** Karte einer Reise anhand des Titels. */
 function getCard(title: string) {
-  return screen.getByRole('heading', { name: new RegExp(title) }).closest('article')!;
+  return screen.getByRole('heading', { name: new RegExp(title) }).closest('article') as HTMLElement;
 }
 
 async function setup(data: Trip[] = trips) {

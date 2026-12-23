@@ -23,6 +23,7 @@ import { useAppDispatch, useAppSelector } from '@/app/store';
 // import { ErrorState } from '@/components/ErrorState';
 // import { LoadingState } from '@/components/LoadingState';
 import { DestinationFilters } from '@/components/DestinationFilters';
+import { DestinationList } from '@/components/DestinationList';
 import { FormError } from '@/components/FormError';
 import { type RedirectState, selectCurrentUser, selectIsAuthenticated } from '@/features/auth';
 import {
@@ -53,7 +54,6 @@ import {
 // import { collectTags, filterDestinations } from '@/utils/filter-destinations';
 import { useDestinationFilter } from '@/hooks/useDestinationFilter';
 
-import { DestinationList } from '@/components/DestinationList';
 // import { DestinationList } from '../components/DestinationList';
 // import { getDestinations } from '../services/destination.service';
 import {

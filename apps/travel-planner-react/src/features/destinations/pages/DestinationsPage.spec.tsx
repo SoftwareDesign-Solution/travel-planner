@@ -112,8 +112,8 @@ describe('DestinationsPage – Suche, Filter und Sortierung', () => {
     expect(screen.getByRole('heading', { name: 'Keine passenden Reiseziele' })).toBeVisible();
 
     // Zwei Reset-Buttons (Filterleiste und Leerzustand); der im Leerzustand reicht
-    const [, resetInEmptyState] = screen.getAllByRole('button', { name: 'Filter zurücksetzen' });
-    await user.click(resetInEmptyState!);
+    const resetButtons = screen.getAllByRole('button', { name: 'Filter zurücksetzen' });
+    await user.click(resetButtons[resetButtons.length - 1] as HTMLElement);
 
     expect(visibleTitles()).toHaveLength(3);
     expect(screen.getByRole('searchbox', { name: 'Suche' })).toHaveValue('');

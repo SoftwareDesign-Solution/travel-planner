@@ -6,7 +6,7 @@
 import type { Wishlist } from '@/schemas/wishlist.schema';
 
 import { createTripSchema } from '@/schemas/trip.schema';
-import { ApiError, apiClient } from '@/services/api-client';
+import { apiClient, ApiError } from '@/services/api-client';
 
 import {
   createTrip,
@@ -67,7 +67,13 @@ describe('Trip-Service', () => {
     vi.spyOn(apiClient, 'get').mockRejectedValue(new ApiError('Verboten', 403));
     const post = vi.spyOn(apiClient, 'post');
 
-    await expect(createTrip(values)).rejects.toThrow(WISHLIST_ENTRY_NOT_FOUND);
+    // Vorher: `.rejects.toThrow(WISHLIST_ENTRY_NOT_FOUND)` – Vitest 5 liest die Meldung der
+    // eigenen Fehlerklasse dabei nicht (Meldung „''“); Meldung und Status direkt prüfen
+    // await expect(createTrip(values)).rejects.toThrow(WISHLIST_ENTRY_NOT_FOUND);
+    await expect(createTrip(values)).rejects.toMatchObject({
+      message: WISHLIST_ENTRY_NOT_FOUND,
+      status: 404,
+    });
     expect(post).not.toHaveBeenCalled();
   });
 

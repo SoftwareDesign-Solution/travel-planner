@@ -28,13 +28,13 @@ import type { Wishlist } from '@/schemas/wishlist.schema';
 import { useAppDispatch, useAppSelector } from '@/app/store';
 // import { EmptyState } from '@/components/EmptyState';
 import { DestinationFilters } from '@/components/DestinationFilters';
-import { FormError } from '@/components/FormError';
-import { selectCurrentUser } from '@/features/auth';
 // import { DestinationList } from '@/features/destinations';
 import { DestinationList } from '@/components/DestinationList';
 // Seit Phase 11 in src/components:
 // import { EditDeleteActions } from '../components/EditDeleteActions';
 import { EditDeleteActions } from '@/components/EditDeleteActions';
+import { FormError } from '@/components/FormError';
+import { selectCurrentUser } from '@/features/auth';
 import {
   fetchTrips,
   findNextTrip,

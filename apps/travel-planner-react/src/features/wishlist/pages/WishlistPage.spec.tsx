@@ -15,7 +15,7 @@ import type { Trip } from '@/schemas/trip.schema';
 import type { Wishlist } from '@/schemas/wishlist.schema';
 
 import { loginUser } from '@/features/auth';
-import { ApiError, apiClient } from '@/services/api-client';
+import { apiClient, ApiError } from '@/services/api-client';
 import { renderWithProviders } from '@/test-utils';
 import { toIsoDate } from '@/utils/iso-date';
 
@@ -88,7 +88,7 @@ const lisbonTrip: Trip = {
 
 /** Karte eines Eintrags anhand des Titels. */
 function getCard(title: string) {
-  return screen.getByRole('heading', { name: new RegExp(title) }).closest('article')!;
+  return screen.getByRole('heading', { name: new RegExp(title) }).closest('article') as HTMLElement;
 }
 
 async function setup(trips: Trip[] = []) {

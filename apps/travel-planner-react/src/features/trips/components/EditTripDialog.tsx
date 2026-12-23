@@ -8,10 +8,9 @@
  */
 
 /* Imports */
-import { type Trip, type TripFormValues, toTripFormInput } from '@/schemas/trip.schema';
-
 import { useAppDispatch, useAppSelector } from '@/app/store';
 import { Modal } from '@/components/Modal';
+import { toTripFormInput, type Trip, type TripFormValues } from '@/schemas/trip.schema';
 import { toIsoDate } from '@/utils/iso-date';
 
 import { editTrip, selectTripEditError } from '../store/trips.slice';

@@ -8,13 +8,12 @@
  * Advanced: Redux-Thunk `editWishlistEntry`.
  */
 
-/* Imports */
 // import { useState } from 'react';
 
-import { toWishlistFormInput, type Wishlist, type WishlistFormValues } from '@/schemas/wishlist.schema';
-
+/* Imports */
 import { useAppDispatch, useAppSelector } from '@/app/store';
 import { Modal } from '@/components/Modal';
+import { toWishlistFormInput, type Wishlist, type WishlistFormValues } from '@/schemas/wishlist.schema';
 
 // import { replaceWishlistEntry } from '../services/wishlist.service';
 import { editWishlistEntry, selectWishlistEditError } from '../store/wishlist.slice';

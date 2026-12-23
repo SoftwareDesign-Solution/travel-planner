@@ -8,7 +8,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 
 import { rootReducer } from '@/app/store';
-import { ApiError, apiClient } from '@/services/api-client';
+import { apiClient, ApiError } from '@/services/api-client';
 
 import {
   loginUser,

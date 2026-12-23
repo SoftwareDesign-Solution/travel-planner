@@ -6,7 +6,6 @@
 import type { Destination } from '@/schemas/destination.schema';
 
 import { createWishlistSchema } from '@/schemas/wishlist.schema';
-
 import { apiClient } from '@/services/api-client';
 
 import { addToWishlist, toWishlistEntry } from './wishlist.service';

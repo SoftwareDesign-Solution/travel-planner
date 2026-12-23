@@ -41,8 +41,10 @@ function fillEntryForm(entry: EntryFixture) {
     cy.get('input[name="country"]').type(entry.country);
     cy.get('textarea[name="description"]').type(entry.description);
     cy.contains('label', entry.season).click();
-    cy.get('input[name="duration"]').clear().type(String(entry.duration));
-    cy.get('input[name="price"]').clear().type(String(entry.price));
+    cy.get('input[name="duration"]').clear();
+    cy.get('input[name="duration"]').type(String(entry.duration));
+    cy.get('input[name="price"]').clear();
+    cy.get('input[name="price"]').type(String(entry.price));
     cy.get('input[name="tags"]').type(entry.tags.join(', '));
     cy.get('input[name="imageUrl"]').type(entry.imageUrl);
   });
@@ -95,8 +97,10 @@ describe('Eigene Reiseziele verwalten', () => {
 
       // Höchstdauer muss länger als die Dauer sein
       getDialog().within(() => {
-        cy.get('input[name="duration"]').clear().type('7');
-        cy.get('input[name="durationMax"]').clear().type('5');
+        cy.get('input[name="duration"]').clear();
+        cy.get('input[name="duration"]').type('7');
+        cy.get('input[name="durationMax"]').clear();
+        cy.get('input[name="durationMax"]').type('5');
       });
       getDialog().contains('button', 'Zur Wishlist hinzufügen').click();
       getDialog().should('contain', 'Die Höchstdauer muss länger als die Dauer sein.');
@@ -135,8 +139,10 @@ describe('Eigene Reiseziele verwalten', () => {
       getDialog().should('contain', 'Eintrag bearbeiten');
       getDialog().within(() => {
         cy.get('input[name="title"]').should('have.value', entry.title);
-        cy.get('input[name="price"]').clear().type('520');
-        cy.get('input[name="durationMax"]').should('have.value', '6').clear();
+        cy.get('input[name="price"]').clear();
+        cy.get('input[name="price"]').type('520');
+        cy.get('input[name="durationMax"]').should('have.value', '6');
+        cy.get('input[name="durationMax"]').clear();
         cy.contains('button', 'Änderungen speichern').click();
       });
 
