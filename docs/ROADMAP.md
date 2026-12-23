@@ -1153,19 +1153,35 @@ Ziel: Formulare demonstrieren die jeweils typische Formularbibliothek und Zod-Va
 
 ## Phase 11 – Reiseplanung als erweiterte Ausbaustufe
 
-> **Optionale Ausbaustufe** (Entscheidung vom 14.12.2026): wird erst nach Abschluss aller vier Apps umgesetzt, dann für alle gemeinsam. Beim ersten Durchlauf je App bewusst überspringen. Mockup steht noch aus.
+> **Optionale Ausbaustufe** (Entscheidung vom 14.12.2026): wird erst nach Abschluss aller vier Apps umgesetzt, dann für alle gemeinsam. Mockup „Travel Planner – Reiseplanung“ vom 14.12.2026, Screenshots je Bereich in `docs/mockup/`. Datenmodell und Punkte am 23.12.2026 nach dem Mockup konkretisiert. Voraussetzung für die Übungen mit Reiseplänen im Nuxt-Workshop.
 
 Ziel: Der Unterschied zwischen einem Reiseziel und einer konkreten geplanten Reise wird sichtbar.
 
-- [ ] `Trip`-Modell in allen vier Projekten definieren (referenziert ein Reiseziel, ergänzt `startDate`, `endDate`, `notes`, `userId`; erst hier eingeführt, da Destinationen/Wishlist vorher ohne Reiseplanung funktionieren) — `feat(<projekt>): define planned trip domain model`
-- [ ] `Trip`-Endpunkte in Vue und React (lokale Mock-API) ergänzen und schützen — `feat(<projekt>): add authenticated trip endpoints`
-- [ ] `Trip`-Migration und geschützte Server Actions in Next.js ergänzen (eigene DB statt Mock-API) — `feat(next): add authenticated trip data layer`
-- [ ] `Trip`-Datenzugriff für Nuxt über dieselbe DB (Drizzle) ergänzen und schützen — `feat(nuxt): add authenticated trip data access`
-- [ ] Reise aus einer Wishlist-Destination anlegen — `feat(<projekt>): create trip from wishlist destination`
-- [ ] Start- und Enddatum validieren — `feat(<projekt>): add trip date validation`
-- [ ] Reisen chronologisch darstellen — `feat(<projekt>): add planned trips overview`
-- [ ] Reisen bearbeiten und löschen — `feat(<projekt>): add trip management`
-- [ ] Abgelaufene und kommende Reisen kennzeichnen — `feat(<projekt>): add trip status indicators`
+**Datenmodell `Trip`** (gleicher flacher Typ für die Komponenten in allen vier Apps, unterschiedliche Speicherung):
+
+- Eine Reise gehört zu genau einem Ziel aus der Wishlist, auch zu eigenen Zielen; dasselbe Ziel kann mehrmals geplant werden (kein Unique-Index).
+- Typ `Trip`: `id`, `userId`, `wishlistId`, Kartendaten (`title`, `country`, `tags`, `imageUrl`, `price`, `duration`, optional `durationMax`), `startDate`, `endDate`, optional `notes`. Datumswerte als Text (`2027-04-12`).
+- **React und Vue (Mock-API): flach.** Der Eintrag in `trips` enthält eine Kopie der Kartendaten, weil json-server keine Joins auf `wishlist` bietet. Spätere Änderungen am Wishlist-Eintrag wirken sich nicht auf die Reise aus.
+- **Next.js und Nuxt (PostgreSQL): normalisiert.** Die Tabelle `trips` speichert nur `userId` (Fremdschlüssel, `cascade`), `wishlistId` (Fremdschlüssel, `no action`; nicht `restrict`, sonst kann das kaskadierende Löschen eines Benutzers scheitern, z. B. beim Aufräumen der E2E-Tests), `startDate`, `endDate` und `notes`, dazu eine Check-Regel für den Zeitraum. Der Service holt die Kartendaten per Join und liefert den flachen Typ `Trip`; Änderungen am Wishlist-Eintrag sind in der Reise sichtbar.
+- Beim Anlegen prüft der Server, dass der Wishlist-Eintrag dem angemeldeten Benutzer gehört; der Fremdschlüssel allein stellt das nicht sicher.
+- **Löschregel (Entscheidung vom 23.12.2026):** Ein Wishlist-Eintrag mit Reisen lässt sich nicht löschen. Next.js und Nuxt melden „Für dieses Ziel sind noch Reisen geplant.“ (Nuxt: Status `409`), React und Vue prüfen dieselbe Regel vor dem Löschen.
+- Nicht gespeichert, sondern berechnet: Nächte und Status („in X Tagen“, „läuft gerade“, „vorbei“).
+
+**Datumsregeln:** Das Enddatum liegt nach dem Startdatum. „Startdatum liegt in der Vergangenheit“ gilt nur beim Anlegen oder wenn das Startdatum geändert wird, sonst ließen sich laufende und vergangene Reisen nicht mehr bearbeiten.
+
+- [ ] `Trip`-Typ und Zod-Schemas definieren (Datensatz, Anlegen, Bearbeiten, Formular) mit Unit-Tests für die Datumsregeln — `feat(<projekt>): define planned trip domain model`
+- [ ] Mock-API in React und Vue ergänzen: `"trips": []` in `mock-api/data.json` und `"/trips*": "600"` in `mock-api/routes.json` (`data.json` steht lokal auf `skip-worktree`: für den Commit aufheben, nur die leere Liste aufnehmen, danach wieder setzen) — `feat(<projekt>): add authenticated trip endpoints`
+- [ ] Normalisierte Tabelle `trips` in Next.js und Nuxt definieren (Drizzle aktiv, Prisma zum Vergleich) und Migration erzeugen; gemeinsame Datenbank, daher nur von einer App ausführen — `feat(<projekt>): add trips table`
+- [ ] Geschützter Datenzugriff mit Eigentümerprüfung (React/Vue: `trip.service.ts` gegen die Mock-API, Next.js: Server Actions, Nuxt: Server-Routen; Kartendaten per Join; fremde Reisen wie nicht vorhandene behandeln) — `feat(<projekt>): add authenticated trip data access`
+- [ ] Geschützte Seite `/trips` mit Navigationspunkt „Meine Reisen“: „Kommende Reisen“ und „Vergangene Reisen“ chronologisch, Anzahl der Reisen und Summe der Nächte, Leerzustand mit Link zur Wishlist — `feat(<projekt>): add planned trips overview`
+- [ ] Modal „Reise planen“ mit Ziel, Start- und Enddatum (`type="date"`), Notizen, Fehlermeldungen und Hinweis zu Nächten und empfohlener Dauer — `feat(<projekt>): create trip from wishlist destination`
+- [ ] Wishlist-Karte erweitern: „Reise planen“ als primäre Aktion, darunter Bearbeiten und Löschen; bei geplanter Reise Hinweis „Geplant: April 2027“ mit Link zu `/trips` — `feat(<projekt>): add trip planning to wishlist card`
+- [ ] Reisen bearbeiten und mit Rückfrage in der Karte löschen (das Ziel bleibt in der Wishlist) — `feat(<projekt>): add trip management`
+- [ ] Löschen eines Wishlist-Eintrags mit geplanten Reisen verhindern und Meldung in der Karte zeigen — `feat(<projekt>): prevent deleting wishlist entries with trips`
+- [ ] Status anzeigen und laufende Reise hervorheben; in Next.js und Nuxt gibt der Server den heutigen Tag vor, sonst droht ein Hydration Mismatch — `feat(<projekt>): add trip status indicators`
+- [ ] Komponenten- und E2E-Tests (Anlegen, Datumsprüfung, Bearbeiten, Löschen, Schutz ohne Anmeldung) — `test(<projekt>): cover trip planning workflow`
+
+**Bewusst nicht enthalten:** Die Suche nach Reisen bleibt offen, sie ist im Nuxt-Workshop eine Übung (Kapitel 25).
 
 **Meilenstein:** Wishlist und konkrete Reiseplanung sind fachlich sauber getrennt.
 
