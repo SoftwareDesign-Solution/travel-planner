@@ -18,7 +18,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { CATALOG } from './support/catalog';
 import { addToWishlistViaUi, expect, test } from './support/fixtures';
-import { insertTrip } from './support/test-trips';
+import { databaseUrl, insertTrip } from './support/test-trips';
 
 /* Constants */
 const { lissabon } = CATALOG;
@@ -112,7 +112,7 @@ test.describe('Reiseplanung', () => {
     user,
   }) => {
     await addToWishlistViaUi(page, lissabon.title);
-    await insertTrip(process.env['DATABASE_URL']!, {
+    await insertTrip(databaseUrl(), {
       email: user.email,
       title: lissabon.title,
       startDate: inDays(-1),
@@ -138,7 +138,7 @@ test.describe('Reiseplanung', () => {
     user,
   }) => {
     await addToWishlistViaUi(page, lissabon.title);
-    await insertTrip(process.env['DATABASE_URL']!, {
+    await insertTrip(databaseUrl(), {
       email: user.email,
       title: lissabon.title,
       startDate: inDays(10),
@@ -167,7 +167,7 @@ test.describe('Reiseplanung', () => {
     user,
   }) => {
     await addToWishlistViaUi(page, lissabon.title);
-    await insertTrip(process.env['DATABASE_URL']!, {
+    await insertTrip(databaseUrl(), {
       email: user.email,
       title: lissabon.title,
       startDate: inDays(10),

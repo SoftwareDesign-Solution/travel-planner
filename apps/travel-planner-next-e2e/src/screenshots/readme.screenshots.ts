@@ -12,9 +12,9 @@
  */
 
 /* Imports */
-import { fileURLToPath } from 'node:url';
-
 import type { Locator, Page } from '@playwright/test';
+
+import { fileURLToPath } from 'node:url';
 
 import {
   addToWishlistViaUi,
@@ -23,7 +23,7 @@ import {
   registerViaUi,
   test,
 } from '../support/fixtures';
-import { insertTrip } from '../support/test-trips';
+import { databaseUrl, insertTrip } from '../support/test-trips';
 
 /* Constants */
 
@@ -85,7 +85,6 @@ async function openDialog(page: Page, button: Locator, title: string): Promise<L
 
 test('Screenshots für die README', async ({ page }) => {
   test.setTimeout(180_000);
-  const databaseUrl = process.env['DATABASE_URL']!;
 
   // Öffentlich: Katalog, Detailseite, Login
   await page.goto('/destinations');
@@ -103,21 +102,21 @@ test('Screenshots für die README', async ({ page }) => {
   for (const title of ['Lissabon', 'Kyoto', 'Edinburgh', 'Kreta']) {
     await addToWishlistViaUi(page, title);
   }
-  await insertTrip(databaseUrl, {
+  await insertTrip(databaseUrl(), {
     email: user.email,
     title: 'Edinburgh',
     startDate: inDays(-2),
     endDate: inDays(2),
     notes: 'Hotel in der Old Town, Castle-Tickets sind gebucht.',
   });
-  await insertTrip(databaseUrl, {
+  await insertTrip(databaseUrl(), {
     email: user.email,
     title: 'Kyoto',
     startDate: inDays(110),
     endDate: inDays(120),
     notes: 'Kirschblüte am Philosophenweg, Ryokan in Gion.',
   });
-  await insertTrip(databaseUrl, {
+  await insertTrip(databaseUrl(), {
     email: user.email,
     title: 'Kreta',
     startDate: inDays(-100),

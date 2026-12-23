@@ -24,9 +24,9 @@
 
 /* Imports */
 import { zodResolver } from '@hookform/resolvers/zod';
-// import { useForm } from 'react-hook-form';
+// import { useForm, useWatch } from 'react-hook-form';
 import { startTransition, useActionState, useEffect, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import type { WishlistFormState } from '@/actions/wishlist.actions';
 
@@ -92,7 +92,8 @@ export function WishlistEntryForm({
     register,
     handleSubmit,
     setValue,
-    watch,
+    // watch,
+    control,
     // formState: { errors, isSubmitting },
     getValues,
     setError,
@@ -106,9 +107,14 @@ export function WishlistEntryForm({
   const handledStateRef = useRef(state);
 
   /* Derived Values */
-  const duration = watch('duration');
-  const durationMax = watch('durationMax');
-  const descriptionLength = watch('description').length;
+  // Vorher: `watch(…)` – der React Compiler kann Komponenten mit `watch` nicht optimieren
+  // (ESLint react-hooks/incompatible-library); `useWatch` ist dafür gedacht
+  // const duration = watch('duration');
+  // const durationMax = watch('durationMax');
+  // const descriptionLength = watch('description').length;
+  const duration = useWatch({ control, name: 'duration' });
+  const durationMax = useWatch({ control, name: 'durationMax' });
+  const descriptionLength = useWatch({ control, name: 'description' }).length;
 
   /* Functions / Event Handlers */
   function handlePresetSelect(min: number, max: number) {

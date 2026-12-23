@@ -1,4 +1,5 @@
 import playwright from 'eslint-plugin-playwright';
+
 import baseConfig from '../../eslint.config.mjs';
 
 // Vor Playwright: Regeln für Cypress
@@ -10,7 +11,11 @@ const eslintConfig = [
   ...baseConfig,
   {
     // Override or add rules here
-    rules: {},
+    // rules: {},
+    rules: {
+      // Fixtures wie `user: _user` werden nur für ihren Nebeneffekt angefordert (angemeldeter Benutzer)
+      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+    },
   },
 ];
 

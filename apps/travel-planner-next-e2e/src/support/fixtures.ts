@@ -12,7 +12,7 @@
  */
 
 /* Imports */
-import { type Browser, expect, type Page, test as base } from '@playwright/test';
+import { test as base, type Browser, expect, type Page } from '@playwright/test';
 
 import { AppPage } from './app-page';
 
@@ -63,7 +63,11 @@ export async function registerViaUi(page: Page, user: TestUser) {
 }
 
 /** Legt einen Benutzer in einem eigenen Browser-Kontext an, damit die Testseite abgemeldet bleibt. */
-export async function registerInOtherContext(browser: Browser, baseURL: string, user: TestUser) {
+export async function registerInOtherContext(
+  browser: Browser,
+  baseURL: string | undefined,
+  user: TestUser,
+) {
   const context = await browser.newContext({ baseURL });
   await registerViaUi(await context.newPage(), user);
   await context.close();
@@ -78,6 +82,8 @@ export async function addToWishlistViaUi(page: Page, title: string) {
 
 /* Fixtures */
 export const test = base.extend<Fixtures>({
+  // Playwright verlangt hier ein Objekt-Muster, auch wenn die Fixture keine anderen braucht
+  // eslint-disable-next-line no-empty-pattern
   newUser: async ({}, use) => {
     await use(createUserData());
   },

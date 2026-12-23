@@ -116,7 +116,7 @@ test.describe('Wishlist-Ablauf', () => {
     await page.getByRole('button', { name: 'Abmelden' }).click();
 
     const other = createUserData('Max');
-    await registerInOtherContext(browser, baseURL!, other);
+    await registerInOtherContext(browser, baseURL, other);
 
     await page.getByRole('link', { name: 'Anmelden' }).click();
     await app.login(other.email, other.password);

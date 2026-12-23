@@ -19,9 +19,8 @@
  */
 
 /* Imports */
-import { fileURLToPath } from 'node:url';
-
 import { defineConfig, devices } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 
 /* Constants */
 

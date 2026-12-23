@@ -58,7 +58,7 @@ test.describe('Registrierung und Login', () => {
     test('meldet eine bereits registrierte E-Mail-Adresse', async ({ page, browser, baseURL }) => {
       // Vorhandenes Konto in einem eigenen Browser-Kontext, damit diese Seite abgemeldet bleibt
       const existing = createUserData();
-      await registerInOtherContext(browser, baseURL!, existing);
+      await registerInOtherContext(browser, baseURL, existing);
 
       await page.getByLabel('Vorname').fill(existing.firstName);
       await page.getByLabel('Nachname').fill(existing.lastName);

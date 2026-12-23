@@ -28,7 +28,8 @@ import { createPortal } from 'react-dom';
 /* Functions */
 
 /** Nichts zu abonnieren: Der Wert ändert sich nach dem Hydrieren nicht mehr. */
-const subscribe = () => () => {};
+// Vorher: `() => () => {}` (leere Funktion, ESLint no-empty-function)
+const subscribe = () => () => undefined;
 
 /**
  * `true` im Browser, `false` beim Server-Rendern und beim Hydrieren.

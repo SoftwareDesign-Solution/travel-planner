@@ -13,7 +13,6 @@
 
 /* Imports */
 import 'server-only';
-
 import { eq } from 'drizzle-orm';
 
 import type { PublicUser } from '@/schemas/user.schema';

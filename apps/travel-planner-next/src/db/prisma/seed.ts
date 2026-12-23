@@ -15,9 +15,8 @@
  */
 
 /* Imports */
-import { readFileSync } from 'node:fs';
-
 import { PrismaPg } from '@prisma/adapter-pg';
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
 import { destinationSchema } from '../../schemas/destination.schema';

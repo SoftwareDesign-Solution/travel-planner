@@ -53,13 +53,24 @@ export function UrlDestinationFilters({ filter, availableTags }: UrlDestinationF
   /* State */
   /** Sichtbarer Suchtext, schon vor dem verzögerten Schreiben in die Adresse. */
   const [searchDraft, setSearchDraft] = useState(filter.search);
+  /** Suche aus der Adresse beim letzten Rendern, um Änderungen von außen zu erkennen. */
+  const [previousSearch, setPreviousSearch] = useState(filter.search);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  /* Effects */
-  // Ändert sich die Suche von außen (Zurück-Button, „Filter zurücksetzen“), den Entwurf angleichen
-  useEffect(() => {
+  /* Derived State */
+  // Ändert sich die Suche von außen (Zurück-Button, „Filter zurücksetzen“), den Entwurf angleichen.
+  // Direkt beim Rendern statt im Effekt: React rendert dann nur einmal neu
+  // (https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes)
+  if (filter.search !== previousSearch) {
+    setPreviousSearch(filter.search);
     setSearchDraft(filter.search);
-  }, [filter.search]);
+  }
+
+  /* Effects */
+  // Vorher: im Effekt (ESLint react-hooks/set-state-in-effect – ein zusätzlicher Render-Durchlauf)
+  // useEffect(() => {
+  //   setSearchDraft(filter.search);
+  // }, [filter.search]);
 
   // Beim Verlassen der Seite keine verzögerte Navigation mehr auslösen
   useEffect(() => () => clearTimeout(timeoutRef.current), []);

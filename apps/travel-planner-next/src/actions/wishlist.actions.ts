@@ -20,13 +20,13 @@ import { revalidatePath } from 'next/cache';
 
 import { requireUser } from '@/lib/session';
 import { type WishlistFormInput, wishlistFormSchema } from '@/schemas/wishlist.schema';
+import { hasTripsForWishlistEntry } from '@/services/trip.service';
 import {
   addToWishlist,
   createOwnWishlistEntry,
   removeFromWishlist,
   replaceWishlistEntry,
 } from '@/services/wishlist.service';
-import { hasTripsForWishlistEntry } from '@/services/trip.service';
 
 /* Interfaces / Types */
 

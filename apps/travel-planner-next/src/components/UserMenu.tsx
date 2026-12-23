@@ -18,8 +18,9 @@
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 
-import { logout } from '@/actions/auth.actions';
 import type { PublicUser } from '@/schemas/user.schema';
+
+import { logout } from '@/actions/auth.actions';
 
 /* Props */
 export interface UserMenuProps {

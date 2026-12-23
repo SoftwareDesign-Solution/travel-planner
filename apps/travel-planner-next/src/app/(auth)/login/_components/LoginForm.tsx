@@ -17,7 +17,7 @@
 /* Imports */
 import { useActionState } from 'react';
 
-import { type LoginState, login } from '@/actions/auth.actions';
+import { login, type LoginState } from '@/actions/auth.actions';
 import { Checkbox } from '@/components/Checkbox';
 import { FormError } from '@/components/FormError';
 import { InputField } from '@/components/InputField';

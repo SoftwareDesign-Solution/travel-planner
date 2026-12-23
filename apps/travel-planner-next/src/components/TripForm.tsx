@@ -18,7 +18,7 @@
 /* Imports */
 import { zodResolver } from '@hookform/resolvers/zod';
 import { startTransition, useActionState, useEffect, useMemo, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import type { TripFormState } from '@/actions/trip.actions';
 
@@ -70,7 +70,7 @@ export function TripForm({
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     getValues,
     setError,
     formState: { errors },
@@ -83,8 +83,9 @@ export function TripForm({
   const handledStateRef = useRef(state);
 
   /* Derived Values */
-  const startDate = watch('startDate');
-  const endDate = watch('endDate');
+  // `useWatch` statt `watch`: verträgt sich mit dem React Compiler (siehe WishlistEntryForm)
+  const startDate = useWatch({ control, name: 'startDate' });
+  const endDate = useWatch({ control, name: 'endDate' });
   const hasBothDates =
     isoDateSchema.safeParse(startDate).success && isoDateSchema.safeParse(endDate).success;
   const nights = hasBothDates ? countNights(startDate, endDate) : null;

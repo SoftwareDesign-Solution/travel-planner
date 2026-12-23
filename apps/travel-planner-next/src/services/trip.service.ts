@@ -21,7 +21,6 @@
 
 /* Imports */
 import 'server-only';
-
 import { and, asc, eq, sql } from 'drizzle-orm';
 
 import type { Trip, TripFormValues } from '@/schemas/trip.schema';

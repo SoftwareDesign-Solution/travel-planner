@@ -14,6 +14,18 @@ import pg from 'pg';
 /* Functions */
 
 /**
+ * Adresse der Datenbank der App aus `DATABASE_URL`.
+ *
+ * @returns Verbindungs-URL
+ * @throws {Error} Wenn die Variable fehlt (die Playwright-Config lädt sie aus der `.env` der App)
+ */
+export function databaseUrl(): string {
+  const url = process.env['DATABASE_URL'];
+  if (!url) throw new Error('DATABASE_URL fehlt – siehe die .env.example der App');
+  return url;
+}
+
+/**
  * Plant eine Reise für den Wishlist-Eintrag eines Testbenutzers.
  *
  * @param connectionString - Datenbank der App (`DATABASE_URL`)
