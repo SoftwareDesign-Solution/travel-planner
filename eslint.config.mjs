@@ -57,7 +57,8 @@ export default [
           type: "natural",
           order: "asc",
           newlinesBetween: 1,
-          internalPattern: ["^@/.+"],
+          // Nuxt: `#shared/…` und `~/…` sind ebenfalls eigene Module, nicht extern
+          internalPattern: ["^@/.+", "^#shared/.+", "^~/.+"],
           groups: [
             "type-import",
             ["value-builtin", "value-external"],
