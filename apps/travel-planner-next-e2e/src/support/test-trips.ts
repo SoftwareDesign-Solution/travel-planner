@@ -17,21 +17,22 @@ import pg from 'pg';
  * Plant eine Reise für den Wishlist-Eintrag eines Testbenutzers.
  *
  * @param connectionString - Datenbank der App (`DATABASE_URL`)
- * @param trip - E-Mail des Benutzers, Titel des Wishlist-Eintrags und Zeitraum (`JJJJ-MM-TT`)
+ * @param trip - E-Mail des Benutzers, Titel des Wishlist-Eintrags, Zeitraum (`JJJJ-MM-TT`)
+ *   und optional Notizen
  */
 export async function insertTrip(
   connectionString: string,
-  trip: { email: string; title: string; startDate: string; endDate: string },
+  trip: { email: string; title: string; startDate: string; endDate: string; notes?: string },
 ): Promise<void> {
   const client = new pg.Client({ connectionString });
   await client.connect();
   try {
     const { rowCount } = await client.query(
-      `INSERT INTO trips (user_id, wishlist_id, start_date, end_date)
-       SELECT w.user_id, w.id, $3, $4
+      `INSERT INTO trips (user_id, wishlist_id, start_date, end_date, notes)
+       SELECT w.user_id, w.id, $3, $4, $5
        FROM wishlist w JOIN users u ON u.id = w.user_id
        WHERE u.email = $1 AND w.title = $2`,
-      [trip.email, trip.title, trip.startDate, trip.endDate],
+      [trip.email, trip.title, trip.startDate, trip.endDate, trip.notes ?? null],
     );
     if (rowCount !== 1) throw new Error(`Wishlist-Eintrag „${trip.title}“ nicht gefunden`);
   } finally {

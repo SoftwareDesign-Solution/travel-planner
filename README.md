@@ -6,9 +6,21 @@ Referenzprojekt für die Frontend-Workshops von [SoftwareDesign-Solution](https:
 
 ## Worum es geht
 
-Die App besteht aus einem öffentlichen **Katalog mit Reisezielen** (Suche, Filter, Sortierung, Detailseiten) und einer **persönlichen Wishlist**, die nach Registrierung und Login verfügbar ist. In einer späteren Ausbaustufe kommt die **Planung konkreter Reisen** hinzu.
+Die App besteht aus einem öffentlichen **Katalog mit Reisezielen** (Suche, Filter, Sortierung, Detailseiten) und einer **persönlichen Wishlist**, die nach Registrierung und Login verfügbar ist. Zu jedem Ziel der Wishlist lassen sich **konkrete Reisen planen** – mit Zeitraum, Notizen und Status.
 
 Alle vier Apps sind fachlich und optisch nahezu identisch, technisch aber bewusst framework-typisch umgesetzt. Sie teilen **keinen Code** – jede App bringt ihre eigenen Typen, Schemas, Demodaten und ihre eigene Backend-Anbindung mit. Aus jeder App wird später ein eigenständiges Workshop-Projekt abgeleitet; das Nx-Setup dieses Repositorys bekommen Workshop-Teilnehmer nicht zu sehen.
+
+## Screenshots
+
+| Katalog | Detailseite |
+| --- | --- |
+| ![Katalog mit Suche, Filtern und Reisezielen](docs/screenshots/01-katalog.png) | ![Detailseite von Kyoto mit Fakten, bester Reisezeit und Kosten](docs/screenshots/02-detailseite.png) |
+| **Wishlist** | **Reise planen** |
+| ![Wishlist mit gemerkten Zielen und Hinweis auf geplante Reisen](docs/screenshots/04-wishlist.png) | ![Modal „Reise planen“ mit Zeitraum, Notizen und Hinweis zu den Nächten](docs/screenshots/05-reise-planen.png) |
+| **Meine Reisen** | **Login** |
+| ![Kommende und vergangene Reisen mit Status](docs/screenshots/06-meine-reisen.png) | ![Login mit Bild und Formular](docs/screenshots/03-login.png) |
+
+Die Bilder zeigen die Next.js-App; die anderen drei sehen nahezu gleich aus. Erzeugt werden sie mit Playwright (`pnpm next:screenshots`, siehe `apps/travel-planner-next-e2e/playwright.screenshots.config.ts`).
 
 ## Apps
 
@@ -51,6 +63,7 @@ Alle Befehle aus dem Workspace-Root, aufgerufen mit `pnpm <script>` (z. B. `pnpm
 | Unit-Tests (Vitest) | `react:test` | `vue:test` | `next:test` | `nuxt:test` |
 | ESLint | `react:lint` | `vue:lint` | `next:lint` | `nuxt:lint` |
 | E2E-Tests (React/Vue: Cypress, Next.js/Nuxt: Playwright) | `react:e2e` | `vue:e2e` | `next:e2e` | `nuxt:e2e` |
+| Screenshots für die README (Playwright) | – | – | `next:screenshots` | – |
 | Datenbank starten / stoppen (Docker) | – | – | `next:db:up`<br>`next:db:down` | – |
 | Migration erzeugen / ausführen | – | – | `next:db:generate`<br>`next:db:migrate` | `nuxt:db:migrate` (nur Workshop) |
 | Seed (Reiseziele einspielen) | – | – | `next:db:seed` (Drizzle)<br>`next:prisma:seed` (Prisma) | `nuxt:db:seed` (Drizzle)<br>`nuxt:prisma:seed` (Prisma) |

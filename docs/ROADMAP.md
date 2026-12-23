@@ -760,6 +760,7 @@ Alle Befehle aus dem Workspace-Root. Projektnamen sind die Paketnamen (`@travel-
 | Unit-Tests (Vitest) | `react:test` | `vue:test` | `next:test` | `nuxt:test` |
 | ESLint | `react:lint` | `vue:lint` | `next:lint` | `nuxt:lint` |
 | E2E-Tests (React/Vue: Cypress, Next.js/Nuxt: Playwright) | `react:e2e` | `vue:e2e` | `next:e2e` | `nuxt:e2e` |
+| Screenshots für die README (Playwright) | – | – | `next:screenshots` | – |
 | Datenbank starten / stoppen (Docker) | – | – | `next:db:up`<br>`next:db:down` | – |
 | Migration erzeugen / ausführen | – | – | `next:db:generate`<br>`next:db:migrate` | `nuxt:db:migrate` (nur Workshop) |
 | Seed (Reiseziele einspielen) | – | – | `next:db:seed` (Drizzle)<br>`next:prisma:seed` (Prisma) | `nuxt:db:seed` (Drizzle)<br>`nuxt:prisma:seed` (Prisma) |

@@ -28,6 +28,7 @@
     "next:test": "nx run @travel-planner/travel-planner-next:test",
     "next:lint": "nx run @travel-planner/travel-planner-next:lint",
     "next:e2e": "nx run @travel-planner/travel-planner-next-e2e:e2e",
+    "next:screenshots": "pnpm --filter @travel-planner/travel-planner-next-e2e exec playwright test -c playwright.screenshots.config.ts",
     "next:db:up": "docker compose -f apps/travel-planner-next/docker-compose.yaml up -d --wait",
     "next:db:down": "docker compose -f apps/travel-planner-next/docker-compose.yaml down",
     "next:db:generate": "pnpm --filter @travel-planner/travel-planner-next exec drizzle-kit generate",
