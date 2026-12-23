@@ -28,8 +28,8 @@ import {
   type TripFormInput,
   type TripFormValues,
 } from '@/schemas/trip.schema';
-import { formatDuration } from '@/utils/format-duration';
 import { toErrorMessage } from '@/utils/form-errors';
+import { formatDuration } from '@/utils/format-duration';
 
 import { countNights, formatNights, getDurationFit } from '../utils/trip-dates';
 

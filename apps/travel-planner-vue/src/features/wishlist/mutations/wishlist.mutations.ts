@@ -30,13 +30,13 @@ import type { Wishlist, WishlistFormValues } from '@/schemas/wishlist.schema';
 import { hasTripsForWishlistEntry } from '@/features/trips';
 import { ApiError } from '@/services/api-client';
 
+import { wishlistKey } from '../queries/wishlist.query';
 import {
   addToWishlist,
   createOwnWishlistEntry,
   removeFromWishlist,
   replaceWishlistEntry,
 } from '../services/wishlist.service';
-import { wishlistKey } from '../queries/wishlist.query';
 
 /* Interfaces / Types */
 

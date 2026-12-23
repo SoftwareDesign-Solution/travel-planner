@@ -30,8 +30,8 @@ function setup(props: Record<string, unknown> = {}) {
 function field(wrapper: ReturnType<typeof setup>['wrapper'], label: string) {
   const id = wrapper
     .findAll('label')
-    .find((item) => item.text() === label)!
-    .attributes('for');
+    .find((item) => item.text() === label)
+    ?.attributes('for');
   return wrapper.find(`[id="${id}"]`);
 }
 

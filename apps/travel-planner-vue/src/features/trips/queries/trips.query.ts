@@ -42,7 +42,14 @@ export function useTripsQuery() {
 
   return useQuery({
     key: () => tripsKey(authStore.currentUser?.id ?? 0),
-    query: () => getTrips(authStore.currentUser!.id),
+    // Vorher: `authStore.currentUser!.id` – `enabled` verhindert den Aufruf ohne Anmeldung,
+    // TypeScript weiß das aber nicht
+    // query: () => getTrips(authStore.currentUser!.id),
+    query: () => {
+      const user = authStore.currentUser;
+      if (!user) throw new Error('Nicht angemeldet.');
+      return getTrips(user.id);
+    },
     enabled: () => authStore.currentUser !== null,
   });
 }

@@ -31,26 +31,26 @@ import { computed, ref } from 'vue';
 import type { Wishlist } from '@/schemas/wishlist.schema';
 
 import DestinationFilters from '@/components/DestinationFilters.vue'
-import FormError from '@/components/FormError.vue'
 // import DestinationList from '@/features/destinations/components/DestinationList.vue';
 // import { DestinationList } from '@/features/destinations';
 import DestinationList from '@/components/DestinationList.vue';
-// import EmptyState from '@/components/EmptyState.vue';
-// import { useAuthStore } from '@/features/auth/store/auth.store';
-import { useAuthStore } from '@/features/auth';
-import {
-  DEFAULT_DESTINATION_FILTER,
-  type DestinationFilter,
-} from '@/schemas/destination-filter.schema'
-import { collectTags, filterDestinations } from '@/utils/filter-destinations'
-
 // import { getWishlist } from '../services/wishlist.service';
 // import { getWishlist, removeFromWishlist } from '../services/wishlist.service';
 // Seit Phase 11 in src/components:
 // import EditDeleteActions from '../components/EditDeleteActions.vue';
 import EditDeleteActions from '@/components/EditDeleteActions.vue';
+import FormError from '@/components/FormError.vue'
+// import EmptyState from '@/components/EmptyState.vue';
+// import { useAuthStore } from '@/features/auth/store/auth.store';
+import { useAuthStore } from '@/features/auth';
 import { findNextTrip, PlanTripDialog, TripPlannedHint, useTripsQuery } from '@/features/trips';
+import {
+  DEFAULT_DESTINATION_FILTER,
+  type DestinationFilter,
+} from '@/schemas/destination-filter.schema'
+import { collectTags, filterDestinations } from '@/utils/filter-destinations'
 import { toIsoDate } from '@/utils/iso-date';
+
 import EditWishlistEntryDialog from '../components/EditWishlistEntryDialog.vue';
 import { useRemoveFromWishlistMutation } from '../mutations/wishlist.mutations';
 import { useWishlistQuery } from '../queries/wishlist.query';

@@ -6,7 +6,7 @@
 import type { Wishlist } from '@/schemas/wishlist.schema';
 
 import { createTripSchema } from '@/schemas/trip.schema';
-import { ApiError, apiClient } from '@/services/api-client';
+import { apiClient, ApiError } from '@/services/api-client';
 
 import {
   createTrip,

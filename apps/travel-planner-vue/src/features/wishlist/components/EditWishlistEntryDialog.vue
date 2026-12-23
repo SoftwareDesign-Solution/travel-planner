@@ -14,13 +14,12 @@
 /* Imports */
 import { computed } from 'vue';
 
+import Modal from '@/components/Modal.vue';
 import {
   toWishlistFormInput,
   type Wishlist,
   type WishlistFormValues,
 } from '@/schemas/wishlist.schema';
-
-import Modal from '@/components/Modal.vue';
 
 import { useEditWishlistEntryMutation } from '../mutations/wishlist.mutations';
 // import { useWishlistStore } from '../store/wishlist.store';

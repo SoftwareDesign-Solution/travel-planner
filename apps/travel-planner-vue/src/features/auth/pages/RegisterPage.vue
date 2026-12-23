@@ -23,7 +23,7 @@ import Checkbox from '@/components/Checkbox.vue';
 import FormError from '@/components/FormError.vue';
 import InputField from '@/components/InputField.vue';
 import PasswordField from '@/components/PasswordField.vue';
-import { type RegisterValues, registerSchema } from '@/schemas/auth.schema';
+import { registerSchema, type RegisterValues } from '@/schemas/auth.schema';
 import { toErrorMessage } from '@/utils/form-errors';
 import { PASSWORD_STRENGTH_LABELS, passwordStrength } from '@/utils/password-strength';
 

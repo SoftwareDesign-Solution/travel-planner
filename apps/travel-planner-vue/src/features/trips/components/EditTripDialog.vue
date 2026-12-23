@@ -11,9 +11,8 @@
 /* Imports */
 import { computed } from 'vue';
 
-import { type Trip, type TripFormValues, toTripFormInput } from '@/schemas/trip.schema';
-
 import Modal from '@/components/Modal.vue';
+import { toTripFormInput, type Trip, type TripFormValues } from '@/schemas/trip.schema';
 import { toIsoDate } from '@/utils/iso-date';
 
 import { useEditTripMutation } from '../mutations/trips.mutations';

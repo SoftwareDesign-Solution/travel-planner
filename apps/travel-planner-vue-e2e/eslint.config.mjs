@@ -1,4 +1,5 @@
 import cypress from 'eslint-plugin-cypress/flat';
+
 import baseConfig from '../../eslint.config.mjs';
 
 const eslintConfig = [

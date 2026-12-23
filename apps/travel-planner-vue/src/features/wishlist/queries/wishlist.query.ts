@@ -45,7 +45,14 @@ export function useWishlistQuery() {
   return useQuery({
     // Key als Funktion: wechselt der Benutzer, lädt die Query für den neuen Key
     key: () => wishlistKey(authStore.currentUser?.id ?? 0),
-    query: () => getWishlist(authStore.currentUser!.id),
+    // Vorher: `authStore.currentUser!.id` – `enabled` verhindert den Aufruf ohne Anmeldung,
+    // TypeScript weiß das aber nicht
+    // query: () => getWishlist(authStore.currentUser!.id),
+    query: () => {
+      const user = authStore.currentUser;
+      if (!user) throw new Error('Nicht angemeldet.');
+      return getWishlist(user.id);
+    },
     enabled: () => authStore.currentUser !== null,
   });
 }

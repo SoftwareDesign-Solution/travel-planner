@@ -14,7 +14,6 @@ import type { LocationQuery, NavigationGuard } from 'vue-router';
 
 // Basics: Sitzung direkt aus dem Browser
 // import { loadSession } from '@/utils/auth-storage';
-
 import { useAuthStore } from '../store/auth.store';
 
 /* Interfaces / Types */

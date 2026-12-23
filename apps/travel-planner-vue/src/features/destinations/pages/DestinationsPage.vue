@@ -28,6 +28,8 @@ import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import type { Destination } from '@/schemas/destination.schema'
+
 //import DestinationCard from '@/components/DestinationCard.vue'
 //import EmptyState from '@/components/EmptyState.vue'
 //import ErrorState from '@/components/ErrorState.vue'
@@ -45,6 +47,8 @@ import { useRoute, useRouter } from 'vue-router'
 //} from '@/schemas/destination-filter.schema'
 //import { SEASONS } from '@/schemas/destination.schema'
 import DestinationFilters from '@/components/DestinationFilters.vue'
+//import DestinationList from '../components/DestinationList.vue'
+import DestinationList from '@/components/DestinationList.vue'
 import FormError from '@/components/FormError.vue'
 //import { useAuthStore } from '@/features/auth/store/auth.store'
 import { useAuthStore } from '@/features/auth'
@@ -60,15 +64,12 @@ import {
   useWishlistQuery,
   // useWishlistStore,
 } from '@/features/wishlist'
-import type { Destination } from '@/schemas/destination.schema'
 import {
   DEFAULT_DESTINATION_FILTER,
   type DestinationFilter,
 } from '@/schemas/destination-filter.schema'
 import { collectTags, filterDestinations } from '@/utils/filter-destinations'
 
-//import DestinationList from '../components/DestinationList.vue'
-import DestinationList from '@/components/DestinationList.vue'
 import { useDestinationsQuery } from '../queries/destinations.query'
 
 /* Constants */

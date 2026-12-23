@@ -18,7 +18,6 @@ import type { PublicUser } from '@/schemas/user.schema';
 
 // Basics: Sitzung direkt im Browser löschen
 // import { clearSession } from '@/utils/auth-storage';
-
 import { useAuthStore } from '../store/auth.store';
 
 /* Props */

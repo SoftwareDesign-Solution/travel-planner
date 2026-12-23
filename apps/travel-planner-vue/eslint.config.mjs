@@ -1,4 +1,5 @@
 import vue from 'eslint-plugin-vue';
+
 import baseConfig from '../../eslint.config.mjs';
 
 const eslintConfig = [

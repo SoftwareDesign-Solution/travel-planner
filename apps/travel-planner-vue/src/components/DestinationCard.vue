@@ -37,6 +37,8 @@ const props = withDefaults(
   {
     showSeasonInMeta: false,
     maxTags: 3,
+    // Ohne Link: Titel als Text (vue/require-default-prop)
+    to: undefined,
   },
 );
 
@@ -80,7 +82,7 @@ const visibleTags = computed(() => props.destination.tags.slice(0, props.maxTags
         :alt="`${destination.title}, ${destination.country}`"
         loading="lazy"
         class="slot aspect-video w-full object-cover"
-      />
+      >
       <span
         class="absolute right-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-white"
       >
@@ -115,8 +117,16 @@ const visibleTags = computed(() => props.destination.tags.slice(0, props.maxTags
         {{ destination.description }}
       </p>
 
-      <ul v-if="visibleTags.length > 0" class="flex flex-wrap gap-1.5" aria-label="Tags">
-        <li v-for="tag in visibleTags" :key="tag" class="tag">
+      <ul
+        v-if="visibleTags.length > 0"
+        class="flex flex-wrap gap-1.5"
+        aria-label="Tags"
+      >
+        <li
+          v-for="tag in visibleTags"
+          :key="tag"
+          class="tag"
+        >
           {{ tag }}
         </li>
       </ul>
