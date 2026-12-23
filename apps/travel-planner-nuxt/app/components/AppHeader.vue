@@ -86,6 +86,27 @@ function navLinkClass(isActive: boolean): string {
               </span>
             </a>
           </NuxtLink>
+          <!-- Ab Phase 11: geplante Reisen, wie die Wishlist nur mit Anmeldung -->
+          <NuxtLink
+            v-slot="{ href, navigate, isActive }"
+            to="/trips"
+            custom
+          >
+            <a
+              :href="href"
+              :class="navLinkClass(isActive)"
+              :aria-current="isActive ? 'page' : undefined"
+              @click="navigate"
+            >
+              Meine Reisen
+              <span
+                v-if="!loggedIn"
+                class="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute"
+              >
+                Login nötig
+              </span>
+            </a>
+          </NuxtLink>
         </nav>
       </div>
 

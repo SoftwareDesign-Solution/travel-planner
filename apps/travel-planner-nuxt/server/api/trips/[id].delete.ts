@@ -1,0 +1,23 @@
+/**
+ * DELETE /api/trips/:id – eine eigene Reise löschen; das Ziel bleibt in der Wishlist.
+ *
+ * @remarks
+ * Gelöscht wird nur, wenn die Reise dem angemeldeten Benutzer gehört; eine
+ * fremde oder unbekannte ID ergibt `404`. Bei Erfolg `204` ohne Inhalt.
+ */
+
+/* Imports */
+import { deleteTrip } from '../../services/trip.service';
+
+/* Handler */
+export default defineEventHandler(async (event) => {
+  const { user } = await requireUserSession(event);
+  const id = Number(getRouterParam(event, 'id'));
+
+  if (!Number.isInteger(id) || !(await deleteTrip(id, user.id))) {
+    throw createError({ statusCode: 404, message: 'Diese Reise gibt es nicht mehr.' });
+  }
+
+  setResponseStatus(event, 204);
+  return null;
+});

@@ -21,8 +21,10 @@ withDefaults(
     editable?: boolean;
     /** Löschen läuft gerade. */
     deleting?: boolean;
+    /** Zusatz zur Rückfrage „Wirklich entfernen?“ (ab Phase 11, z. B. bei Reisen). */
+    confirmHint?: string;
   }>(),
-  { editable: false, deleting: false },
+  { editable: false, deleting: false, confirmHint: undefined },
 );
 
 /* Emits */
@@ -63,7 +65,16 @@ watch(isConfirming, async (confirming) => {
     :aria-label="`${title} entfernen?`"
     class="flex items-center gap-2 pt-1"
   >
+    <!-- Vor Phase 11: ohne Zusatz
     <span class="flex-1 text-[13px] font-medium text-ink">Wirklich entfernen?</span>
+    -->
+    <span class="flex-1 text-[13px] font-medium text-ink">
+      Wirklich entfernen?
+      <span
+        v-if="confirmHint"
+        class="font-normal text-ink-soft"
+      > {{ confirmHint }}</span>
+    </span>
     <button
       ref="cancelButton"
       type="button"

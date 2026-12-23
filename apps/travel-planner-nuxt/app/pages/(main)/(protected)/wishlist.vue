@@ -17,6 +17,11 @@
  * `EditWishlistEntryDialog`. Nur Kopien aus dem Katalog verlinken auf die
  * Detailseite; eigene Einträge haben keine.
  *
+ * Ab Phase 11 lädt die Seite die Reisen mit (`useTrips`): „Reise planen“ steht
+ * über Bearbeiten/Löschen (`PlanTripDialog`), bei geplanter Reise zeigt die
+ * Karte „Geplant: …“. Einträge mit Reisen lassen sich nicht löschen
+ * (`409` der Server-Route); die Meldung erscheint in der Karte.
+ *
  * Vue-App zum Vergleich: `useWishlistQuery` und `useRemoveFromWishlistMutation`
  * (Pinia Colada).
  */
@@ -31,6 +36,9 @@ const route = useRoute();
 const router = useRouter();
 const { user } = useUserSession();
 const { data: entries, status, refresh } = await useWishlist();
+// Ab Phase 11: Reisen für „Geplant: …“ und den heutigen Tag vom Server
+const { data: trips } = await useTrips();
+const today = useToday();
 
 /* State */
 
@@ -38,6 +46,10 @@ const { data: entries, status, refresh } = await useWishlist();
 const removingIds = ref<number[]>([]);
 /** Fehlermeldung beim Entfernen. */
 const removeError = ref<string | null>(null);
+/** Eintrag, zu dem `removeError` gehört (Meldung in seiner Karte). */
+const removeErrorId = ref<number | null>(null);
+/** Eintrag im Dialog „Reise planen“; `null` = Dialog geschlossen. */
+const planningEntry = ref<Wishlist | null>(null);
 /** Eintrag im Bearbeiten-Dialog; `null` = Dialog geschlossen. */
 const editingEntry = ref<Wishlist | null>(null);
 
@@ -57,6 +69,21 @@ const availableTags = computed(() => collectTags(entries.value));
 
 /* Functions */
 
+/** Fehler ohne sichtbare Karte (z. B. Eintrag schon verschwunden oder ausgefiltert). */
+const removeErrorWithoutCard = computed(
+  () =>
+    removeError.value !== null &&
+    !visibleEntries.value.some((entry) => entry.id === removeErrorId.value),
+);
+
+/** Nächste Reise zu einem Eintrag (läuft gerade oder beginnt als nächste). */
+function nextTripOf(entry: Wishlist) {
+  return findNextTrip(
+    trips.value.filter((trip) => trip.wishlistId === entry.id),
+    today.value,
+  );
+}
+
 /** Alle Filter zurücksetzen: Adresse ohne Suchparameter. */
 function resetFilter() {
   void router.replace({ query: {} });
@@ -65,12 +92,14 @@ function resetFilter() {
 /** Entfernt einen Eintrag nach der Rückfrage in der Karte. */
 async function handleRemove(id: number) {
   removeError.value = null;
+  removeErrorId.value = null;
   removingIds.value = [...removingIds.value, id];
   try {
     await $fetch(`/api/wishlist/${id}`, { method: 'DELETE' });
     await refresh();
   } catch (error) {
     removeError.value = toServerErrorMessage(error);
+    removeErrorId.value = id;
   } finally {
     removingIds.value = removingIds.value.filter((removingId) => removingId !== id);
   }
@@ -129,7 +158,15 @@ async function handleRemove(id: number) {
         :available-tags="availableTags"
       />
 
+      <!-- Vor Phase 11: Fehler beim Löschen über der Liste (jetzt in der Karte)
       <div class="mb-6 empty:hidden">
+        <FormError :message="removeError" />
+      </div>
+      -->
+      <div
+        v-if="removeErrorWithoutCard"
+        class="mb-6"
+      >
         <FormError :message="removeError" />
       </div>
 
@@ -173,6 +210,7 @@ async function handleRemove(id: number) {
                   @delete="handleRemove(entry.id)"
                 />
                 -->
+                <!-- Vor Phase 11: nur Bearbeiten und Löschen
                 <EditDeleteActions
                   :title="entry.title"
                   editable
@@ -180,6 +218,32 @@ async function handleRemove(id: number) {
                   @edit="editingEntry = entry"
                   @delete="handleRemove(entry.id)"
                 />
+                -->
+                <div class="flex flex-col gap-2 pt-1">
+                  <TripPlannedHint
+                    v-if="nextTripOf(entry)"
+                    :start-date="nextTripOf(entry)!.startDate"
+                  />
+                  <button
+                    type="button"
+                    :aria-label="`Reise planen: ${entry.title}`"
+                    class="btn-primary cursor-pointer py-3"
+                    @click="planningEntry = entry"
+                  >
+                    Reise planen
+                  </button>
+                  <EditDeleteActions
+                    :title="entry.title"
+                    editable
+                    :deleting="removingIds.includes(entry.id)"
+                    @edit="editingEntry = entry"
+                    @delete="handleRemove(entry.id)"
+                  />
+                  <FormError
+                    v-if="removeErrorId === entry.id"
+                    :message="removeError"
+                  />
+                </div>
               </template>
             </DestinationCard>
           </li>
@@ -190,6 +254,10 @@ async function handleRemove(id: number) {
     <EditWishlistEntryDialog
       :entry="editingEntry"
       @close="editingEntry = null"
+    />
+    <PlanTripDialog
+      :entry="planningEntry"
+      @close="planningEntry = null"
     />
   </section>
 </template>
