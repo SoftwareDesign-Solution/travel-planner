@@ -12,7 +12,8 @@
 /* Components */
 export { AddToWishlistAction } from './components/AddToWishlistAction';
 export { AddWishlistEntryDialog } from './components/AddWishlistEntryDialog';
-export { EditDeleteActions } from './components/EditDeleteActions';
+// Seit Phase 11 in src/components (auch von den Reisen genutzt):
+// export { EditDeleteActions } from './components/EditDeleteActions';
 export { EditWishlistEntryDialog } from './components/EditWishlistEntryDialog';
 
 /* Hooks */
@@ -50,7 +51,9 @@ export {
   selectWishlistError,
   selectWishlistItems,
   selectWishlistRemoveError,
+  selectWishlistRemoveErrorId,
   selectWishlistStatus,
+  WISHLIST_ENTRY_HAS_TRIPS,
   type WishlistState,
   type WishlistStatus,
 } from './store/wishlist.slice';

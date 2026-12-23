@@ -2,7 +2,7 @@
  * AppHeader – Kopfzeile mit Logo, Hauptnavigation und Konto-Bereich.
  *
  * @remarks
- * Gleich für Katalog und Wishlist; nur der rechte Bereich wechselt mit dem
+ * Gleich für Katalog, Wishlist und Reisen; nur der rechte Bereich wechselt mit dem
  * Login-Status: Angemeldet erscheinen „Ziel hinzufügen“ und das Benutzermenü,
  * sonst Anmelden und Registrieren. Den Status liest der Header aus dem Auth-Slice.
  * „Ziel hinzufügen“ öffnet das Modal für eigene Wishlist-Einträge.
@@ -84,6 +84,15 @@ export function AppHeader() {
               )}
             </NavLink>
             {/* </a> */}
+            {/* Ab Phase 11: geplante Reisen, wie die Wishlist nur mit Anmeldung */}
+            <NavLink to="/trips" className={navLinkClassName}>
+              Meine Reisen
+              {!isAuthenticated && (
+                <span className="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
+                  Login nötig
+                </span>
+              )}
+            </NavLink>
           </nav>
         </div>
 

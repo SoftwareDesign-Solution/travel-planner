@@ -50,6 +50,8 @@ const meta = preview.meta({
   beforeEach: ({ msw }) => {
     msw.use(
       http.delete(`${API_BASE_URL}/wishlist/:id`, () => HttpResponse.json({})),
+      // Ab Phase 11: Reisen für „Geplant: …“ und die Prüfung vor dem Löschen (keine geplant)
+      http.get(`${API_BASE_URL}/trips`, () => HttpResponse.json([])),
     );
   },
 });

@@ -5,6 +5,9 @@
  * Lädt die Einträge des angemeldeten Benutzers, merkt neue Reiseziele vor und
  * entfernt Einträge. `pendingRemoveIds` sperrt die Löschen-Buttons, solange
  * die Anfrage läuft.
+ * Ein Eintrag mit geplanten Reisen lässt sich nicht löschen (Phase 11): Vor dem
+ * Löschen fragt `removeWishlistEntry` die Reisen ab; die Meldung erscheint über
+ * `removeErrorId` in der betroffenen Karte.
  * `pendingDestinationIds` enthält Reiseziele, deren Hinzufügen gerade läuft,
  * damit der Button währenddessen gesperrt ist. Beim Abmelden (App-Action
  * `sessionEnded`) wird der Zustand zurückgesetzt, damit kein fremder Benutzer die
@@ -23,7 +26,8 @@ import { sessionEnded } from '@/app/actions';
 import { rootReducer, type RootState } from '@/app/store';
 // Ausgangslage: direkter Import aus dem Auth-Feature (Features voneinander abhängig)
 // import { loggedOut } from '@/features/auth';
-import { toApiError } from '@/services/api-client';
+import { hasTripsForWishlistEntry } from '@/features/trips';
+import { ApiError, toApiError } from '@/services/api-client';
 
 import {
   addToWishlist,
@@ -52,6 +56,8 @@ export interface WishlistState {
   editError: string | null;
   /** Fehler beim Entfernen eines Eintrags. */
   removeError: string | null;
+  /** Eintrag, zu dem `removeError` gehört (Meldung in der Karte). */
+  removeErrorId: number | null;
   /** Wishlist-Einträge (eigene IDs), deren Entfernen gerade läuft. */
   pendingRemoveIds: number[];
   /** Reiseziele (Katalog-IDs), deren Hinzufügen gerade läuft. */
@@ -67,6 +73,7 @@ const initialState: WishlistState = {
   createError: null,
   editError: null,
   removeError: null,
+  removeErrorId: null,
   pendingRemoveIds: [],
   pendingDestinationIds: [],
 };
@@ -139,11 +146,21 @@ export const editWishlistEntry = createAsyncThunk<
   }
 });
 
+/** Meldung, wenn für einen Eintrag noch Reisen geplant sind. */
+export const WISHLIST_ENTRY_HAS_TRIPS = 'Für dieses Ziel sind noch Reisen geplant.';
+
 /** Entfernt einen Eintrag aus der Wishlist (Wishlist-ID, nicht Katalog-ID). */
 export const removeWishlistEntry = createAsyncThunk<number, number, { rejectValue: string }>(
   'wishlist/remove',
-  async (id, { rejectWithValue }) => {
+  async (id, { getState, rejectWithValue }) => {
     try {
+      // Vor Phase 11: direkt löschen
+      // await removeFromWishlist(id);
+      // Ab Phase 11: Einträge mit geplanten Reisen bleiben (wie 409 in Next.js/Nuxt)
+      const entry = selectWishlistItems(getState() as RootState).find((item) => item.id === id);
+      if (entry && (await hasTripsForWishlistEntry(id, entry.userId))) {
+        throw new ApiError(WISHLIST_ENTRY_HAS_TRIPS, 409);
+      }
       await removeFromWishlist(id);
       return id;
     } catch (error) {
@@ -217,6 +234,7 @@ export const wishlistSlice = createSlice({
       })
       .addCase(removeWishlistEntry.pending, (state, action) => {
         state.removeError = null;
+        state.removeErrorId = null;
         state.pendingRemoveIds.push(action.meta.arg);
       })
       .addCase(removeWishlistEntry.fulfilled, (state, action) => {
@@ -225,6 +243,7 @@ export const wishlistSlice = createSlice({
       })
       .addCase(removeWishlistEntry.rejected, (state, action) => {
         state.removeError = action.payload ?? 'Ein unerwarteter Fehler ist aufgetreten.';
+        state.removeErrorId = action.meta.arg;
         state.pendingRemoveIds = state.pendingRemoveIds.filter((id) => id !== action.meta.arg);
       })
       // Beim Abmelden alles verwerfen
@@ -242,6 +261,7 @@ export const wishlistSlice = createSlice({
     selectWishlistAddError: (state) => state.addError,
     selectPendingDestinationIds: (state) => state.pendingDestinationIds,
     selectWishlistRemoveError: (state) => state.removeError,
+    selectWishlistRemoveErrorId: (state) => state.removeErrorId,
     selectWishlistCreateError: (state) => state.createError,
     selectWishlistEditError: (state) => state.editError,
     selectPendingRemoveIds: (state) => state.pendingRemoveIds,
@@ -277,6 +297,7 @@ export const {
   selectWishlistAddError,
   selectPendingDestinationIds,
   selectWishlistRemoveError,
+  selectWishlistRemoveErrorId,
   selectWishlistCreateError,
   selectWishlistEditError,
   selectPendingRemoveIds,

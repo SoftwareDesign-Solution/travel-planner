@@ -8,6 +8,11 @@
  * (`wishlist.slice.ts`) und `DestinationList`. Suche, Filter und Sortierung über
  * dieselbe `DestinationFilters`-Komponente wie im Katalog. Jede Karte hat
  * „Bearbeiten“ (Modal mit dem Formular) und „Löschen“ mit Rückfrage.
+ *
+ * Ab Phase 11: „Reise planen“ als primäre Aktion über Bearbeiten/Löschen (Modal
+ * aus dem Trips-Feature); ist eine Reise geplant, zeigt die Karte „Geplant: …“
+ * mit Link zu `/trips`. Dafür lädt die Seite die Reisen mit. Ein Eintrag mit
+ * Reisen lässt sich nicht löschen; die Meldung erscheint in seiner Karte.
  */
 
 /* Imports */
@@ -27,6 +32,17 @@ import { FormError } from '@/components/FormError';
 import { selectCurrentUser } from '@/features/auth';
 // import { DestinationList } from '@/features/destinations';
 import { DestinationList } from '@/components/DestinationList';
+// Seit Phase 11 in src/components:
+// import { EditDeleteActions } from '../components/EditDeleteActions';
+import { EditDeleteActions } from '@/components/EditDeleteActions';
+import {
+  fetchTrips,
+  findNextTrip,
+  PlanTripDialog,
+  selectTripsByWishlistId,
+  selectTripsStatus,
+  TripPlannedHint,
+} from '@/features/trips';
 // Vor dem Custom Hook useDestinationFilter:
 // import {
 //   DEFAULT_DESTINATION_FILTER,
@@ -34,8 +50,8 @@ import { DestinationList } from '@/components/DestinationList';
 // } from '@/schemas/destination-filter.schema';
 // import { collectTags, filterDestinations } from '@/utils/filter-destinations';
 import { useDestinationFilter } from '@/hooks/useDestinationFilter';
+import { toIsoDate } from '@/utils/iso-date';
 
-import { EditDeleteActions } from '../components/EditDeleteActions';
 import { EditWishlistEntryDialog } from '../components/EditWishlistEntryDialog';
 // import { getWishlist, removeFromWishlist } from '../services/wishlist.service';
 // import { getWishlist } from '../services/wishlist.service';
@@ -46,6 +62,7 @@ import {
   selectWishlistError,
   selectWishlistItems,
   selectWishlistRemoveError,
+  selectWishlistRemoveErrorId,
   selectWishlistStatus,
 } from '../store/wishlist.slice';
 
@@ -60,6 +77,9 @@ export function WishlistPage() {
   const error = useAppSelector(selectWishlistError);
   const removeError = useAppSelector(selectWishlistRemoveError);
   const pendingRemoveIds = useAppSelector(selectPendingRemoveIds);
+  const removeErrorId = useAppSelector(selectWishlistRemoveErrorId);
+  const tripsStatus = useAppSelector(selectTripsStatus);
+  const tripsByWishlistId = useAppSelector(selectTripsByWishlistId);
 
   /** Filter, gefilterte Liste und Tags über den Custom Hook (vorher direkt in der Seite, siehe unten). */
   const { filter, setFilter, visibleItems, availableTags, hasNoMatches, resetFilter } =
@@ -70,6 +90,8 @@ export function WishlistPage() {
   // const [filter, setFilter] = useState<DestinationFilter>(DEFAULT_DESTINATION_FILTER);
   // Eintrag im Bearbeiten-Dialog; null = Dialog geschlossen
   const [editingEntry, setEditingEntry] = useState<Wishlist | null>(null);
+  // Eintrag im Dialog „Reise planen“; null = Dialog geschlossen
+  const [planningEntry, setPlanningEntry] = useState<Wishlist | null>(null);
 
   // /* State */
   // const [items, setItems] = useState<Wishlist[]>([]);
@@ -80,6 +102,7 @@ export function WishlistPage() {
   /* Derived Values */
   // „idle“ zählt mit, damit vor dem ersten Abruf kein Leerzustand aufblitzt
   const isLoading = status === 'idle' || status === 'loading';
+  const today = toIsoDate(new Date());
   // Vor dem Custom Hook useDestinationFilter:
   // const visibleItems = useMemo(() => filterDestinations(items, filter), [items, filter]);
   // const availableTags = useMemo(() => collectTags(items), [items]);
@@ -144,6 +167,11 @@ export function WishlistPage() {
     }
   }, [dispatch, user, status]);
 
+  // Reisen für „Geplant: …“ mitladen (nur einmal, wie die Wishlist)
+  useEffect(() => {
+    if (user && tripsStatus === 'idle') void dispatch(fetchTrips(user.id));
+  }, [dispatch, user, tripsStatus]);
+
   /* Render */
   return (
     <section className="page-container py-10">
@@ -196,9 +224,17 @@ export function WishlistPage() {
       />
       */}
 
+      {/* Vor Phase 11: Fehler beim Löschen über der Liste (jetzt in der Karte)
       <div className="mb-6 empty:hidden">
         <FormError message={removeError} />
       </div>
+      */}
+      {/* Fehler ohne betroffene Karte (z. B. Eintrag schon verschwunden) weiter oben */}
+      {removeError && !visibleItems.some((entry) => entry.id === removeErrorId) && (
+        <div className="mb-6">
+          <FormError message={removeError} />
+        </div>
+      )}
 
       {visibleItems.length > 0 && <h2 className="sr-only">Gemerkte Reiseziele</h2>}
       <DestinationList
@@ -209,14 +245,38 @@ export function WishlistPage() {
         // onOpen={handleOpen}
         // Nur Kopien aus dem Katalog haben eine Detailseite; eigene Einträge ohne Link
         getLink={(entry) => (entry.destinationId ? `/destinations/${entry.slug}` : undefined)}
-        renderActions={(entry) => (
-          <EditDeleteActions
-            title={entry.title}
-            onEdit={() => setEditingEntry(entry)}
-            deleting={pendingRemoveIds.includes(entry.id)}
-            onDelete={() => handleRemove(entry)}
-          />
-        )}
+        // Vor Phase 11: nur Bearbeiten und Löschen
+        // renderActions={(entry) => (
+        //   <EditDeleteActions
+        //     title={entry.title}
+        //     onEdit={() => setEditingEntry(entry)}
+        //     deleting={pendingRemoveIds.includes(entry.id)}
+        //     onDelete={() => handleRemove(entry)}
+        //   />
+        // )}
+        renderActions={(entry) => {
+          const nextTrip = findNextTrip(tripsByWishlistId.get(entry.id) ?? [], today);
+          return (
+            <div className="flex flex-col gap-2 pt-1">
+              {nextTrip && <TripPlannedHint startDate={nextTrip.startDate} />}
+              <button
+                type="button"
+                onClick={() => setPlanningEntry(entry)}
+                aria-label={`Reise planen: ${entry.title}`}
+                className="btn-primary cursor-pointer py-3"
+              >
+                Reise planen
+              </button>
+              <EditDeleteActions
+                title={entry.title}
+                onEdit={() => setEditingEntry(entry)}
+                deleting={pendingRemoveIds.includes(entry.id)}
+                onDelete={() => handleRemove(entry)}
+              />
+              {removeErrorId === entry.id && <FormError message={removeError} />}
+            </div>
+          );
+        }}
         errorTitle="Wishlist konnte nicht geladen werden"
         emptyTitle={hasNoMatches ? 'Keine passenden Einträge' : 'Deine Wishlist ist noch leer'}
         emptyDescription={
@@ -243,6 +303,7 @@ export function WishlistPage() {
       />
 
       <EditWishlistEntryDialog entry={editingEntry} onClose={() => setEditingEntry(null)} />
+      <PlanTripDialog entry={planningEntry} onClose={() => setPlanningEntry(null)} />
     </section>
   );
 }

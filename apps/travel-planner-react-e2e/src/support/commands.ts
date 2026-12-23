@@ -46,6 +46,18 @@ export interface WishlistEntry {
   [key: string]: unknown;
 }
 
+/** Geplante Reise, wie sie die Mock-API speichert. */
+export interface TripEntry {
+  id: number;
+  userId: number;
+  wishlistId: number;
+  title: string;
+  startDate: string;
+  endDate: string;
+  notes?: string;
+  [key: string]: unknown;
+}
+
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Cypress {
@@ -90,6 +102,19 @@ declare global {
         user: TestUser,
         overrides?: Partial<WishlistEntry>,
       ): Chainable<WishlistEntry>;
+
+      /**
+       * Plant per API eine Reise zu einem Wishlist-Eintrag (Kopie der Kartendaten wie in der App).
+       *
+       * @param user - Besitzer der Reise
+       * @param entry - Wishlist-Eintrag aus `cy.addToWishlist` bzw. `cy.createWishlistEntry`
+       * @param dates - Start, Ende und optional Notizen
+       */
+      createTrip(
+        user: TestUser,
+        entry: WishlistEntry,
+        dates: Pick<TripEntry, 'startDate' | 'endDate' | 'notes'>,
+      ): Chainable<TripEntry>;
     }
   }
 }
@@ -197,6 +222,39 @@ Cypress.Commands.add(
           })
           .its('body'),
       ),
+    );
+  },
+);
+
+Cypress.Commands.add(
+  'createTrip',
+  (
+    user: TestUser,
+    entry: WishlistEntry,
+    dates: Pick<TripEntry, 'startDate' | 'endDate' | 'notes'>,
+  ) => {
+    // Flaches Modell wie `toTrip` in der App: Kartendaten des Eintrags kopieren
+    const { id, title, country, tags, imageUrl, price, duration, durationMax } = entry;
+    return requestToken(user).then((accessToken) =>
+      cy
+        .request({
+          method: 'POST',
+          url: apiUrl('/trips'),
+          headers: authHeader(accessToken),
+          body: {
+            userId: user.id,
+            wishlistId: id,
+            title,
+            country,
+            tags,
+            imageUrl,
+            price,
+            duration,
+            durationMax,
+            ...dates,
+          },
+        })
+        .its('body'),
     );
   },
 );
