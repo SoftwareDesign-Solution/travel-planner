@@ -18,15 +18,17 @@ import {
 } from '@/schemas/suggestion.schema';
 
 import { PROVIDER_MODES, type SuggestionProvider } from '../provider';
+import { llmProvider } from './llm';
 import { mockProvider } from './mock';
 import { rulesProvider } from './rules';
 
 /* Constants */
 
-/** Alle vorhandenen Provider; `llm` folgt in einem eigenen Schritt. */
-const providers: Partial<Record<SuggestProvider, SuggestionProvider>> = {
+/** Alle Provider; `llm` ist nur mit Modell und API-Schlüssel verfügbar. */
+const providers: Record<SuggestProvider, SuggestionProvider> = {
   mock: mockProvider,
   rules: rulesProvider,
+  llm: llmProvider,
 };
 
 /* Interfaces / Types */
@@ -44,7 +46,7 @@ export type SelectionResult =
  * @returns Namen in der Reihenfolge der Entwickleransicht
  */
 export function getAvailableProviders(): SuggestProvider[] {
-  return suggestProviderSchema.options.filter((name) => providers[name]?.isAvailable());
+  return suggestProviderSchema.options.filter((name) => providers[name].isAvailable());
 }
 
 /**
@@ -74,7 +76,7 @@ export function resolveSelection(
 ): SelectionResult {
   const name = request.provider ?? getDefaultProvider();
   const provider = providers[name];
-  if (!provider?.isAvailable()) {
+  if (!provider.isAvailable()) {
     return { error: `Der Provider „${name}“ ist hier nicht verfügbar.` };
   }
 

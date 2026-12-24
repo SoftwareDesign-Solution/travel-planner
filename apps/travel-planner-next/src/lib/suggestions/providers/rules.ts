@@ -26,6 +26,7 @@ import {
   getPeriodMonths,
   MONTH_LABELS,
 } from '@/utils/travel-period';
+import { truncate } from '@/utils/truncate';
 
 import type { SuggestContext, SuggestionProvider } from '../provider';
 
@@ -60,11 +61,6 @@ interface Score {
 }
 
 /* Functions */
-
-/** Kürzt einen Text auf die im Schema erlaubte Länge, z. B. bei langen Titeln eigener Ziele. */
-function truncate(text: string, maxLength: number): string {
-  return text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text;
-}
 
 /** Bewertet ein Reiseziel. */
 function scoreDestination(
