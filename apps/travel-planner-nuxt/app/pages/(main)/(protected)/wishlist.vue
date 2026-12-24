@@ -22,6 +22,9 @@
  * Karte „Geplant: …“. Einträge mit Reisen lassen sich nicht löschen
  * (`409` der Server-Route); die Meldung erscheint in der Karte.
  *
+ * Ab Phase 11a steht über den Filtern die Leiste `WishlistSummary` mit Reisezeitraum
+ * und Anzahl der Ziele – auch bei leerer Wishlist.
+ *
  * Vue-App zum Vergleich: `useWishlistQuery` und `useRemoveFromWishlistMutation`
  * (Pinia Colada).
  */
@@ -39,6 +42,8 @@ const { data: entries, status, refresh } = await useWishlist();
 // Ab Phase 11: Reisen für „Geplant: …“ und den heutigen Tag vom Server
 const { data: trips } = await useTrips();
 const today = useToday();
+// Ab Phase 11a: Reisezeitraum für die KI-Vorschläge
+const { data: period } = await useTravelPeriod();
 
 /* State */
 
@@ -124,6 +129,13 @@ async function handleRemove(id: number) {
         Hallo {{ user?.firstName }}, hier sammelst du deine Reiseziele.
       </p>
     </header>
+
+    <WishlistSummary
+      v-if="status !== 'error'"
+      :period="period"
+      :entry-count="entries.length"
+      :today="today"
+    />
 
     <LoadingState
       v-if="status === 'pending'"

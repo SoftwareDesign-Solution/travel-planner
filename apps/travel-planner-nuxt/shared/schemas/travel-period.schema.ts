@@ -48,3 +48,6 @@ export function createTravelPeriodFormSchema(today: string) {
 /* Types */
 
 export type TravelPeriod = z.infer<typeof travelPeriodSchema>;
+
+/** Auswahl im Kalender; nach dem ersten Klick steht nur der Start fest. */
+export type TravelPeriodSelection = Partial<TravelPeriod>;
