@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@ai-sdk/google": "^3.0.156",
+    "@ai-sdk/openai": "^3.0.151",
     "@internationalized/date": "^3.12.4",
     "@neondatabase/serverless": "^1.2.2",
     "@pinia/nuxt": "^1.0.3",
@@ -11,6 +13,7 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "^7.10.1",
     "@vuehookform/core": "^0.7.0",
+    "ai": "^6.0.353",
     "drizzle-orm": "^0.45.4",
     "drizzle-zod": "^0.8.3",
     "nuxt": "^4.7.1",
