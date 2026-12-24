@@ -4,7 +4,8 @@
  * @remarks
  * Zeigt je nach `state.status` die passende Ansicht (Mockup `docs/mockup/ki-*.png`):
  * Start, Laden, Ergebnisse, Fehler oder Tageslimit. Die Buttons der Ansichten
- * stehen im Fuß des Panels und bleiben beim Scrollen sichtbar.
+ * stehen im Fuß des Panels und bleiben beim Scrollen sichtbar, ebenso die
+ * Entwickleransicht {@link SuggestDevView}, die es in jeder Ansicht gibt.
  */
 
 'use client';
@@ -19,6 +20,7 @@ import { isExistingHit } from '@/lib/suggestions/suggestion-item';
 import { DAILY_REQUEST_LIMIT } from '@/schemas/suggestion.schema';
 
 import { Modal } from './Modal';
+import { SuggestDevView } from './SuggestDevView';
 import { SuggestionActions } from './SuggestionActions';
 import { SuggestionsError } from './SuggestionsError';
 import { SuggestionsLimit } from './SuggestionsLimit';
@@ -163,7 +165,15 @@ export function SuggestionsPanel({ open, onClose, suggestions, onReview }: Sugge
       title="KI-Vorschläge"
       subtitle="Passend zu deiner Wishlist"
       placement="side"
-      footer={renderActions()}
+      footer={
+        // In den Ergebnissen steht der Hinweis ganz unten, sonst gehört der Button zum Inhalt.
+        // Die Entwickleransicht bleibt an derselben Stelle im Baum und behält so ihren Tab
+        <>
+          {state.status !== 'results' && renderActions()}
+          <SuggestDevView suggestions={suggestions} />
+          {state.status === 'results' && renderActions()}
+        </>
+      }
     >
       <div ref={contentRef} tabIndex={-1} className="outline-none">
         {renderContent()}

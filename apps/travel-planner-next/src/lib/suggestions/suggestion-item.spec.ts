@@ -7,7 +7,7 @@ import type { NewSuggestion } from '@/schemas/suggestion.schema';
 
 import { wishlistFormSchema } from '@/schemas/wishlist.schema';
 
-import { toSuggestionFormInput } from './suggestion-item';
+import { getMissingFields, toSuggestionFormInput } from './suggestion-item';
 
 /* Constants */
 const SUGGESTION: NewSuggestion = {
@@ -68,5 +68,26 @@ describe('toSuggestionFormInput', () => {
 
   it('übernimmt eine Höchstdauer nur, wenn sie über der Dauer liegt', () => {
     expect(toSuggestionFormInput({ ...SUGGESTION, durationMax: 5 }).durationMax).toBeUndefined();
+  });
+});
+
+describe('getMissingFields', () => {
+  it('nennt leere Felder, auch aus den Details', () => {
+    const suggestion = {
+      ...SUGGESTION,
+      price: null,
+      tags: [],
+      details: { ...SUGGESTION.details, language: 'Spanisch' },
+    };
+    expect(getMissingFields(suggestion)).toEqual([
+      'tags',
+      'price',
+      'flightTime',
+      'monthlyRatings',
+      'priceDescription',
+      'costs',
+      'coordinates',
+      'highlights',
+    ]);
   });
 });

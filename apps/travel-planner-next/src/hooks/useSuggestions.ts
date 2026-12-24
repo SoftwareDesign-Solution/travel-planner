@@ -20,6 +20,7 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import type {
   SuggestInfo,
   SuggestMode,
+  SuggestProvider,
   SuggestRequestInput,
   SuggestResponse,
 } from '@/schemas/suggestion.schema';
@@ -35,7 +36,9 @@ import {
   suggestErrorSchema,
   suggestInfoSchema,
   suggestModeSchema,
+  suggestProviderSchema,
 } from '@/schemas/suggestion.schema';
+import { readStorage, writeStorage } from '@/utils/local-storage';
 
 import {
   INITIAL_SUGGEST_STATE,
@@ -47,8 +50,9 @@ import {
 /* Constants */
 const API_URL = '/api/suggestions';
 
-/** Schlüssel im `localStorage` für die gewählte Datenquelle. */
+/** Schlüssel im `localStorage` für die gewählte Datenquelle und den Provider. */
 const MODE_STORAGE_KEY = 'travel-planner:suggest-mode';
+const PROVIDER_STORAGE_KEY = 'travel-planner:suggest-provider';
 
 /** So lange darf eine Anfrage dauern; die Websuche eines Modells braucht Zeit. */
 const TIMEOUT_MS = 120_000;
@@ -70,23 +74,17 @@ export type RequestSnapshot = Pick<SuggestInfo, 'period' | 'topTags'>;
 
 /* Functions */
 
-/** Liest die gemerkte Datenquelle; ungültige oder gesperrte Werte zählen als keine. */
-function readStoredMode(): SuggestMode | undefined {
-  try {
-    return suggestModeSchema.safeParse(localStorage.getItem(MODE_STORAGE_KEY)).data;
-  } catch {
-    // `localStorage` kann gesperrt sein, z. B. in strengen Datenschutz-Einstellungen
-    return undefined;
-  }
+/** Liest die gemerkte Auswahl; ungültige Werte zählen als keine. */
+function readStoredSelection(): SuggestSelection {
+  return {
+    provider: suggestProviderSchema.safeParse(readStorage(PROVIDER_STORAGE_KEY)).data,
+    mode: suggestModeSchema.safeParse(readStorage(MODE_STORAGE_KEY)).data,
+  };
 }
 
-/** Merkt die Datenquelle für das nächste Mal. */
-function storeMode(mode: SuggestMode): void {
-  try {
-    localStorage.setItem(MODE_STORAGE_KEY, mode);
-  } catch {
-    // Nicht merken zu können, ist kein Fehler
-  }
+/** Ist das Tageslimit für den Provider erreicht? Es gilt nur für das Sprachmodell. */
+function isLimitReached(info: SuggestInfo, selection: SuggestSelection): boolean {
+  return resolveClientSelection(info, selection).provider === 'llm' && info.remainingToday === 0;
 }
 
 /** Ergänzt gezeigte Ziele; behalten werden die letzten, weil die Anfrage begrenzt ist. */
@@ -136,18 +134,15 @@ export function useSuggestions() {
 
   /** Lädt Provider, Restlimit, Zeitraum und Typen; bei jedem Öffnen, weil sie sich ändern. */
   async function loadInfo() {
-    const storedSelection = { ...selection, mode: selection.mode ?? readStoredMode() };
+    // Beim ersten Öffnen die gemerkte Auswahl übernehmen, danach gilt die aktuelle
+    const storedSelection = info ? selection : readStoredSelection();
     setSelection(storedSelection);
     try {
       const response = await fetch(API_URL);
       if (!response.ok) throw new Error(`Status ${response.status}`);
       const nextInfo = suggestInfoSchema.parse(await response.json());
       setInfo(nextInfo);
-      const { provider } = resolveClientSelection(nextInfo, storedSelection);
-      dispatch({
-        type: 'limitChecked',
-        isReached: provider === 'llm' && nextInfo.remainingToday === 0,
-      });
+      dispatch({ type: 'limitChecked', isReached: isLimitReached(nextInfo, storedSelection) });
     } catch (error) {
       console.error(error);
       // Ohne Angaben lässt sich nichts anfragen; alte Angaben genügen notfalls
@@ -262,9 +257,18 @@ export function useSuggestions() {
 
   const isHidden = (item: SuggestionItem) => hiddenKeys.includes(getSuggestionKey(item));
 
+  /** Datenquelle für die nächste Anfrage. */
   function selectMode(mode: SuggestMode) {
-    storeMode(mode);
+    writeStorage(MODE_STORAGE_KEY, mode);
     setSelection((current) => ({ ...current, mode }));
+  }
+
+  /** Provider für die nächste Anfrage; `mock` und `rules` gehen auch nach dem Tageslimit. */
+  function selectProvider(provider: SuggestProvider) {
+    writeStorage(PROVIDER_STORAGE_KEY, provider);
+    const nextSelection = { ...selection, provider };
+    setSelection(nextSelection);
+    if (info) dispatch({ type: 'limitChecked', isReached: isLimitReached(info, nextSelection) });
   }
 
   return {
@@ -282,6 +286,7 @@ export function useSuggestions() {
     reset,
     setWish,
     selectMode,
+    selectProvider,
     hide,
     isHidden,
     markAsAdded,
