@@ -5,10 +5,9 @@
  * Der Travel Planner ist ein Schulungsprojekt: Die Ansicht ist immer da, kein
  * Feature-Flag und keine Rolle. In einer echten App gehört so etwas nicht vor Benutzer.
  *
- * `<details>` bringt Auf- und Zuklappen samt Tastatur mit. Der Zustand steht im
- * `localStorage`; gelesen wird er beim ersten Rendern, denn das Panel wird erst im
- * Browser geöffnet. Bei den Tabs wechseln die Pfeiltasten, nur der aktive Tab liegt
- * in der Tab-Reihenfolge.
+ * `<details>` bringt Auf- und Zuklappen samt Tastatur mit. Nach jedem Öffnen des Panels
+ * ist die Ansicht eingeklappt. Bei den Tabs wechseln die Pfeiltasten, nur der aktive Tab
+ * liegt in der Tab-Reihenfolge.
  */
 
 'use client';
@@ -19,17 +18,12 @@ import { type KeyboardEvent, useId, useState } from 'react';
 import type { Suggestions } from '@/hooks/useSuggestions';
 import type { SuggestResponse } from '@/schemas/suggestion.schema';
 
-import { readStorage, writeStorage } from '@/utils/local-storage';
-
 import { CopyButton } from './CopyButton';
 import { JsonView } from './JsonView';
 import { SuggestDevDebug } from './SuggestDevDebug';
 import { SuggestDevOverview } from './SuggestDevOverview';
 
 /* Constants */
-
-/** Schlüssel im `localStorage`: `true`, wenn aufgeklappt. */
-const OPEN_STORAGE_KEY = 'travel-planner:suggest-dev-open';
 
 const TABS = ['overview', 'debug', 'raw'] as const;
 
@@ -81,7 +75,9 @@ export function SuggestDevView({ suggestions }: SuggestDevViewProps) {
   const { state, info, selection } = suggestions;
 
   /* State */
-  const [isOpen, setIsOpen] = useState(() => readStorage(OPEN_STORAGE_KEY) === 'true');
+  // Vorher im `localStorage` gemerkt; einmal geöffnet, war die Ansicht dann immer offen
+  // const [isOpen, setIsOpen] = useState(() => readStorage(OPEN_STORAGE_KEY) === 'true');
+  const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>('overview');
 
   /* Derived Values */
@@ -99,11 +95,6 @@ export function SuggestDevView({ suggestions }: SuggestDevViewProps) {
   };
 
   /* Functions / Event Handlers */
-  function handleToggle(nextIsOpen: boolean) {
-    setIsOpen(nextIsOpen);
-    writeStorage(OPEN_STORAGE_KEY, String(nextIsOpen));
-  }
-
   function handleTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!step) return;
@@ -147,7 +138,7 @@ export function SuggestDevView({ suggestions }: SuggestDevViewProps) {
   return (
     <details
       open={isOpen}
-      onToggle={(event) => handleToggle(event.currentTarget.open)}
+      onToggle={(event) => setIsOpen(event.currentTarget.open)}
       className="group bg-ink font-mono text-[12px] text-paper"
     >
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1 px-6 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-paper [&::-webkit-details-marker]:hidden">

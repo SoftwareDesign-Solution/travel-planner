@@ -5,7 +5,8 @@
  * Gleich für Katalog und Wishlist; nur der rechte Bereich wechselt mit dem
  * Login-Status: Angemeldet erscheinen „Ziel hinzufügen“ und das Benutzermenü,
  * sonst Anmelden und Registrieren. Den Status liest der Header aus dem Auth-Slice.
- * „Ziel hinzufügen“ öffnet das Modal für eigene Wishlist-Einträge.
+ * „Ziel hinzufügen“ öffnet das Modal für eigene Wishlist-Einträge. „KI-Vorschläge“ ist
+ * immer da und führt ohne Anmeldung zum Login.
  *
  * Next.js: asynchrone Server Component. Den Benutzer liest sie direkt aus dem
  * Sitzungs-Cookie (`getCurrentUser`, pro Anfrage zwischengespeichert) – kein
@@ -131,7 +132,8 @@ export async function AppHeader() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        {/* `flex-wrap`: Ohne Anmeldung stehen hier drei Buttons, zu breit für kleine Handys */}
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Vor der Anmeldung: beide Zustände gleichzeitig sichtbar
           Eingeloggt:
           <>
@@ -169,6 +171,10 @@ export async function AppHeader() {
           </>
           */}
 
+          {/* Ab Phase 11a. `key`: Beim An- und Abmelden neu beginnen, sonst blieben die
+              Vorschläge des vorigen Benutzers erhalten */}
+          <SuggestionsButton key={user?.id ?? 'guest'} isAuthenticated={user !== null} />
+
           {user ? (
             <>
               {/* Vor dem Modal: Button ohne Funktion
@@ -176,8 +182,6 @@ export async function AppHeader() {
                 + Ziel hinzufügen
               </button>
               */}
-              {/* Ab Phase 11a: KI-Vorschläge; der Button erscheint nur auf der Wishlist-Seite */}
-              <SuggestionsButton />
               {/* Button und Dialog als Client-Komponente; der Header bleibt Server Component */}
               <AddWishlistEntryButton />
               <UserMenu user={user} />
