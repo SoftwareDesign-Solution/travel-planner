@@ -31,6 +31,7 @@ const PORTO = {
   price: null,
   duration: 4,
   durationMax: null,
+  imageUrl: null,
   details: {
     flightTime: null,
     language: 'Portugiesisch',

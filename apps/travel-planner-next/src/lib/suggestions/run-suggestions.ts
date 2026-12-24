@@ -36,6 +36,8 @@ export interface RunSuggestionsOptions {
   remainingToday: number;
   /** Bricht die Anfrage ab. */
   signal: AbortSignal;
+  /** Sucht ein Foto für neue Ziele ohne Bild; wirft nicht, sondern liefert `null`. */
+  findImage?: (queries: string[], signal: AbortSignal) => Promise<string | null>;
 }
 
 /* Functions */
@@ -51,7 +53,7 @@ export interface RunSuggestionsOptions {
 export async function* runSuggestions(
   provider: SuggestionProvider,
   context: SuggestContext,
-  { remainingToday, signal }: RunSuggestionsOptions,
+  { remainingToday, signal, findImage }: RunSuggestionsOptions,
 ): AsyncGenerator<SuggestEvent, void, undefined> {
   const startedAt = performance.now();
   const getDuration = () => Math.round(performance.now() - startedAt);
@@ -95,9 +97,23 @@ export async function* runSuggestions(
           : checker.checkSuggestion(event.suggestion);
       if (!checked) continue;
 
-      if (checked.type === 'existing') existing.push(checked.hit);
-      else suggestions.push(checked.suggestion);
-      yield checked;
+      if (checked.type === 'existing') {
+        existing.push(checked.hit);
+        yield checked;
+        continue;
+      }
+
+      // Erst nach der Prüfung: Für verworfene Ziele lohnt sich keine Suche
+      const { title, imageUrl } = checked.suggestion;
+      const imageQuery = event.type === 'suggestion' ? event.imageQuery : undefined;
+      const queries = imageQuery ? [imageQuery, title] : [title];
+      const suggestion = {
+        ...checked.suggestion,
+        imageUrl: imageUrl ?? (await findImage?.(queries, signal)) ?? null,
+      };
+      if (signal.aborted) return;
+      suggestions.push(suggestion);
+      yield { type: 'suggestion', suggestion };
     }
 
     const { evidence, debug } = diagnostics;

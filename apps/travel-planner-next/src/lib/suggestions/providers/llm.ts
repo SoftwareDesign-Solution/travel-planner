@@ -224,8 +224,8 @@ function* toEvents(
       const hit = parseExistingItem(value);
       if (hit) yield { type: 'existing', ...hit };
     } else {
-      const suggestion = parseSuggestionItem(value);
-      if (suggestion) yield { type: 'suggestion', suggestion };
+      const parsed = parseSuggestionItem(value);
+      if (parsed) yield { type: 'suggestion', ...parsed };
     }
   }
 }

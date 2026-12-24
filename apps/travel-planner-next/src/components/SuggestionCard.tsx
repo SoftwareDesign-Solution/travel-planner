@@ -4,7 +4,7 @@
  * @remarks
  * Nimmt Katalogtreffer und neue Ziele. Beide zeigen Einstufung, Treffer, Warnungen
  * und Begründung; neue Ziele sind auf einen Blick erkennbar: gestrichelter Rahmen,
- * kein Bild, eigenes Label und „ca.“ vor den Schätzungen. Weil man sie nicht aus dem
+ * eigenes Label, Bildnachweis und „ca.“ vor den Schätzungen. Weil man sie nicht aus dem
  * Katalog kennt, steht bei ihnen auch die Beschreibung.
  *
  * Die Aktionen kommen als `actions` hinein (wie bei `DestinationCard`); beim Laden
@@ -21,6 +21,8 @@ import type { Assessment, NewSuggestion } from '@/schemas/suggestion.schema';
 import { isExistingHit, type SuggestionItem } from '@/lib/suggestions/suggestion-item';
 import { formatDuration } from '@/utils/format-duration';
 import { formatPrice } from '@/utils/format-price';
+
+import { ImageSource } from './ImageSource';
 
 /* Constants */
 
@@ -80,6 +82,9 @@ export function SuggestionCard({ item, actions }: SuggestionCardProps) {
               sizes="96px"
               className="object-cover"
             />
+          ) : item.imageUrl ? (
+            // Direkt von Wikimedia laden: schon verkleinert, der Umweg über den eigenen Server entfällt
+            <Image src={item.imageUrl} alt="" fill unoptimized className="object-cover" />
           ) : (
             <span className="rounded bg-white/85 px-1.5 py-0.5 font-mono text-[10.5px] text-teal-ink">
               kein Bild
@@ -104,6 +109,12 @@ export function SuggestionCard({ item, actions }: SuggestionCardProps) {
             <p className="mt-1.5 inline-block rounded bg-shell px-2 py-0.5 font-mono text-[11px] text-ink-soft">
               <span aria-hidden="true">✦ </span>Neu – nicht im Katalog
             </p>
+          )}
+          {!isExisting && (
+            <ImageSource
+              imageUrl={item.imageUrl ?? ''}
+              className="mt-1 text-[11px] text-ink-mute"
+            />
           )}
         </div>
       </div>

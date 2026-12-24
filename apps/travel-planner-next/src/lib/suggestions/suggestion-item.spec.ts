@@ -19,6 +19,7 @@ const SUGGESTION: NewSuggestion = {
   price: 800,
   duration: 5,
   durationMax: 7,
+  imageUrl: null,
   fit: 'gut',
   matches: [],
   warnings: [],
@@ -71,6 +72,14 @@ describe('toSuggestionFormInput', () => {
   });
 });
 
+describe('Bild im Formular', () => {
+  it('übernimmt die Bildadresse', () => {
+    const imageUrl = 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Porto.jpg';
+    expect(toSuggestionFormInput({ ...SUGGESTION, imageUrl }).imageUrl).toBe(imageUrl);
+    expect(toSuggestionFormInput({ ...SUGGESTION, imageUrl: null }).imageUrl).toBe('');
+  });
+});
+
 describe('getMissingFields', () => {
   it('nennt leere Felder, auch aus den Details', () => {
     const suggestion = {
@@ -82,6 +91,7 @@ describe('getMissingFields', () => {
     expect(getMissingFields(suggestion)).toEqual([
       'tags',
       'price',
+      'imageUrl',
       'flightTime',
       'monthlyRatings',
       'priceDescription',

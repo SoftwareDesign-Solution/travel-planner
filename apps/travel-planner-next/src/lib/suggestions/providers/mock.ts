@@ -51,6 +51,8 @@ const PORTO: NewSuggestion = {
   price: null,
   duration: 4,
   durationMax: null,
+  imageUrl:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Rabelo_boats_and_Ribeira_seen_from_Cais_de_Gaia%2C_20250605_1623_9879.jpg/960px-Rabelo_boats_and_Ribeira_seen_from_Cais_de_Gaia%2C_20250605_1623_9879.jpg',
   fit: 'gut',
   matches: ['Städtereise', 'Kultur'],
   warnings: [],

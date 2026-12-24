@@ -67,7 +67,19 @@ describe('parseExistingItem', () => {
 
 describe('parseSuggestionItem', () => {
   it('übernimmt gültige Angaben und rundet den Preis', () => {
-    expect(parseSuggestionItem(SUGGESTION)).toEqual({ ...SUGGESTION, price: 500 });
+    expect(parseSuggestionItem(SUGGESTION)?.suggestion).toEqual({
+      ...SUGGESTION,
+      price: 500,
+      imageUrl: null,
+    });
+  });
+
+  it('nimmt den Suchbegriff für das Foto, aber nie eine Bildadresse des Modells', () => {
+    const imageUrl = 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Erfunden.jpg';
+    const parsed = parseSuggestionItem({ ...SUGGESTION, imageQuery: 'Porto Ribeira', imageUrl });
+    expect(parsed?.imageQuery).toBe('Porto Ribeira');
+    expect(parsed?.suggestion.imageUrl).toBeNull();
+    expect(parsed?.suggestion).not.toHaveProperty('imageQuery');
   });
 
   it('macht unbrauchbare Angaben zu null statt das Ziel zu verwerfen', () => {
@@ -82,7 +94,7 @@ describe('parseSuggestionItem', () => {
         monthlyRatings: [5, 5],
         coordinates: { latitude: 200, longitude: 0 },
       },
-    });
+    })?.suggestion;
     expect(suggestion).toMatchObject({
       season: null,
       price: null,

@@ -13,6 +13,7 @@ import 'server-only';
 import type { SuggestContext } from '@/lib/suggestions/provider';
 import type { SuggestInfo } from '@/schemas/suggestion.schema';
 
+import { getDailyLimit } from '@/lib/suggestions/daily-limit';
 import { getAvailableProviders, getDefaultProvider } from '@/lib/suggestions/providers';
 import { getTopTags } from '@/lib/suggestions/top-tags';
 import { toIsoDate } from '@/utils/iso-date';
@@ -62,6 +63,7 @@ export async function getSuggestInfo(userId: number): Promise<SuggestInfo> {
   return {
     availableProviders: getAvailableProviders(),
     defaultProvider: getDefaultProvider(),
+    dailyLimit: getDailyLimit(),
     remainingToday,
     period,
     topTags,

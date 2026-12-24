@@ -61,7 +61,8 @@ export type ProviderDiagnostics = Pick<
 /** Einzelnes Ergebnis; Katalogziele nur mit ID, den Datensatz ergänzt die Prüfung. */
 export type ProviderEvent =
   | { type: 'existing'; destinationId: number; assessment: Assessment }
-  | { type: 'suggestion'; suggestion: NewSuggestion }
+  /** `imageQuery`: Suchbegriff für das Foto. */
+  | { type: 'suggestion'; suggestion: NewSuggestion; imageQuery?: string }
   | { type: 'diagnostics'; diagnostics: Partial<ProviderDiagnostics> };
 
 /** Macht Vorschläge für eine Anfrage. */

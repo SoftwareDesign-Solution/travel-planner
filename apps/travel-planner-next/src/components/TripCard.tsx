@@ -19,7 +19,9 @@ import Image from 'next/image';
 import type { Trip } from '@/schemas/trip.schema';
 
 import { countNights, formatNights, formatTripRange, type TripStatus } from '@/utils/trip-dates';
+import { getCommonsPageUrl } from '@/utils/wikimedia';
 
+import { ImageSource } from './ImageSource';
 import { TripStatusBadge } from './TripStatusBadge';
 
 /* Props */
@@ -53,9 +55,14 @@ export function TripCard({ trip, status, actions }: TripCardProps) {
             alt={`${title}, ${country}`}
             fill
             sizes="(min-width: 640px) 260px, 100vw"
+            unoptimized={getCommonsPageUrl(imageUrl) !== null}
             className="object-cover"
           />
         )}
+        <ImageSource
+          imageUrl={imageUrl}
+          className="absolute bottom-0 left-0 rounded-tr-md bg-ink/75 px-2 py-0.5 text-[10.5px] text-white"
+        />
       </div>
 
       <div className="flex flex-col gap-2 p-6">

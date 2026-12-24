@@ -25,7 +25,7 @@ import { type Database, db } from '@/db/drizzle/client';
 import { suggestionRequests } from '@/db/drizzle/schemas/suggestion-requests';
 import { users } from '@/db/drizzle/schemas/users';
 // import { db as prisma } from '@/db/prisma/client';
-import { DAILY_REQUEST_LIMIT } from '@/schemas/suggestion.schema';
+import { getDailyLimit } from '@/lib/suggestions/daily-limit';
 
 /* Interfaces / Types */
 
@@ -73,7 +73,7 @@ async function countToday(executor: Pick<Database, 'select'>, userId: number): P
  * @returns Anzahl, mindestens `0`
  */
 export async function getRemainingRequests(userId: number): Promise<number> {
-  return Math.max(0, DAILY_REQUEST_LIMIT - (await countToday(db(), userId)));
+  return Math.max(0, getDailyLimit() - (await countToday(db(), userId)));
 }
 
 /**
@@ -93,25 +93,27 @@ export async function reserveRequest(
   userId: number,
   request: { provider: SuggestProvider; mode: SuggestMode },
 ): Promise<ReservedRequest | null> {
+  const dailyLimit = getDailyLimit();
+
   // Prisma:
   // return prisma().$transaction(async (tx) => {
   //   await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
   //   … zählen wie in countToday, aber mit tx …
-  //   if (used >= DAILY_REQUEST_LIMIT) return null;
+  //   if (used >= dailyLimit) return null;
   //   const { id } = await tx.suggestionRequest.create({ data: { userId, ...request } });
-  //   return { id, remainingToday: DAILY_REQUEST_LIMIT - used - 1 };
+  //   return { id, remainingToday: dailyLimit - used - 1 };
   // });
   return db().transaction(async (tx) => {
     await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('update');
 
     const used = await countToday(tx, userId);
-    if (used >= DAILY_REQUEST_LIMIT) return null;
+    if (used >= dailyLimit) return null;
 
     const [row] = await tx
       .insert(suggestionRequests)
       .values({ userId, ...request })
       .returning({ id: suggestionRequests.id });
-    return { id: row.id, remainingToday: DAILY_REQUEST_LIMIT - used - 1 };
+    return { id: row.id, remainingToday: dailyLimit - used - 1 };
   });
 }
 

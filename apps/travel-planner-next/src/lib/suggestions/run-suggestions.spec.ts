@@ -5,7 +5,7 @@
 /* Imports */
 import { afterEach, vi } from 'vitest';
 
-import type { Assessment, SuggestEvent } from '@/schemas/suggestion.schema';
+import type { Assessment, NewSuggestion, SuggestEvent } from '@/schemas/suggestion.schema';
 
 import type { ProviderEvent, SuggestContext, SuggestionProvider } from './provider';
 
@@ -116,5 +116,52 @@ describe('runSuggestions', () => {
 
     expect(events.map((event) => event.type)).toEqual(['diagnostics']);
     expect(log).not.toHaveBeenCalled();
+  });
+});
+
+describe('Fotos für neue Ziele', () => {
+  const IMAGE_URL = 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Porto.jpg';
+  const PORTO: NewSuggestion = {
+    ...ASSESSMENT,
+    title: 'Porto',
+    country: 'Portugal',
+    description: 'Altstadt am Douro.',
+    season: null,
+    tags: [],
+    price: null,
+    duration: null,
+    durationMax: null,
+    imageUrl: null,
+    details: {
+      flightTime: null,
+      language: null,
+      monthlyRatings: null,
+      priceDescription: null,
+      costs: [],
+      coordinates: null,
+      highlights: [],
+    },
+  };
+
+  it('sucht nur für geprüfte neue Ziele, erst mit dem Suchbegriff, dann mit dem Titel', async () => {
+    const findImage = vi.fn(async () => IMAGE_URL);
+    const provider = createProvider([
+      DIAGNOSTICS,
+      // Kyoto ist gemerkt, Lissabon steht im Katalog: beide brauchen keine Suche
+      { type: 'suggestion', suggestion: { ...PORTO, title: 'Kyoto', country: 'Japan' } },
+      { type: 'suggestion', suggestion: { ...PORTO, title: 'Lissabon' } },
+      { type: 'suggestion', suggestion: PORTO, imageQuery: 'Porto Ribeira' },
+    ]);
+
+    const events: SuggestEvent[] = [];
+    const { signal } = new AbortController();
+    const options = { remainingToday: 5, signal, findImage };
+    for await (const event of runSuggestions(provider, CONTEXT, options)) events.push(event);
+
+    expect(findImage.mock.calls).toEqual([[['Porto Ribeira', 'Porto'], signal]]);
+    expect(events).toContainEqual({
+      type: 'suggestion',
+      suggestion: { ...PORTO, imageUrl: IMAGE_URL },
+    });
   });
 });

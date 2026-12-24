@@ -54,6 +54,12 @@ const suggestionOutput = assessmentOutput.extend({
   price: z.number().nullable().describe('Startpreis pro Person in Euro, ganze Zahl'),
   duration: z.number().nullable().describe('Empfohlene (Mindest-)Dauer in Tagen'),
   durationMax: z.number().nullable().describe('Höchstdauer in Tagen, nur bei einer Spanne'),
+  // Bildadressen würde das Modell erfinden, einen Suchbegriff kann es liefern
+  imageQuery: z
+    .string()
+    .describe(
+      'Suchbegriff für ein Foto bei Wikimedia Commons: Ort und bekannteste Ansicht, 2 bis 4 Wörter, z. B. „Speicherstadt Hamburg“ oder „Khao Lak beach“',
+    ),
   details: z.object({
     flightTime: z.string().nullable().describe('Flugzeit ab Deutschland, z. B. „ca. 3,5 h“'),
     language: z.string().nullable().describe('Landessprache auf Deutsch'),
@@ -122,6 +128,9 @@ const suggestionItem = newSuggestionSchema
     price: z.number().transform(Math.round).pipe(z.int().positive()).nullable().catch(null),
     duration: shape.duration.catch(null),
     durationMax: shape.durationMax.catch(null),
+    // Das Foto sucht erst der Server
+    imageUrl: z.null().catch(null),
+    imageQuery: text(80).optional().catch(undefined),
     details: z.object({
       flightTime: text(40).nullable().catch(null),
       language: text(60).nullable().catch(null),
@@ -175,8 +184,13 @@ export function parseExistingItem(
  * Prüft ein neues Ziel des Modells.
  *
  * @param value - Vollständiger Eintrag aus `suggestions`
- * @returns Neues Ziel oder `null`, wenn es unbrauchbar ist
+ * @returns Neues Ziel mit Suchbegriff für das Foto oder `null`, wenn es unbrauchbar ist
  */
-export function parseSuggestionItem(value: unknown): NewSuggestion | null {
-  return suggestionItem.safeParse(value).data ?? null;
+export function parseSuggestionItem(
+  value: unknown,
+): { suggestion: NewSuggestion; imageQuery?: string } | null {
+  const { data } = suggestionItem.safeParse(value);
+  if (!data) return null;
+  const { imageQuery, ...suggestion } = data;
+  return { suggestion, imageQuery };
 }

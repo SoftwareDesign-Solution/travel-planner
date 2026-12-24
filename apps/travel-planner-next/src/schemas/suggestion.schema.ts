@@ -6,7 +6,7 @@
  * identisch. Die Treffer kommen aus zwei Töpfen:
  * - {@link existingHitSchema}: Reiseziel aus dem Katalog, vollständiger Datensatz.
  * - {@link newSuggestionSchema}: neues Ziel der KI. Unbekannte Werte sind
- *   ausdrücklich `null` statt geraten; ID, Slug und Bild gibt es nicht. Gespeichert
+ *   ausdrücklich `null` statt geraten; ID und Slug gibt es nicht. Gespeichert
  *   wird es erst nach Prüfung im Wishlist-Formular.
  *
  * Beide tragen dieselbe Einschätzung ({@link assessmentSchema}). Die übrigen
@@ -39,9 +39,6 @@ export const WISH_MAX_LENGTH = 300;
 
 /** Höchstanzahl an Treffern je Topf. */
 export const MAX_HITS = 3;
-
-/** Anfragen an das Sprachmodell pro Person und Tag; `mock` und `rules` zählen nicht. */
-export const DAILY_REQUEST_LIMIT = 5;
 
 /** Höchstanzahl bereits gezeigter Ziele, die eine Anfrage ausschließen kann. */
 export const MAX_EXCLUDES = 30;
@@ -105,6 +102,8 @@ export const newSuggestionSchema = assessmentSchema.extend({
   /** Reisedauer in Tagen; bei einer Spanne die Mindestdauer. */
   duration: z.int().positive().nullable(),
   durationMax: z.int().positive().nullable(),
+  /** Foto von Wikimedia Commons, das der Server sucht; `null`, wenn keins gefunden wurde. */
+  imageUrl: z.url({ protocol: /^https$/, hostname: /^(upload|thumb)\.wikimedia\.org$/ }).nullable(),
   details: z.object({
     flightTime: z.string().nullable(),
     language: z.string().nullable(),
@@ -236,6 +235,8 @@ export const suggestInfoSchema = z.object({
   /** Provider, die auf diesem Server arbeiten können. */
   availableProviders: z.array(suggestProviderSchema),
   defaultProvider: suggestProviderSchema,
+  /** Tageslimit für das Sprachmodell. */
+  dailyLimit: z.int().nonnegative(),
   /** Verbleibende Anfragen an das Sprachmodell für heute. */
   remainingToday: z.int().nonnegative(),
   /** Reisezeitraum; `null`, wenn keiner festgelegt oder er schon vorbei ist. */

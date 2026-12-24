@@ -1208,13 +1208,13 @@ Ziel: Die Teilnehmer binden ein Sprachmodell sicher und nachvollziehbar in eine 
 
 **Bibliotheken (Next.js):** `ai`, `@ai-sdk/google` und `@ai-sdk/openai` (AI SDK 6, Entscheidung vom 24.12.2026), `react-day-picker` für den Reisezeitraum. Für Nuxt wird ein Kalender beim Umsetzen gewählt.
 
-**Umgebungsvariablen:** `AI_PROVIDER` (`mock`, `rules`, `llm`), `AI_VENDOR` (`google`, `openai`), `AI_MODEL`, `AI_WEB_SEARCH`, `GOOGLE_GENERATIVE_AI_API_KEY`, `OPENAI_API_KEY` – nur auf dem Server.
+**Umgebungsvariablen:** `AI_PROVIDER` (`mock`, `rules`, `llm`), `AI_VENDOR` (`google`, `openai`), `AI_MODEL`, `AI_WEB_SEARCH`, `GOOGLE_GENERATIVE_AI_API_KEY`, `OPENAI_API_KEY`, `AI_DAILY_LIMIT` – nur auf dem Server.
 
 **Regeln:**
 
 - Der Server prüft jeden Treffer: Katalogziele nur mit vorhandener ID und nicht schon in der Wishlist; ein neues Ziel, das es im Katalog gibt (Titel und Land normalisiert), wird zum Katalogtreffer.
 - Neue Ziele sind Schätzungen. Unbekannte Werte bleiben leer; gespeichert wird erst nach Prüfung im Formular und nur in der Wishlist (`destinationId` fehlt), nie in `destinations`. `details` werden nicht gespeichert.
-- Tageslimit: 5 Anfragen pro Person und Tag, nur für `llm`.
+- Tageslimit: 5 Anfragen pro Person und Tag, nur für `llm`; änderbar über `AI_DAILY_LIMIT`.
 - Die Entwickleransicht ist immer vorhanden und einklappbar (Schulungsprojekt). Der API-Schlüssel erscheint nirgends.
 - Quellen gelten für die gesamte Recherche, nicht für einzelne Ziele.
 
@@ -1232,6 +1232,7 @@ Ziel: Die Teilnehmer binden ein Sprachmodell sicher und nachvollziehbar in eine 
 - [ ] Ergebniskarten nach „Aus dem Katalog“ und „Neue Ziele“ gruppiert, Übernahme per „+ Zur Wishlist“ bzw. „Prüfen & hinzufügen“ im vorausgefüllten Formular (Next.js: `SuggestionCard` mit `SuggestionActions`, `SuggestionSources` für „Quellen der KI“; Katalogziele über die vorhandene Server Action `addDestinationToWishlist`, neue Ziele über `AddWishlistEntryDialog` mit Startwerten aus `toSuggestionFormInput`; der Dialog steht neben dem Panel, weil Escape sonst durch das Portal beide schließt; unbekannte Werte bleiben im Formular leer) — `feat(<projekt>): add AI suggestion cards` — Stand: Next.js ✓ · Nuxt ☐
 - [ ] Entwickleransicht mit Umschaltern, Kennzahlen und den Tabs „Übersicht“, „Prompt“ bzw. „Berechnung“ und „Rohantwort“ — `feat(<projekt>): add AI developer view` — Stand: Next.js ✓ · Nuxt ☐
 - [ ] Provider `llm` mit Google und OpenAI: Structured Output mit Zod, optionale Websuche mit Quellen, Token-Verbrauch (Next.js: `lib/suggestions/providers/llm.ts` mit Einstellungen, Prompts und Ausgabeschema in `lib/suggestions/llm/`; AI SDK 6 mit `streamText` und `Output.object`, weil `streamObject` abgekündigt ist; Websuche als eigener Aufruf davor, nur bei neuen Zielen; das Modell bekommt ein lockeres Schema, jeder Eintrag wird danach gekürzt und geprüft; Fehlertexte der Anbieter erscheinen nirgends, im Server-Log steht nur der Statuscode; Unit-Tests mit `MockLanguageModelV3`) — `feat(<projekt>): add LLM suggestion provider` — Stand: Next.js ✓ · Nuxt ☐
+- [ ] Foto zu neuen Zielen anzeigen und beim Speichern übernehmen (Entscheidung vom 24.12.2026) (Next.js: Das Modell liefert mit dem Vorschlag einen Suchbegriff, `services/wikimedia.service.ts` sucht damit bei Wikimedia Commons, ohne Schlüssel; Bildadressen würde das Modell erfinden, LoremFlickr scheidet wegen einer Bot-Prüfung aus; ohne Treffer bleibt „kein Bild“; `ImageSource` verlinkt auf allen Karten die Seite mit Urheber und Lizenz, abgeleitet aus der Bildadresse, daher keine Migration; `mock` liefert ein festes Bild) — `feat(<projekt>): add photos to AI suggestions` — Stand: Next.js ✓ · Nuxt ☐
 - [ ] E2E-Tests mit dem Provider `mock` (keine echten Modellaufrufe in Tests und CI) — `test(<projekt>): cover AI suggestions` — Stand: Next.js ☐ · Nuxt ☐
 
 **Später (noch nicht geplant):** Eigene Wishlist-Einträge mit KI anreichern (`details` per Structured Output, Prüfung mit Zod, Vorschlag erst nach Bestätigung speichern) — `feat(<projekt>): enrich own wishlist entries with AI`

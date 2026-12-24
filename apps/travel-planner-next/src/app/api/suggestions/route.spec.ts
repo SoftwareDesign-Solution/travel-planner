@@ -87,6 +87,7 @@ const PORTO: NewSuggestion = {
   price: null,
   duration: null,
   durationMax: null,
+  imageUrl: null,
   fit: 'gut',
   matches: [],
   warnings: [],

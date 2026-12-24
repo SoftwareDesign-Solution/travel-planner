@@ -41,13 +41,14 @@ export function getSuggestionKey(item: SuggestionItem): string {
  * @remarks
  * Unbekannte Werte bleiben leer und müssen ergänzt werden, statt dass das Formular
  * etwas vorgibt, das wie eine Angabe der KI aussieht. Leere Zahlenfelder sind für
- * React Hook Form `NaN`. Ein Bild gibt es nie.
+ * React Hook Form `NaN`.
  *
  * @param suggestion - Neues Ziel der KI
  * @returns Startwerte für `WishlistEntryForm`
  */
 export function toSuggestionFormInput(suggestion: NewSuggestion): WishlistFormInput {
-  const { title, country, description, season, tags, price, duration, durationMax } = suggestion;
+  const { title, country, description, season, tags, price, duration, durationMax, imageUrl } =
+    suggestion;
   return {
     title,
     country,
@@ -60,7 +61,7 @@ export function toSuggestionFormInput(suggestion: NewSuggestion): WishlistFormIn
     // Eine Höchstdauer ist nur als Spanne sinnvoll, sonst meldet das Formular einen Fehler
     durationMax:
       duration !== null && durationMax !== null && durationMax > duration ? durationMax : undefined,
-    imageUrl: '',
+    imageUrl: imageUrl ?? '',
   };
 }
 
@@ -75,8 +76,8 @@ export function toSuggestionFormInput(suggestion: NewSuggestion): WishlistFormIn
  * @returns Feldnamen wie im Schema, Felder aus `details` ohne Präfix
  */
 export function getMissingFields(suggestion: NewSuggestion): string[] {
-  const { season, tags, price, duration, durationMax, details } = suggestion;
-  return Object.entries({ season, tags, price, duration, durationMax, ...details })
+  const { season, tags, price, duration, durationMax, imageUrl, details } = suggestion;
+  return Object.entries({ season, tags, price, duration, durationMax, imageUrl, ...details })
     .filter(([, value]) => value === null || (Array.isArray(value) && value.length === 0))
     .map(([field]) => field);
 }

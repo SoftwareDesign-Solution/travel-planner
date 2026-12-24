@@ -17,7 +17,6 @@ import type { Suggestions } from '@/hooks/useSuggestions';
 import type { NewSuggestion } from '@/schemas/suggestion.schema';
 
 import { isExistingHit } from '@/lib/suggestions/suggestion-item';
-import { DAILY_REQUEST_LIMIT } from '@/schemas/suggestion.schema';
 
 import { Modal } from './Modal';
 import { SuggestDevView } from './SuggestDevView';
@@ -93,7 +92,7 @@ export function SuggestionsPanel({ open, onClose, suggestions, onReview }: Sugge
       case 'error':
         return <SuggestionsError message={state.message} onRetry={suggestions.retry} />;
       case 'limit':
-        return <SuggestionsLimit onNavigate={onClose} />;
+        return <SuggestionsLimit dailyLimit={info?.dailyLimit} onNavigate={onClose} />;
     }
   }
 
@@ -139,8 +138,7 @@ export function SuggestionsPanel({ open, onClose, suggestions, onReview }: Sugge
           >
             <p className="font-mono text-[11.5px] leading-relaxed text-ink-mute">
               KI kann sich irren · neue Ziele bitte prüfen
-              {info &&
-                ` · ${DAILY_REQUEST_LIMIT - info.remainingToday} von ${DAILY_REQUEST_LIMIT} heute`}
+              {info && ` · ${info.dailyLimit - info.remainingToday} von ${info.dailyLimit} heute`}
             </p>
             <button
               type="button"

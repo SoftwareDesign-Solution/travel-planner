@@ -40,6 +40,7 @@ describe('newSuggestionSchema', () => {
     price: null,
     duration: 4,
     durationMax: null,
+    imageUrl: null,
     fit: 'gut',
     matches: ['Kultur'],
     warnings: [],
