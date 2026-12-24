@@ -3,7 +3,12 @@
   "version": "0.0.1",
   "private": true,
   "nx": {
-    "sourceRoot": "apps/travel-planner-next/src"
+    "sourceRoot": "apps/travel-planner-next/src",
+    "targets": {
+      "build": {
+        "cache": false
+      }
+    }
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.156",
