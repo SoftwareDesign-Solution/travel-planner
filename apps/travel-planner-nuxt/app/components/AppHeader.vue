@@ -171,6 +171,7 @@ function navLinkClass(isActive: boolean): string {
           <UserMenu :user="user" />
           <AddWishlistEntryDialog
             :open="isAddDialogOpen"
+            @success="navigateTo('/wishlist')"
             @close="isAddDialogOpen = false"
           />
         </template>

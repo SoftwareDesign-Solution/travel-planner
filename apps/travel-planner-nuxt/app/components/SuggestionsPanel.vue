@@ -9,6 +9,7 @@
  */
 
 /* Imports */
+import type { NewSuggestion } from '#shared/schemas/suggestion.schema';
 import type { Suggestions } from '~/composables/useSuggestions';
 
 /* Props */
@@ -23,6 +24,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** Panel schließen; der Zustand bleibt erhalten. */
   close: [];
+  /** Neues Ziel im Formular prüfen. */
+  review: [suggestion: NewSuggestion];
 }>();
 
 /* Composables */
@@ -80,8 +83,19 @@ watch(
         v-else-if="suggestions.state.status === 'results'"
         :data="suggestions.state.data"
         :snapshot="suggestions.snapshot"
+        :is-hidden="suggestions.isHidden"
         @adjust="suggestions.reset"
-      />
+      >
+        <template #actions="{ item }">
+          <SuggestionActions
+            :item="item"
+            :added="suggestions.isAdded(item)"
+            @added="suggestions.markAsAdded(item)"
+            @review="emit('review', $event)"
+            @hide="suggestions.hide(item)"
+          />
+        </template>
+      </SuggestionsResults>
       <SuggestionsError
         v-else-if="suggestions.state.status === 'error'"
         :message="suggestions.state.message"

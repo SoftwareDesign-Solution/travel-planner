@@ -9,7 +9,12 @@
  *
  * Ohne Anmeldung führt der Klick zum Login und danach zurück auf dieselbe Seite, wie bei
  * „Zur Wishlist“. Die API prüft die Sitzung trotzdem selbst.
+ *
+ * „Prüfen & hinzufügen“ öffnet {@link AddWishlistEntryDialog} über dem Panel.
  */
+
+/* Imports */
+import type { NewSuggestion } from '#shared/schemas/suggestion.schema';
 
 /* Composables */
 const { loggedIn } = useUserSession();
@@ -20,6 +25,13 @@ const suggestions = useSuggestions();
 
 /** Seitenpanel geöffnet. */
 const isOpen = ref(false);
+/** Neues Ziel, das gerade im Formular geprüft wird. */
+const reviewed = shallowRef<NewSuggestion | null>(null);
+
+/* Computed Properties */
+const reviewedValues = computed(() =>
+  reviewed.value ? toSuggestionFormInput(reviewed.value) : undefined,
+);
 
 /* Functions */
 async function handleOpen() {
@@ -32,6 +44,11 @@ async function handleOpen() {
   await suggestions.loadInfo();
 }
 
+/** Neues Ziel gespeichert: Die Karte zeigt danach „In deiner Wishlist“. */
+function handleReviewSuccess() {
+  if (reviewed.value) suggestions.markAsAdded(reviewed.value);
+}
+
 /* Watchers */
 
 // Seite verlassen (z. B. Zurück-Taste): Panel schließen, damit es die neue Seite nicht verdeckt
@@ -39,6 +56,7 @@ watch(
   () => route.path,
   () => {
     isOpen.value = false;
+    reviewed.value = null;
   },
 );
 </script>
@@ -55,5 +73,14 @@ watch(
     :open="isOpen"
     :suggestions="suggestions"
     @close="isOpen = false"
+    @review="reviewed = $event"
+  />
+  <AddWishlistEntryDialog
+    :open="reviewed !== null"
+    :default-values="reviewedValues"
+    hint="Die Angaben der KI sind Schätzungen. Bitte prüfe sie und ergänze, was fehlt."
+    submit-label="Ziel speichern"
+    @success="handleReviewSuccess"
+    @close="reviewed = null"
   />
 </template>

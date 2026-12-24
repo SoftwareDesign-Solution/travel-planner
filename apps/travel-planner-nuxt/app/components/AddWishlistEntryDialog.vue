@@ -6,7 +6,12 @@
  * Wird vom Header geöffnet. Speichert mit `$fetch` an `POST /api/wishlist`; die
  * Server-Route prüft die Rohwerte mit `wishlistFormSchema` und legt den Eintrag
  * für den angemeldeten Benutzer an. Danach lädt `refreshNuxtData('wishlist')`
- * die gemeinsame Wishlist neu, der Dialog schließt und es geht zur Wishlist.
+ * die gemeinsame Wishlist neu, und der Dialog schließt. Wie es weitergeht, entscheidet
+ * die aufrufende Komponente über `success`: Vom Header aus geht es zur Wishlist.
+ *
+ * Ab Phase 11a öffnet auch das Seitenpanel „KI-Vorschläge“ diesen Dialog, um neue
+ * Ziele vor dem Speichern zu prüfen: mit Startwerten und Hinweis. Dort bleibt nach
+ * `success` das Panel offen.
  *
  * Vue-App zum Vergleich: Pinia-Colada-Mutation `useCreateWishlistEntryMutation`.
  */
@@ -15,15 +20,27 @@
 import type { WishlistFormInput } from '#shared/schemas/wishlist.schema';
 
 /* Props */
-defineProps<{
-  /** Dialog geöffnet. */
-  open: boolean;
-}>();
+// Vor Phase 11a: nur `open`
+withDefaults(
+  defineProps<{
+    /** Dialog geöffnet. */
+    open: boolean;
+    /** Startwerte; ohne Angabe beginnt das Formular leer. */
+    defaultValues?: WishlistFormInput;
+    /** Hinweis über dem Formular. */
+    hint?: string;
+    /** Beschriftung des Absende-Buttons. */
+    submitLabel?: string;
+  }>(),
+  { defaultValues: undefined, hint: undefined, submitLabel: 'Zur Wishlist hinzufügen' },
+);
 
 /* Emits */
 const emit = defineEmits<{
   /** Dialog schließen. */
   close: [];
+  /** Eintrag gespeichert; kommt vor `close`. */
+  success: [];
 }>();
 
 /* State */
@@ -33,14 +50,16 @@ const formError = ref<string | null>(null);
 
 /* Methods */
 
-/** Speichert den Eintrag; bei Erfolg schließen und zur Wishlist wechseln. */
+/** Speichert den Eintrag; bei Erfolg melden und schließen. */
 async function handleSubmit(values: WishlistFormInput) {
   formError.value = null;
   try {
     await $fetch('/api/wishlist', { method: 'POST', body: values });
     await refreshNuxtData('wishlist');
+    emit('success');
     emit('close');
-    await navigateTo('/wishlist');
+    // Vor Phase 11a: immer zur Wishlist, jetzt über `success` im Header
+    // await navigateTo('/wishlist');
   } catch (error) {
     formError.value = toServerErrorMessage(error);
   }
@@ -59,8 +78,15 @@ function handleClose() {
     title="Ziel hinzufügen"
     @close="handleClose"
   >
+    <p
+      v-if="hint"
+      class="mb-5 rounded-lg border border-line bg-paper px-4 py-3 text-[13.5px] text-ink-soft"
+    >
+      {{ hint }}
+    </p>
     <WishlistEntryForm
-      submit-label="Zur Wishlist hinzufügen"
+      :default-values="defaultValues"
+      :submit-label="submitLabel"
       :form-error="formError"
       @submit="handleSubmit"
     />

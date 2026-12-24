@@ -3,7 +3,9 @@
  */
 
 /* Imports */
+import type { Season } from '#shared/schemas/destination.schema';
 import type { ExistingHit, NewSuggestion } from '#shared/schemas/suggestion.schema';
+import type { WishlistFormInput } from '#shared/schemas/wishlist.schema';
 
 /* Interfaces / Types */
 
@@ -31,4 +33,34 @@ export function getSuggestionKey(item: SuggestionItem): string {
   return isExistingHit(item)
     ? `catalog:${item.destination.id}`
     : `new:${item.title}:${item.country}`;
+}
+
+/**
+ * Bereitet ein neues Ziel als Startwerte für das Wishlist-Formular auf.
+ *
+ * @remarks
+ * Unbekannte Werte bleiben leer und müssen ergänzt werden, statt dass das Formular
+ * etwas vorgibt, das wie eine Angabe der KI aussieht. Leere Zahlenfelder sind für
+ * Vue Hook Form `NaN`.
+ *
+ * @param suggestion - Neues Ziel der KI
+ * @returns Startwerte für `WishlistEntryForm`
+ */
+export function toSuggestionFormInput(suggestion: NewSuggestion): WishlistFormInput {
+  const { title, country, description, season, tags, price, duration, durationMax, imageUrl } =
+    suggestion;
+  return {
+    title,
+    country,
+    description,
+    // Leerer Text ist keine gültige Saison: Keine Auswahl, das Formular verlangt dann eine
+    season: season ?? ('' as Season),
+    tags: tags.join(', '),
+    price: price ?? Number.NaN,
+    duration: duration ?? Number.NaN,
+    // Eine Höchstdauer ist nur als Spanne sinnvoll, sonst meldet das Formular einen Fehler
+    durationMax:
+      duration !== null && durationMax !== null && durationMax > duration ? durationMax : undefined,
+    imageUrl: imageUrl ?? '',
+  };
 }

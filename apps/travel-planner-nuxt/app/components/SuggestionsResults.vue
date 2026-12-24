@@ -28,6 +28,8 @@ const props = defineProps<{
   data: SuggestResponse;
   /** Zeitraum und Typen zum Zeitpunkt der Anfrage. */
   snapshot: RequestSnapshot | null;
+  /** Erkennt ausgeblendete Vorschläge. */
+  isHidden: (item: SuggestionItem) => boolean;
 }>();
 
 /* Emits */
@@ -36,15 +38,40 @@ const emit = defineEmits<{
   adjust: [];
 }>();
 
+/* Slots */
+defineSlots<{
+  /** Aktionszeile je Karte. */
+  actions?: (props: { item: SuggestionItem }) => unknown;
+}>();
+
 /* Computed Properties */
+const visible = computed(() => ({
+  existing: props.data.existing.filter((hit) => !props.isHidden(hit)),
+  suggestions: props.data.suggestions.filter((suggestion) => !props.isHidden(suggestion)),
+}));
+
 const groups = computed<ResultGroup[]>(() => {
-  const { existing, suggestions } = props.data;
+  const { existing, suggestions } = visible.value;
   const suggestionCount =
     suggestions.length === 1 ? '1 Vorschlag' : `${suggestions.length} Vorschläge`;
   return [
     { title: 'Aus dem Katalog', info: `${existing.length} Treffer · Datenbank`, items: existing },
     { title: 'Neue Ziele', info: `${suggestionCount} · extern`, items: suggestions },
   ].filter(({ items }) => items.length > 0);
+});
+
+/** Hinweis, wenn keine Karte (mehr) da ist. */
+const emptyText = computed(() => {
+  const { existing, suggestions } = props.data;
+  return existing.length > 0 || suggestions.length > 0
+    ? {
+        title: 'Alle Vorschläge ausgeblendet',
+        description: 'Über „Neue Vorschläge“ bekommst du andere Ziele.',
+      }
+    : {
+        title: 'Keine weiteren Ziele gefunden',
+        description: 'Passe Datenquelle oder Wunsch an, um andere Vorschläge zu bekommen.',
+      };
 });
 </script>
 
@@ -89,8 +116,8 @@ const groups = computed<ResultGroup[]>(() => {
 
     <EmptyState
       v-if="groups.length === 0"
-      title="Keine weiteren Ziele gefunden"
-      description="Passe Datenquelle oder Wunsch an, um andere Vorschläge zu bekommen."
+      :title="emptyText.title"
+      :description="emptyText.description"
     />
 
     <section
@@ -111,7 +138,20 @@ const groups = computed<ResultGroup[]>(() => {
         v-for="item in items"
         :key="getSuggestionKey(item)"
         :item="item"
-      />
+      >
+        <template #actions>
+          <slot
+            name="actions"
+            :item="item"
+          />
+        </template>
+      </SuggestionCard>
     </section>
+
+    <!-- Ohne neue Ziele gehören die Quellen zu nichts -->
+    <SuggestionSources
+      v-if="visible.suggestions.length > 0"
+      :sources="data.sources"
+    />
   </div>
 </template>

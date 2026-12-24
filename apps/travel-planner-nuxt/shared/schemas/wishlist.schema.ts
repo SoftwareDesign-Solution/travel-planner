@@ -19,7 +19,7 @@
 /* Imports */
 import { z } from 'zod';
 
-import { destinationDetailsSchema, destinationSchema, seasonSchema } from './destination.schema';
+import { destinationDetailsSchema, destinationSchema, SEASONS } from './destination.schema';
 
 /* Schemas */
 
@@ -83,7 +83,8 @@ export const wishlistFormSchema = z
       .trim()
       .min(10, 'Die Beschreibung muss mindestens 10 Zeichen lang sein.')
       .max(500, 'Die Beschreibung darf höchstens 500 Zeichen lang sein.'),
-    season: seasonSchema,
+    // Vor Phase 11a: season: seasonSchema (die Saison war immer vorbelegt)
+    season: z.enum(SEASONS, 'Bitte wähle eine Saison.'),
     tags: z
       .string()
       .transform((value) =>
