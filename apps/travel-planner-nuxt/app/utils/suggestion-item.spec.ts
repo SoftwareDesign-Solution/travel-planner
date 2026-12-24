@@ -7,7 +7,7 @@ import type { NewSuggestion } from '#shared/schemas/suggestion.schema';
 
 import { wishlistFormSchema } from '#shared/schemas/wishlist.schema';
 
-import { toSuggestionFormInput } from './suggestion-item';
+import { getMissingFields, toSuggestionFormInput } from './suggestion-item';
 
 /* Constants */
 const SUGGESTION: NewSuggestion = {
@@ -78,5 +78,27 @@ describe('Bild im Formular', () => {
     const imageUrl = 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Porto.jpg';
     expect(toSuggestionFormInput({ ...SUGGESTION, imageUrl }).imageUrl).toBe(imageUrl);
     expect(toSuggestionFormInput({ ...SUGGESTION, imageUrl: null }).imageUrl).toBe('');
+  });
+});
+
+describe('getMissingFields', () => {
+  it('nennt leere Felder, auch aus den Details', () => {
+    const suggestion = {
+      ...SUGGESTION,
+      price: null,
+      tags: [],
+      details: { ...SUGGESTION.details, language: 'Spanisch' },
+    };
+    expect(getMissingFields(suggestion)).toEqual([
+      'tags',
+      'price',
+      'imageUrl',
+      'flightTime',
+      'monthlyRatings',
+      'priceDescription',
+      'costs',
+      'coordinates',
+      'highlights',
+    ]);
   });
 });

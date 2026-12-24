@@ -5,7 +5,8 @@
  * @remarks
  * Zeigt je nach `state.status` die passende Ansicht (Mockup `docs/mockup/ki-*.png`):
  * Start, Laden, Ergebnisse, Fehler oder Tageslimit. Die Buttons der Ansichten
- * stehen im Fuß des Panels und bleiben beim Scrollen sichtbar.
+ * stehen im Fuß des Panels und bleiben beim Scrollen sichtbar, ebenso die
+ * Entwickleransicht {@link SuggestDevView}, die es in jeder Ansicht gibt.
  */
 
 /* Imports */
@@ -136,8 +137,12 @@ watch(
           Abbrechen
         </button>
       </div>
+
+      <!-- In den Ergebnissen steht der Hinweis ganz unten, sonst gehört der Button zum Inhalt -->
+      <SuggestDevView :suggestions="suggestions" />
+
       <div
-        v-else-if="suggestions.state.status === 'results'"
+        v-if="suggestions.state.status === 'results'"
         class="flex items-center justify-between gap-4 border-t border-line bg-shell px-6 py-4"
       >
         <p class="font-mono text-[11.5px] leading-relaxed text-ink-mute">

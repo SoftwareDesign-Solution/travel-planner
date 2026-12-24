@@ -64,3 +64,20 @@ export function toSuggestionFormInput(suggestion: NewSuggestion): WishlistFormIn
     imageUrl: imageUrl ?? '',
   };
 }
+
+/**
+ * Nennt die Angaben, die bei einem neuen Ziel fehlen.
+ *
+ * @remarks
+ * Für die Entwickleransicht: zeigt, wo das Modell `null` oder eine leere Liste
+ * geliefert hat, statt etwas zu erfinden.
+ *
+ * @param suggestion - Neues Ziel der KI
+ * @returns Feldnamen wie im Schema, Felder aus `details` ohne Präfix
+ */
+export function getMissingFields(suggestion: NewSuggestion): string[] {
+  const { season, tags, price, duration, durationMax, imageUrl, details } = suggestion;
+  return Object.entries({ season, tags, price, duration, durationMax, imageUrl, ...details })
+    .filter(([, value]) => value === null || (Array.isArray(value) && value.length === 0))
+    .map(([field]) => field);
+}

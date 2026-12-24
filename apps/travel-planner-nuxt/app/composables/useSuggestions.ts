@@ -16,6 +16,7 @@
 import type {
   SuggestInfo,
   SuggestMode,
+  SuggestProvider,
   SuggestRequestInput,
   SuggestResponse,
 } from '#shared/schemas/suggestion.schema';
@@ -27,13 +28,15 @@ import {
   suggestErrorSchema,
   suggestInfoSchema,
   suggestModeSchema,
+  suggestProviderSchema,
 } from '#shared/schemas/suggestion.schema';
 
 /* Constants */
 const API_URL = '/api/suggestions';
 
-/** Schlüssel im `localStorage` für die gewählte Datenquelle. */
+/** Schlüssel im `localStorage` für die gewählte Datenquelle und den Provider. */
 const MODE_STORAGE_KEY = 'travel-planner:suggest-mode';
+const PROVIDER_STORAGE_KEY = 'travel-planner:suggest-provider';
 
 /** So lange darf eine Anfrage dauern; die Websuche eines Modells braucht Zeit. */
 const TIMEOUT_MS = 120_000;
@@ -60,7 +63,10 @@ export type Suggestions = ReturnType<typeof useSuggestions>;
 
 /** Liest die gemerkte Auswahl; ungültige Werte zählen als keine. */
 function readStoredSelection(): SuggestSelection {
-  return { mode: suggestModeSchema.safeParse(readStorage(MODE_STORAGE_KEY)).data };
+  return {
+    provider: suggestProviderSchema.safeParse(readStorage(PROVIDER_STORAGE_KEY)).data,
+    mode: suggestModeSchema.safeParse(readStorage(MODE_STORAGE_KEY)).data,
+  };
 }
 
 /** Ist das Tageslimit für den Provider erreicht? Es gilt nur für das Sprachmodell. */
@@ -258,6 +264,15 @@ export function useSuggestions() {
     selection.value = { ...selection.value, mode };
   }
 
+  /** Provider für die nächste Anfrage; `mock` und `rules` gehen auch nach dem Tageslimit. */
+  function selectProvider(provider: SuggestProvider) {
+    writeStorage(PROVIDER_STORAGE_KEY, provider);
+    selection.value = { ...selection.value, provider };
+    if (info.value) {
+      dispatch({ type: 'limitChecked', isReached: isLimitReached(info.value, selection.value) });
+    }
+  }
+
   // `reactive`: Das Objekt geht als Ganzes an das Panel, dort ohne `.value` nutzbar
   return reactive({
     state,
@@ -274,6 +289,7 @@ export function useSuggestions() {
     reset,
     setWish,
     selectMode,
+    selectProvider,
     hide,
     isHidden,
     markAsAdded,
