@@ -807,7 +807,7 @@ pnpm exec nx run-many -t lint typecheck test build
 | App | Nur API | App + API parallel | API-Port |
 | --- | --- | --- | --- |
 | React | `pnpm exec nx run @travel-planner/travel-planner-react:api` | `pnpm exec nx run @travel-planner/travel-planner-react:dev-all` | 3001 |
-| Vue | `pnpm exec nx run @travel-planner/travel-planner-vue:api` | `pnpm exec nx run @travel-planner/travel-planner-vue:dev-all` | 3002 |
+| Vue | `pnpm exec nx run @travel-planner/travel-planner-vue:api` | `pnpm exec nx run @travel-planner/travel-planner-vue:dev-all` | 3001 |
 
 **Datenbank (Next.js, Nuxt)** – ab Phase 3:
 
@@ -940,7 +940,7 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 - [ ] Öffentlichen Lesezugriff auf `/destinations` konfigurieren — `feat(<projekt>): expose public destination endpoints`
 - [ ] Schreibenden Zugriff auf Wishlist und Trips schützen — `feat(<projekt>): protect personal data endpoints`
 - [ ] Benutzerbezogene Wishlist-Daten sicherstellen — `feat(<projekt>): scope wishlist entries to authenticated users`
-- [ ] Nx-Targets `api` und `dev-all` im `nx`-Block der App-`package.json` ergänzen (React: API-Port 3001, Vue: API-Port 3002) — `chore(<projekt>): add mock API and combined dev targets`
+- [ ] Nx-Targets `api` und `dev-all` im `nx`-Block der App-`package.json` ergänzen (React und Vue: API-Port 3001) — `chore(<projekt>): add mock API and combined dev targets`
 
   ```json
   {
@@ -949,10 +949,10 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
       "targets": {
         "api": {
           "continuous": true,
-          "readyWhen": { "port": 3002 },
+          "readyWhen": { "port": 3001 },
           "executor": "nx:run-commands",
           "options": {
-            "command": "json-server-auth mock-api/data.json --routes mock-api/routes.json --port 3002",
+            "command": "json-server-auth mock-api/data.json --routes mock-api/routes.json --port 3001",
             "cwd": "apps/travel-planner-vue"
           }
         },
