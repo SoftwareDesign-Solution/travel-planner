@@ -162,12 +162,14 @@ export function Modal({
       </div>
 
       {placement === 'side' ? (
-        // `tabIndex`: Ohne Fokus ließe sich der Bereich nicht mit der Tastatur scrollen
+        // `tabIndex`: Ohne Fokus ließe sich der Bereich nicht mit der Tastatur scrollen.
+        // `relative`: Texte mit `sr-only` sind absolut positioniert. Ohne diesen Bezug lägen sie
+        // außerhalb des Scrollbereichs und der Dialog bekäme einen zweiten Scrollbalken
         <div
           tabIndex={0}
           role="region"
           aria-labelledby={titleId}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal"
+          className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal"
         >
           {open && children}
         </div>

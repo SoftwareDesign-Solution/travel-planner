@@ -187,13 +187,13 @@ export function SuggestDevView({ suggestions }: SuggestDevViewProps) {
         ))}
       </div>
 
-      {/* Eigener Scrollbereich, damit die Vorschläge darüber sichtbar bleiben */}
+      {/* Eigener Scrollbereich, damit die Vorschläge darüber sichtbar bleiben; `relative` wie im Modal */}
       <div
         id={`${id}-panel`}
         role="tabpanel"
         aria-labelledby={`${id}-tab-${activeTab}`}
         tabIndex={0}
-        className="max-h-[38dvh] overflow-y-auto overscroll-contain border-t border-paper/15 px-6 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-paper"
+        className="relative max-h-[38dvh] overflow-y-auto overscroll-contain border-t border-paper/15 px-6 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-paper"
       >
         {renderTab()}
       </div>
