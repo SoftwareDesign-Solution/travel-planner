@@ -1,0 +1,72 @@
+/**
+ * Tests für die Übernahme neuer Ziele ins Wishlist-Formular.
+ */
+
+/* Imports */
+import type { NewSuggestion } from '@/schemas/suggestion.schema';
+
+import { wishlistFormSchema } from '@/schemas/wishlist.schema';
+
+import { toSuggestionFormInput } from './suggestion-item';
+
+/* Constants */
+const SUGGESTION: NewSuggestion = {
+  title: 'Valencia',
+  country: 'Spanien',
+  description: 'Altstadt, Strand und Stadt der Künste.',
+  season: 'Frühling',
+  tags: ['Städtereise', 'Strand'],
+  price: 800,
+  duration: 5,
+  durationMax: 7,
+  fit: 'gut',
+  matches: [],
+  warnings: [],
+  reason: 'Passt.',
+  details: {
+    flightTime: null,
+    language: null,
+    monthlyRatings: null,
+    priceDescription: null,
+    costs: [],
+    coordinates: null,
+    highlights: [],
+  },
+};
+
+describe('toSuggestionFormInput', () => {
+  it('ergibt bei vollständigen Angaben ein gültiges Formular ohne Bild', () => {
+    expect(wishlistFormSchema.parse(toSuggestionFormInput(SUGGESTION))).toEqual({
+      title: 'Valencia',
+      country: 'Spanien',
+      description: 'Altstadt, Strand und Stadt der Künste.',
+      season: 'Frühling',
+      tags: ['Städtereise', 'Strand'],
+      price: 800,
+      duration: 5,
+      durationMax: 7,
+      imageUrl: '',
+    });
+  });
+
+  it('lässt unbekannte Werte leer, das Formular verlangt sie auf Deutsch', () => {
+    const input = toSuggestionFormInput({
+      ...SUGGESTION,
+      price: null,
+      duration: null,
+      season: null,
+    });
+    const messages = wishlistFormSchema
+      .safeParse(input)
+      .error?.issues.map(({ message }) => message);
+    expect(messages).toEqual([
+      'Bitte wähle eine Saison.',
+      'Bitte gib einen Preis ein.',
+      'Bitte gib die Dauer in ganzen Tagen ein.',
+    ]);
+  });
+
+  it('übernimmt eine Höchstdauer nur, wenn sie über der Dauer liegt', () => {
+    expect(toSuggestionFormInput({ ...SUGGESTION, durationMax: 5 }).durationMax).toBeUndefined();
+  });
+});

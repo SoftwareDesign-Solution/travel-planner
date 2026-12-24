@@ -13,11 +13,13 @@ import type { ReactNode } from 'react';
 import type { RequestSnapshot } from '@/hooks/useSuggestions';
 import type { SuggestResponse } from '@/schemas/suggestion.schema';
 
+import { getSuggestionKey, type SuggestionItem } from '@/lib/suggestions/suggestion-item';
 import { formatDuration } from '@/utils/format-duration';
 import { countPeriodDays, formatTravelPeriod } from '@/utils/travel-period';
 
 import { EmptyState } from './EmptyState';
 import { SuggestionCard } from './SuggestionCard';
+import { SuggestionSources } from './SuggestionSources';
 import { MODE_LABELS } from './SuggestModeField';
 
 /* Props */
@@ -28,6 +30,10 @@ export interface SuggestionsResultsProps {
   snapshot: RequestSnapshot | null;
   /** „Anpassen“: zurück zum Start, die Eingaben bleiben. */
   onAdjust: () => void;
+  /** Ausgeblendete Vorschläge erkennen. */
+  isHidden: (item: SuggestionItem) => boolean;
+  /** Aktionszeile je Karte. */
+  renderActions: (item: SuggestionItem) => ReactNode;
 }
 
 /** Überschrift einer Gruppe mit Anzahl und Herkunft. */
@@ -41,10 +47,24 @@ function GroupHeading({ title, info }: { title: string; info: string }): ReactNo
 }
 
 /* Component */
-export function SuggestionsResults({ data, snapshot, onAdjust }: SuggestionsResultsProps) {
+export function SuggestionsResults({
+  data,
+  snapshot,
+  onAdjust,
+  isHidden,
+  renderActions,
+}: SuggestionsResultsProps) {
   /* Derived Values */
-  const { mode, existing, suggestions } = data;
+  const { mode, sources } = data;
+  const existing = data.existing.filter((hit) => !isHidden(hit));
+  const suggestions = data.suggestions.filter((suggestion) => !isHidden(suggestion));
   const isEmpty = existing.length === 0 && suggestions.length === 0;
+  const hadResults = data.existing.length > 0 || data.suggestions.length > 0;
+
+  /** Karte mit den Aktionen des Panels. */
+  const renderCard = (item: SuggestionItem) => (
+    <SuggestionCard key={getSuggestionKey(item)} item={item} actions={renderActions(item)} />
+  );
 
   /* Render */
   return (
@@ -80,17 +100,19 @@ export function SuggestionsResults({ data, snapshot, onAdjust }: SuggestionsResu
 
       {isEmpty && (
         <EmptyState
-          title="Keine weiteren Ziele gefunden"
-          description="Passe Datenquelle oder Wunsch an, um andere Vorschläge zu bekommen."
+          title={hadResults ? 'Alle Vorschläge ausgeblendet' : 'Keine weiteren Ziele gefunden'}
+          description={
+            hadResults
+              ? 'Über „Neue Vorschläge“ bekommst du andere Ziele.'
+              : 'Passe Datenquelle oder Wunsch an, um andere Vorschläge zu bekommen.'
+          }
         />
       )}
 
       {existing.length > 0 && (
         <section aria-label="Aus dem Katalog" className="flex flex-col gap-3">
           <GroupHeading title="Aus dem Katalog" info={`${existing.length} Treffer · Datenbank`} />
-          {existing.map((hit) => (
-            <SuggestionCard key={hit.destination.id} item={hit} />
-          ))}
+          {existing.map(renderCard)}
         </section>
       )}
 
@@ -100,11 +122,12 @@ export function SuggestionsResults({ data, snapshot, onAdjust }: SuggestionsResu
             title="Neue Ziele"
             info={`${suggestions.length === 1 ? '1 Vorschlag' : `${suggestions.length} Vorschläge`} · extern`}
           />
-          {suggestions.map((suggestion) => (
-            <SuggestionCard key={`${suggestion.title}-${suggestion.country}`} item={suggestion} />
-          ))}
+          {suggestions.map(renderCard)}
         </section>
       )}
+
+      {/* Ohne neue Ziele gehören die Quellen zu nichts */}
+      {suggestions.length > 0 && <SuggestionSources sources={sources} />}
     </div>
   );
 }

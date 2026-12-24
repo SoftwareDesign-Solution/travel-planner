@@ -13,10 +13,13 @@
 import { useEffect, useId, useRef } from 'react';
 
 import type { Suggestions } from '@/hooks/useSuggestions';
+import type { NewSuggestion } from '@/schemas/suggestion.schema';
 
+import { isExistingHit } from '@/lib/suggestions/suggestion-item';
 import { DAILY_REQUEST_LIMIT } from '@/schemas/suggestion.schema';
 
 import { Modal } from './Modal';
+import { SuggestionActions } from './SuggestionActions';
 import { SuggestionsError } from './SuggestionsError';
 import { SuggestionsLimit } from './SuggestionsLimit';
 import { SuggestionsLoading } from './SuggestionsLoading';
@@ -31,10 +34,12 @@ export interface SuggestionsPanelProps {
   onClose: () => void;
   /** Zustand und Aktionen aus `useSuggestions`. */
   suggestions: Suggestions;
+  /** Öffnet das Formular, um ein neues Ziel zu prüfen. */
+  onReview: (suggestion: NewSuggestion) => void;
 }
 
 /* Component */
-export function SuggestionsPanel({ open, onClose, suggestions }: SuggestionsPanelProps) {
+export function SuggestionsPanel({ open, onClose, suggestions, onReview }: SuggestionsPanelProps) {
   /* Hooks */
   const formId = useId();
   const contentRef = useRef<HTMLDivElement>(null);
@@ -67,7 +72,21 @@ export function SuggestionsPanel({ open, onClose, suggestions }: SuggestionsPane
         return <SuggestionsLoading partial={state.partial} />;
       case 'results':
         return (
-          <SuggestionsResults data={state.data} snapshot={snapshot} onAdjust={suggestions.reset} />
+          <SuggestionsResults
+            data={state.data}
+            snapshot={snapshot}
+            onAdjust={suggestions.reset}
+            isHidden={suggestions.isHidden}
+            renderActions={(item) => (
+              <SuggestionActions
+                item={item}
+                added={suggestions.isAdded(item)}
+                onAdded={() => suggestions.markAsAdded(item)}
+                onReview={() => !isExistingHit(item) && onReview(item)}
+                onHide={() => suggestions.hide(item)}
+              />
+            )}
+          />
         );
       case 'error':
         return <SuggestionsError message={state.message} onRetry={suggestions.retry} />;

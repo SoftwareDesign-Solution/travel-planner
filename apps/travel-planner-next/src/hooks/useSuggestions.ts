@@ -26,6 +26,11 @@ import type {
 
 import { readEvents } from '@/lib/suggestions/read-events';
 import {
+  getSuggestionKey,
+  isExistingHit,
+  type SuggestionItem,
+} from '@/lib/suggestions/suggestion-item';
+import {
   MAX_EXCLUDES,
   suggestErrorSchema,
   suggestInfoSchema,
@@ -111,6 +116,10 @@ export function useSuggestions() {
   const [selection, setSelection] = useState<SuggestSelection>({});
   const [wish, setWish] = useState('');
   const [snapshot, setSnapshot] = useState<RequestSnapshot | null>(null);
+  /** Ausgeblendete Karten der aktuellen Ergebnisse. */
+  const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
+  /** Neue Ziele, die über das Formular gespeichert wurden. */
+  const [savedKeys, setSavedKeys] = useState<string[]>([]);
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const lastRequestRef = useRef<SuggestRequestInput | null>(null);
@@ -153,6 +162,7 @@ export function useSuggestions() {
     abortControllerRef.current = abortController;
     lastRequestRef.current = request;
     if (info) setSnapshot({ period: info.period, topTags: info.topTags });
+    setHiddenKeys([]);
     dispatch({ type: 'submitted' });
 
     try {
@@ -221,6 +231,37 @@ export function useSuggestions() {
     dispatch({ type: 'reset' });
   }
 
+  /** „Ausblenden“: nimmt die Karte weg; die Antwort selbst bleibt vollständig. */
+  function hide(item: SuggestionItem) {
+    setHiddenKeys((keys) => [...keys, getSuggestionKey(item)]);
+  }
+
+  /** Merkt, dass ein Vorschlag gerade in die Wishlist übernommen wurde. */
+  function markAsAdded(item: SuggestionItem) {
+    if (!isExistingHit(item)) {
+      // Titel und Land können im Formular geändert worden sein, daher über den Schlüssel
+      setSavedKeys((keys) => [...keys, getSuggestionKey(item)]);
+      return;
+    }
+    const { id, title, country } = item.destination;
+    setInfo(
+      (current) =>
+        current && {
+          ...current,
+          wishlist: [...current.wishlist, { title, country, destinationId: id }],
+        },
+    );
+  }
+
+  /** Steht der Vorschlag schon in der Wishlist? */
+  function isAdded(item: SuggestionItem): boolean {
+    if (!isExistingHit(item)) return savedKeys.includes(getSuggestionKey(item));
+    const { id } = item.destination;
+    return info?.wishlist.some((entry) => entry.destinationId === id) ?? false;
+  }
+
+  const isHidden = (item: SuggestionItem) => hiddenKeys.includes(getSuggestionKey(item));
+
   function selectMode(mode: SuggestMode) {
     storeMode(mode);
     setSelection((current) => ({ ...current, mode }));
@@ -241,6 +282,10 @@ export function useSuggestions() {
     reset,
     setWish,
     selectMode,
+    hide,
+    isHidden,
+    markAsAdded,
+    isAdded,
   };
 }
 

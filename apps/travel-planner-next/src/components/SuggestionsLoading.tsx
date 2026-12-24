@@ -9,6 +9,7 @@
 /* Imports */
 import type { PartialSuggestResponse } from '@/hooks/suggestions-reducer';
 
+import { getSuggestionKey } from '@/lib/suggestions/suggestion-item';
 import { MAX_HITS } from '@/schemas/suggestion.schema';
 
 import { SuggestionCard } from './SuggestionCard';
@@ -36,11 +37,8 @@ export function SuggestionsLoading({ partial }: SuggestionsLoadingProps) {
         Suche passende Ziele …{count > 0 && ` ${count} gefunden`}
       </p>
 
-      {existing.map((hit) => (
-        <SuggestionCard key={hit.destination.id} item={hit} />
-      ))}
-      {suggestions.map((suggestion) => (
-        <SuggestionCard key={`${suggestion.title}-${suggestion.country}`} item={suggestion} />
+      {[...existing, ...suggestions].map((item) => (
+        <SuggestionCard key={getSuggestionKey(item)} item={item} />
       ))}
 
       {Array.from({ length: Math.max(0, MAX_HITS - count) }, (_, index) => (
