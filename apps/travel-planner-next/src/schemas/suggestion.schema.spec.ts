@@ -41,6 +41,7 @@ describe('newSuggestionSchema', () => {
     duration: 4,
     durationMax: null,
     imageUrl: null,
+    slug: null,
     fit: 'gut',
     matches: ['Kultur'],
     warnings: [],

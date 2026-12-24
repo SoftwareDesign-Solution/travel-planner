@@ -20,9 +20,10 @@
 /* Imports */
 import { useRouter } from 'next/navigation';
 
+import type { SuggestionExtras } from '@/schemas/destination-details.schema';
 import type { WishlistFormInput } from '@/schemas/wishlist.schema';
 
-import { createWishlistEntry } from '@/actions/wishlist.actions';
+import { createSuggestedWishlistEntry, createWishlistEntry } from '@/actions/wishlist.actions';
 
 import { Modal } from './Modal';
 import { WishlistEntryForm } from './WishlistEntryForm';
@@ -35,6 +36,8 @@ export interface AddWishlistEntryDialogProps {
   onClose: () => void;
   /** Startwerte; ohne Angabe beginnt das Formular leer. */
   defaultValues?: WishlistFormInput;
+  /** Slug und Zusatzinformationen eines KI-Vorschlags für die Detailseite. */
+  extras?: SuggestionExtras;
   /** Hinweis über dem Formular. */
   hint?: string;
   /** Beschriftung des Absende-Buttons. */
@@ -48,6 +51,7 @@ export function AddWishlistEntryDialog({
   open,
   onClose,
   defaultValues,
+  extras,
   hint,
   submitLabel = 'Zur Wishlist hinzufügen',
   onSuccess,
@@ -76,7 +80,8 @@ export function AddWishlistEntryDialog({
         defaultValues={defaultValues}
         // Vor Phase 11a: submitLabel="Zur Wishlist hinzufügen"
         submitLabel={submitLabel}
-        action={createWishlistEntry}
+        // Vor Phase 11a: action={createWishlistEntry}
+        action={extras ? createSuggestedWishlistEntry.bind(null, extras) : createWishlistEntry}
         onSuccess={handleSuccess}
       />
     </Modal>

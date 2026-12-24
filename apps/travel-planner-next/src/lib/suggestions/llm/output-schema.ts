@@ -14,6 +14,7 @@
 /* Imports */
 import { z } from 'zod';
 
+import { DETAILS_LIMITS } from '@/schemas/destination-details.schema';
 import { seasonSchema } from '@/schemas/destination.schema';
 import {
   type Assessment,
@@ -23,6 +24,7 @@ import {
   newSuggestionSchema,
   type SuggestMode,
 } from '@/schemas/suggestion.schema';
+import { createSlug } from '@/utils/slug';
 import { truncate } from '@/utils/truncate';
 
 /* Constants */
@@ -48,6 +50,7 @@ const existingOutput = assessmentOutput.extend({
 const suggestionOutput = assessmentOutput.extend({
   title: z.string().describe('Name des Reiseziels ohne Land'),
   country: z.string().describe('Land auf Deutsch'),
+  countryCode: z.string().describe('Ländercode nach ISO 3166 mit zwei Buchstaben, z. B. „it“'),
   description: z.string().describe('Ein bis zwei Sätze, höchstens 300 Zeichen'),
   season: seasonSchema.nullable().describe('Beste Reisezeit'),
   tags: z.array(z.string()).describe('Höchstens 4 Typen, möglichst wie im Katalog'),
@@ -73,7 +76,17 @@ const suggestionOutput = assessmentOutput.extend({
       .describe('Einzelne Kosten, z. B. „Hotel pro Nacht“ und „90 €“, sonst leer'),
     coordinates: z.object({ latitude: z.number(), longitude: z.number() }).nullable(),
     highlights: z
-      .array(z.object({ title: z.string(), description: z.string() }))
+      .array(
+        z.object({
+          // Über diesen Namen findet `wikimedia.service.ts` das Foto
+          title: z
+            .string()
+            .describe(
+              'Genau ein Ort, benannt wie sein deutscher Wikipedia-Artikel, z. B. „Petersdom“, nicht „Vatikan & Petersdom“',
+            ),
+          description: z.string(),
+        }),
+      )
       .describe('Höchstens 3 Sehenswürdigkeiten'),
   }),
 });
@@ -107,6 +120,18 @@ const textList = (maxItems: number, maxLength: number) =>
         .slice(0, maxItems),
     );
 
+/** Liste von Objekten; Unbrauchbares und Überzähliges fällt weg. */
+const list = <Item extends z.ZodType>(maxItems: number, itemSchema: Item) =>
+  z
+    .array(z.unknown())
+    .catch([])
+    .transform((values): z.output<Item>[] =>
+      values
+        .map((value) => itemSchema.safeParse(value))
+        .flatMap((result) => (result.success ? [result.data] : []))
+        .slice(0, maxItems),
+    );
+
 const assessmentItem = {
   fit: assessmentSchema.shape.fit,
   matches: textList(3, 40),
@@ -128,21 +153,37 @@ const suggestionItem = newSuggestionSchema
     price: z.number().transform(Math.round).pipe(z.int().positive()).nullable().catch(null),
     duration: shape.duration.catch(null),
     durationMax: shape.durationMax.catch(null),
+    // Den Slug bildet der Server
+    slug: z.null().catch(null),
+    countryCode: z.string().catch(''),
     // Das Foto sucht erst der Server
     imageUrl: z.null().catch(null),
     imageQuery: text(80).optional().catch(undefined),
     details: z.object({
-      flightTime: text(40).nullable().catch(null),
-      language: text(60).nullable().catch(null),
+      flightTime: text(DETAILS_LIMITS.flightTime).nullable().catch(null),
+      language: text(DETAILS_LIMITS.language).nullable().catch(null),
       monthlyRatings: detailsShape.monthlyRatings.catch(null),
-      priceDescription: text(200).nullable().catch(null),
-      costs: detailsShape.costs.catch([]),
+      priceDescription: text(DETAILS_LIMITS.priceDescription).nullable().catch(null),
+      costs: list(
+        DETAILS_LIMITS.costs,
+        z.object({
+          label: text(DETAILS_LIMITS.costText),
+          value: text(DETAILS_LIMITS.costText),
+        }),
+      ),
       coordinates: detailsShape.coordinates.catch(null),
-      highlights: detailsShape.highlights.catch([]),
+      highlights: list(
+        DETAILS_LIMITS.highlights,
+        z.object({
+          title: text(DETAILS_LIMITS.highlightTitle),
+          description: text(DETAILS_LIMITS.highlightDescription),
+        }),
+      ),
     }),
   })
-  .transform((item) => ({
+  .transform(({ countryCode, ...item }) => ({
     ...item,
+    slug: createSlug(item.title, countryCode),
     // Nur eine echte Spanne behalten, sonst stünde dort „5–5 Tage“ oder „7–4 Tage“
     durationMax:
       item.duration && item.durationMax && item.durationMax > item.duration

@@ -32,6 +32,7 @@ const PORTO = {
   duration: 4,
   durationMax: null,
   imageUrl: null,
+  slug: 'porto-pt',
   details: {
     flightTime: null,
     language: 'Portugiesisch',
@@ -116,7 +117,10 @@ function getSentText(model: MockLanguageModelV3): string {
 describe('llmProvider', () => {
   it('liefert Katalogtreffer und neue Ziele mit Diagnosedaten', async () => {
     const model = new MockLanguageModelV3({
-      doStream: async () => streamOf(JSON.stringify({ existing: [LISBON], suggestions: [PORTO] })),
+      doStream: async () =>
+        streamOf(
+          JSON.stringify({ existing: [LISBON], suggestions: [{ ...PORTO, countryCode: 'PT' }] }),
+        ),
     });
     const { hits, diagnostics, error } = await run(model);
 
@@ -168,7 +172,8 @@ describe('llmProvider', () => {
           usage: USAGE,
           warnings: [],
         }),
-        doStream: async () => streamOf(JSON.stringify({ suggestions: [PORTO] })),
+        doStream: async () =>
+          streamOf(JSON.stringify({ suggestions: [{ ...PORTO, countryCode: 'PT' }] })),
       });
 
     const external = createModel();

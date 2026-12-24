@@ -19,6 +19,7 @@ import type {
   SuggestDiagnostics,
   SuggestEvent,
 } from '@/schemas/suggestion.schema';
+import type { DestinationImageRequest } from '@/services/wikimedia.service';
 
 import type { SuggestContext, SuggestionProvider } from './provider';
 
@@ -37,7 +38,7 @@ export interface RunSuggestionsOptions {
   /** Bricht die Anfrage ab. */
   signal: AbortSignal;
   /** Sucht ein Foto für neue Ziele ohne Bild; wirft nicht, sondern liefert `null`. */
-  findImage?: (queries: string[], signal: AbortSignal) => Promise<string | null>;
+  findImage?: (request: DestinationImageRequest, signal: AbortSignal) => Promise<string | null>;
 }
 
 /* Functions */
@@ -104,12 +105,18 @@ export async function* runSuggestions(
       }
 
       // Erst nach der Prüfung: Für verworfene Ziele lohnt sich keine Suche
-      const { title, imageUrl } = checked.suggestion;
+      const { title, country, imageUrl, details } = checked.suggestion;
       const imageQuery = event.type === 'suggestion' ? event.imageQuery : undefined;
-      const queries = imageQuery ? [imageQuery, title] : [title];
+      // Mit Land: „Rom“ allein findet auch das ROM, ein Museum in Toronto
+      const place = `${title} ${country}`;
+      const imageRequest: DestinationImageRequest = {
+        places: [title, ...details.highlights.map((highlight) => highlight.title)],
+        near: details.coordinates,
+        queries: imageQuery ? [imageQuery, place] : [place],
+      };
       const suggestion = {
         ...checked.suggestion,
-        imageUrl: imageUrl ?? (await findImage?.(queries, signal)) ?? null,
+        imageUrl: imageUrl ?? (await findImage?.(imageRequest, signal)) ?? null,
       };
       if (signal.aborted) return;
       suggestions.push(suggestion);

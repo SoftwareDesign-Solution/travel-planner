@@ -20,6 +20,7 @@ const SUGGESTION: NewSuggestion = {
   duration: 5,
   durationMax: 7,
   imageUrl: null,
+  slug: null,
   fit: 'gut',
   matches: [],
   warnings: [],

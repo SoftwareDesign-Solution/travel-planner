@@ -52,6 +52,7 @@ function suggestion(title: string, country: string): NewSuggestion {
     duration: null,
     durationMax: null,
     imageUrl: null,
+    slug: null,
     details: {
       flightTime: null,
       language: null,

@@ -6,8 +6,8 @@
  * identisch. Die Treffer kommen aus zwei Töpfen:
  * - {@link existingHitSchema}: Reiseziel aus dem Katalog, vollständiger Datensatz.
  * - {@link newSuggestionSchema}: neues Ziel der KI. Unbekannte Werte sind
- *   ausdrücklich `null` statt geraten; ID und Slug gibt es nicht. Gespeichert
- *   wird es erst nach Prüfung im Wishlist-Formular.
+ *   ausdrücklich `null` statt geraten; eine ID gibt es nicht. Gespeichert wird es
+ *   erst nach Prüfung im Wishlist-Formular.
  *
  * Beide tragen dieselbe Einschätzung ({@link assessmentSchema}). Die übrigen
  * Felder der Antwort sind Diagnosedaten für die Entwickleransicht; der
@@ -17,12 +17,8 @@
 /* Imports */
 import { z } from 'zod';
 
-import {
-  destinationDetailsSchema,
-  destinationSchema,
-  highlightSchema,
-  seasonSchema,
-} from './destination.schema';
+import { suggestionExtrasSchema } from './destination-details.schema';
+import { destinationSchema, seasonSchema } from './destination.schema';
 import { travelPeriodSchema } from './travel-period.schema';
 import { wishlistSchema } from './wishlist.schema';
 
@@ -104,15 +100,7 @@ export const newSuggestionSchema = assessmentSchema.extend({
   durationMax: z.int().positive().nullable(),
   /** Foto von Wikimedia Commons, das der Server sucht; `null`, wenn keins gefunden wurde. */
   imageUrl: z.url({ protocol: /^https$/, hostname: /^(upload|thumb)\.wikimedia\.org$/ }).nullable(),
-  details: z.object({
-    flightTime: z.string().nullable(),
-    language: z.string().nullable(),
-    monthlyRatings: destinationDetailsSchema.shape.monthlyRatings.nullable(),
-    priceDescription: z.string().nullable(),
-    costs: destinationDetailsSchema.shape.costs,
-    coordinates: destinationDetailsSchema.shape.coordinates.nullable(),
-    highlights: z.array(highlightSchema.omit({ imageUrl: true })),
-  }),
+  ...suggestionExtrasSchema.shape,
 });
 
 /** Quelle der Websuche; gilt für die ganze Recherche, nicht für ein einzelnes Ziel. */

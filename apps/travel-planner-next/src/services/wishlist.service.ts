@@ -19,7 +19,7 @@
 
 /* Imports */
 import 'server-only';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import { createSelectSchema } from 'drizzle-zod';
 
 import type { Destination } from '@/schemas/destination.schema';
@@ -34,7 +34,8 @@ import { db } from '@/db/drizzle/client';
 import { wishlist } from '@/db/drizzle/schemas/wishlist';
 // import type { Prisma } from '@/db/prisma/generated/client';
 // import { db as prisma } from '@/db/prisma/client';
-import { destinationDetailsSchema, seasonSchema } from '@/schemas/destination.schema';
+import { wishlistDetailsSchema } from '@/schemas/destination-details.schema';
+import { seasonSchema } from '@/schemas/destination.schema';
 
 import { getDestinationById } from './destination.service';
 
@@ -43,7 +44,8 @@ import { getDestinationById } from './destination.service';
 /** Zeile der Tabelle `wishlist`, aus der Drizzle-Tabelle erzeugt. */
 export const wishlistRowSchema = createSelectSchema(wishlist, {
   season: seasonSchema,
-  details: destinationDetailsSchema.nullable(),
+  // Vor Phase 11a: details: destinationDetailsSchema.nullable(),
+  details: wishlistDetailsSchema.nullable(),
 });
 
 /* Functions */
@@ -117,6 +119,33 @@ export async function findWishlistEntry(
 }
 
 /**
+ * Sucht ein eigenes Ziel aus den KI-Vorschlägen für die Detailseite (Phase 11a).
+ *
+ * @param slug - URL-Kennung, z. B. `rom-it`
+ * @param userId - ID des angemeldeten Benutzers
+ * @returns Eintrag oder `null`; bei mehreren gleichen Zielen das zuletzt gespeicherte
+ */
+export async function findWishlistEntryBySlug(
+  slug: string,
+  userId: number,
+): Promise<Wishlist | null> {
+  // Prisma:
+  // const row = await prisma().wishlist.findFirst({
+  //   where: { slug, userId, destinationId: null },
+  //   orderBy: { id: 'desc' },
+  // });
+  const [row] = await db()
+    .select()
+    .from(wishlist)
+    .where(
+      and(eq(wishlist.slug, slug), eq(wishlist.userId, userId), isNull(wishlist.destinationId)),
+    )
+    .orderBy(desc(wishlist.id))
+    .limit(1);
+  return row ? toWishlist(row) : null;
+}
+
+/**
  * Merkt ein Reiseziel aus dem Katalog („Zur Wishlist“).
  *
  * @remarks
@@ -153,17 +182,21 @@ export async function addToWishlist(
  *
  * @param values - Geprüfte Formularwerte (`wishlistFormSchema`)
  * @param userId - ID des angemeldeten Benutzers
+ * @param extras - Slug und Zusatzinformationen der KI; fehlen bei selbst angelegten Zielen
  * @returns Der angelegte Eintrag
  */
 export async function createOwnWishlistEntry(
   values: WishlistFormValues,
   userId: number,
+  extras?: Pick<Wishlist, 'slug' | 'details'>,
 ): Promise<Wishlist> {
   // Prisma:
-  // const row = await prisma().wishlist.create({ data: { ...values, userId } });
+  // const row = await prisma().wishlist.create({
+  //   data: { ...values, userId, ...extras, details: extras?.details as Prisma.InputJsonValue },
+  // });
   const [row] = await db()
     .insert(wishlist)
-    .values({ ...values, userId })
+    .values({ ...values, userId, ...extras })
     .returning();
   return toWishlist(row);
 }

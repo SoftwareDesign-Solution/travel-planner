@@ -5,9 +5,11 @@
 /* Imports */
 import { afterEach, beforeEach, vi } from 'vitest';
 
-import { searchImage } from './wikimedia.service';
+import { findDestinationImage, findPlaceImages, searchImage } from './wikimedia.service';
 
 vi.mock('server-only', () => ({}));
+// Pausen zwischen den Versuchen überspringen
+vi.mock('node:timers/promises', () => ({ setTimeout: async () => undefined }));
 
 /* Constants */
 const { signal } = new AbortController();
@@ -24,6 +26,9 @@ function page(index: number, title: string, width: number, height: number) {
 /** Antwort mit Treffern. */
 const answer = (...pages: ReturnType<typeof page>[]) =>
   Response.json(pages.length > 0 ? { query: { pages } } : { batchcomplete: true });
+
+/** So antwortet die überlastete Suche: Fehler mit Status 200. */
+const busy = () => Response.json({ error: { code: 'cirrussearch-too-busy-error' } });
 
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock);
@@ -64,10 +69,163 @@ describe('searchImage', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it('fragt noch einmal, wenn die Suche überlastet ist', async () => {
+    fetchMock
+      .mockResolvedValueOnce(busy())
+      .mockResolvedValueOnce(answer(page(1, 'Kolosseum.jpg', 3000, 2000)));
+    expect(await searchImage(['Kolosseum Rom'], signal)).toContain('/1.jpg/');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('gibt nach dem zweiten Versuch auf und meldet es im Log', async () => {
+    fetchMock.mockImplementation(async () => busy());
+    expect(await searchImage(['Kolosseum Rom', 'Kolosseum'], signal)).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(console.error).toHaveBeenCalledWith(
+      'Bildsuche „Kolosseum Rom“:',
+      'cirrussearch-too-busy-error',
+    );
+  });
+
   it('liefert bei Fehlern null', async () => {
-    fetchMock.mockResolvedValueOnce(new Response('', { status: 429 }));
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 500 }));
     expect(await searchImage(['Porto'], signal)).toBeNull();
     fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
     expect(await searchImage(['Porto'], signal)).toBeNull();
+  });
+});
+
+describe('findPlaceImages', () => {
+  const ROME = { latitude: 41.9, longitude: 12.5 };
+
+  /** Eintrag bei Wikidata mit Fotos und Lage. */
+  function entity(photos: [file: string, rank: string][], position: typeof ROME | null = ROME) {
+    return {
+      claims: {
+        P18: photos.map(([value, rank]) => ({ rank, mainsnak: { datavalue: { value } } })),
+        ...(position && { P625: [{ mainsnak: { datavalue: { value: position } } }] }),
+      },
+    };
+  }
+
+  /** Datei bei Commons. */
+  function file(name: string, width = 3000, height = 2000) {
+    const thumburl = `https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/${name}/500px-${name}?utm_source=x`;
+    return { title: `File:${name}`, imageinfo: [{ width, height, thumburl }] };
+  }
+
+  /** Antwortet je nach API; die Suche ist immer überlastet. */
+  function mockApis(articles: object, entities: object, files: object[]) {
+    fetchMock.mockImplementation(async (input) => {
+      const { hostname, searchParams } = new URL(String(input));
+      if (hostname === 'de.wikipedia.org') return Response.json({ query: articles });
+      if (hostname === 'www.wikidata.org') return Response.json({ entities });
+      if (searchParams.has('gsrsearch')) return busy();
+      return Response.json({ query: { pages: files } });
+    });
+  }
+
+  const articlePage = (title: string, id?: string) => ({
+    title,
+    ...(id && { pageprops: { wikibase_item: id } }),
+  });
+
+  it('findet Fotos zu mehreren Orten mit drei Anfragen und behält die Reihenfolge', async () => {
+    mockApis(
+      {
+        redirects: [{ from: 'Fontana di Trevi', to: 'Trevi-Brunnen' }],
+        pages: [
+          articlePage('Gibt es nicht'),
+          articlePage('Trevi-Brunnen', 'Q2'),
+          articlePage('Kolosseum', 'Q1'),
+        ],
+      },
+      {
+        Q1: entity([
+          ['Alt.jpg', 'deprecated'],
+          ['Innen.jpg', 'normal'],
+          ['Kolosseum.jpg', 'preferred'],
+        ]),
+        Q2: entity([
+          ['Hoch.jpg', 'normal'],
+          ['Trevi.jpg', 'normal'],
+        ]),
+      },
+      [file('Trevi.jpg'), file('Hoch.jpg', 2000, 3000), file('Innen.jpg'), file('Kolosseum.jpg')],
+    );
+
+    const images = await findPlaceImages(
+      ['Kolosseum', 'Gibt es nicht', 'Fontana di Trevi'],
+      ROME,
+      signal,
+      500,
+    );
+    expect(images).toEqual([
+      expect.stringMatching(/500px-Kolosseum\.jpg$/),
+      null,
+      expect.stringMatching(/500px-Trevi\.jpg$/),
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('zerlegt Namen mit mehreren Orten', async () => {
+    mockApis(
+      {
+        pages: [
+          articlePage('Vatikan & Petersdom'),
+          articlePage('Vatikan', 'Q1'),
+          articlePage('Petersdom', 'Q2'),
+          articlePage('Trevi-Brunnen', 'Q3'),
+        ],
+      },
+      {
+        // Begriffsklärung: ohne Foto und Lage
+        Q1: { claims: [] },
+        Q2: entity([['Petersdom.jpg', 'normal']]),
+        Q3: entity([['Trevi.jpg', 'normal']]),
+      },
+      [file('Petersdom.jpg'), file('Trevi.jpg')],
+    );
+    const places = ['Vatikan & Petersdom', 'Trevi-Brunnen (Fontana di Trevi)'];
+    expect(await findPlaceImages(places, ROME, signal)).toEqual([
+      expect.stringMatching(/Petersdom\.jpg$/),
+      expect.stringMatching(/Trevi\.jpg$/),
+    ]);
+    // Bindestriche ohne Leerzeichen gehören zum Namen
+    expect(new URL(String(fetchMock.mock.calls[0][0])).searchParams.get('titles')).toBe(
+      'Vatikan & Petersdom|Vatikan|Petersdom|Trevi-Brunnen (Fontana di Trevi)|Trevi-Brunnen|Fontana di Trevi',
+    );
+  });
+
+  it('übergeht Begriffe ohne Lage und gleichnamige Orte woanders', async () => {
+    mockApis(
+      { pages: [articlePage('Altstadt', 'Q1'), articlePage('Ribeira', 'Q2')] },
+      {
+        Q1: entity([['Schild.jpg', 'normal']], null),
+        Q2: entity([['Ribeira.jpg', 'normal']], { latitude: 42.5, longitude: -9 }),
+      },
+      [file('Schild.jpg'), file('Ribeira.jpg')],
+    );
+    expect(await findPlaceImages(['Altstadt', 'Ribeira'], ROME, signal)).toEqual([null, null]);
+  });
+
+  it('liefert bei Fehlern für jeden Ort null', async () => {
+    fetchMock.mockRejectedValue(new TypeError('fetch failed'));
+    expect(await findPlaceImages(['Rom', 'Kolosseum'], ROME, signal)).toEqual([null, null]);
+    expect(console.error).toHaveBeenCalledOnce();
+  });
+
+  it('nimmt für ein Ziel ohne passendes Foto das eines Höhepunkts, ohne zu suchen', async () => {
+    mockApis(
+      { pages: [articlePage('Rom', 'Q1'), articlePage('Kolosseum', 'Q2')] },
+      { Q1: entity([['Rome Montage.jpg', 'normal']]), Q2: entity([['Kolosseum.jpg', 'normal']]) },
+      [file('Rome Montage.jpg'), file('Kolosseum.jpg')],
+    );
+    const imageUrl = await findDestinationImage(
+      { places: ['Rom', 'Kolosseum'], near: ROME, queries: ['Rom Italien'] },
+      signal,
+    );
+    expect(imageUrl).toMatch(/Kolosseum\.jpg$/);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });

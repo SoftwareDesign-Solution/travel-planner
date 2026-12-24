@@ -44,6 +44,7 @@ const EXISTING: { destinationId: number; assessment: Assessment }[] = [
 /** Neues Ziel, bei dem fast alles unbekannt ist. */
 const PORTO: NewSuggestion = {
   title: 'Porto',
+  slug: 'porto-pt',
   country: 'Portugal',
   description: 'Historische Altstadt am Douro.',
   season: 'Frühling',

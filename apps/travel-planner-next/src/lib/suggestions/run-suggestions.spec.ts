@@ -132,6 +132,7 @@ describe('Fotos für neue Ziele', () => {
     duration: null,
     durationMax: null,
     imageUrl: null,
+    slug: null,
     details: {
       flightTime: null,
       language: null,
@@ -143,14 +144,17 @@ describe('Fotos für neue Ziele', () => {
     },
   };
 
-  it('sucht nur für geprüfte neue Ziele, erst mit dem Suchbegriff, dann mit dem Titel', async () => {
+  it('sucht nur für geprüfte neue Ziele, mit Namen, Lage und Suchbegriffen', async () => {
     const findImage = vi.fn(async () => IMAGE_URL);
+    const near = { latitude: 41.15, longitude: -8.61 };
+    const highlights = [{ title: 'Torre dos Clérigos', description: 'Turm.' }];
+    const porto = { ...PORTO, details: { ...PORTO.details, coordinates: near, highlights } };
     const provider = createProvider([
       DIAGNOSTICS,
       // Kyoto ist gemerkt, Lissabon steht im Katalog: beide brauchen keine Suche
       { type: 'suggestion', suggestion: { ...PORTO, title: 'Kyoto', country: 'Japan' } },
       { type: 'suggestion', suggestion: { ...PORTO, title: 'Lissabon' } },
-      { type: 'suggestion', suggestion: PORTO, imageQuery: 'Porto Ribeira' },
+      { type: 'suggestion', suggestion: porto, imageQuery: 'Porto Ribeira' },
     ]);
 
     const events: SuggestEvent[] = [];
@@ -158,10 +162,19 @@ describe('Fotos für neue Ziele', () => {
     const options = { remainingToday: 5, signal, findImage };
     for await (const event of runSuggestions(provider, CONTEXT, options)) events.push(event);
 
-    expect(findImage.mock.calls).toEqual([[['Porto Ribeira', 'Porto'], signal]]);
+    expect(findImage.mock.calls).toEqual([
+      [
+        {
+          places: ['Porto', 'Torre dos Clérigos'],
+          near,
+          queries: ['Porto Ribeira', 'Porto Portugal'],
+        },
+        signal,
+      ],
+    ]);
     expect(events).toContainEqual({
       type: 'suggestion',
-      suggestion: { ...PORTO, imageUrl: IMAGE_URL },
+      suggestion: { ...porto, imageUrl: IMAGE_URL },
     });
   });
 });

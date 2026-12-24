@@ -18,9 +18,17 @@
 /* Imports */
 import { revalidatePath } from 'next/cache';
 
+import type {
+  SuggestionDetails,
+  SuggestionExtras,
+  WishlistDetails,
+} from '@/schemas/destination-details.schema';
+
 import { requireUser } from '@/lib/session';
+import { suggestionExtrasSchema } from '@/schemas/destination-details.schema';
 import { type WishlistFormInput, wishlistFormSchema } from '@/schemas/wishlist.schema';
 import { hasTripsForWishlistEntry } from '@/services/trip.service';
+import { findPlaceImages, searchImage } from '@/services/wikimedia.service';
 import {
   addToWishlist,
   createOwnWishlistEntry,
@@ -50,6 +58,12 @@ export interface WishlistFormState {
 /** Meldung, wenn für einen Eintrag noch Reisen geplant sind (Phase 11). */
 const WISHLIST_ENTRY_HAS_TRIPS = 'Für dieses Ziel sind noch Reisen geplant.';
 
+/** So lange darf die Bildsuche das Speichern höchstens aufhalten. */
+const HIGHLIGHT_IMAGES_TIMEOUT_MS = 10_000;
+
+/** Breite der Bilder für die Höhepunkte; die Karten sind klein. */
+const HIGHLIGHT_IMAGE_WIDTH = 500;
+
 /* Functions */
 
 /** Verletzt ein Löschen einen Fremdschlüssel (Postgres-Code 23503)? */
@@ -66,6 +80,34 @@ function toFieldErrors(
   return Object.fromEntries(
     Object.entries(fieldErrors).map(([field, messages]) => [field, messages?.[0]]),
   );
+}
+
+/** Ergänzt die Höhepunkte um Fotos; ohne Treffer bleibt der Platz leer. */
+async function addHighlightImages(
+  details: SuggestionDetails,
+  destinationTitle: string,
+): Promise<WishlistDetails> {
+  const signal = AbortSignal.timeout(HIGHLIGHT_IMAGES_TIMEOUT_MS);
+  const images = await findPlaceImages(
+    details.highlights.map(({ title }) => title),
+    details.coordinates,
+    signal,
+    HIGHLIGHT_IMAGE_WIDTH,
+  );
+  const highlights: WishlistDetails['highlights'] = [];
+  // Was fehlt, nacheinander suchen: Gleichzeitige Suchen lehnt Wikimedia eher ab
+  for (const [index, highlight] of details.highlights.entries()) {
+    const imageUrl =
+      images[index] ??
+      (await searchImage(
+        [`${highlight.title} ${destinationTitle}`, highlight.title],
+        signal,
+        HIGHLIGHT_IMAGE_WIDTH,
+      ));
+    highlights.push({ ...highlight, imageUrl });
+  }
+  // Ähnliche Ziele kennt die KI nicht, sie müssten aus dem Katalog stammen
+  return { ...details, highlights, similarDestinationIds: [] };
 }
 
 /* Actions */
@@ -159,6 +201,53 @@ export async function createWishlistEntry(
 
   try {
     await createOwnWishlistEntry(parsed.data, user.id);
+  } catch (error) {
+    console.error(error);
+    return { error: 'Der Eintrag konnte nicht gespeichert werden. Bitte versuche es erneut.' };
+  }
+
+  revalidatePath('/wishlist');
+  return { success: true };
+}
+
+/**
+ * Speichert ein Ziel aus den KI-Vorschlägen samt Zusatzinformationen (Phase 11a).
+ *
+ * @remarks
+ * Wie {@link createWishlistEntry}, dazu Slug und `details` für `/destinations/[slug]`.
+ * Beides steht nicht im Formular, sondern wird im Client mit `bind` gebunden. Es kommt
+ * damit auch aus dem Browser und wird hier geprüft; ist es unbrauchbar, wird das Ziel
+ * ohne Detailseite gespeichert.
+ *
+ * Bilder für die Höhepunkte sucht der Server erst jetzt: Im Panel sind sie nicht zu
+ * sehen, und für verworfene Vorschläge wäre die Suche umsonst.
+ *
+ * @param extras - Slug und Zusatzinformationen des Vorschlags (per `bind` gebunden)
+ * @param _previous - Vorheriger Zustand (von `useActionState`, hier nicht gebraucht)
+ * @param input - Rohwerte des Formulars (Tags noch als Text)
+ * @returns Erfolg oder Fehler für das Formular
+ */
+export async function createSuggestedWishlistEntry(
+  extras: SuggestionExtras,
+  _previous: WishlistFormState,
+  input: WishlistFormInput,
+): Promise<WishlistFormState> {
+  const user = await requireUser('/wishlist');
+
+  const parsed = wishlistFormSchema.safeParse(input);
+  if (!parsed.success) {
+    return { fieldErrors: toFieldErrors(parsed.error.flatten().fieldErrors) };
+  }
+
+  try {
+    const { slug, details } = suggestionExtrasSchema.safeParse(extras).data ?? {};
+    await createOwnWishlistEntry(
+      parsed.data,
+      user.id,
+      slug && details
+        ? { slug, details: await addHighlightImages(details, parsed.data.title) }
+        : undefined,
+    );
   } catch (error) {
     console.error(error);
     return { error: 'Der Eintrag konnte nicht gespeichert werden. Bitte versuche es erneut.' };

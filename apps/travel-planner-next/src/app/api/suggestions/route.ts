@@ -32,7 +32,7 @@ import {
   reserveRequest,
 } from '@/services/suggestion-request.service';
 import { getSuggestData, getSuggestInfo } from '@/services/suggestion.service';
-import { searchImage } from '@/services/wikimedia.service';
+import { findDestinationImage } from '@/services/wikimedia.service';
 
 /* Functions */
 
@@ -128,7 +128,7 @@ export async function POST(request: Request): Promise<Response> {
     const events = runSuggestions(
       provider,
       { ...data, mode, wish, exclude },
-      { remainingToday, signal, findImage: searchImage },
+      { remainingToday, signal, findImage: findDestinationImage },
     );
 
     const firstEvents = await readUntilFirstResult(events);

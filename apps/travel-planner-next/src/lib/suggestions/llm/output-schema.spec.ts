@@ -67,10 +67,11 @@ describe('parseExistingItem', () => {
 
 describe('parseSuggestionItem', () => {
   it('übernimmt gültige Angaben und rundet den Preis', () => {
-    expect(parseSuggestionItem(SUGGESTION)?.suggestion).toEqual({
+    expect(parseSuggestionItem({ ...SUGGESTION, countryCode: 'pt' })?.suggestion).toEqual({
       ...SUGGESTION,
       price: 500,
       imageUrl: null,
+      slug: 'porto-pt',
     });
   });
 

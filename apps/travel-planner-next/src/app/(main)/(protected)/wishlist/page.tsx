@@ -136,10 +136,12 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
               <h2 className="sr-only">Gemerkte Reiseziele</h2>
               <DestinationGrid
                 items={visibleEntries}
-                // Nur Kopien aus dem Katalog haben eine Detailseite; eigene Einträge ohne Link
-                getHref={(entry) =>
-                  entry.destinationId ? `/destinations/${entry.slug}` : undefined
-                }
+                // Vor Phase 11a: nur Kopien aus dem Katalog hatten eine Detailseite
+                // getHref={(entry) =>
+                //   entry.destinationId ? `/destinations/${entry.slug}` : undefined
+                // }
+                // Auch Ziele der KI haben einen Slug; selbst angelegte bleiben ohne Link
+                getHref={(entry) => (entry.slug ? `/destinations/${entry.slug}` : undefined)}
                 // Vor dem Bearbeiten: nur Löschen
                 // renderActions={(entry) => (
                 //   <WishlistEntryActions id={entry.id} title={entry.title} />
