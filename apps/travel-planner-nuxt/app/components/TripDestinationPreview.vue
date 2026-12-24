@@ -42,6 +42,10 @@ defineProps<{
         {{ formatPrice(destination.price, { from: true }) }} ·
         {{ formatDuration(destination.duration, destination.durationMax) }}
       </p>
+      <ImageSource
+        :image-url="destination.imageUrl"
+        class="mt-0.5 text-[11px] text-ink-mute"
+      />
     </div>
   </div>
 </template>

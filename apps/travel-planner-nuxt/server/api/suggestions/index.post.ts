@@ -28,6 +28,7 @@ import {
   reserveRequest,
 } from '../../services/suggestion-request.service';
 import { getSuggestData } from '../../services/suggestion.service';
+import { findDestinationImage } from '../../services/wikimedia.service';
 
 /* Functions */
 
@@ -113,7 +114,7 @@ export default defineEventHandler(async (event) => {
     const events = runSuggestions(
       provider,
       { ...data, mode, wish, exclude },
-      { remainingToday, signal },
+      { remainingToday, signal, findImage: findDestinationImage },
     );
 
     const firstEvents = await readUntilFirstResult(events);

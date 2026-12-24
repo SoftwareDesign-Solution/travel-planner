@@ -5,8 +5,8 @@
  * @remarks
  * Nimmt Katalogtreffer und neue Ziele. Beide zeigen Einstufung, Treffer, Warnungen
  * und Begründung; neue Ziele sind auf einen Blick erkennbar: gestrichelter Rahmen,
- * eigenes Label und „ca.“ vor den Schätzungen. Weil man sie nicht aus dem Katalog
- * kennt, steht bei ihnen auch die Beschreibung.
+ * eigenes Label, Bildnachweis und „ca.“ vor den Schätzungen. Weil man sie nicht aus dem
+ * Katalog kennt, steht bei ihnen auch die Beschreibung.
  *
  * Die Aktionen kommen über den Slot `actions` hinein (wie bei `DestinationCard`); beim
  * Laden fehlen sie noch.
@@ -105,6 +105,11 @@ const facts = computed(() => {
         >
           <span aria-hidden="true">✦ </span>Neu – nicht im Katalog
         </p>
+        <ImageSource
+          v-if="isNew"
+          :image-url="place.imageUrl ?? ''"
+          class="mt-1 text-[11px] text-ink-mute"
+        />
       </div>
     </div>
 

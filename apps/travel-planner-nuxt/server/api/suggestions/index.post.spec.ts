@@ -35,6 +35,9 @@ vi.mock('../../services/suggestion.service', () => ({
   getSuggestData: vi.fn(async () => ({ catalog: [], wishlist: [], topTags: [], period: null })),
 }));
 
+// Keine echte Bildsuche
+vi.mock('../../services/wikimedia.service', () => ({ findDestinationImage: async () => null }));
+
 /* Constants */
 const DIAGNOSTICS: ProviderEvent = {
   type: 'diagnostics',

@@ -20,6 +20,7 @@ import type {
   SuggestEvent,
 } from '#shared/schemas/suggestion.schema';
 
+import type { DestinationImageRequest } from '../services/wikimedia.service';
 import type { SuggestContext, SuggestionProvider } from './providers/types';
 
 import { createSuggestionChecker } from './check-suggestion';
@@ -36,6 +37,8 @@ export interface RunSuggestionsOptions {
   remainingToday: number;
   /** Bricht die Anfrage ab. */
   signal: AbortSignal;
+  /** Sucht ein Foto für neue Ziele ohne Bild; wirft nicht, sondern liefert `null`. */
+  findImage?: (request: DestinationImageRequest, signal: AbortSignal) => Promise<string | null>;
 }
 
 /* Functions */
@@ -51,7 +54,7 @@ export interface RunSuggestionsOptions {
 export async function* runSuggestions(
   provider: SuggestionProvider,
   context: SuggestContext,
-  { remainingToday, signal }: RunSuggestionsOptions,
+  { remainingToday, signal, findImage }: RunSuggestionsOptions,
 ): AsyncGenerator<SuggestEvent, void, undefined> {
   const startedAt = performance.now();
   const getDuration = () => Math.round(performance.now() - startedAt);
@@ -95,9 +98,29 @@ export async function* runSuggestions(
           : checker.checkSuggestion(event.suggestion);
       if (!checked) continue;
 
-      if (checked.type === 'existing') existing.push(checked.hit);
-      else suggestions.push(checked.suggestion);
-      yield checked;
+      if (checked.type === 'existing') {
+        existing.push(checked.hit);
+        yield checked;
+        continue;
+      }
+
+      // Erst nach der Prüfung: Für verworfene Ziele lohnt sich keine Suche
+      const { title, country, imageUrl, details } = checked.suggestion;
+      const imageQuery = event.type === 'suggestion' ? event.imageQuery : undefined;
+      // Mit Land: „Rom“ allein findet auch das ROM, ein Museum in Toronto
+      const place = `${title} ${country}`;
+      const imageRequest: DestinationImageRequest = {
+        places: [title, ...details.highlights.map((highlight) => highlight.title)],
+        near: details.coordinates,
+        queries: imageQuery ? [imageQuery, place] : [place],
+      };
+      const suggestion = {
+        ...checked.suggestion,
+        imageUrl: imageUrl ?? (await findImage?.(imageRequest, signal)) ?? null,
+      };
+      if (signal.aborted) return;
+      suggestions.push(suggestion);
+      yield { type: 'suggestion', suggestion };
     }
 
     const { evidence, debug } = diagnostics;
