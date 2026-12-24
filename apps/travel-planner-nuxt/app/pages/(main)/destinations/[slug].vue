@@ -22,14 +22,25 @@
  *
  * „Zur Wishlist“ wie im Katalog: angemeldet `POST /api/wishlist` und danach
  * die gemeinsame Wishlist neu laden (`useWishlist`), Gäste zum Login.
+ *
+ * Ab Phase 11a zeigt die Seite auch Ziele aus den KI-Vorschlägen. Sie stehen nicht im
+ * Katalog, sondern in der Wishlist, und die ist mit `useWishlist` schon geladen: Kennt der
+ * Katalog den Slug nicht, sucht die Seite dort (Next.js: eigene Abfrage im Service). Bei
+ * diesen Zielen können Angaben fehlen, der Abschnitt entfällt dann; statt „Zur Wishlist“
+ * gibt es „Reise planen“.
  */
+
+/* Imports */
+import type { WishlistDetails } from '#shared/schemas/destination-details.schema';
+import type { Wishlist } from '#shared/schemas/wishlist.schema';
 
 /* Composables */
 const route = useRoute();
 const slug = computed(() => String(route.params.slug));
 
 const {
-  data: destination,
+  // Vor Phase 11a: data: destination,
+  data: catalogDestination,
   status,
   error,
   refresh,
@@ -49,18 +60,37 @@ const { data: similarDestinations } = useFetch(
 const isAdding = ref(false);
 /** Fehlermeldung beim Merken. */
 const wishlistError = ref<string | null>(null);
+/** Eigenes Ziel im Dialog „Reise planen“; `null` = Dialog geschlossen. */
+const planningEntry = ref<Wishlist | null>(null);
 
 /* Computed Properties */
+
+/** Ziel der KI aus der eigenen Wishlist; bei mehreren gleichen das zuletzt gespeicherte. */
+const ownDestination = computed(() => {
+  if (catalogDestination.value) return null;
+  return (
+    wishlist.value.findLast(
+      (entry) => entry.slug === slug.value && !entry.destinationId && entry.details,
+    ) ?? null
+  );
+});
+
+/** Angezeigtes Ziel: Der Katalog geht vor. */
+const destination = computed(() => catalogDestination.value ?? ownDestination.value);
+
+/** Zusatzinformationen; bei Zielen der KI können Angaben fehlen. */
+const details = computed<WishlistDetails | undefined>(() => destination.value?.details);
 
 /** Reiseziel ist schon gemerkt; ohne Anmeldung nie. */
 const isInWishlist = computed(
   () =>
     loggedIn.value &&
-    wishlist.value.some((entry) => entry.destinationId === destination.value?.id),
+    wishlist.value.some((entry) => entry.destinationId === catalogDestination.value?.id),
 );
 
 /** Unbekannter Slug: Die Server-Route meldet 404, das ist kein Fehler zum Wiederholen. */
-const isNotFound = computed(() => error.value?.statusCode === 404);
+// Vor Phase 11a: const isNotFound = computed(() => error.value?.statusCode === 404);
+const isNotFound = computed(() => error.value?.statusCode === 404 && !ownDestination.value);
 
 /** Einträge der Faktenleiste unter der Beschreibung. */
 const facts = computed(() =>
@@ -71,9 +101,10 @@ const facts = computed(() =>
           label: 'Dauer',
           value: formatDuration(destination.value.duration, destination.value.durationMax),
         },
-        { label: 'Flugzeit', value: destination.value.details.flightTime },
-        { label: 'Sprache', value: destination.value.details.language },
-      ]
+        { label: 'Flugzeit', value: details.value?.flightTime },
+        { label: 'Sprache', value: details.value?.language },
+        // Ziele der KI: unbekannte Angaben weglassen
+      ].filter(({ value }) => value)
     : [],
 );
 
@@ -81,7 +112,7 @@ const facts = computed(() =>
 
 /** Merkt das Reiseziel; Gäste gehen zum Login und kommen danach hierher zurück. */
 async function handleAddToWishlist() {
-  if (!destination.value) return;
+  if (!catalogDestination.value) return;
   if (!loggedIn.value) {
     await navigateTo({ path: '/login', query: { redirect: route.fullPath } });
     return;
@@ -92,7 +123,7 @@ async function handleAddToWishlist() {
   try {
     await $fetch('/api/wishlist', {
       method: 'POST',
-      body: { destinationId: destination.value.id },
+      body: { destinationId: catalogDestination.value.id },
     });
     await refreshWishlist();
   } catch (error) {
@@ -141,18 +172,32 @@ if (import.meta.server && isNotFound.value) {
     />
 
     <ErrorState
-      v-else-if="error || !destination"
+      v-else-if="!destination || !details"
       title="Reiseziel konnte nicht geladen werden"
       message="Bitte versuche es in einem Moment noch einmal."
       @retry="refresh()"
     />
 
     <article v-else>
+      <!-- Vor Phase 11a: nur das Bild, im Katalog gibt es immer eins
       <img
         :src="destination.imageUrl"
         :alt="`${destination.title}, ${destination.country}`"
         class="slot aspect-[21/9] w-full rounded-xl border border-line object-cover"
       >
+      -->
+      <div class="slot relative aspect-[21/9] overflow-hidden rounded-xl border border-line">
+        <img
+          v-if="destination.imageUrl"
+          :src="destination.imageUrl"
+          :alt="`${destination.title}, ${destination.country}`"
+          class="absolute inset-0 size-full object-cover"
+        >
+        <ImageSource
+          :image-url="destination.imageUrl"
+          class="absolute bottom-0 left-0 rounded-tr-md bg-ink/75 px-2 py-0.5 text-[10.5px] text-white"
+        />
+      </div>
 
       <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
         <div class="min-w-0">
@@ -177,6 +222,12 @@ if (import.meta.server && isNotFound.value) {
           <h1 class="mt-3 font-display text-5xl leading-tight">
             {{ destination.title }}, {{ destination.country }}
           </h1>
+          <p
+            v-if="ownDestination"
+            class="mt-3 text-[13.5px] text-ink-mute"
+          >
+            <span aria-hidden="true">✦ </span>Angaben der KI, Schätzungen ohne Gewähr
+          </p>
           <p class="mt-3 max-w-[62ch] text-[16px] leading-relaxed text-ink-soft">
             {{ destination.description }}
           </p>
@@ -198,28 +249,41 @@ if (import.meta.server && isNotFound.value) {
             </div>
           </dl>
 
-          <h2 class="mt-10 font-display text-3xl">
-            Beste Reisezeit
-          </h2>
-          <div class="mt-4">
-            <MonthlyRatingChart :ratings="destination.details.monthlyRatings" />
-          </div>
+          <!-- Vor Phase 11a: ohne v-if, im Katalog sind alle Angaben vorhanden -->
+          <template v-if="details.monthlyRatings">
+            <h2 class="mt-10 font-display text-3xl">
+              Beste Reisezeit
+            </h2>
+            <div class="mt-4">
+              <MonthlyRatingChart :ratings="details.monthlyRatings" />
+            </div>
+          </template>
 
-          <h2 class="mt-10 font-display text-3xl">
+          <h2
+            v-if="details.highlights.length > 0"
+            class="mt-10 font-display text-3xl"
+          >
             Höhepunkte
           </h2>
           <ul class="mt-4 grid gap-4 sm:grid-cols-3">
             <li
-              v-for="highlight in destination.details.highlights"
+              v-for="highlight in details.highlights"
               :key="highlight.title"
               class="overflow-hidden rounded-xl border border-line bg-white"
             >
-              <img
-                :src="highlight.imageUrl"
-                :alt="highlight.title"
-                loading="lazy"
-                class="slot aspect-[4/3] w-full object-cover"
-              >
+              <div class="slot relative aspect-[4/3]">
+                <img
+                  v-if="highlight.imageUrl"
+                  :src="highlight.imageUrl"
+                  :alt="highlight.title"
+                  loading="lazy"
+                  class="absolute inset-0 size-full object-cover"
+                >
+                <ImageSource
+                  :image-url="highlight.imageUrl ?? ''"
+                  class="absolute bottom-0 left-0 rounded-tr-md bg-ink/75 px-2 py-0.5 text-[10.5px] text-white"
+                />
+              </div>
               <div class="p-4">
                 <h3 class="text-[15px] font-semibold">
                   {{ highlight.title }}
@@ -250,12 +314,12 @@ if (import.meta.server && isNotFound.value) {
               {{ formatPrice(destination.price, { from: true }) }}
             </p>
             <p class="mt-1 text-[13.5px] text-ink-soft">
-              {{ destination.details.priceDescription }}
+              {{ details.priceDescription }}
             </p>
 
             <dl class="mt-5 space-y-2.5 border-t border-line/60 pt-5 text-[13.5px]">
               <div
-                v-for="cost in destination.details.costs"
+                v-for="cost in details.costs"
                 :key="cost.label"
                 class="flex justify-between gap-4"
               >
@@ -280,7 +344,18 @@ if (import.meta.server && isNotFound.value) {
             </div>
             -->
             <div class="mt-6">
+              <!-- Ziele der KI sind schon gemerkt -->
+              <button
+                v-if="ownDestination"
+                type="button"
+                :aria-label="`Reise planen: ${ownDestination.title}`"
+                class="btn-primary w-full cursor-pointer py-3"
+                @click="planningEntry = ownDestination"
+              >
+                Reise planen
+              </button>
               <AddToWishlistAction
+                v-else
                 :title="destination.title"
                 :added="isInWishlist"
                 :pending="isAdding"
@@ -293,7 +368,10 @@ if (import.meta.server && isNotFound.value) {
             </div>
           </section>
 
-          <section class="overflow-hidden rounded-xl border border-line bg-white">
+          <section
+            v-if="details.coordinates"
+            class="overflow-hidden rounded-xl border border-line bg-white"
+          >
             <h2 class="sr-only">
               Lage
             </h2>
@@ -301,11 +379,16 @@ if (import.meta.server && isNotFound.value) {
               Karte – Lage {{ destination.title }}
             </div>
             <p class="px-4 py-3 font-mono text-[13px]">
-              {{ formatCoordinates(destination.details.coordinates) }}
+              {{ formatCoordinates(details.coordinates) }}
             </p>
           </section>
         </aside>
       </div>
     </article>
+
+    <PlanTripDialog
+      :entry="planningEntry"
+      @close="planningEntry = null"
+    />
   </section>
 </template>

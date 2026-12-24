@@ -6,8 +6,9 @@
  * die ausgewählte Destination vollständig kopiert und bekommt eine eigene `id`;
  * Änderungen an der Kopie betreffen den Katalog nicht. `destinationId` verweist
  * optional auf das Reiseziel im Katalog (z. B. zur Duplikat-Erkennung) und
- * fehlt bei eigenen Einträgen. Eigene Einträge haben außerdem weder `slug` noch
- * `details` (keine Detailseite); beides ist daher optional.
+ * fehlt bei eigenen Einträgen. Selbst angelegte Einträge haben außerdem weder `slug`
+ * noch `details` (keine Detailseite); beides ist daher optional. Ziele aus den
+ * KI-Vorschlägen (Phase 11a) haben `details`, wo Angaben fehlen können.
  *
  * Für Formulare gibt es {@link wishlistFormSchema} mit den Feldern der Karte.
  *
@@ -19,7 +20,8 @@
 /* Imports */
 import { z } from 'zod';
 
-import { destinationDetailsSchema, destinationSchema, SEASONS } from './destination.schema';
+import { wishlistDetailsSchema } from './destination-details.schema';
+import { destinationSchema, SEASONS } from './destination.schema';
 
 /* Schemas */
 
@@ -41,10 +43,11 @@ export const wishlistSchema = destinationSchema.extend({
   userId: z.int().positive(),
   /** Verweis auf das Reiseziel im Katalog, fehlt bei eigenen Einträgen. */
   destinationId: z.int().positive().optional(),
-  /** Nur bei Kopien aus dem Katalog; eigene Einträge haben keine Detailseite. */
+  /** Bei Kopien aus dem Katalog und Zielen der KI; selbst angelegte haben keine Detailseite. */
   slug: destinationSchema.shape.slug.optional(),
-  /** Nur bei Kopien aus dem Katalog; eigene Einträge haben keine Zusatzinformationen. */
-  details: destinationDetailsSchema.optional(),
+  /** Bei Kopien aus dem Katalog und Zielen der KI; selbst angelegte haben keine. */
+  // Vor Phase 11a: details: destinationDetailsSchema.optional(),
+  details: wishlistDetailsSchema.optional(),
   /** Leer, wenn ein eigener Eintrag kein Bild hat. */
   imageUrl: optionalImageUrlSchema,
 });

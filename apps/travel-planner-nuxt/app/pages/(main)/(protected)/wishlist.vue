@@ -14,8 +14,8 @@
  *
  * Karten-Aktionen: „Löschen“ mit Rückfrage in der Karte (`EditDeleteActions`),
  * danach `DELETE /api/wishlist/:id` und `refresh()`. „Bearbeiten“ öffnet
- * `EditWishlistEntryDialog`. Nur Kopien aus dem Katalog verlinken auf die
- * Detailseite; eigene Einträge haben keine.
+ * `EditWishlistEntryDialog`. Kopien aus dem Katalog und Ziele der KI verlinken auf die
+ * Detailseite; selbst angelegte Einträge haben keine.
  *
  * Ab Phase 11 lädt die Seite die Reisen mit (`useTrips`): „Reise planen“ steht
  * über Bearbeiten/Löschen (`PlanTripDialog`), bei geplanter Reise zeigt die
@@ -208,10 +208,13 @@ async function handleRemove(id: number) {
             :key="entry.id"
             class="grid"
           >
-            <!-- Nur Kopien aus dem Katalog haben eine Detailseite; eigene Einträge ohne Link -->
+            <!-- Vor Phase 11a: nur Kopien aus dem Katalog hatten eine Detailseite
+            :to="entry.destinationId ? `/destinations/${entry.slug}` : undefined"
+            -->
+            <!-- Auch Ziele der KI haben einen Slug; selbst angelegte bleiben ohne Link -->
             <DestinationCard
               :destination="entry"
-              :to="entry.destinationId ? `/destinations/${entry.slug}` : undefined"
+              :to="entry.slug ? `/destinations/${entry.slug}` : undefined"
               :eager="index < 3"
             >
               <template #actions>

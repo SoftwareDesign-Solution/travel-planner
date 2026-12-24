@@ -32,6 +32,12 @@ const reviewed = shallowRef<NewSuggestion | null>(null);
 const reviewedValues = computed(() =>
   reviewed.value ? toSuggestionFormInput(reviewed.value) : undefined,
 );
+/** Slug und Zusatzinformationen für die Detailseite; stehen nicht im Formular. */
+const reviewedExtras = computed(() => {
+  if (!reviewed.value) return undefined;
+  const { slug, details } = reviewed.value;
+  return { slug, details };
+});
 
 /* Functions */
 async function handleOpen() {
@@ -78,6 +84,7 @@ watch(
   <AddWishlistEntryDialog
     :open="reviewed !== null"
     :default-values="reviewedValues"
+    :extras="reviewedExtras"
     hint="Die Angaben der KI sind Schätzungen. Bitte prüfe sie und ergänze, was fehlt."
     submit-label="Ziel speichern"
     @success="handleReviewSuccess"

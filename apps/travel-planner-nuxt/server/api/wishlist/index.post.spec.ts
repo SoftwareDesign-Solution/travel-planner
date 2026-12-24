@@ -3,6 +3,7 @@
  */
 
 /* Imports */
+import { addHighlightImages } from '../../ai/highlight-images';
 import { addToWishlist, createOwnWishlistEntry } from '../../services/wishlist.service';
 import { fakeEvent, type FakeEvent, type RouteError, signOut, TEST_USER } from '../../test/nitro-stubs';
 import handler from './index.post';
@@ -11,6 +12,8 @@ vi.mock('../../services/wishlist.service', () => ({
   addToWishlist: vi.fn(),
   createOwnWishlistEntry: vi.fn(),
 }));
+// Keine echte Bildsuche
+vi.mock('../../ai/highlight-images', () => ({ addHighlightImages: vi.fn() }));
 
 /* Constants */
 
@@ -56,6 +59,44 @@ describe('POST /api/wishlist', () => {
     expect(createOwnWishlistEntry).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Gardasee', tags: ['See', 'Sport'] }),
       TEST_USER.id,
+      undefined,
+    );
+    expect(addHighlightImages).not.toHaveBeenCalled();
+  });
+
+  it('speichert Slug und Zusatzinformationen eines KI-Vorschlags', async () => {
+    const details = {
+      flightTime: null,
+      language: 'Italienisch',
+      monthlyRatings: null,
+      priceDescription: null,
+      costs: [],
+      coordinates: null,
+      highlights: [],
+    };
+    const saved = { ...details, similarDestinationIds: [] };
+    vi.mocked(addHighlightImages).mockResolvedValue(saved);
+    vi.mocked(createOwnWishlistEntry).mockResolvedValue({ id: 3 } as never);
+
+    await post(fakeEvent({ body: { ...OWN_ENTRY, extras: { slug: 'gardasee-it', details } } }));
+
+    expect(createOwnWishlistEntry).toHaveBeenCalledWith(
+      expect.not.objectContaining({ extras: expect.anything() }),
+      TEST_USER.id,
+      { slug: 'gardasee-it', details: saved },
+    );
+  });
+
+  it('speichert ohne Detailseite, wenn die Zusatzinformationen unbrauchbar sind', async () => {
+    vi.mocked(createOwnWishlistEntry).mockResolvedValue({ id: 4 } as never);
+
+    const extras = { slug: 'gardasee-it', details: { language: 'x'.repeat(500) } };
+    await post(fakeEvent({ body: { ...OWN_ENTRY, extras } }));
+
+    expect(createOwnWishlistEntry).toHaveBeenCalledWith(
+      expect.anything(),
+      TEST_USER.id,
+      undefined,
     );
   });
 

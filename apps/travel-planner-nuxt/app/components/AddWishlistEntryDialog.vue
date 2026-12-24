@@ -17,22 +17,30 @@
  */
 
 /* Imports */
+import type { SuggestionExtras } from '#shared/schemas/destination-details.schema';
 import type { WishlistFormInput } from '#shared/schemas/wishlist.schema';
 
 /* Props */
 // Vor Phase 11a: nur `open`
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /** Dialog geöffnet. */
     open: boolean;
     /** Startwerte; ohne Angabe beginnt das Formular leer. */
     defaultValues?: WishlistFormInput;
+    /** Slug und Zusatzinformationen eines KI-Vorschlags für die Detailseite. */
+    extras?: SuggestionExtras;
     /** Hinweis über dem Formular. */
     hint?: string;
     /** Beschriftung des Absende-Buttons. */
     submitLabel?: string;
   }>(),
-  { defaultValues: undefined, hint: undefined, submitLabel: 'Zur Wishlist hinzufügen' },
+  {
+    defaultValues: undefined,
+    extras: undefined,
+    hint: undefined,
+    submitLabel: 'Zur Wishlist hinzufügen',
+  },
 );
 
 /* Emits */
@@ -54,7 +62,8 @@ const formError = ref<string | null>(null);
 async function handleSubmit(values: WishlistFormInput) {
   formError.value = null;
   try {
-    await $fetch('/api/wishlist', { method: 'POST', body: values });
+    // Vor Phase 11a: body: values; ohne `extras` fehlt das Feld in der Anfrage
+    await $fetch('/api/wishlist', { method: 'POST', body: { ...values, extras: props.extras } });
     await refreshNuxtData('wishlist');
     emit('success');
     emit('close');

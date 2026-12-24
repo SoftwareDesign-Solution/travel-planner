@@ -33,7 +33,8 @@ import type {
 
 // import type { Prisma } from '../db/prisma/generated/client';
 // import { db as prisma } from '../db/prisma/client';
-import { destinationDetailsSchema, seasonSchema } from '#shared/schemas/destination.schema';
+import { wishlistDetailsSchema } from '#shared/schemas/destination-details.schema';
+import { seasonSchema } from '#shared/schemas/destination.schema';
 
 import { wishlist } from '../db/drizzle/schemas/wishlist';
 import { db } from '../utils/db';
@@ -44,7 +45,8 @@ import { getDestinationById } from './destination.service';
 /** Zeile der Tabelle `wishlist`, aus der Drizzle-Tabelle erzeugt. */
 export const wishlistRowSchema = createSelectSchema(wishlist, {
   season: seasonSchema,
-  details: destinationDetailsSchema.nullable(),
+  // Vor Phase 11a: details: destinationDetailsSchema.nullable(),
+  details: wishlistDetailsSchema.nullable(),
 });
 
 /* Functions */
@@ -154,17 +156,21 @@ export async function addToWishlist(
  *
  * @param values - Geprüfte Formularwerte (`wishlistFormSchema`)
  * @param userId - ID des angemeldeten Benutzers
+ * @param extras - Slug und Zusatzinformationen der KI; fehlen bei selbst angelegten Zielen
  * @returns Der angelegte Eintrag
  */
 export async function createOwnWishlistEntry(
   values: WishlistFormValues,
   userId: number,
+  extras?: Pick<Wishlist, 'slug' | 'details'>,
 ): Promise<Wishlist> {
   // Prisma:
-  // const row = await prisma().wishlist.create({ data: { ...values, userId } });
+  // const row = await prisma().wishlist.create({
+  //   data: { ...values, userId, ...extras, details: extras?.details as Prisma.InputJsonValue },
+  // });
   const [row] = await db()
     .insert(wishlist)
-    .values({ ...values, userId })
+    .values({ ...values, userId, ...extras })
     .returning();
   return toWishlist(row);
 }
