@@ -9,12 +9,14 @@
  *   entsteht deshalb über das Formular `/register` (Cypress: `cy.createUser`
  *   und `cy.login`; Nuxt-E2E: Registrierung per API).
  * - `app`: Seitenhelfer (Page Object) für Header, Karten und Felder.
+ * - `panel`: Seitenhelfer für „KI-Vorschläge“; sperrt Anfragen an echte Sprachmodelle.
  */
 
 /* Imports */
 import { test as base, type Browser, expect, type Page } from '@playwright/test';
 
 import { AppPage } from './app-page';
+import { SuggestionsPanel } from './suggestions-panel';
 
 /* Interfaces / Types */
 
@@ -31,6 +33,7 @@ interface Fixtures {
   newUser: TestUser;
   user: TestUser;
   app: AppPage;
+  panel: SuggestionsPanel;
 }
 
 /* Constants */
@@ -93,6 +96,12 @@ export const test = base.extend<Fixtures>({
   },
   app: async ({ page }, use) => {
     await use(new AppPage(page));
+  },
+  panel: async ({ page }, use) => {
+    const panel = new SuggestionsPanel(page);
+    await panel.setup();
+    await use(panel);
+    expect(panel.blockedRequests, 'Anfragen an ein echtes Sprachmodell').toEqual([]);
   },
 });
 

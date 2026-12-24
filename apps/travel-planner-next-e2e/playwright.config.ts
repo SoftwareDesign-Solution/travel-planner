@@ -61,6 +61,9 @@ export default defineConfig({
     command: 'pnpm exec nx run @travel-planner/travel-planner-next:start',
     url: baseURL,
     reuseExistingServer: !process.env['CI'],
+    // KI-Vorschläge nur mit fester Testantwort; ein schon laufender Server behält seine Einstellung,
+    // deshalb sperrt `support/suggestions-panel.ts` echte Sprachmodelle zusätzlich
+    env: { AI_PROVIDER: 'mock' },
     // Bauen und Starten dauern, besonders unter Windows
     timeout: 300_000,
     stdout: 'pipe',
