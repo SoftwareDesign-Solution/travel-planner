@@ -1182,7 +1182,7 @@ Ziel: Der Unterschied zwischen einem Reiseziel und einer konkreten geplanten Rei
 - [ ] Status anzeigen und laufende Reise hervorheben; in Next.js und Nuxt gibt der Server den heutigen Tag vor, sonst droht ein Hydration Mismatch (React: `getTripStatus` mit dem lokalen Tag aus `toIsoDate`, `TripStatusBadge`; Vue: wie React; Next.js: Seiten geben `today` auf dem Server vor; Nuxt: `useToday` legt den Tag per `useState` beim Server-Rendern fest) — `feat(<projekt>): add trip status indicators` — Stand: React ✓ · Next.js ✓ · Vue ✓ · Nuxt ✓
 - [ ] Komponenten- und E2E-Tests (Anlegen, Datumsprüfung, Bearbeiten, Löschen, Schutz ohne Anmeldung) (React: Unit-Tests für Service und Datumsfunktionen, Komponententests `TripForm.spec.tsx`, `TripsPage.spec.tsx`, erweitertes `WishlistPage.spec.tsx`; Cypress `trips.cy.ts` mit neuem Kommando `cy.createTrip`; Vue: Unit-Tests und erster Komponententest `TripForm.spec.ts` mit `@vue/test-utils`, E2E folgt mit den Cypress-Tests der Vue-App; Next.js: Unit-Tests für Schema und Datumsfunktionen, Playwright `trips.spec.ts`; laufende Reisen legt `support/test-trips.ts` direkt in der Datenbank an; Nuxt: Unit-Tests für Schema, Datumsfunktionen und Server-Routen, Komponententest `TripForm.nuxt.spec.ts`, Playwright `trips.spec.ts` (auch: keine Reise zu fremdem Wishlist-Eintrag per API)) — `test(<projekt>): cover trip planning workflow` — Stand: React ✓ · Next.js ✓ · Vue ☐ · Nuxt ✓
 
-**Bewusst nicht enthalten:** Die Suche nach Reisen bleibt offen, sie ist im Nuxt-Workshop eine Übung (Kapitel 25).
+**Bewusst nicht enthalten:** Die Suche nach Reisen bleibt offen, sie ist im Nuxt-Workshop eine Übung (Kapitel 24).
 
 **Meilenstein:** Wishlist und konkrete Reiseplanung sind fachlich sauber getrennt.
 
