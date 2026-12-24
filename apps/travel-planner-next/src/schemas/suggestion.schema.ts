@@ -23,6 +23,8 @@ import {
   highlightSchema,
   seasonSchema,
 } from './destination.schema';
+import { travelPeriodSchema } from './travel-period.schema';
+import { wishlistSchema } from './wishlist.schema';
 
 /* Constants */
 
@@ -191,6 +193,59 @@ export const suggestResponseSchema = z.object({
   remainingToday: z.int().nonnegative(),
 });
 
+/** Diagnosedaten, soweit schon bekannt; auch bei Fehlern füllen sie die Entwickleransicht. */
+export const suggestDiagnosticsSchema = suggestResponseSchema
+  .omit({ existing: true, suggestions: true })
+  .partial();
+
+/**
+ * Ereignis im Antwort-Stream von `POST /api/suggestions`.
+ *
+ * @remarks
+ * Je Zeile ein JSON-Objekt (NDJSON). Treffer kommen einzeln, am Ende steht mit
+ * `done` die vollständige Antwort. `error` beendet den Stream vorzeitig: Der
+ * Statuscode ist dann schon gesendet und lässt sich nicht mehr ändern.
+ */
+export const suggestEventSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('diagnostics'), diagnostics: suggestDiagnosticsSchema }),
+  z.object({ type: z.literal('existing'), hit: existingHitSchema }),
+  z.object({ type: z.literal('suggestion'), suggestion: newSuggestionSchema }),
+  z.object({ type: z.literal('done'), response: suggestResponseSchema }),
+  z.object({
+    type: z.literal('error'),
+    message: z.string(),
+    diagnostics: suggestDiagnosticsSchema,
+  }),
+]);
+
+/** Fehlerantwort (Status 400, 401, 429 oder 502). */
+export const suggestErrorSchema = z.object({
+  code: z.enum([
+    'UNAUTHORIZED',
+    'INVALID_REQUEST',
+    'INVALID_SELECTION',
+    'LIMIT',
+    'PROVIDER_FAILED',
+  ]),
+  message: z.string(),
+  diagnostics: suggestDiagnosticsSchema.optional(),
+});
+
+/** Antwort von `GET /api/suggestions`: was das Panel vor der ersten Anfrage braucht. */
+export const suggestInfoSchema = z.object({
+  /** Provider, die auf diesem Server arbeiten können. */
+  availableProviders: z.array(suggestProviderSchema),
+  defaultProvider: suggestProviderSchema,
+  /** Verbleibende Anfragen an das Sprachmodell für heute. */
+  remainingToday: z.int().nonnegative(),
+  /** Reisezeitraum; `null`, wenn keiner festgelegt oder er schon vorbei ist. */
+  period: travelPeriodSchema.nullable(),
+  /** Häufigste Typen der Wishlist. */
+  topTags: z.array(z.string()),
+  /** Gemerkte Ziele, um Karten als „In deiner Wishlist“ zu kennzeichnen. */
+  wishlist: z.array(wishlistSchema.pick({ title: true, country: true, destinationId: true })),
+});
+
 /* Types */
 
 export type SuggestMode = z.infer<typeof suggestModeSchema>;
@@ -207,3 +262,7 @@ export type SuggestUsage = z.infer<typeof usageSchema>;
 export type RulesRow = z.infer<typeof rulesRowSchema>;
 export type SuggestDebug = z.infer<typeof suggestDebugSchema>;
 export type SuggestResponse = z.infer<typeof suggestResponseSchema>;
+export type SuggestDiagnostics = z.infer<typeof suggestDiagnosticsSchema>;
+export type SuggestEvent = z.infer<typeof suggestEventSchema>;
+export type SuggestError = z.infer<typeof suggestErrorSchema>;
+export type SuggestInfo = z.infer<typeof suggestInfoSchema>;

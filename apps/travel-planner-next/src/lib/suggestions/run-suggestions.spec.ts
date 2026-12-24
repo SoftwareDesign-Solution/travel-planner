@@ -1,0 +1,120 @@
+/**
+ * Tests für den Ablauf einer Anfrage mit einem nachgebauten Provider.
+ */
+
+/* Imports */
+import { afterEach, vi } from 'vitest';
+
+import type { Assessment, SuggestEvent } from '@/schemas/suggestion.schema';
+
+import type { ProviderEvent, SuggestContext, SuggestionProvider } from './provider';
+
+import { PROVIDER_FAILED_MESSAGE, runSuggestions } from './run-suggestions';
+
+/* Constants */
+const ASSESSMENT: Assessment = { fit: 'gut', matches: [], warnings: [], reason: 'Passt.' };
+
+const CONTEXT = {
+  mode: 'hybrid',
+  // Die Prüfung braucht nur ID, Titel und Land
+  catalog: [
+    { id: 1, title: 'Lissabon', country: 'Portugal' },
+    { id: 2, title: 'Kyoto', country: 'Japan' },
+  ],
+  wishlist: [{ title: 'Kyoto', country: 'Japan', destinationId: 2 }],
+  topTags: [],
+  period: null,
+} as unknown as SuggestContext;
+
+const DIAGNOSTICS: ProviderEvent = {
+  type: 'diagnostics',
+  diagnostics: { evidence: 'mock', debug: { kind: 'mock' } },
+};
+
+/* Functions */
+
+/** Provider, der die angegebenen Ergebnisse liefert und danach ggf. scheitert. */
+function createProvider(events: ProviderEvent[], error?: Error): SuggestionProvider {
+  return {
+    name: 'mock',
+    isAvailable: () => true,
+    async *suggest() {
+      yield* events;
+      if (error) throw error;
+    },
+  };
+}
+
+/** Führt eine Anfrage aus und sammelt alle Ereignisse. */
+async function collect(provider: SuggestionProvider, signal = new AbortController().signal) {
+  const events: SuggestEvent[] = [];
+  for await (const event of runSuggestions(provider, CONTEXT, { remainingToday: 5, signal })) {
+    events.push(event);
+  }
+  return events;
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('runSuggestions', () => {
+  it('liefert nur geprüfte Treffer und zum Schluss die ganze Antwort', async () => {
+    const events = await collect(
+      createProvider([
+        DIAGNOSTICS,
+        { type: 'existing', destinationId: 999, assessment: ASSESSMENT },
+        { type: 'existing', destinationId: 2, assessment: ASSESSMENT },
+        { type: 'existing', destinationId: 1, assessment: ASSESSMENT },
+      ]),
+    );
+
+    expect(events.map((event) => event.type)).toEqual([
+      'diagnostics',
+      'diagnostics',
+      'existing',
+      'done',
+    ]);
+    const last = events[3];
+    if (last.type !== 'done') throw new Error('Antwort fehlt');
+    expect(last.response.existing.map((hit) => hit.destination.title)).toEqual(['Lissabon']);
+    expect(last.response).toMatchObject({ provider: 'mock', evidence: 'mock', remainingToday: 5 });
+  });
+
+  it('lässt die Wishlist bei fester Testantwort außer Acht', async () => {
+    const provider = createProvider([
+      DIAGNOSTICS,
+      { type: 'existing', destinationId: 2, assessment: ASSESSMENT },
+    ]);
+    const events = await collect({ ...provider, ignoresWishlist: true });
+    expect(events.map((event) => event.type)).toContain('existing');
+  });
+
+  it('meldet Fehler mit Diagnosedaten, aber ohne die Ursache zu verraten', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const events = await collect(
+      createProvider([DIAGNOSTICS], new Error('Schlüssel abc ungültig')),
+    );
+
+    expect(events.at(-1)).toMatchObject({
+      type: 'error',
+      message: PROVIDER_FAILED_MESSAGE,
+      diagnostics: { provider: 'mock', mode: 'hybrid', evidence: 'mock' },
+    });
+    expect(JSON.stringify(events)).not.toContain('abc');
+    expect(log).toHaveBeenCalledOnce();
+  });
+
+  it('endet nach dem Abbrechen ohne Fehlermeldung', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const controller = new AbortController();
+    controller.abort();
+    const events = await collect(
+      createProvider([DIAGNOSTICS], new Error('AbortError')),
+      controller.signal,
+    );
+
+    expect(events.map((event) => event.type)).toEqual(['diagnostics']);
+    expect(log).not.toHaveBeenCalled();
+  });
+});
