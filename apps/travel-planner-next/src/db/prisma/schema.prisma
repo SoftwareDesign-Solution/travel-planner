@@ -16,19 +16,20 @@ datasource db {
 
 /// Registrierte Benutzer. Gespeichert wird nur der Hash des Passworts.
 model User {
-  id              Int        @id @default(autoincrement())
+  id                 Int                 @id @default(autoincrement())
   /// Anmeldename; eindeutig, klein geschrieben.
-  email           String     @unique
-  firstName       String     @map("first_name")
-  lastName        String     @map("last_name")
+  email              String              @unique
+  firstName          String              @map("first_name")
+  lastName           String              @map("last_name")
   /// Hash des Passworts; ohne ihn ist keine Anmeldung möglich.
-  passwordHash    String     @map("password_hash")
+  passwordHash       String              @map("password_hash")
   /// Reisezeitraum für die KI-Vorschläge (Phase 11a); beide Daten gesetzt oder beide leer.
   /// Die Check-Regel dazu steht nur in der SQL-Migration von Drizzle.
-  travelStartDate DateTime?  @map("travel_start_date") @db.Date
-  travelEndDate   DateTime?  @map("travel_end_date") @db.Date
-  entries         Wishlist[]
-  trips           Trip[]
+  travelStartDate    DateTime?           @map("travel_start_date") @db.Date
+  travelEndDate      DateTime?           @map("travel_end_date") @db.Date
+  entries            Wishlist[]
+  trips              Trip[]
+  suggestionRequests SuggestionRequest[]
   // Vor der Entscheidung für die selbst geschriebene Cookie-Sitzung (19.12.2026):
   // sessions     Session[]
 
@@ -108,6 +109,23 @@ model Trip {
   @@index([userId], map: "trips_user_id_idx")
   @@index([wishlistId], map: "trips_wishlist_id_idx")
   @@map("trips")
+}
+
+/// Anfragen an das Sprachmodell (KI-Vorschläge, Phase 11a); Grundlage für das Tageslimit.
+model SuggestionRequest {
+  id         Int      @id @default(autoincrement())
+  /// Wer angefragt hat; Einträge verschwinden mit dem Benutzer.
+  userId     Int      @map("user_id")
+  provider   String
+  /// Datenquelle, z. B. hybrid.
+  mode       String
+  /// Dauer in Millisekunden; leer, solange die Anfrage läuft oder wenn sie abgebrochen wurde.
+  durationMs Int?     @map("duration_ms")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt], map: "suggestion_requests_user_id_created_at_idx")
+  @@map("suggestion_requests")
 }
 
 // Vor der Entscheidung für die selbst geschriebene Cookie-Sitzung (19.12.2026):

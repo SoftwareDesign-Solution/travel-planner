@@ -17,6 +17,7 @@ import 'server-only';
 import { drizzle } from 'drizzle-orm/node-postgres';
 
 import { destinations } from './schemas/destinations';
+import { suggestionRequests } from './schemas/suggestion-requests';
 import { trips } from './schemas/trips';
 import { users } from './schemas/users';
 import { wishlist } from './schemas/wishlist';
@@ -26,7 +27,9 @@ import { wishlist } from './schemas/wishlist';
 /** Alle Tabellen; damit kennt Drizzle die Tabellen auch für `db.query.<tabelle>`. */
 // Vor Phase 11: ohne Reisen
 // const schema = { destinations, users, wishlist };
-const schema = { destinations, trips, users, wishlist };
+// Vor Phase 11a: ohne Anfragen der KI-Vorschläge
+// const schema = { destinations, trips, users, wishlist };
+const schema = { destinations, suggestionRequests, trips, users, wishlist };
 
 /* Funktionen */
 

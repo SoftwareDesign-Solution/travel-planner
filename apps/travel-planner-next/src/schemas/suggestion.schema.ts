@@ -38,6 +38,9 @@ export const WISH_MAX_LENGTH = 300;
 /** Höchstanzahl an Treffern je Topf. */
 export const MAX_HITS = 3;
 
+/** Anfragen an das Sprachmodell pro Person und Tag; `mock` und `rules` zählen nicht. */
+export const DAILY_REQUEST_LIMIT = 5;
+
 /** Höchstanzahl bereits gezeigter Ziele, die eine Anfrage ausschließen kann. */
 export const MAX_EXCLUDES = 30;
 
