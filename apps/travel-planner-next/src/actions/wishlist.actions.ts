@@ -92,7 +92,8 @@ async function addHighlightImages(
     details.highlights.map(({ title }) => title),
     details.coordinates,
     signal,
-    { town: destinationTitle, imageWidth: HIGHLIGHT_IMAGE_WIDTH },
+    // Die Karten schneiden zu, dort passt auch ein Hochformat
+    { town: destinationTitle, imageWidth: HIGHLIGHT_IMAGE_WIDTH, allowPortrait: true },
   );
   const highlights: WishlistDetails['highlights'] = [];
   // Was fehlt, nacheinander suchen: Gleichzeitige Suchen lehnt Wikimedia eher ab

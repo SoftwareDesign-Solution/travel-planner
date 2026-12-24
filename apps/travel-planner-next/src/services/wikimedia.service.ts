@@ -43,6 +43,8 @@ export interface PlaceImageOptions {
   town?: string;
   /** Breite des Bildes, z. B. 500 für kleine Karten. */
   imageWidth?: number;
+  /** Nimmt auch ein Hochformat, wenn es kein Querformat gibt; für Karten, die zuschneiden. */
+  allowPortrait?: boolean;
 }
 
 /* Constants */
@@ -60,6 +62,9 @@ const SEARCH_LIMIT = 10;
 
 /** Querformat, das in die Karten passt; keine Hochformate und Panoramen. */
 const ASPECT_RATIO = { min: 1.2, max: 2.2 };
+
+/** Mit `allowPortrait`: auch Hochformate, aber keine Streifen, von denen nur ein Ausschnitt bliebe. */
+const CROPPED_ASPECT_RATIO = { min: 0.5, max: 2.2 };
 
 /** Dateinamen, die auf kein Foto des Ortes hindeuten. */
 const NO_PHOTO_PATTERN =
@@ -190,17 +195,18 @@ function logWarning(label: string, error: unknown, signal: AbortSignal): void {
   console.warn(`Bildsuche „${label}“:`, error instanceof Error ? error.message : 'Fehler');
 }
 
-/** Ist es ein Foto im Querformat und groß genug? */
+/** Ist es ein Foto im passenden Format und groß genug? */
 function isSuitable(
   title: string,
   { width, height }: { width: number; height: number },
   imageWidth: number,
+  aspectRatio = ASPECT_RATIO,
 ): boolean {
   const ratio = width / height;
   return (
     width >= imageWidth &&
-    ratio >= ASPECT_RATIO.min &&
-    ratio <= ASPECT_RATIO.max &&
+    ratio >= aspectRatio.min &&
+    ratio <= aspectRatio.max &&
     !NO_PHOTO_PATTERN.test(title)
   );
 }
@@ -291,12 +297,15 @@ async function getPhotoFiles(
   return files;
 }
 
-/** Bildadresse je Datei; ungeeignete Bilder fehlen. */
+/**
+ * Bildadresse je Datei, getrennt nach Querformat und übrigen Formaten. Ungeeignete Bilder
+ * fehlen; ohne `allowPortrait` bleibt `others` leer.
+ */
 async function getImageUrls(
   files: string[],
-  imageWidth: number,
+  { imageWidth, allowPortrait }: { imageWidth: number; allowPortrait: boolean },
   signal: AbortSignal,
-): Promise<Map<string, string>> {
+): Promise<{ landscape: Map<string, string>; others: Map<string, string> }> {
   const { query } = filesSchema.parse(
     await request(
       COMMONS_API_URL,
@@ -314,13 +323,19 @@ async function getImageUrls(
       signal,
     ),
   );
-  const urls = new Map<string, string>();
+  const landscape = new Map<string, string>();
+  const others = new Map<string, string>();
   for (const file of files) {
     const title = rename(`File:${file}`, query.normalized);
     const image = query.pages.find((page) => page.title === title)?.imageinfo?.[0];
-    if (image && isSuitable(file, image, imageWidth)) urls.set(file, toImageUrl(image.thumburl));
+    if (!image) continue;
+    const imageUrl = toImageUrl(image.thumburl);
+    if (isSuitable(file, image, imageWidth)) landscape.set(file, imageUrl);
+    else if (allowPortrait && isSuitable(file, image, imageWidth, CROPPED_ASPECT_RATIO)) {
+      others.set(file, imageUrl);
+    }
   }
-  return urls;
+  return { landscape, others };
 }
 
 /**
@@ -329,14 +344,14 @@ async function getImageUrls(
  * @param places - Namen auf Deutsch, z. B. „Rom“ oder „Kolosseum“
  * @param near - Lage des Ziels; schließt gleichnamige Orte woanders aus
  * @param signal - Bricht die Suche ab
- * @param options - Name des Ziels und Bildbreite
+ * @param options - Name des Ziels, Bildbreite und erlaubte Formate
  * @returns Bild-URL oder `null` je Ort, in derselben Reihenfolge
  */
 export async function findPlaceImages(
   places: string[],
   near: Coordinates | null,
   signal: AbortSignal,
-  { town, imageWidth = IMAGE_WIDTH }: PlaceImageOptions = {},
+  { town, imageWidth = IMAGE_WIDTH, allowPortrait = false }: PlaceImageOptions = {},
 ): Promise<(string | null)[]> {
   const namesByPlace = places.map((place) => getArticleNames(place, town?.trim()));
   const names = [...new Set(namesByPlace.flat())].slice(0, MAX_TITLES);
@@ -352,12 +367,15 @@ export async function findPlaceImages(
     const allFiles = [...new Set([...files.values()].flat())];
     if (allFiles.length === 0) return nothing;
 
-    const urls = await getImageUrls(allFiles, imageWidth, signal);
+    const { landscape, others } = await getImageUrls(allFiles, { imageWidth, allowPortrait }, signal);
     return namesByPlace.map((placeNames) => {
-      const file = placeNames
-        .flatMap((name) => files.get(entityIds[names.indexOf(name)] ?? '') ?? [])
-        .find((candidate) => urls.has(candidate));
-      return (file && urls.get(file)) || null;
+      // Genauere Namen und bevorzugte Fotos stehen vorn
+      const candidates = placeNames.flatMap(
+        (name) => files.get(entityIds[names.indexOf(name)] ?? '') ?? [],
+      );
+      const findUrl = (urls: Map<string, string>) =>
+        candidates.map((file) => urls.get(file)).find((imageUrl) => imageUrl !== undefined);
+      return findUrl(landscape) ?? findUrl(others) ?? null;
     });
   } catch (error) {
     logWarning(places.join(', '), error, signal);
