@@ -29,6 +29,7 @@ model User {
   travelEndDate      DateTime?           @map("travel_end_date") @db.Date
   entries            Wishlist[]
   trips              Trip[]
+  suggestionRequests SuggestionRequest[]
   // Vor der Entscheidung für die selbst geschriebene Cookie-Sitzung (19.12.2026):
   // sessions     Session[]
 
@@ -108,6 +109,23 @@ model Trip {
   @@index([userId], map: "trips_user_id_idx")
   @@index([wishlistId], map: "trips_wishlist_id_idx")
   @@map("trips")
+}
+
+/// Anfragen an das Sprachmodell (KI-Vorschläge, Phase 11a); Grundlage für das Tageslimit.
+model SuggestionRequest {
+  id         Int      @id @default(autoincrement())
+  /// Wer angefragt hat; Einträge verschwinden mit dem Benutzer.
+  userId     Int      @map("user_id")
+  provider   String
+  /// Datenquelle, z. B. hybrid.
+  mode       String
+  /// Dauer in Millisekunden; leer, solange die Anfrage läuft oder wenn sie abgebrochen wurde.
+  durationMs Int?     @map("duration_ms")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt], map: "suggestion_requests_user_id_created_at_idx")
+  @@map("suggestion_requests")
 }
 
 // Vor der Entscheidung für die selbst geschriebene Cookie-Sitzung (19.12.2026):

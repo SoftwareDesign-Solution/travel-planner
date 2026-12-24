@@ -22,6 +22,13 @@
       "when": 1798113117692,
       "tag": "0002_travel_period",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798117404255,
+      "tag": "0003_suggestion_requests",
+      "breakpoints": true
     }
   ]
 }

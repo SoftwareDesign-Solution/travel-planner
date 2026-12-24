@@ -39,6 +39,8 @@ export default defineNuxtConfig({
     ai: {
       provider: '',
       mockDelayMs: 0,
+      // Leer = Standard aus server/ai/daily-limit.ts
+      dailyLimit: '',
     },
   },
   vite: {
