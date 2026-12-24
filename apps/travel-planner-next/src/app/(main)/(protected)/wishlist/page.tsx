@@ -21,6 +21,9 @@
  * steht über Bearbeiten/Löschen, bei geplanter Reise zeigt die Karte „Geplant: …“
  * ({@link TripPlannedHint}). Den heutigen Tag gibt die Seite auf dem Server vor.
  *
+ * Ab Phase 11a steht über den Filtern die Leiste {@link WishlistSummary} mit
+ * Reisezeitraum und Anzahl der Ziele – auch bei leerer Wishlist.
+ *
  * React-App zum Vergleich: `WishlistPage` mit `fetchWishlist` im Slice,
  * Filterzustand über den Custom Hook `useDestinationFilter`.
  */
@@ -36,8 +39,10 @@ import { PlanTripButton } from '@/components/PlanTripButton';
 import { TripPlannedHint } from '@/components/TripPlannedHint';
 import { UrlDestinationFilters } from '@/components/UrlDestinationFilters';
 import { WishlistEntryActions } from '@/components/WishlistEntryActions';
+import { WishlistSummary } from '@/components/WishlistSummary';
 import { requireUser } from '@/lib/session';
 import { toWishlistFormInput } from '@/schemas/wishlist.schema';
+import { getTravelPeriod } from '@/services/travel-period.service';
 import { getTrips } from '@/services/trip.service';
 import { getWishlist } from '@/services/wishlist.service';
 import { parseFilterParams, type SearchParamsRecord } from '@/utils/destination-filter-params';
@@ -63,9 +68,16 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
   // Vor Phase 11: nur die Wishlist
   // const [entries, params] = await Promise.all([getWishlist(user.id), searchParams]);
   // Ab Phase 11: Reisen für „Geplant: …“ parallel mitladen
-  const [entries, trips, params] = await Promise.all([
+  // const [entries, trips, params] = await Promise.all([
+  //   getWishlist(user.id),
+  //   getTrips(user.id),
+  //   searchParams,
+  // ]);
+  // Ab Phase 11a: auch den Reisezeitraum
+  const [entries, trips, period, params] = await Promise.all([
     getWishlist(user.id),
     getTrips(user.id),
+    getTravelPeriod(user.id),
     searchParams,
   ]);
 
@@ -86,6 +98,8 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
           Hallo {user.firstName}, hier sammelst du deine Reiseziele.
         </p>
       </header>
+
+      <WishlistSummary period={period} entryCount={entries.length} today={today} />
 
       {/* Vor dem Laden der Wishlist: Platzhalter
       <p className="mt-3 text-[15px] text-ink-soft">
@@ -122,10 +136,12 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
               <h2 className="sr-only">Gemerkte Reiseziele</h2>
               <DestinationGrid
                 items={visibleEntries}
-                // Nur Kopien aus dem Katalog haben eine Detailseite; eigene Einträge ohne Link
-                getHref={(entry) =>
-                  entry.destinationId ? `/destinations/${entry.slug}` : undefined
-                }
+                // Vor Phase 11a: nur Kopien aus dem Katalog hatten eine Detailseite
+                // getHref={(entry) =>
+                //   entry.destinationId ? `/destinations/${entry.slug}` : undefined
+                // }
+                // Auch Ziele der KI haben einen Slug; selbst angelegte bleiben ohne Link
+                getHref={(entry) => (entry.slug ? `/destinations/${entry.slug}` : undefined)}
                 // Vor dem Bearbeiten: nur Löschen
                 // renderActions={(entry) => (
                 //   <WishlistEntryActions id={entry.id} title={entry.title} />

@@ -59,11 +59,21 @@ const visibleTags = computed(() => props.destination.tags.slice(0, props.maxTags
   >
     <div class="relative">
       <img
+        v-if="destination.imageUrl"
         :src="destination.imageUrl"
         :alt="`${destination.title}, ${destination.country}`"
         :loading="eager ? 'eager' : 'lazy'"
         class="slot aspect-video w-full object-cover"
       >
+      <!-- Ohne Bild (eigene Ziele, ab Phase 11a) nur das Streifenmuster aus `slot` -->
+      <div
+        v-else
+        class="slot aspect-video w-full"
+      />
+      <ImageSource
+        :image-url="destination.imageUrl"
+        class="absolute bottom-0 left-0 rounded-tr-md bg-ink/75 px-2 py-0.5 text-[10.5px] text-white"
+      />
       <span
         class="absolute right-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-white"
       >

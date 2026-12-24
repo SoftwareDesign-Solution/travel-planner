@@ -256,8 +256,9 @@ const submit = handleSubmit(async (values) => {
       v-bind="register('tags')"
     />
 
+    <!-- Vor Phase 11a: label="Bild-URL" (Pflichtfeld) -->
     <InputField
-      label="Bild-URL"
+      label="Bild-URL (optional)"
       type="url"
       placeholder="https://…"
       :error="toErrorMessage(errors.imageUrl)"

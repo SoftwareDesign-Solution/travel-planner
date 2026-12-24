@@ -30,6 +30,9 @@ import type { Destination } from '@/schemas/destination.schema';
 
 import { formatDuration } from '@/utils/format-duration';
 import { formatPrice } from '@/utils/format-price';
+import { getCommonsPageUrl } from '@/utils/wikimedia';
+
+import { ImageSource } from './ImageSource';
 
 /* Interfaces / Types */
 
@@ -90,13 +93,22 @@ export function DestinationCard({
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border border-line bg-white transition-shadow hover:shadow-lg">
       <div className="slot relative aspect-video">
-        <Image
-          src={imageUrl}
-          alt={`${title}, ${country}`}
-          fill
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          loading={eager ? 'eager' : 'lazy'}
-          className="object-cover"
+        {/* Ohne Bild (eigene Ziele, ab Phase 11a) bleibt das Streifenmuster aus `slot` sichtbar */}
+        {imageUrl && (
+          <Image
+            src={imageUrl}
+            alt={`${title}, ${country}`}
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            loading={eager ? 'eager' : 'lazy'}
+            // Direkt von Wikimedia laden: schon verkleinert, der Umweg über den eigenen Server entfällt
+            unoptimized={getCommonsPageUrl(imageUrl) !== null}
+            className="object-cover"
+          />
+        )}
+        <ImageSource
+          imageUrl={imageUrl}
+          className="absolute bottom-0 left-0 rounded-tr-md bg-ink/75 px-2 py-0.5 text-[10.5px] text-white"
         />
         <span className="absolute right-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-white">
           {season}

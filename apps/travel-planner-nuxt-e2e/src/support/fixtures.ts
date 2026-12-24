@@ -9,6 +9,7 @@
  *   API über `page.request` – das teilt die Cookies mit dem Browser, die Seite
  *   ist danach also angemeldet (Cypress: `cy.createUser` und `cy.login`).
  * - `app`: Seitenhelfer (Page Object) für Header, Karten und Felder.
+ * - `panel`: Seitenhelfer für „KI-Vorschläge“.
  *
  * Gegenstück zu den Cypress-Kommandos der anderen E2E-Projekte.
  */
@@ -19,6 +20,7 @@ import type { APIRequestContext } from '@playwright/test';
 import { expect, test as nuxtTest } from '@nuxt/test-utils/playwright';
 
 import { AppPage } from './app-page';
+import { SuggestionsPanel } from './suggestions-panel';
 
 /* Interfaces / Types */
 
@@ -35,6 +37,7 @@ interface Fixtures {
   newUser: TestUser;
   user: TestUser;
   app: AppPage;
+  panel: SuggestionsPanel;
 }
 
 /* Constants */
@@ -81,6 +84,11 @@ export const test = nuxtTest.extend<Fixtures>({
   },
   app: async ({ page }, use) => {
     await use(new AppPage(page));
+  },
+  panel: async ({ page }, use) => {
+    const panel = new SuggestionsPanel(page);
+    await panel.setup();
+    await use(panel);
   },
 });
 

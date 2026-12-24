@@ -3,18 +3,27 @@
   "version": "0.0.1",
   "private": true,
   "nx": {
-    "sourceRoot": "apps/travel-planner-next/src"
+    "sourceRoot": "apps/travel-planner-next/src",
+    "targets": {
+      "build": {
+        "cache": false
+      }
+    }
   },
   "dependencies": {
+    "@ai-sdk/google": "^3.0.156",
+    "@ai-sdk/openai": "^3.0.151",
     "@hookform/resolvers": "^7.0.13",
     "@neondatabase/serverless": "^1.2.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "^7.10.1",
+    "ai": "^6.0.353",
     "drizzle-orm": "^0.45.4",
     "drizzle-zod": "^0.8.3",
     "next": "~16.4.6",
     "pg": "^8.23.1",
     "react": "^19.3.1",
+    "react-day-picker": "^10.0.3",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
     "server-only": "^0.0.1",

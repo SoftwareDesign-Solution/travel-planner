@@ -20,3 +20,8 @@ hoistPattern:
   - '*'
   - '!esbuild'
   - '!@esbuild/*'
+
+minimumReleaseAgeExclude:
+  - '@ai-sdk/gateway@3.0.258'
+  - '@ai-sdk/openai@3.0.151'
+  - ai@6.0.353

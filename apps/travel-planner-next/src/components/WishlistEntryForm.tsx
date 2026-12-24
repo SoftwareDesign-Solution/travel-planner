@@ -234,7 +234,8 @@ export function WishlistEntryForm({
       />
 
       <InputField
-        label="Bild-URL"
+        // Vor Phase 11a: label="Bild-URL" (Pflichtfeld)
+        label="Bild-URL (optional)"
         type="url"
         placeholder="https://…"
         error={errors.imageUrl?.message}

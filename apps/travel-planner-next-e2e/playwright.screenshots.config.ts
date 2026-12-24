@@ -14,7 +14,7 @@
  */
 
 /* Imports */
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
 import baseConfig from './playwright.config';
 
@@ -26,9 +26,15 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     ...baseConfig.use,
-    // Feste Fenstergröße, damit die Bilder bei jedem Lauf gleich aussehen
-    viewport: { width: 1440, height: 900 },
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
   },
+  projects: [
+    {
+      name: 'chromium',
+      // Feste Fenstergröße, damit die Bilder bei jedem Lauf gleich aussehen. Sie muss hier
+      // stehen: Einstellungen des Projekts gehen vor, `Desktop Chrome` hat 1280 × 720
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
+  ],
 });

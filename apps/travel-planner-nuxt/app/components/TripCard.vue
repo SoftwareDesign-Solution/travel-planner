@@ -47,12 +47,28 @@ const frameClass = computed(
 
 <template>
   <article :class="['grid overflow-hidden rounded-xl border sm:grid-cols-[260px_1fr]', frameClass]">
+    <!-- Vor Phase 11a: nur das Bild, ohne Hülle
     <img
       :src="trip.imageUrl"
       :alt="`${trip.title}, ${trip.country}`"
       loading="lazy"
       class="slot aspect-video h-full w-full object-cover sm:aspect-auto"
     >
+    -->
+    <div class="slot relative aspect-video sm:aspect-auto">
+      <!-- Ohne Bild (eigene Ziele, ab Phase 11a) bleibt das Streifenmuster aus `slot` sichtbar -->
+      <img
+        v-if="trip.imageUrl"
+        :src="trip.imageUrl"
+        :alt="`${trip.title}, ${trip.country}`"
+        loading="lazy"
+        class="absolute inset-0 size-full object-cover"
+      >
+      <ImageSource
+        :image-url="trip.imageUrl"
+        class="absolute bottom-0 left-0 rounded-tr-md bg-ink/75 px-2 py-0.5 text-[10.5px] text-white"
+      />
+    </div>
 
     <div class="flex flex-col gap-2 p-6">
       <div class="flex items-start justify-between gap-4">

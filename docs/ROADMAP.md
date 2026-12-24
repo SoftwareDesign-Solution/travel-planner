@@ -807,7 +807,7 @@ pnpm exec nx run-many -t lint typecheck test build
 | App | Nur API | App + API parallel | API-Port |
 | --- | --- | --- | --- |
 | React | `pnpm exec nx run @travel-planner/travel-planner-react:api` | `pnpm exec nx run @travel-planner/travel-planner-react:dev-all` | 3001 |
-| Vue | `pnpm exec nx run @travel-planner/travel-planner-vue:api` | `pnpm exec nx run @travel-planner/travel-planner-vue:dev-all` | 3002 |
+| Vue | `pnpm exec nx run @travel-planner/travel-planner-vue:api` | `pnpm exec nx run @travel-planner/travel-planner-vue:dev-all` | 3001 |
 
 **Datenbank (Next.js, Nuxt)** – ab Phase 3:
 
@@ -940,7 +940,7 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
 - [ ] Öffentlichen Lesezugriff auf `/destinations` konfigurieren — `feat(<projekt>): expose public destination endpoints`
 - [ ] Schreibenden Zugriff auf Wishlist und Trips schützen — `feat(<projekt>): protect personal data endpoints`
 - [ ] Benutzerbezogene Wishlist-Daten sicherstellen — `feat(<projekt>): scope wishlist entries to authenticated users`
-- [ ] Nx-Targets `api` und `dev-all` im `nx`-Block der App-`package.json` ergänzen (React: API-Port 3001, Vue: API-Port 3002) — `chore(<projekt>): add mock API and combined dev targets`
+- [ ] Nx-Targets `api` und `dev-all` im `nx`-Block der App-`package.json` ergänzen (React und Vue: API-Port 3001) — `chore(<projekt>): add mock API and combined dev targets`
 
   ```json
   {
@@ -949,10 +949,10 @@ Ziel: Jede Anwendung besitzt ein eigenes Entwicklungs-Backend mit denselben Date
       "targets": {
         "api": {
           "continuous": true,
-          "readyWhen": { "port": 3002 },
+          "readyWhen": { "port": 3001 },
           "executor": "nx:run-commands",
           "options": {
-            "command": "json-server-auth mock-api/data.json --routes mock-api/routes.json --port 3002",
+            "command": "json-server-auth mock-api/data.json --routes mock-api/routes.json --port 3001",
             "cwd": "apps/travel-planner-vue"
           }
         },
@@ -1186,20 +1186,59 @@ Ziel: Der Unterschied zwischen einem Reiseziel und einer konkreten geplanten Rei
 
 **Meilenstein:** Wishlist und konkrete Reiseplanung sind fachlich sauber getrennt.
 
-## Phase 11a – KI-Integration als erweiterte Ausbaustufe
+## Phase 11a – KI-Vorschläge als erweiterte Ausbaustufe
 
-> **Optionale Ausbaustufe** (Entscheidung vom 16.12.2026): eigenes Workshop-Thema „KI in Web-Apps“. Ausgangspunkt ist der Button „KI-Vorschläge“ links von „+ Ziel hinzufügen“ im Mockup. Die Punkte unten sind ein erster Entwurf; Umfang, Anbieter und Reihenfolge werden in einem gesonderten Chat festgelegt und danach hier konkretisiert. Hintergrund: [WORKSHOP-THEMEN](./WORKSHOP-THEMEN.md), „Eigene Ziele mit KI anreichern“.
+> **Optionale Ausbaustufe** (Entscheidung vom 16.12.2026, Konzept vom 24.12.2026): eigenes Workshop-Thema „KI in Web-Apps“. Umsetzung im Branch `feature/ai-suggestions`, **nur in Next.js und Nuxt**, zuerst Next.js. React und Vue bekommen das Feature nicht, weil ihnen ein eigenes Backend für den API-Schlüssel fehlt. Mockup in `docs/mockup/ki-*.png`; `ki-2d` und `ki-2e` stammen aus einem früheren Entwurf, dort gehört unten ebenfalls die eingeklappte Entwickleransicht hin. Hintergrund: [WORKSHOP-THEMEN](./WORKSHOP-THEMEN.md), „Eigene Ziele mit KI anreichern“.
 
 Ziel: Die Teilnehmer binden ein Sprachmodell sicher und nachvollziehbar in eine Web-App ein (Schlüssel nur auf dem Server, geprüfte Antworten, Bestätigung durch den Benutzer).
 
-- [ ] Konzept festlegen: Anwendungsfälle, Anbieter/Modell, Server-Weg je App (Nuxt-Server-Route, Next.js Route Handler/Server Action, für React und Vue ein kleines eigenes Backend), Kosten, Datenschutz und Workshop-Zuschnitt — `docs(workspace): plan AI integration`
-- [ ] Server-Endpunkt für KI-Aufrufe; API-Schlüssel nur serverseitig, nie im Browser — `feat(<projekt>): add AI endpoint`
-- [ ] „KI-Vorschläge“ im Header: Reiseziel-Vorschläge passend zur eigenen Wishlist, Übernahme per „Zur Wishlist“ — `feat(<projekt>): add AI destination suggestions`
-- [ ] Eigene Wishlist-Einträge mit KI anreichern (`details` per Structured Output, Prüfung mit Zod, Vorschlag erst nach Bestätigung speichern) — `feat(<projekt>): enrich own wishlist entries with AI`
-- [ ] Lade-, Fehler- und Abbruchzustände für KI-Anfragen (ggf. Streaming) — `feat(<projekt>): add AI request states`
-- [ ] Tests mit festen KI-Antworten (keine echten Modellaufrufe in Tests und CI) — `test(<projekt>): cover AI features with mocked responses`
+**Ablauf:** Der Button „✦ KI-Vorschläge“ steht auf jeder Seite im Header (links neben „+ Ziel hinzufügen“) und öffnet ein Seitenpanel; ohne Anmeldung führt er zum Login und danach zurück (Entscheidung vom 24.12.2026). Es schlägt Reiseziele vor, passend zu Reisezeitraum, häufigsten Typen der Wishlist und einem optionalen Wunsch.
 
-**Meilenstein:** KI-Vorschläge funktionieren in mindestens einer App ohne offenen API-Schlüssel im Browser und mit geprüften Antworten.
+**Datenquelle (`mode`, im Panel wählbar) und Provider (`provider`, in der Entwickleransicht wählbar):**
+
+| `mode` | Antwort | Provider |
+| --- | --- | --- |
+| `database` | nur Ziele aus dem Katalog | `mock`, `rules`, `llm` |
+| `external` | nur neue Ziele | `mock`, `llm` |
+| `hybrid` (Standard) | beides, getrennt gruppiert | `mock`, `llm` |
+
+- `mock`: feste Antwort (Lissabon, Amalfiküste, Porto) für UI-Entwicklung und Tests; ohne Prüfung gegen Wishlist und bereits gezeigte Ziele.
+- `rules`: Berechnung ohne KI. Punkte = Ø Reisezeit der Monate im Zeitraum + 1,5 je Treffer mit den zwei häufigsten Typen + 1, wenn ein Wishlist-Ziel es als ähnlich führt; ab 7 „sehr gut“, ab 5,5 „gut“. Gleichstand bei den Typen: zuletzt gemerktes Ziel zuerst. Standard, wenn kein API-Schlüssel vorhanden ist; dann gilt `database`.
+- `llm`: Google oder OpenAI über das AI SDK, bei neuen Zielen wahlweise mit Websuche.
+
+**Bibliotheken (Next.js):** `ai`, `@ai-sdk/google` und `@ai-sdk/openai` (AI SDK 6, Entscheidung vom 24.12.2026), `react-day-picker` für den Reisezeitraum. Nuxt: `reka-ui` für den Kalender (Entscheidung vom 24.12.2026), ohne eigenes Aussehen und mit Tailwind gestaltet.
+
+**Umgebungsvariablen:** `AI_PROVIDER` (`mock`, `rules`, `llm`), `AI_VENDOR` (`google`, `openai`), `AI_MODEL`, `AI_WEB_SEARCH`, `GOOGLE_GENERATIVE_AI_API_KEY`, `OPENAI_API_KEY`, `AI_DAILY_LIMIT` – nur auf dem Server.
+
+**Regeln:**
+
+- Der Server prüft jeden Treffer: Katalogziele nur mit vorhandener ID und nicht schon in der Wishlist; ein neues Ziel, das es im Katalog gibt (Titel und Land normalisiert), wird zum Katalogtreffer.
+- Neue Ziele sind Schätzungen. Unbekannte Werte bleiben leer; gespeichert wird erst nach Prüfung im Formular und nur in der Wishlist (`destinationId` fehlt), nie in `destinations`. `details` und ein Slug werden mitgespeichert (Entscheidung vom 24.12.2026), damit auch Ziele der KI eine Detailseite haben.
+- Tageslimit: 5 Anfragen pro Person und Tag, nur für `llm`; änderbar über `AI_DAILY_LIMIT`.
+- Die Entwickleransicht ist immer vorhanden (Schulungsprojekt) und nach jedem Öffnen des Panels eingeklappt. Der API-Schlüssel erscheint nirgends.
+- Quellen gelten für die gesamte Recherche, nicht für einzelne Ziele.
+
+**Reisezeitraum:** zwei optionale Spalten in `users` (Entscheidung vom 24.12.2026), festgelegt auf der Wishlist-Seite. Er ist unabhängig von den Zeiträumen der geplanten Reisen in `trips`.
+
+- [x] Konzept festlegen: Anwendungsfall, Anbieter, Server-Weg, Bibliotheken und Regeln; Mockup ablegen — `docs(roadmap): specify AI suggestions based on mockup`
+- [ ] Reisezeitraum speichern: optionale Spalten in `users` mit Check-Regel, Migration (Drizzle aktiv, Prisma zum Vergleich), Schema, Service und Datumsfunktionen mit Unit-Tests (Next.js: Spalten `travel_start_date` und `travel_end_date` mit Check-Regel `users_travel_period_check` (beide leer oder beide gesetzt, Ende nach Start), Migration `0002_travel_period.sql`; `schemas/travel-period.schema.ts`, `services/travel-period.service.ts`, `utils/travel-period.ts`; der Zeitraum gehört bewusst nicht zu `PublicUser`; Nuxt: gleiche Migration kopiert, Schema und Datumsfunktionen in `shared/`, weil Seite und Server sie brauchen, dafür `daysBetween` von `app/utils/trip-dates.ts` nach `shared/utils/iso-date.ts` verschoben) — `feat(<projekt>): add travel period to users` — Stand: Next.js ✓ · Nuxt ✓
+- [ ] Reisezeitraum auf der Wishlist-Seite festlegen, ändern und entfernen: Leiste mit Zeitraum und Anzahl der Ziele, Kalender mit Bereichsauswahl im Modal (Next.js: Server Component `WishlistSummary` über den Filtern, `TravelPeriodButton` mit Modal und `TravelPeriodCalendar` als Hülle um `react-day-picker`, gestaltet über `classNames` statt der mitgelieferten CSS-Datei; Server Action `updateTravelPeriod` prüft mit dem heutigen Tag des Servers; Playwright `travel-period.spec.ts`; Nuxt: Server-Routen `GET`, `PUT` und `DELETE` unter `/api/travel-period`, Composable `useTravelPeriod`, `WishlistSummary` mit `TravelPeriodDialog` und `TravelPeriodCalendar` aus den Bausteinen von `RangeCalendar` (`reka-ui`), nach außen nur Text im Format `JJJJ-MM-TT`) — `feat(<projekt>): add travel period selection` — Stand: Next.js ✓ · Nuxt ✓
+- [ ] Bild bei eigenen Zielen optional machen; ohne Bild zeigen die Karten von Wishlist und Reisen das Streifenmuster (Next.js: `imageUrl` darf in `wishlist.schema.ts` leerer Text sein, die Spalte bleibt `NOT NULL`, daher keine Migration; angepasst sind `DestinationCard`, `TripCard` und `TripDestinationPreview`; in React und Vue bleibt das Bild Pflicht; Nuxt: dieselben drei Komponenten, ohne Bild ein leeres Element mit `slot`) — `feat(<projekt>): make image optional for own destinations` — Stand: Next.js ✓ · Nuxt ✓
+- [ ] Zod-Schemas für Anfrage, Treffer und Antwort sowie die Prüfung der Treffer (IDs, Dubletten, Ausschlüsse) mit Unit-Tests (Next.js: `schemas/suggestion.schema.ts`; `createSuggestionChecker` in `lib/ai/check-suggestion.ts` prüft jeden Treffer einzeln, damit das auch beim Streaming geht, höchstens drei je Topf; andere Namen für dasselbe Ziel erkennt der Vergleich nicht; Nuxt: Schemas in `shared/schemas/`, Prüfung in `server/ai/check-suggestion.ts`, von Anfang an mit den Feldern für Foto und Detailseite) — `feat(<projekt>): define AI suggestion schemas` — Stand: Next.js ✓ · Nuxt ✓
+- [ ] Provider hinter einem gemeinsamen Interface (Strategie-Muster), zuerst `mock` und `rules`, Auswahl über ENV, mit Unit-Tests (Next.js: Interface `SuggestionProvider` in `lib/ai/providers/types.ts` mit asynchronem Generator, Provider in `lib/ai/providers/`; `resolveSelection` prüft Provider und Datenquelle auf dem Server; ohne oder mit abgelaufenem Reisezeitraum rechnet `rules` mit der mittleren Reisezeit 3, der Freitext-Wunsch bleibt dort unberücksichtigt; `AI_MOCK_DELAY_MS` verzögert `mock`, um die Lade-Ansicht zu sehen; Nuxt: `server/ai/providers/`, Einstellungen über `runtimeConfig.ai`, daher `NUXT_AI_PROVIDER` und `NUXT_AI_MOCK_DELAY_MS`) — `feat(<projekt>): add suggestion providers` — Stand: Next.js ✓ · Nuxt ✓
+- [ ] Tabelle `suggestion_requests` und Tageslimit (Next.js führt die Migration aus) (Next.js: Migration `0003_suggestion_requests.sql`, `services/suggestion-request.service.ts`; `reserveRequest` trägt die Anfrage vor dem Modellaufruf ein und sperrt dafür die Zeile des Benutzers, damit gleichzeitige Anfragen das Limit nicht umgehen; scheitert der Start, wird der Eintrag zurückgenommen, abgebrochene Anfragen zählen mit; der Tag beginnt um Mitternacht deutscher Zeit; Nuxt: dieselbe Tabelle, Migration als Kopie für den Workshop, Limit über `NUXT_AI_DAILY_LIMIT`) — `feat(<projekt>): add suggestion request limit` — Stand: Next.js ✓ · Nuxt ✓
+- [ ] Server-Endpunkt `POST /api/suggestions` mit Streaming und Abbruch, `GET` für Limit und verfügbare Provider; Statuscodes 400, 401, 429 und 502 (Next.js: Route Handler `app/api/suggestions/route.ts` statt Server Action, wegen Streaming, Abbruch und Statuscodes; Antwort als NDJSON, eine Zeile je Ereignis (`suggestEventSchema`), am Ende `done` mit der ganzen Antwort; `POST` wartet auf das erste Ergebnis, damit ein Fehler beim Start noch 502 ergibt, spätere Fehler kommen als Ereignis `error`; Ablauf in `lib/ai/run-suggestions.ts`, Daten in `services/suggestion.service.ts`; Unit-Tests mit nachgebautem Provider; Nuxt: Server-Routen `server/api/suggestions/index.get.ts` und `index.post.ts`; h3 meldet eine geschlossene Verbindung nicht an den Stream, daher hört die Route für den Abbruch auf `close` der Antwort) — `feat(<projekt>): add AI suggestions endpoint` — Stand: Next.js ✓ · Nuxt ✓
+- [ ] Seitenpanel mit Datenquelle und Wunsch, Lade-, Fehler- und Limit-Ansicht; Zustand als Discriminated Union (Next.js: Übergänge als `useReducer` in `hooks/suggestions-reducer.ts` mit Unit-Tests, Netzwerk und `localStorage` im Hook `useSuggestions`; der Hook lebt mit `SuggestionsButton` im Header, damit Ergebnisse beim Schließen und beim Seitenwechsel erhalten bleiben; `Modal` mit `placement="side"`, `subtitle` und `footer`, dazu `onCancel`, weil der Browser den Dialog bei Escape sonst am Zustand vorbei schließen kann; Ergebnisse zunächst als einfache Karten; Nuxt: Composable `useSuggestions` mit derselben Übergangsfunktion in `app/utils/suggestions-reducer.ts`, ohne `useReducer`; Button gleich auf jeder Seite, ohne Anmeldung zum Login) — `feat(<projekt>): add AI suggestions panel` — Stand: Next.js ✓ · Nuxt ✓
+- [ ] Ergebniskarten nach „Aus dem Katalog“ und „Neue Ziele“ gruppiert, Übernahme per „+ Zur Wishlist“ bzw. „Prüfen & hinzufügen“ im vorausgefüllten Formular (Next.js: `SuggestionCard` mit `SuggestionActions`, `SuggestionSources` für „Quellen der KI“; Katalogziele über die vorhandene Server Action `addDestinationToWishlist`, neue Ziele über `AddWishlistEntryDialog` mit Startwerten aus `toSuggestionFormInput`; der Dialog steht neben dem Panel, weil Escape sonst durch das Portal beide schließt; unbekannte Werte bleiben im Formular leer; Nuxt: Katalogziele über `POST /api/wishlist`, Aktionen als Slot `actions`, `AddWishlistEntryDialog` meldet `success` und der Header wechselt danach selbst zur Wishlist) — `feat(<projekt>): add AI suggestion cards` — Stand: Next.js ✓ · Nuxt ✓
+- [ ] Entwickleransicht mit Umschaltern, Kennzahlen und den Tabs „Übersicht“, „Prompt“ bzw. „Berechnung“ und „Rohantwort“ (Nuxt: „Prompt“ und „Berechnung“ als eigene Komponenten `SuggestDevPrompt` und `SuggestDevRules`) — `feat(<projekt>): add AI developer view` — Stand: Next.js ✓ · Nuxt ✓
+- [ ] Provider `llm` mit Google und OpenAI: Structured Output mit Zod, optionale Websuche mit Quellen, Token-Verbrauch (Next.js: `lib/ai/providers/llm.ts` mit Einstellungen, Prompts und Ausgabeschema in `lib/ai/llm/`; AI SDK 6 mit `streamText` und `Output.object`, weil `streamObject` abgekündigt ist; Websuche als eigener Aufruf davor, nur bei neuen Zielen; das Modell bekommt ein lockeres Schema, jeder Eintrag wird danach gekürzt und geprüft; Fehlertexte der Anbieter erscheinen nirgends, im Server-Log steht nur der Statuscode; Unit-Tests mit `MockLanguageModelV3`; Nuxt: Schlüssel über `runtimeConfig` an `createGoogleGenerativeAI` bzw. `createOpenAI`, daher `NUXT_GOOGLE_GENERATIVE_AI_API_KEY` und `NUXT_OPENAI_API_KEY`) — `feat(<projekt>): add LLM suggestion provider` — Stand: Next.js ✓ · Nuxt ✓
+- [ ] Foto zu neuen Zielen anzeigen und beim Speichern übernehmen (Entscheidung vom 24.12.2026) (Next.js: Das Modell liefert mit dem Vorschlag einen Suchbegriff, `services/wikimedia.service.ts` nimmt zuerst das bei Wikidata hinterlegte Foto des Ziels oder eines Höhepunkts und sucht erst danach mit dem Begriff bei Wikimedia Commons, ohne Schlüssel; die Suche allein reicht nicht, sie weist Programme oft als überlastet ab; Bildadressen würde das Modell erfinden, LoremFlickr scheidet wegen einer Bot-Prüfung aus; ohne Treffer bleibt „kein Bild“; `ImageSource` verlinkt auf allen Karten die Seite mit Urheber und Lizenz, abgeleitet aus der Bildadresse, daher keine Migration; `mock` liefert ein festes Bild; Nuxt: derselbe Service in `server/services/`, ohne den Hinweis `cache: 'no-store'`, weil Nitro `fetch` nicht zwischenspeichert) — `feat(<projekt>): add photos to AI suggestions` — Stand: Next.js ✓ · Nuxt ✓
+- [ ] Detailseite für gespeicherte Ziele der KI unter der vorhandenen Adresse `/destinations/[slug]` (Next.js: Die Seite sucht erst im Katalog, dann in der eigenen Wishlist; Slug aus Name und Ländercode des Modells über `utils/slug.ts`; `createSuggestedWishlistEntry` speichert Slug und `details` in den vorhandenen Spalten, keine Migration, und holt Fotos für die Höhepunkte von Wikimedia Commons; fehlende Angaben lassen den Abschnitt weg, statt „Zur Wishlist“ gibt es „Reise planen“; Nuxt: Die Seite nimmt das Ziel aus der schon geladenen Wishlist (`useWishlist`), ohne eigene Abfrage; Slug und `details` gehen als `extras` an `POST /api/wishlist`, Fotos der Höhepunkte in `server/ai/highlight-images.ts`) — `feat(<projekt>): add detail page for AI destinations` — Stand: Next.js ✓ · Nuxt ✓
+- [ ] E2E-Tests mit dem Provider `mock` (keine echten Modellaufrufe in Tests und CI) (Next.js: `suggestions.spec.ts` mit Seitenhelfer `support/suggestions-panel.ts`; er wählt `mock` vor und sperrt Anfragen an `llm` schon im Browser, auch wenn der laufende Dev-Server `AI_PROVIDER=llm` nutzt; Fehler und Tageslimit beantwortet der Test anstelle des Servers; Nuxt: Der Testserver startet immer selbst und bekommt in der `playwright.config.ts` `NUXT_AI_PROVIDER=mock` und kein Modell, die Sperre im Browser entfällt) — `test(<projekt>): cover AI suggestions` — Stand: Next.js ✓ · Nuxt ✓
+
+**Später (noch nicht geplant):** Eigene Wishlist-Einträge mit KI anreichern (`details` per Structured Output, Prüfung mit Zod, Vorschlag erst nach Bestätigung speichern) — `feat(<projekt>): enrich own wishlist entries with AI`
+
+**Meilenstein:** KI-Vorschläge funktionieren in Next.js und Nuxt ohne offenen API-Schlüssel im Browser, mit geprüften Antworten und auch ganz ohne KI (`rules`).
 
 ## Phase 12 – Tests
 
@@ -1393,7 +1432,8 @@ Die vier Anwendungen sollen fachlich denselben Zustand erreichen. Gemeinsamer An
 - [x] **Workshop-Aufgaben:** Über Aufgaben-Marker (`@exercise-begin`/`@solution-start`/`@exercise-starter`) im fertigen Code statt über Git-Tags; Marker werden erst gesetzt, wenn eine App vollständig lauffähig ist — Entscheidung vom 11.12.2026.
 - [x] **Storybook:** Storybook-Workshop basiert auf React Advanced, Storybook zunächst nur in `travel-planner-react` (ab Phase 4), eigenes Repo `travel-planner-storybook` — Entscheidung vom 11.12.2026.
 - [x] **Kapitel-Tags:** Kapitel und Unterthema eines Workshops über `@chapter <kurs> <kapitel>/<unterthema>` im Datei-Header, stabile Kennungen in `tools/workshop-chapters.json` (entsteht mit dem Export-Skript) — Entscheidung vom 17.12.2026.
-- [ ] **KI-Integration:** Umfang, Anbieter/Modell, betroffene Apps und Workshop-Zuschnitt (eigener Workshop oder Modul in Advanced/Nuxt/Next.js) — in einem gesonderten Chat klären, danach Phase 11a konkretisieren.
+- [x] **KI-Integration:** Feature „KI-Vorschläge“ nur in Next.js und Nuxt, Google oder OpenAI über das AI SDK, dazu die Provider `mock` und `rules` ohne KI — Entscheidung vom 24.12.2026, siehe Phase 11a.
+- [ ] **KI-Workshop:** Zuschnitt (eigener Workshop oder Modul in Next.js/Nuxt) — offen.
 - [ ] **Storybook für Vue:** Ob der Storybook-Workshop zusätzlich mit Vue angeboten wird und Storybook damit auch in `travel-planner-vue` kommt — im Vue-Durchlauf entscheiden.
 - [x] **Schreibrechte:** Katalog nur lesbar, keine Rollen; Anlegen, Bearbeiten und Löschen betreffen ausschließlich eigene Wishlist-Einträge (alle Projekte) — Entscheidung vom 14.12.2026.
 - [x] **Stylesheets:** CSS statt SCSS in allen Apps (Tailwind 4 ist nicht für Sass ausgelegt) — Entscheidung vom 12.12.2026.

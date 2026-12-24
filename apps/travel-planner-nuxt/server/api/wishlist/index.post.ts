@@ -11,13 +11,20 @@
  * - Formularwerte („Ziel hinzufügen“): geprüft mit demselben
  *   `wishlistFormSchema` wie im Browser, angelegt als eigener Eintrag ohne
  *   Katalog-Bezug.
+ *
+ * Ab Phase 11a kann bei Formularwerten `extras` dabei sein: Slug und Zusatzinformationen
+ * eines KI-Vorschlags für die Detailseite. Sie stehen nicht im Formular, kommen aber auch
+ * aus dem Browser und werden daher geprüft. Sind sie unbrauchbar, wird das Ziel ohne
+ * Detailseite gespeichert (Next.js: Server Action `createSuggestedWishlistEntry`).
  */
 
 /* Imports */
 import { z } from 'zod';
 
+import { suggestionExtrasSchema } from '#shared/schemas/destination-details.schema';
 import { wishlistFormSchema } from '#shared/schemas/wishlist.schema';
 
+import { addHighlightImages } from '../../ai/highlight-images';
 import { addToWishlist, createOwnWishlistEntry } from '../../services/wishlist.service';
 
 /* Schemas */
@@ -35,8 +42,19 @@ export default defineEventHandler(async (event) => {
   const body: unknown = await readBody(event);
   if (!(typeof body === 'object' && body !== null && 'destinationId' in body)) {
     const values = await readValidatedForm(event, wishlistFormSchema);
+    // Vor Phase 11a: return createOwnWishlistEntry(values, user.id);
+    const { data: extras } = suggestionExtrasSchema.safeParse(
+      (body as { extras?: unknown } | null)?.extras,
+    );
+    const entry = await createOwnWishlistEntry(
+      values,
+      user.id,
+      extras?.slug
+        ? { slug: extras.slug, details: await addHighlightImages(extras.details, values.title) }
+        : undefined,
+    );
     setResponseStatus(event, 201);
-    return createOwnWishlistEntry(values, user.id);
+    return entry;
   }
 
   // Reiseziel aus dem Katalog

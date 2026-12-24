@@ -21,6 +21,7 @@
  */
 
 /* Imports */
+import { EventEmitter } from 'node:events';
 import { beforeEach, vi } from 'vitest';
 
 import { readValidatedForm } from '../utils/validation';
@@ -33,6 +34,10 @@ export interface FakeEvent {
   params?: Record<string, string>;
   /** Statuscode aus `setResponseStatus`. */
   status?: number;
+  /** Header aus `setResponseHeaders`. */
+  headers?: Record<string, string>;
+  /** Antwort von Node.js; `close` meldet, dass die Verbindung geschlossen ist. */
+  node?: { res: EventEmitter };
 }
 
 /** Fehler aus `createError`, wie h3 ihn wirft. */
@@ -50,6 +55,8 @@ export const TEST_USER = { id: 7, firstName: 'Ada', lastName: 'Lovelace', email:
 export const auth = {
   /** Ohne Sitzung wirft `requireUserSession` wie das Modul einen `401`. */
   requireUserSession: vi.fn(async () => ({ user: TEST_USER })),
+  /** Ohne Sitzung ein leeres Objekt, ohne Fehler. */
+  getUserSession: vi.fn(async (): Promise<{ user?: typeof TEST_USER }> => ({ user: TEST_USER })),
   setUserSession: vi.fn(async () => undefined),
   clearUserSession: vi.fn(async () => undefined),
   hashPassword: vi.fn(async (password: string) => `hash:${password}`),
@@ -60,7 +67,7 @@ export const auth = {
 
 /** Baut ein Event mit Body und Pfad-Parametern. */
 export function fakeEvent(event: FakeEvent = {}): FakeEvent {
-  return { ...event };
+  return { node: { res: new EventEmitter() }, ...event };
 }
 
 /** Wie `createError` aus h3: ein Fehler mit `statusCode` und `message`. */
@@ -70,6 +77,7 @@ function createError(input: Omit<RouteError, 'name'>): RouteError {
 
 /** Sitzung abmelden: `requireUserSession` wirft danach `401`. */
 export function signOut() {
+  auth.getUserSession.mockResolvedValue({});
   auth.requireUserSession.mockRejectedValue(
     createError({ statusCode: 401, message: 'Unauthorized' }),
   );
@@ -81,6 +89,7 @@ export function signOut() {
 beforeEach(() => {
   vi.clearAllMocks();
   auth.requireUserSession.mockResolvedValue({ user: TEST_USER });
+  auth.getUserSession.mockResolvedValue({ user: TEST_USER });
 });
 
 /* Globals */
@@ -93,6 +102,9 @@ Object.assign(globalThis, {
   getRouterParam: (event: FakeEvent, name: string) => event.params?.[name],
   setResponseStatus: (event: FakeEvent, status: number) => {
     event.status = status;
+  },
+  setResponseHeaders: (event: FakeEvent, headers: Record<string, string>) => {
+    event.headers = headers;
   },
   readValidatedForm,
   ...auth,

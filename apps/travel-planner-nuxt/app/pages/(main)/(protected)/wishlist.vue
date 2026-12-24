@@ -14,13 +14,16 @@
  *
  * Karten-Aktionen: „Löschen“ mit Rückfrage in der Karte (`EditDeleteActions`),
  * danach `DELETE /api/wishlist/:id` und `refresh()`. „Bearbeiten“ öffnet
- * `EditWishlistEntryDialog`. Nur Kopien aus dem Katalog verlinken auf die
- * Detailseite; eigene Einträge haben keine.
+ * `EditWishlistEntryDialog`. Kopien aus dem Katalog und Ziele der KI verlinken auf die
+ * Detailseite; selbst angelegte Einträge haben keine.
  *
  * Ab Phase 11 lädt die Seite die Reisen mit (`useTrips`): „Reise planen“ steht
  * über Bearbeiten/Löschen (`PlanTripDialog`), bei geplanter Reise zeigt die
  * Karte „Geplant: …“. Einträge mit Reisen lassen sich nicht löschen
  * (`409` der Server-Route); die Meldung erscheint in der Karte.
+ *
+ * Ab Phase 11a steht über den Filtern die Leiste `WishlistSummary` mit Reisezeitraum
+ * und Anzahl der Ziele – auch bei leerer Wishlist.
  *
  * Vue-App zum Vergleich: `useWishlistQuery` und `useRemoveFromWishlistMutation`
  * (Pinia Colada).
@@ -39,6 +42,8 @@ const { data: entries, status, refresh } = await useWishlist();
 // Ab Phase 11: Reisen für „Geplant: …“ und den heutigen Tag vom Server
 const { data: trips } = await useTrips();
 const today = useToday();
+// Ab Phase 11a: Reisezeitraum für die KI-Vorschläge
+const { data: period } = await useTravelPeriod();
 
 /* State */
 
@@ -125,6 +130,13 @@ async function handleRemove(id: number) {
       </p>
     </header>
 
+    <WishlistSummary
+      v-if="status !== 'error'"
+      :period="period"
+      :entry-count="entries.length"
+      :today="today"
+    />
+
     <LoadingState
       v-if="status === 'pending'"
       message="Wishlist wird geladen …"
@@ -196,10 +208,13 @@ async function handleRemove(id: number) {
             :key="entry.id"
             class="grid"
           >
-            <!-- Nur Kopien aus dem Katalog haben eine Detailseite; eigene Einträge ohne Link -->
+            <!-- Vor Phase 11a: nur Kopien aus dem Katalog hatten eine Detailseite
+            :to="entry.destinationId ? `/destinations/${entry.slug}` : undefined"
+            -->
+            <!-- Auch Ziele der KI haben einen Slug; selbst angelegte bleiben ohne Link -->
             <DestinationCard
               :destination="entry"
-              :to="entry.destinationId ? `/destinations/${entry.slug}` : undefined"
+              :to="entry.slug ? `/destinations/${entry.slug}` : undefined"
               :eager="index < 3"
             >
               <template #actions>

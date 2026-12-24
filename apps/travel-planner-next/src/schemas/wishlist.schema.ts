@@ -6,18 +6,36 @@
  * die ausgewählte Destination vollständig kopiert und bekommt eine eigene `id`;
  * Änderungen an der Kopie betreffen den Katalog nicht. `destinationId` verweist
  * optional auf das Reiseziel im Katalog (z. B. zur Duplikat-Erkennung) und
- * fehlt bei eigenen Einträgen. Eigene Einträge haben außerdem weder `slug` noch
- * `details` (keine Detailseite); beides ist daher optional.
+ * fehlt bei eigenen Einträgen. Selbst angelegte Einträge haben außerdem weder `slug`
+ * noch `details` (keine Detailseite); beides ist daher optional. Ziele aus den
+ * KI-Vorschlägen (Phase 11a) haben `details`, wo Angaben fehlen können.
  *
  * Für Formulare gibt es {@link wishlistFormSchema} mit den Feldern der Karte.
+ *
+ * Ab Phase 11a darf bei eigenen Einträgen das Bild fehlen (`imageUrl` ist dann
+ * leerer Text): Die KI schlägt Ziele ohne Bild vor. Reiseziele im Katalog haben
+ * weiterhin immer ein Bild. Unterschied zu React und Vue, dort bleibt es Pflicht.
  */
 
 /* Imports */
 import { z } from 'zod';
 
-import { destinationDetailsSchema, destinationSchema, seasonSchema } from './destination.schema';
+import { wishlistDetailsSchema } from './destination-details.schema';
+import { destinationSchema, SEASONS } from './destination.schema';
 
 /* Schemas */
+
+/**
+ * Bild-URL oder leerer Text, wenn es kein Bild gibt.
+ *
+ * @remarks
+ * Leerer Text statt `null`: Die Spalte bleibt `NOT NULL` wie im Katalog, und das
+ * Formularfeld liefert ohnehin Text.
+ */
+const optionalImageUrlSchema = z.union([
+  z.url('Bitte gib eine gültige Bild-URL ein (https://…) oder lass das Feld leer.'),
+  z.literal(''),
+]);
 
 /** Eintrag der Wishlist, wie er in `mock-api/data.json` (`wishlist`) gespeichert wird. */
 export const wishlistSchema = destinationSchema.extend({
@@ -25,10 +43,13 @@ export const wishlistSchema = destinationSchema.extend({
   userId: z.int().positive(),
   /** Verweis auf das Reiseziel im Katalog, fehlt bei eigenen Einträgen. */
   destinationId: z.int().positive().optional(),
-  /** Nur bei Kopien aus dem Katalog; eigene Einträge haben keine Detailseite. */
+  /** Bei Kopien aus dem Katalog und Zielen der KI; selbst angelegte haben keine Detailseite. */
   slug: destinationSchema.shape.slug.optional(),
-  /** Nur bei Kopien aus dem Katalog; eigene Einträge haben keine Zusatzinformationen. */
-  details: destinationDetailsSchema.optional(),
+  /** Bei Kopien aus dem Katalog und Zielen der KI; selbst angelegte haben keine. */
+  // Vor Phase 11a: details: destinationDetailsSchema.optional(),
+  details: wishlistDetailsSchema.optional(),
+  /** Leer, wenn ein eigener Eintrag kein Bild hat. */
+  imageUrl: optionalImageUrlSchema,
 });
 
 /** Eingaben beim Hinzufügen zur Wishlist (die `id` vergibt die API). */
@@ -65,7 +86,8 @@ export const wishlistFormSchema = z
       .trim()
       .min(10, 'Die Beschreibung muss mindestens 10 Zeichen lang sein.')
       .max(500, 'Die Beschreibung darf höchstens 500 Zeichen lang sein.'),
-    season: seasonSchema,
+    // Vor Phase 11a: season: seasonSchema (die Saison war immer vorbelegt)
+    season: z.enum(SEASONS, 'Bitte wähle eine Saison.'),
     tags: z
       .string()
       .transform((value) =>
@@ -84,7 +106,9 @@ export const wishlistFormSchema = z
       .int({ error: 'Bitte gib die Höchstdauer in ganzen Tagen ein.' })
       .positive('Die Höchstdauer muss mindestens 1 Tag betragen.')
       .optional(),
-    imageUrl: z.url('Bitte gib eine gültige Bild-URL ein (https://…).'),
+    // Vor Phase 11a: Bild war Pflicht
+    // imageUrl: z.url('Bitte gib eine gültige Bild-URL ein (https://…).'),
+    imageUrl: z.string().trim().pipe(optionalImageUrlSchema),
   })
   .refine((entry) => entry.durationMax === undefined || entry.durationMax > entry.duration, {
     path: ['durationMax'],

@@ -27,6 +27,7 @@ import { SectionErrorBoundary } from '@/components/SectionErrorBoundary';
 
 import { DestinationDetail } from './_components/DestinationDetail';
 import { getDestination } from './_lib/get-destination';
+import { getOwnDestination } from './_lib/get-own-destination';
 
 /* Route Segment Config */
 export const dynamic = 'force-dynamic';
@@ -47,7 +48,8 @@ interface DestinationDetailPageProps {
  */
 export async function generateMetadata({ params }: DestinationDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const destination = await getDestination(slug);
+  // Vor Phase 11a: const destination = await getDestination(slug);
+  const destination = (await getDestination(slug)) ?? (await getOwnDestination(slug));
   if (!destination) return { title: 'Reiseziel nicht gefunden' };
 
   return {

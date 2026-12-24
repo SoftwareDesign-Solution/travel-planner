@@ -34,6 +34,17 @@ describe('DestinationCard', () => {
     expect(wrapper.text()).toContain(formatDuration(7, 10));
   });
 
+  it('zeigt ohne Bild nur das Streifenmuster', async () => {
+    const withImage = await mountSuspended(DestinationCard, { props: { destination: DESTINATION } });
+    const withoutImage = await mountSuspended(DestinationCard, {
+      props: { destination: { ...DESTINATION, imageUrl: '' } },
+    });
+
+    expect(withImage.find('img').exists()).toBe(true);
+    expect(withoutImage.find('img').exists()).toBe(false);
+    expect(withoutImage.find('.slot').exists()).toBe(true);
+  });
+
   it('zeigt höchstens drei Tags', async () => {
     const wrapper = await mountSuspended(DestinationCard, { props: { destination: DESTINATION } });
 

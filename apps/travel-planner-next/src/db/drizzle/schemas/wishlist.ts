@@ -28,7 +28,7 @@ export const wishlist = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     /** Verweis auf den Katalog, fehlt bei eigenen Einträgen. */
     destinationId: integer().references(() => destinations.id, { onDelete: 'set null' }),
-    /** Nur bei Kopien aus dem Katalog (Link zur Detailseite). */
+    /** Bei Kopien aus dem Katalog und Zielen der KI (Link zur Detailseite). */
     slug: text(),
     title: text().notNull(),
     description: text().notNull(),
@@ -42,7 +42,7 @@ export const wishlist = pgTable(
     /** Höchstdauer in Tagen, nur bei einer Spanne. */
     durationMax: integer(),
     imageUrl: text().notNull(),
-    /** Nur bei Kopien aus dem Katalog; eigene Einträge haben keine Zusatzinformationen. */
+    /** Bei Kopien aus dem Katalog und Zielen der KI; selbst angelegte haben keine. */
     details: jsonb().$type<NonNullable<Wishlist['details']>>(),
   },
   // Ein Reiseziel aus dem Katalog nur einmal je Benutzer; eigene Einträge
