@@ -199,11 +199,11 @@ describe('findPlaceImages', () => {
   it('sucht zuerst den Artikel mit dem Ort im Namen', async () => {
     mockApis(
       {
-        // „Pantheon“ beschreibt den Begriff allgemein und hat keine Lage
         pages: [articlePage('Pantheon', 'Q1'), articlePage('Pantheon (Rom)', 'Q2')],
       },
       {
-        Q1: entity([['Begriff.jpg', 'normal']], null),
+        // Kommt in der Antwort zuerst und passt auch, ist aber der ungenauere Name
+        Q1: entity([['Begriff.jpg', 'normal']]),
         Q2: entity([['Pantheon.jpg', 'normal']]),
       },
       [file('Begriff.jpg'), file('Pantheon.jpg')],
@@ -214,6 +214,27 @@ describe('findPlaceImages', () => {
     ]);
     const [url] = fetchMock.mock.calls[0] ?? [];
     expect(new URL(String(url)).searchParams.get('titles')).toBe('Pantheon (Rom)|Pantheon|Rom');
+  });
+
+  it('nimmt ein Hochformat nur, wenn es erlaubt ist und kein Querformat gibt', async () => {
+    mockApis(
+      { pages: [articlePage('Vatikanische Museen', 'Q1'), articlePage('Kolosseum', 'Q2')] },
+      {
+        Q1: entity([['Eingang.jpg', 'normal']]),
+        Q2: entity([
+          ['Hoch.jpg', 'preferred'],
+          ['Quer.jpg', 'normal'],
+        ]),
+      },
+      [file('Eingang.jpg', 1536, 2048), file('Hoch.jpg', 1536, 2048), file('Quer.jpg')],
+    );
+    const places = ['Vatikanische Museen', 'Kolosseum'];
+    const quer = expect.stringMatching(/Quer\.jpg$/);
+    expect(await findPlaceImages(places, ROME, signal)).toEqual([null, quer]);
+    expect(await findPlaceImages(places, ROME, signal, { allowPortrait: true })).toEqual([
+      expect.stringMatching(/Eingang\.jpg$/),
+      quer,
+    ]);
   });
 
   it('übergeht Begriffe ohne Lage und gleichnamige Orte woanders', async () => {
