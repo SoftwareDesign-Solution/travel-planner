@@ -8,7 +8,8 @@
  * sonst Anmelden und Registrieren. Den Status liefert `useUserSession` von
  * nuxt-auth-utils – schon beim Server-Rendern, das HTML zeigt also gleich den
  * richtigen Zustand (Vue: Auth-Store, Next.js: `getCurrentUser` im Server-Header).
- * „Ziel hinzufügen“ öffnet das Modal für eigene Wishlist-Einträge.
+ * „Ziel hinzufügen“ öffnet das Modal für eigene Wishlist-Einträge. „KI-Vorschläge“ ist
+ * immer da und führt ohne Anmeldung zum Login.
  *
  * Nuxt: `NuxtLink` statt `RouterLink` – Komponenten wie diese und `NuxtLink`
  * werden automatisch importiert. Mit `custom` liefert `NuxtLink` wie
@@ -36,8 +37,12 @@ function navLinkClass(isActive: boolean): string {
 
 <template>
   <header class="border-b border-line bg-white">
+    <!-- Vor Phase 11a: ohne Umbruch, auf dem Handy waren die Buttons rechts nicht erreichbar
     <div class="page-container flex items-center justify-between py-5">
       <div class="flex items-baseline gap-6">
+    -->
+    <div class="page-container flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-5">
+      <div class="flex flex-wrap items-baseline gap-x-6 gap-y-3">
         <NuxtLink
           to="/destinations"
           aria-label="Travel Planner – Startseite"
@@ -110,7 +115,8 @@ function navLinkClass(isActive: boolean): string {
         </nav>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <!-- flex-wrap: Ohne Anmeldung stehen hier drei Buttons, zu breit für kleine Handys -->
+      <div class="flex flex-wrap items-center gap-2.5">
         <!-- Vor der Anmeldung: beide Zustände gleichzeitig sichtbar
         Eingeloggt:
         <button
@@ -141,6 +147,10 @@ function navLinkClass(isActive: boolean): string {
           Registrieren
         </NuxtLink>
         -->
+
+        <!-- Ab Phase 11a. key: Beim An- und Abmelden neu beginnen, sonst blieben die
+             Vorschläge des vorigen Benutzers erhalten -->
+        <SuggestionsButton :key="user?.id ?? 'guest'" />
 
         <template v-if="loggedIn && user">
           <!-- Vor dem Modal: Button ohne Funktion

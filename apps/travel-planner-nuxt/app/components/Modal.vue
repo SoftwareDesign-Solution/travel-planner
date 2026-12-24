@@ -15,18 +15,46 @@
  * Advanced: Der Dialog wird per `<Teleport to="body">` direkt in `document.body`
  * gerendert (React: `createPortal`; Basics-Variante ohne Teleport auskommentiert,
  * siehe Template).
+ *
+ * Ab Phase 11a gibt es den Dialog auch als Seitenpanel (`placement="side"`): rechts
+ * angedockt und so hoch wie das Fenster. Kopf und Slot `footer` bleiben stehen, nur der
+ * Inhalt dazwischen scrollt. Verhalten und Bedienung sind gleich.
  */
 
 /* Imports */
 import { onMounted, useId, useTemplateRef, watch } from 'vue';
 
+/* Constants */
+
+/** Klassen des `<dialog>` je Platzierung. */
+const DIALOG_CLASSES = {
+  center:
+    'm-auto w-[min(640px,calc(100vw-2rem))] max-h-[calc(100vh-2rem)] rounded-xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/50',
+  // `open:flex` statt `flex`: Sonst wäre auch der geschlossene Dialog sichtbar.
+  // `max-h`/`max-w` heben die Grenzen auf, die Browser für <dialog> vorgeben.
+  side: 'm-0 ml-auto h-dvh max-h-dvh w-[min(500px,100vw)] max-w-none flex-col border-0 border-l border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/25 open:flex',
+};
+
+/** Scrollbarer Inhalt des Seitenpanels. `relative`: Texte mit `sr-only` sind absolut positioniert
+ *  und lägen sonst außerhalb – der Dialog bekäme einen zweiten Scrollbalken. */
+const SIDE_CONTENT_CLASS =
+  'relative min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal';
+
 /* Props */
-const props = defineProps<{
-  /** Dialog geöffnet. */
-  open: boolean;
-  /** Überschrift, zugleich zugänglicher Name des Dialogs. */
-  title: string;
-}>();
+// Vor Phase 11a: nur `open` und `title`
+const props = withDefaults(
+  defineProps<{
+    /** Dialog geöffnet. */
+    open: boolean;
+    /** Überschrift, zugleich zugänglicher Name des Dialogs. */
+    title: string;
+    /** Mittig (Standard) oder als Seitenpanel rechts. */
+    placement?: 'center' | 'side';
+    /** Zeile unter der Überschrift. */
+    subtitle?: string;
+  }>(),
+  { placement: 'center', subtitle: undefined },
+);
 
 /* Emits */
 const emit = defineEmits<{
@@ -35,9 +63,11 @@ const emit = defineEmits<{
 }>();
 
 /* Slots */
-defineSlots<{
+const slots = defineSlots<{
   /** Inhalt, z. B. ein Formular. */
   default?: () => unknown;
+  /** Bereich unter dem Inhalt, der beim Scrollen stehen bleibt; für das Seitenpanel gedacht. */
+  footer?: () => unknown;
 }>();
 
 /* Composables */
@@ -88,20 +118,32 @@ onMounted(syncDialog);
        Komponentenbaum. Anders als bei React-Portalen laufen DOM-Ereignisse aber
        nicht mehr durch die Eltern im Komponentenbaum. -->
   <Teleport to="body">
+    <!-- cancel: Liegt der Fokus nicht im Dialog (z. B. weil der geklickte Button verschwunden
+         ist), kommt keydown hier nicht an und der Browser schließt den Dialog bei Escape selbst.
+         Ohne diese Behandlung bliebe `open` auf `true` stehen. -->
     <dialog
       ref="dialog"
       :aria-labelledby="titleId"
-      class="m-auto w-[min(640px,calc(100vw-2rem))] max-h-[calc(100vh-2rem)] rounded-xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/50"
+      :class="DIALOG_CLASSES[placement]"
       @keydown="handleKeydown"
+      @cancel.prevent="emit('close')"
       @click="handleBackdropClick"
     >
-      <div class="flex items-center justify-between border-b border-line px-6 py-5">
-        <h2
-          :id="titleId"
-          class="font-display text-3xl"
-        >
-          {{ title }}
-        </h2>
+      <div class="flex shrink-0 items-center justify-between border-b border-line px-6 py-5">
+        <div>
+          <h2
+            :id="titleId"
+            class="font-display text-3xl"
+          >
+            {{ title }}
+          </h2>
+          <p
+            v-if="subtitle"
+            class="mt-0.5 text-[13.5px] text-ink-soft"
+          >
+            {{ subtitle }}
+          </p>
+        </div>
         <button
           type="button"
           aria-label="Dialog schließen"
@@ -112,8 +154,21 @@ onMounted(syncDialog);
         </button>
       </div>
 
-      <div class="px-6 py-6">
+      <!-- tabindex: Ohne Fokus ließe sich der Bereich nicht mit der Tastatur scrollen -->
+      <div
+        :class="['px-6 py-6', placement === 'side' && SIDE_CONTENT_CLASS]"
+        :tabindex="placement === 'side' ? 0 : undefined"
+        :role="placement === 'side' ? 'region' : undefined"
+        :aria-labelledby="placement === 'side' ? titleId : undefined"
+      >
         <slot v-if="open" />
+      </div>
+
+      <div
+        v-if="open && slots.footer"
+        class="shrink-0"
+      >
+        <slot name="footer" />
       </div>
     </dialog>
   </Teleport>
