@@ -13,6 +13,8 @@
 /* Imports */
 import type { Trip } from '#shared/schemas/trip.schema';
 
+import { daysBetween, toUtc } from '#shared/utils/iso-date';
+
 /* Interfaces / Types */
 
 /** Status einer Reise am heutigen Tag. */
@@ -23,8 +25,6 @@ export type TripStatus =
 export type DurationFit = 'fits' | 'shorter' | 'longer';
 
 /* Constants */
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
 const monthYearFormat = new Intl.DateTimeFormat('de-DE', {
   month: 'long',
   year: 'numeric',
@@ -44,22 +44,9 @@ const dayMonthFormat = new Intl.DateTimeFormat('de-DE', {
 
 /* Functions */
 
-/** Wandelt `JJJJ-MM-TT` in einen Zeitpunkt um Mitternacht UTC um. */
-function toUtc(isoDate: string): Date {
-  const [year, month, day] = isoDate.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, day));
-}
-
-/**
- * Tage zwischen zwei Daten (positiv, wenn `to` später liegt).
- *
- * @param from - Erstes Datum als `JJJJ-MM-TT`
- * @param to - Zweites Datum als `JJJJ-MM-TT`
- * @returns Anzahl der Tage, z. B. `5` von `2027-04-12` bis `2027-04-17`
- */
-export function daysBetween(from: string, to: string): number {
-  return Math.round((toUtc(to).getTime() - toUtc(from).getTime()) / MS_PER_DAY);
-}
+// Ab Phase 11a in `shared/utils/iso-date.ts`, weil auch der Server damit rechnet:
+// function toUtc(isoDate: string): Date { … }
+// export function daysBetween(from: string, to: string): number { … }
 
 /**
  * Anzahl der Nächte einer Reise (Abreisetag zählt nicht als Nacht).
