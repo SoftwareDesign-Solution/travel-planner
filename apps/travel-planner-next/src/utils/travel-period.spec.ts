@@ -3,7 +3,12 @@
  */
 
 /* Imports */
-import { countPeriodDays, formatTravelPeriod, getPeriodMonths } from './travel-period';
+import {
+  countPeriodDays,
+  formatTravelPeriod,
+  formatTravelPeriodWithMonths,
+  getPeriodMonths,
+} from './travel-period';
 
 /* Constants */
 const NEW_YEAR = { startDate: '2026-12-21', endDate: '2027-01-04' };
@@ -39,5 +44,11 @@ describe('getPeriodMonths', () => {
 describe('formatTravelPeriod', () => {
   it('zeigt Tag und Monat zweistellig', () => {
     expect(formatTravelPeriod(NEW_YEAR)).toBe('21.12.–04.01.');
+  });
+});
+
+describe('formatTravelPeriodWithMonths', () => {
+  it('nennt die Monate mit kurzem Namen', () => {
+    expect(formatTravelPeriodWithMonths(NEW_YEAR)).toBe('21. Dez – 04. Jan');
   });
 });

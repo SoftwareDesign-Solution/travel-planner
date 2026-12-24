@@ -11,6 +11,24 @@ import type { TravelPeriod } from '@/schemas/travel-period.schema';
 
 import { daysBetween } from './trip-dates';
 
+/* Constants */
+
+/** Kurze Monatsnamen, Index 0 = Januar. */
+export const MONTH_LABELS = [
+  'Jan',
+  'Feb',
+  'Mär',
+  'Apr',
+  'Mai',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Dez',
+] as const;
+
 /* Functions */
 
 /**
@@ -60,4 +78,18 @@ export function formatTravelPeriod(period: TravelPeriod): string {
     return `${day}.${month}.`;
   };
   return `${toDayMonth(period.startDate)}–${toDayMonth(period.endDate)}`;
+}
+
+/**
+ * Formatiert den Reisezeitraum mit kurzem Monatsnamen, z. B. für die Wishlist-Seite.
+ *
+ * @param period - Reisezeitraum
+ * @returns z. B. „21. Dez – 04. Jan“
+ */
+export function formatTravelPeriodWithMonths(period: TravelPeriod): string {
+  const toDayMonth = (isoDate: string) => {
+    const [, month, day] = isoDate.split('-');
+    return `${day}. ${MONTH_LABELS[Number(month) - 1]}`;
+  };
+  return `${toDayMonth(period.startDate)} – ${toDayMonth(period.endDate)}`;
 }
