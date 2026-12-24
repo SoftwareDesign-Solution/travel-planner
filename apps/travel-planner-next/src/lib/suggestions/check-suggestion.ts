@@ -79,6 +79,45 @@ function toKey({ title, country }: { title: string; country: string }): string {
   return `${normalizeName(title)}:${normalizeName(country)}`;
 }
 
+/** Ziele, die nicht (noch einmal) vorgeschlagen werden dürfen. */
+export interface BlockedDestinations {
+  /** IDs aus dem Katalog. */
+  ids: Set<number>;
+  /** Vereinfachte Titel und Länder der Wishlist. */
+  keys: Set<string>;
+}
+
+/**
+ * Sammelt die gemerkten und bereits gezeigten Ziele.
+ *
+ * @param context - Wishlist und bereits gezeigte Ziele
+ * @returns Gesperrte IDs und Namen
+ */
+export function collectBlocked({
+  wishlist,
+  exclude,
+}: Pick<CheckContext, 'wishlist' | 'exclude'>): BlockedDestinations {
+  const ids = new Set(exclude?.destinationIds);
+  const keys = new Set<string>();
+  for (const entry of wishlist) {
+    if (entry.destinationId) ids.add(entry.destinationId);
+    // Auch eigene Einträge ohne Katalog-Bezug zählen, z. B. ein selbst angelegtes „Porto“
+    keys.add(toKey(entry));
+  }
+  return { ids, keys };
+}
+
+/**
+ * Ist ein Reiseziel aus dem Katalog gesperrt?
+ *
+ * @param destination - Reiseziel aus dem Katalog
+ * @param blocked - Ergebnis von {@link collectBlocked}
+ * @returns `true`, wenn es gemerkt ist oder schon gezeigt wurde
+ */
+export function isBlocked(destination: Destination, blocked: BlockedDestinations): boolean {
+  return blocked.ids.has(destination.id) || blocked.keys.has(toKey(destination));
+}
+
 /**
  * Erstellt die Prüfung für eine Anfrage.
  *
@@ -100,13 +139,7 @@ export function createSuggestionChecker({
   const catalogByKey = new Map(catalog.map((destination) => [toKey(destination), destination]));
 
   // Gesperrt sind gemerkte und gezeigte Ziele; durchgelassene kommen laufend dazu
-  const blockedIds = new Set(exclude?.destinationIds);
-  const blockedKeys = new Set<string>();
-  for (const entry of wishlist) {
-    if (entry.destinationId) blockedIds.add(entry.destinationId);
-    // Auch eigene Einträge ohne Katalog-Bezug zählen, z. B. ein selbst angelegtes „Porto“
-    blockedKeys.add(toKey(entry));
-  }
+  const blocked = collectBlocked({ wishlist, exclude });
   const excludedTitles = new Set(exclude?.titles?.map(normalizeName));
 
   let existingCount = 0;
@@ -116,11 +149,9 @@ export function createSuggestionChecker({
     if (mode === 'external' || existingCount >= MAX_HITS) return null;
 
     const destination = catalogById.get(destinationId);
-    if (!destination || blockedIds.has(destinationId) || blockedKeys.has(toKey(destination))) {
-      return null;
-    }
+    if (!destination || isBlocked(destination, blocked)) return null;
 
-    blockedIds.add(destinationId);
+    blocked.ids.add(destinationId);
     existingCount += 1;
     return { ...assessment, destination };
   };
@@ -137,9 +168,9 @@ export function createSuggestionChecker({
     }
 
     if (mode === 'database' || suggestionCount >= MAX_HITS) return null;
-    if (blockedKeys.has(key) || excludedTitles.has(normalizeName(suggestion.title))) return null;
+    if (blocked.keys.has(key) || excludedTitles.has(normalizeName(suggestion.title))) return null;
 
-    blockedKeys.add(key);
+    blocked.keys.add(key);
     suggestionCount += 1;
     return { type: 'suggestion', suggestion };
   };

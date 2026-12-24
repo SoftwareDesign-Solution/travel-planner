@@ -93,3 +93,25 @@ export function formatTravelPeriodWithMonths(period: TravelPeriod): string {
   };
   return `${toDayMonth(period.startDate)} – ${toDayMonth(period.endDate)}`;
 }
+
+/**
+ * Reisezeitraum, der noch nicht vorbei ist.
+ *
+ * @param period - Gespeicherter Zeitraum oder `null`
+ * @param today - Heutiger Tag als `JJJJ-MM-TT`
+ * @returns Zeitraum; `null`, wenn keiner festgelegt oder er schon vorbei ist
+ */
+export function getActivePeriod(period: TravelPeriod | null, today: string): TravelPeriod | null {
+  return period && period.endDate >= today ? period : null;
+}
+
+/**
+ * Formatiert die Monate eines Zeitraums kurz, z. B. für „Dez/Jan: beste Reisezeit“.
+ *
+ * @param months - Monate aus {@link getPeriodMonths}
+ * @returns z. B. „Dez“, „Dez/Jan“ oder „Mai–Aug“
+ */
+export function formatMonths(months: number[]): string {
+  const labels = months.map((month) => MONTH_LABELS[month]);
+  return labels.length > 2 ? `${labels[0]}–${labels[labels.length - 1]}` : labels.join('/');
+}

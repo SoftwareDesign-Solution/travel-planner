@@ -5,8 +5,10 @@
 /* Imports */
 import {
   countPeriodDays,
+  formatMonths,
   formatTravelPeriod,
   formatTravelPeriodWithMonths,
+  getActivePeriod,
   getPeriodMonths,
 } from './travel-period';
 
@@ -50,5 +52,22 @@ describe('formatTravelPeriod', () => {
 describe('formatTravelPeriodWithMonths', () => {
   it('nennt die Monate mit kurzem Namen', () => {
     expect(formatTravelPeriodWithMonths(NEW_YEAR)).toBe('21. Dez – 04. Jan');
+  });
+});
+
+describe('getActivePeriod', () => {
+  it('liefert laufende und kommende Zeiträume, aber keine vergangenen', () => {
+    expect(getActivePeriod(NEW_YEAR, '2026-12-14')).toBe(NEW_YEAR);
+    expect(getActivePeriod(NEW_YEAR, NEW_YEAR.endDate)).toBe(NEW_YEAR);
+    expect(getActivePeriod(NEW_YEAR, '2027-01-05')).toBeNull();
+    expect(getActivePeriod(null, '2026-12-14')).toBeNull();
+  });
+});
+
+describe('formatMonths', () => {
+  it('nennt ein, zwei oder mehrere Monate', () => {
+    expect(formatMonths([11])).toBe('Dez');
+    expect(formatMonths([11, 0])).toBe('Dez/Jan');
+    expect(formatMonths([4, 5, 6, 7])).toBe('Mai–Aug');
   });
 });
