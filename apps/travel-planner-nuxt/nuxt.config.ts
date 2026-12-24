@@ -38,10 +38,16 @@ export default defineNuxtConfig({
     // KI-Vorschläge (Phase 11a), Erklärung in der .env.example
     ai: {
       provider: '',
+      vendor: 'google',
+      model: '',
+      webSearch: true,
       mockDelayMs: 0,
       // Leer = Standard aus server/ai/daily-limit.ts
       dailyLimit: '',
     },
+    // API-Schlüssel; NUXT_GOOGLE_GENERATIVE_AI_API_KEY bzw. NUXT_OPENAI_API_KEY
+    googleGenerativeAiApiKey: '',
+    openaiApiKey: '',
   },
   vite: {
     plugins: [tsconfigPaths({ loose: true }), tailwindcss()],

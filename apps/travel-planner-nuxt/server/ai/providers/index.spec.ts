@@ -9,13 +9,24 @@ import { getAvailableProviders, getDefaultProvider, resolveSelection } from './i
 
 /* Functions */
 
-/** Ersetzt `useRuntimeConfig` von Nitro, sonst käme der Wert aus `NUXT_AI_PROVIDER`. */
+/** Einstellungen, mit denen `llm` verfügbar ist; das Modell wird hier nie aufgerufen. */
+const LLM_CONFIG = {
+  ai: { vendor: 'google', model: 'test-modell' },
+  googleGenerativeAiApiKey: 'test-schluessel',
+};
+
+/** Ersetzt `useRuntimeConfig` von Nitro, sonst kämen die Werte aus der Umgebung. */
+function setConfig(config: { ai?: Record<string, string> } & Record<string, unknown> = {}) {
+  vi.stubGlobal('useRuntimeConfig', () => ({ ai: {}, ...config }));
+}
+
+/** Stellt nur den Provider ein. */
 function setProvider(provider: string) {
-  vi.stubGlobal('useRuntimeConfig', () => ({ ai: { provider } }));
+  setConfig({ ai: { provider } });
 }
 
 beforeEach(() => {
-  setProvider('');
+  setConfig();
 });
 
 describe('getDefaultProvider', () => {
@@ -30,11 +41,28 @@ describe('getDefaultProvider', () => {
       expect(getDefaultProvider()).toBe('rules');
     }
   });
+
+  it('nimmt „llm“, wenn Modell und Schlüssel da sind und nichts anderes eingestellt ist', () => {
+    setConfig(LLM_CONFIG);
+    expect(getDefaultProvider()).toBe('llm');
+    setConfig({ ...LLM_CONFIG, ai: { ...LLM_CONFIG.ai, provider: 'rules' } });
+    expect(getDefaultProvider()).toBe('rules');
+  });
 });
 
 describe('getAvailableProviders', () => {
   it('nennt nur Provider, die arbeiten können', () => {
     expect(getAvailableProviders()).toEqual(['mock', 'rules']);
+    setConfig(LLM_CONFIG);
+    expect(getAvailableProviders()).toEqual(['mock', 'rules', 'llm']);
+  });
+
+  it('verlangt den Schlüssel des gewählten Anbieters', () => {
+    const openai = { ...LLM_CONFIG, ai: { ...LLM_CONFIG.ai, vendor: 'openai' } };
+    setConfig(openai);
+    expect(getAvailableProviders()).not.toContain('llm');
+    setConfig({ ...openai, openaiApiKey: 'test-schluessel' });
+    expect(getAvailableProviders()).toContain('llm');
   });
 });
 
