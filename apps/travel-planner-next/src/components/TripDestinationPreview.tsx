@@ -32,7 +32,8 @@ export function TripDestinationPreview({ destination }: TripDestinationPreviewPr
   return (
     <div className="flex items-center gap-4 rounded-xl border border-line bg-paper p-3">
       <div className="slot relative aspect-[4/3] w-20 shrink-0 overflow-hidden rounded-lg">
-        <Image src={imageUrl} alt="" fill sizes="80px" className="object-cover" />
+        {/* Ohne Bild (eigene Ziele, ab Phase 11a) bleibt das Streifenmuster aus `slot` sichtbar */}
+        {imageUrl && <Image src={imageUrl} alt="" fill sizes="80px" className="object-cover" />}
       </div>
       <div className="min-w-0">
         <p className="font-display text-2xl leading-tight">

@@ -46,13 +46,16 @@ export function TripCard({ trip, status, actions }: TripCardProps) {
   return (
     <article className={`grid overflow-hidden rounded-xl border sm:grid-cols-[260px_1fr] ${frame}`}>
       <div className="slot relative aspect-video sm:aspect-auto">
-        <Image
-          src={imageUrl}
-          alt={`${title}, ${country}`}
-          fill
-          sizes="(min-width: 640px) 260px, 100vw"
-          className="object-cover"
-        />
+        {/* Ohne Bild (eigene Ziele, ab Phase 11a) bleibt das Streifenmuster aus `slot` sichtbar */}
+        {imageUrl && (
+          <Image
+            src={imageUrl}
+            alt={`${title}, ${country}`}
+            fill
+            sizes="(min-width: 640px) 260px, 100vw"
+            className="object-cover"
+          />
+        )}
       </div>
 
       <div className="flex flex-col gap-2 p-6">

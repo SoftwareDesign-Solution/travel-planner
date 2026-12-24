@@ -90,14 +90,17 @@ export function DestinationCard({
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border border-line bg-white transition-shadow hover:shadow-lg">
       <div className="slot relative aspect-video">
-        <Image
-          src={imageUrl}
-          alt={`${title}, ${country}`}
-          fill
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          loading={eager ? 'eager' : 'lazy'}
-          className="object-cover"
-        />
+        {/* Ohne Bild (eigene Ziele, ab Phase 11a) bleibt das Streifenmuster aus `slot` sichtbar */}
+        {imageUrl && (
+          <Image
+            src={imageUrl}
+            alt={`${title}, ${country}`}
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            loading={eager ? 'eager' : 'lazy'}
+            className="object-cover"
+          />
+        )}
         <span className="absolute right-3 top-3 rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-white">
           {season}
         </span>

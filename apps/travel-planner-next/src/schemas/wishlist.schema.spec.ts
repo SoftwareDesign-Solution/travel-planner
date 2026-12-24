@@ -45,11 +45,25 @@ describe('wishlistFormSchema', () => {
     expect(result.error?.issues[0]?.path).toEqual(['durationMax']);
     expect(wishlistFormSchema.safeParse({ ...validInput, durationMax: 7 }).success).toBe(true);
   });
+
+  it('erlaubt ein leeres Bild, aber keine ungültige URL', () => {
+    expect(wishlistFormSchema.parse({ ...validInput, imageUrl: '  ' }).imageUrl).toBe('');
+
+    const result = wishlistFormSchema.safeParse({ ...validInput, imageUrl: 'garda.jpg' });
+    expect(result.error?.issues).toHaveLength(1);
+    expect(result.error?.issues[0]?.path).toEqual(['imageUrl']);
+    expect(result.error?.issues[0]?.message).toContain('Bitte gib eine gültige Bild-URL ein');
+  });
 });
 
 describe('wishlistSchema', () => {
   it('akzeptiert eigene Einträge ohne slug, details und destinationId', () => {
     const { tags, ...rest } = wishlistFormSchema.parse(validInput);
     expect(wishlistSchema.safeParse({ ...rest, tags, id: 1, userId: 7 }).success).toBe(true);
+  });
+
+  it('akzeptiert eigene Einträge ohne Bild', () => {
+    const entry = wishlistFormSchema.parse({ ...validInput, imageUrl: '' });
+    expect(wishlistSchema.safeParse({ ...entry, id: 1, userId: 7 }).success).toBe(true);
   });
 });
