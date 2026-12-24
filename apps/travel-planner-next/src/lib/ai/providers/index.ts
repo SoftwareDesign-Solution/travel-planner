@@ -11,13 +11,15 @@
 import 'server-only';
 
 import {
+  PROVIDER_MODES,
   type SuggestMode,
   type SuggestProvider,
   suggestProviderSchema,
   type SuggestRequest,
 } from '@/schemas/suggestion.schema';
 
-import { PROVIDER_MODES, type SuggestionProvider } from '../provider';
+import type { SuggestionProvider } from './types';
+
 import { llmProvider } from './llm';
 import { mockProvider } from './mock';
 import { rulesProvider } from './rules';

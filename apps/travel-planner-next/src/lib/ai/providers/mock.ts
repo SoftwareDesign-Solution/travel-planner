@@ -15,7 +15,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 
 import type { Assessment, NewSuggestion } from '@/schemas/suggestion.schema';
 
-import type { SuggestionProvider } from '../provider';
+import type { SuggestionProvider } from './types';
 
 /* Constants */
 

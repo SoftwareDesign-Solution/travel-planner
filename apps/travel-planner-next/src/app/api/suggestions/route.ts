@@ -20,10 +20,9 @@
 /* Imports */
 import type { SuggestError, SuggestEvent } from '@/schemas/suggestion.schema';
 
+import { resolveSelection } from '@/lib/ai/providers';
+import { runSuggestions } from '@/lib/ai/run-suggestions';
 import { getCurrentUser } from '@/lib/session';
-import { toNdjsonStream } from '@/lib/suggestions/ndjson-stream';
-import { resolveSelection } from '@/lib/suggestions/providers';
-import { runSuggestions } from '@/lib/suggestions/run-suggestions';
 import { suggestRequestSchema } from '@/schemas/suggestion.schema';
 import {
   completeRequest,
@@ -33,6 +32,7 @@ import {
 } from '@/services/suggestion-request.service';
 import { getSuggestData, getSuggestInfo } from '@/services/suggestion.service';
 import { findDestinationImage } from '@/services/wikimedia.service';
+import { toNdjsonStream } from '@/utils/ndjson';
 
 /* Functions */
 

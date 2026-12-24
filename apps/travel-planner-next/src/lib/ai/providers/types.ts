@@ -9,9 +9,6 @@
  *
  * Geliefert wird schrittweise über einen asynchronen Generator, damit jeder
  * Treffer sofort im Panel erscheinen kann.
- *
- * Die Datei enthält nur Typen und Konstanten und darf auch im Browser verwendet werden
- * (die Entwickleransicht sperrt damit unmögliche Kombinationen).
  */
 
 /* Imports */
@@ -26,15 +23,6 @@ import type {
 } from '@/schemas/suggestion.schema';
 import type { TravelPeriod } from '@/schemas/travel-period.schema';
 import type { Wishlist } from '@/schemas/wishlist.schema';
-
-/* Constants */
-
-/** Datenquellen je Provider; die erste ist der Standard. `rules` kennt nur den Katalog. */
-export const PROVIDER_MODES: Record<SuggestProvider, readonly SuggestMode[]> = {
-  mock: ['hybrid', 'database', 'external'],
-  rules: ['database'],
-  llm: ['hybrid', 'database', 'external'],
-};
 
 /* Interfaces / Types */
 

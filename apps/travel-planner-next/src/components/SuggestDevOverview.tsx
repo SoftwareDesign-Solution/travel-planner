@@ -16,9 +16,8 @@ import type {
   SuggestResponse,
 } from '@/schemas/suggestion.schema';
 
-import { PROVIDER_MODES } from '@/lib/suggestions/provider';
-import { getMissingFields } from '@/lib/suggestions/suggestion-item';
-import { SUGGEST_MODES, SUGGEST_PROVIDERS } from '@/schemas/suggestion.schema';
+import { PROVIDER_MODES, SUGGEST_MODES, SUGGEST_PROVIDERS } from '@/schemas/suggestion.schema';
+import { getMissingFields } from '@/utils/suggestion-item';
 
 import { SegmentedField } from './SegmentedField';
 

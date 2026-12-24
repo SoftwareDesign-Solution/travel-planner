@@ -14,10 +14,10 @@ import type { Wishlist } from '@/schemas/wishlist.schema';
 
 import { destinationSchema } from '@/schemas/destination.schema';
 import { assessmentSchema, suggestDebugSchema } from '@/schemas/suggestion.schema';
+import { getTopTags } from '@/utils/top-tags';
 
-import type { SuggestContext } from '../provider';
+import type { SuggestContext } from './types';
 
-import { getTopTags } from '../top-tags';
 import { rulesProvider } from './rules';
 
 /* Constants */

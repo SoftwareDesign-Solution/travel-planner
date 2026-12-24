@@ -9,8 +9,8 @@
 /* Imports */
 import type { PartialSuggestResponse } from '@/hooks/suggestions-reducer';
 
-import { getSuggestionKey } from '@/lib/suggestions/suggestion-item';
 import { MAX_HITS } from '@/schemas/suggestion.schema';
+import { getSuggestionKey } from '@/utils/suggestion-item';
 
 import { SuggestionCard } from './SuggestionCard';
 

@@ -28,7 +28,7 @@ import {
 } from '@/utils/travel-period';
 import { truncate } from '@/utils/truncate';
 
-import type { SuggestContext, SuggestionProvider } from '../provider';
+import type { SuggestContext, SuggestionProvider } from './types';
 
 import { collectBlocked, isBlocked } from '../check-suggestion';
 

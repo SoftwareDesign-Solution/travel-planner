@@ -10,13 +10,13 @@
 /* Imports */
 import 'server-only';
 
-import type { SuggestContext } from '@/lib/suggestions/provider';
+import type { SuggestContext } from '@/lib/ai/providers/types';
 import type { SuggestInfo } from '@/schemas/suggestion.schema';
 
-import { getDailyLimit } from '@/lib/suggestions/daily-limit';
-import { getAvailableProviders, getDefaultProvider } from '@/lib/suggestions/providers';
-import { getTopTags } from '@/lib/suggestions/top-tags';
+import { getDailyLimit } from '@/lib/ai/daily-limit';
+import { getAvailableProviders, getDefaultProvider } from '@/lib/ai/providers';
 import { toIsoDate } from '@/utils/iso-date';
+import { getTopTags } from '@/utils/top-tags';
 import { getActivePeriod } from '@/utils/travel-period';
 
 import { getDestinations } from './destination.service';

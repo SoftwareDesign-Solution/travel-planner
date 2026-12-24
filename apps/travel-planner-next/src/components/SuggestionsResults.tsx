@@ -13,8 +13,8 @@ import type { ReactNode } from 'react';
 import type { RequestSnapshot } from '@/hooks/useSuggestions';
 import type { SuggestResponse } from '@/schemas/suggestion.schema';
 
-import { getSuggestionKey, type SuggestionItem } from '@/lib/suggestions/suggestion-item';
 import { formatDuration } from '@/utils/format-duration';
+import { getSuggestionKey, type SuggestionItem } from '@/utils/suggestion-item';
 import { countPeriodDays, formatTravelPeriod } from '@/utils/travel-period';
 
 import { EmptyState } from './EmptyState';

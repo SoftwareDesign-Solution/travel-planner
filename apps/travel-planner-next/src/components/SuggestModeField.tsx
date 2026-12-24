@@ -11,8 +11,7 @@
 import type { SuggestSelection } from '@/hooks/suggestions-reducer';
 import type { SuggestMode } from '@/schemas/suggestion.schema';
 
-import { PROVIDER_MODES } from '@/lib/suggestions/provider';
-import { SUGGEST_MODES } from '@/schemas/suggestion.schema';
+import { PROVIDER_MODES, SUGGEST_MODES } from '@/schemas/suggestion.schema';
 
 /* Constants */
 

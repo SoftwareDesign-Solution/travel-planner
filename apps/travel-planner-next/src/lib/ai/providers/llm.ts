@@ -25,10 +25,10 @@ import {
 } from 'ai';
 
 import { sourceSchema, type SuggestSource, type SuggestUsage } from '@/schemas/suggestion.schema';
+import { estimateTokens } from '@/utils/estimate-tokens';
 
-import type { ProviderDiagnostics, ProviderEvent, SuggestionProvider } from '../provider';
+import type { ProviderDiagnostics, ProviderEvent, SuggestionProvider } from './types';
 
-import { estimateTokens } from '../estimate-tokens';
 import { createItemReader, type PartialOutput } from '../llm/complete-items';
 import { type LlmConfig, readLlmConfig } from '../llm/config';
 import {

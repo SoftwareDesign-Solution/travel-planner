@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { destinationSchema } from '@/schemas/destination.schema';
 
 import type { LlmConfig } from '../llm/config';
-import type { ProviderDiagnostics, ProviderEvent, SuggestContext } from '../provider';
+import type { ProviderDiagnostics, ProviderEvent, SuggestContext } from './types';
 
 import { createLlmProvider } from './llm';
 

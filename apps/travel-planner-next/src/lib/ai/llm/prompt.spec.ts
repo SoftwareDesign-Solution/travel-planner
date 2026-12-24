@@ -3,7 +3,7 @@
  */
 
 /* Imports */
-import type { SuggestContext } from '../provider';
+import type { SuggestContext } from '../providers/types';
 
 import { buildResearchPrompt, buildSuggestPrompt } from './prompt';
 

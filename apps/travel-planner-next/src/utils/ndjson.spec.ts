@@ -4,7 +4,7 @@
  */
 
 /* Imports */
-import { readEvents } from './read-events';
+import { readEvents } from './ndjson';
 
 /* Functions */
 

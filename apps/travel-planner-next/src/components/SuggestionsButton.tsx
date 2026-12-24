@@ -23,7 +23,7 @@ import { useState } from 'react';
 import type { NewSuggestion } from '@/schemas/suggestion.schema';
 
 import { useSuggestions } from '@/hooks/useSuggestions';
-import { toSuggestionFormInput } from '@/lib/suggestions/suggestion-item';
+import { toSuggestionFormInput } from '@/utils/suggestion-item';
 
 import { AddWishlistEntryDialog } from './AddWishlistEntryDialog';
 import { SuggestionsPanel } from './SuggestionsPanel';

@@ -30,6 +30,17 @@ export const SUGGEST_MODES = ['database', 'external', 'hybrid'] as const;
 /** Wer die Vorschläge macht: feste Testantwort, Berechnung oder Sprachmodell. */
 export const SUGGEST_PROVIDERS = ['mock', 'rules', 'llm'] as const;
 
+/** Datenquellen je Provider; die erste ist der Standard. `rules` kennt nur den Katalog.
+ *  Auch die Entwickleransicht sperrt damit unmögliche Kombinationen. */
+export const PROVIDER_MODES: Record<
+  (typeof SUGGEST_PROVIDERS)[number],
+  readonly (typeof SUGGEST_MODES)[number][]
+> = {
+  mock: ['hybrid', 'database', 'external'],
+  rules: ['database'],
+  llm: ['hybrid', 'database', 'external'],
+};
+
 /** Höchstlänge des Wunschtexts. */
 export const WISH_MAX_LENGTH = 300;
 

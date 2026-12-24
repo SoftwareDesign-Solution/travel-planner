@@ -10,11 +10,11 @@
 /* Imports */
 import { afterEach, beforeEach, vi } from 'vitest';
 
-import type { ProviderEvent } from '@/lib/suggestions/provider';
+import type { ProviderEvent } from '@/lib/ai/providers/types';
 import type { NewSuggestion } from '@/schemas/suggestion.schema';
 
+import * as providers from '@/lib/ai/providers';
 import { getCurrentUser } from '@/lib/session';
-import * as providers from '@/lib/suggestions/providers';
 import { suggestErrorSchema, suggestEventSchema } from '@/schemas/suggestion.schema';
 import {
   completeRequest,

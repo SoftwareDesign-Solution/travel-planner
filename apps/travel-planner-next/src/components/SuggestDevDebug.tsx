@@ -11,7 +11,7 @@
 /* Imports */
 import type { SuggestDebug } from '@/schemas/suggestion.schema';
 
-import { estimateTokens } from '@/lib/suggestions/estimate-tokens';
+import { estimateTokens } from '@/utils/estimate-tokens';
 
 import { CopyButton } from './CopyButton';
 

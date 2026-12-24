@@ -19,7 +19,7 @@ import type {
   SuggestResponse,
 } from '@/schemas/suggestion.schema';
 
-import { PROVIDER_MODES } from '@/lib/suggestions/provider';
+import { PROVIDER_MODES } from '@/schemas/suggestion.schema';
 
 /* Interfaces / Types */
 

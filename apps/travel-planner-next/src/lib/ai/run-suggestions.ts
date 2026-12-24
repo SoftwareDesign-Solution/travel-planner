@@ -21,7 +21,7 @@ import type {
 } from '@/schemas/suggestion.schema';
 import type { DestinationImageRequest } from '@/services/wikimedia.service';
 
-import type { SuggestContext, SuggestionProvider } from './provider';
+import type { SuggestContext, SuggestionProvider } from './providers/types';
 
 import { createSuggestionChecker } from './check-suggestion';
 

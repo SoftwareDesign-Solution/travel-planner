@@ -25,12 +25,6 @@ import type {
   SuggestResponse,
 } from '@/schemas/suggestion.schema';
 
-import { readEvents } from '@/lib/suggestions/read-events';
-import {
-  getSuggestionKey,
-  isExistingHit,
-  type SuggestionItem,
-} from '@/lib/suggestions/suggestion-item';
 import {
   MAX_EXCLUDES,
   suggestErrorSchema,
@@ -39,6 +33,12 @@ import {
   suggestProviderSchema,
 } from '@/schemas/suggestion.schema';
 import { readStorage, writeStorage } from '@/utils/local-storage';
+import { readEvents } from '@/utils/ndjson';
+import {
+  getSuggestionKey,
+  isExistingHit,
+  type SuggestionItem,
+} from '@/utils/suggestion-item';
 
 import {
   INITIAL_SUGGEST_STATE,

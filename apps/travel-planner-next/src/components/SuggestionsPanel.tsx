@@ -16,7 +16,7 @@ import { useEffect, useId, useRef } from 'react';
 import type { Suggestions } from '@/hooks/useSuggestions';
 import type { NewSuggestion } from '@/schemas/suggestion.schema';
 
-import { isExistingHit } from '@/lib/suggestions/suggestion-item';
+import { isExistingHit } from '@/utils/suggestion-item';
 
 import { Modal } from './Modal';
 import { SuggestDevView } from './SuggestDevView';

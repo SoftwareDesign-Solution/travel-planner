@@ -7,7 +7,7 @@ import { afterEach, vi } from 'vitest';
 
 import type { Assessment, NewSuggestion, SuggestEvent } from '@/schemas/suggestion.schema';
 
-import type { ProviderEvent, SuggestContext, SuggestionProvider } from './provider';
+import type { ProviderEvent, SuggestContext, SuggestionProvider } from './providers/types';
 
 import { PROVIDER_FAILED_MESSAGE, runSuggestions } from './run-suggestions';
 

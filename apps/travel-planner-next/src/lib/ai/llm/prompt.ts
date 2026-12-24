@@ -21,7 +21,7 @@ import type { Destination } from '@/schemas/destination.schema';
 import { MAX_HITS, type SuggestMode } from '@/schemas/suggestion.schema';
 import { countPeriodDays, getPeriodMonths, MONTH_LABELS } from '@/utils/travel-period';
 
-import type { SuggestContext } from '../provider';
+import type { SuggestContext } from '../providers/types';
 
 import { collectBlocked, isBlocked } from '../check-suggestion';
 

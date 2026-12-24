@@ -25,7 +25,7 @@ import { type Database, db } from '@/db/drizzle/client';
 import { suggestionRequests } from '@/db/drizzle/schemas/suggestion-requests';
 import { users } from '@/db/drizzle/schemas/users';
 // import { db as prisma } from '@/db/prisma/client';
-import { getDailyLimit } from '@/lib/suggestions/daily-limit';
+import { getDailyLimit } from '@/lib/ai/daily-limit';
 
 /* Interfaces / Types */
 

@@ -7,7 +7,7 @@ import { afterEach, vi } from 'vitest';
 
 import { assessmentSchema, newSuggestionSchema } from '@/schemas/suggestion.schema';
 
-import type { ProviderEvent, SuggestContext } from '../provider';
+import type { ProviderEvent, SuggestContext } from './types';
 
 import { mockProvider } from './mock';
 

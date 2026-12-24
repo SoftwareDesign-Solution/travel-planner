@@ -18,9 +18,9 @@ import Image from 'next/image';
 
 import type { Assessment, NewSuggestion } from '@/schemas/suggestion.schema';
 
-import { isExistingHit, type SuggestionItem } from '@/lib/suggestions/suggestion-item';
 import { formatDuration } from '@/utils/format-duration';
 import { formatPrice } from '@/utils/format-price';
+import { isExistingHit, type SuggestionItem } from '@/utils/suggestion-item';
 
 import { ImageSource } from './ImageSource';
 
