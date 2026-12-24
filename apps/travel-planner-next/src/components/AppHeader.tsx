@@ -59,8 +59,12 @@ export async function AppHeader() {
   /* Render */
   return (
     <header className="border-b border-line bg-white">
+      {/* Vor Phase 11a: ohne Umbruch, auf dem Handy waren die Buttons rechts nicht erreichbar
       <div className="page-container flex items-center justify-between py-5">
         <div className="flex items-baseline gap-6">
+      */}
+      <div className="page-container flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-5">
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-3">
           {/* Vor der Verlinkung: Logo und Navigation ohne Ziel
           <a
             aria-label="Travel Planner – Startseite"
