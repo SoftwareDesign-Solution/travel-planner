@@ -17,6 +17,10 @@
  * gerendert, dort gibt es kein `document` – `createPortal(…, document.body)`
  * würde scheitern. `useIsClient` liefert beim Server-Rendern und beim
  * Hydrieren `false`, danach `true`; erst dann wird der Dialog gerendert.
+ *
+ * Ab Phase 11a gibt es den Dialog auch als Seitenpanel (`placement="side"`): rechts
+ * angedockt und so hoch wie das Fenster. Kopf und `footer` bleiben stehen, nur der
+ * Inhalt dazwischen scrollt. Verhalten und Bedienung sind gleich.
  */
 
 'use client';
@@ -47,6 +51,17 @@ function useIsClient(): boolean {
   );
 }
 
+/* Constants */
+
+/** Klassen des `<dialog>` je Platzierung. */
+const DIALOG_CLASSES = {
+  center:
+    'm-auto w-[min(640px,calc(100vw-2rem))] max-h-[calc(100vh-2rem)] rounded-xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/50',
+  // `open:flex` statt `flex`: Sonst wäre auch der geschlossene Dialog sichtbar.
+  // `max-h`/`max-w` heben die Grenzen auf, die Browser für <dialog> vorgeben.
+  side: 'm-0 ml-auto h-dvh max-h-dvh w-[min(500px,100vw)] max-w-none flex-col border-0 border-l border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/25 open:flex',
+};
+
 /* Props */
 export interface ModalProps {
   /** Dialog geöffnet. */
@@ -57,10 +72,24 @@ export interface ModalProps {
   title: string;
   /** Inhalt, z. B. ein Formular. */
   children: ReactNode;
+  /** Mittig (Standard) oder als Seitenpanel rechts. */
+  placement?: 'center' | 'side';
+  /** Zeile unter der Überschrift. */
+  subtitle?: string;
+  /** Bereich unter dem Inhalt, der beim Scrollen stehen bleibt; für das Seitenpanel gedacht. */
+  footer?: ReactNode;
 }
 
 /* Component */
-export function Modal({ open, onClose, title, children }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  placement = 'center',
+  subtitle,
+  footer,
+}: ModalProps) {
   /* Hooks (Store, Router, Formulare, Custom Hooks) */
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -95,16 +124,33 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
           onClose();
         }
       }}
+      // Liegt der Fokus nicht im Dialog (z. B. weil der geklickte Button verschwunden ist), kommt
+      // `keydown` hier nicht an und der Browser schließt den Dialog bei Escape selbst. Er meldet das
+      // vorher mit `cancel`; ohne diese Behandlung bliebe `open` auf `true` stehen.
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       // Klick auf den abgedunkelten Hintergrund trifft das <dialog> selbst
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="m-auto w-[min(640px,calc(100vw-2rem))] max-h-[calc(100vh-2rem)] rounded-xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/50"
+      // Vor Phase 11a: nur mittig
+      // className="m-auto w-[min(640px,calc(100vw-2rem))] max-h-[calc(100vh-2rem)] rounded-xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/50"
+      className={DIALOG_CLASSES[placement]}
     >
-      <div className="flex items-center justify-between border-b border-line px-6 py-5">
+      <div className="flex shrink-0 items-center justify-between border-b border-line px-6 py-5">
+        {/* Vor Phase 11a: ohne Unterzeile
         <h2 id={titleId} className="font-display text-3xl">
           {title}
         </h2>
+        */}
+        <div>
+          <h2 id={titleId} className="font-display text-3xl">
+            {title}
+          </h2>
+          {subtitle && <p className="mt-0.5 text-[13.5px] text-ink-soft">{subtitle}</p>}
+        </div>
         <button
           type="button"
           onClick={onClose}
@@ -115,7 +161,21 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
         </button>
       </div>
 
-      <div className="px-6 py-6">{open && children}</div>
+      {placement === 'side' ? (
+        // `tabIndex`: Ohne Fokus ließe sich der Bereich nicht mit der Tastatur scrollen
+        <div
+          tabIndex={0}
+          role="region"
+          aria-labelledby={titleId}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal"
+        >
+          {open && children}
+        </div>
+      ) : (
+        <div className="px-6 py-6">{open && children}</div>
+      )}
+
+      {open && footer && <div className="shrink-0">{footer}</div>}
     </dialog>
   );
 

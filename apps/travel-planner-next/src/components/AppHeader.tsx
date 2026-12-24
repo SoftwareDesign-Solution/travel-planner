@@ -22,6 +22,7 @@ import { getCurrentUser } from '@/lib/session';
 
 import { AddWishlistEntryButton } from './AddWishlistEntryButton';
 import { NavLink } from './NavLink';
+import { SuggestionsButton } from './SuggestionsButton';
 import { UserMenu } from './UserMenu';
 
 /* Constants */
@@ -171,6 +172,8 @@ export async function AppHeader() {
                 + Ziel hinzufügen
               </button>
               */}
+              {/* Ab Phase 11a: KI-Vorschläge; der Button erscheint nur auf der Wishlist-Seite */}
+              <SuggestionsButton />
               {/* Button und Dialog als Client-Komponente; der Header bleibt Server Component */}
               <AddWishlistEntryButton />
               <UserMenu user={user} />
