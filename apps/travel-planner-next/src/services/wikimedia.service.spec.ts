@@ -32,7 +32,7 @@ const busy = () => Response.json({ error: { code: 'cirrussearch-too-busy-error' 
 
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock);
-  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
 
 afterEach(() => {
@@ -81,7 +81,7 @@ describe('searchImage', () => {
     fetchMock.mockImplementation(async () => busy());
     expect(await searchImage(['Kolosseum Rom', 'Kolosseum'], signal)).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(console.error).toHaveBeenCalledWith(
+    expect(console.warn).toHaveBeenCalledWith(
       'Bildsuche „Kolosseum Rom“:',
       'cirrussearch-too-busy-error',
     );
@@ -158,7 +158,7 @@ describe('findPlaceImages', () => {
       ['Kolosseum', 'Gibt es nicht', 'Fontana di Trevi'],
       ROME,
       signal,
-      500,
+      { imageWidth: 500 },
     );
     expect(images).toEqual([
       expect.stringMatching(/500px-Kolosseum\.jpg$/),
@@ -197,6 +197,26 @@ describe('findPlaceImages', () => {
     );
   });
 
+  it('sucht zuerst den Artikel mit dem Ort im Namen', async () => {
+    mockApis(
+      {
+        // „Pantheon“ beschreibt den Begriff allgemein und hat keine Lage
+        pages: [articlePage('Pantheon', 'Q1'), articlePage('Pantheon (Rom)', 'Q2')],
+      },
+      {
+        Q1: entity([['Begriff.jpg', 'normal']], null),
+        Q2: entity([['Pantheon.jpg', 'normal']]),
+      },
+      [file('Begriff.jpg'), file('Pantheon.jpg')],
+    );
+    expect(await findPlaceImages(['Pantheon', 'Rom'], ROME, signal, { town: 'Rom' })).toEqual([
+      expect.stringMatching(/Pantheon\.jpg$/),
+      null,
+    ]);
+    const [url] = fetchMock.mock.calls[0];
+    expect(new URL(String(url)).searchParams.get('titles')).toBe('Pantheon (Rom)|Pantheon|Rom');
+  });
+
   it('übergeht Begriffe ohne Lage und gleichnamige Orte woanders', async () => {
     mockApis(
       { pages: [articlePage('Altstadt', 'Q1'), articlePage('Ribeira', 'Q2')] },
@@ -212,7 +232,7 @@ describe('findPlaceImages', () => {
   it('liefert bei Fehlern für jeden Ort null', async () => {
     fetchMock.mockRejectedValue(new TypeError('fetch failed'));
     expect(await findPlaceImages(['Rom', 'Kolosseum'], ROME, signal)).toEqual([null, null]);
-    expect(console.error).toHaveBeenCalledOnce();
+    expect(console.warn).toHaveBeenCalledOnce();
   });
 
   it('nimmt für ein Ziel ohne passendes Foto das eines Höhepunkts, ohne zu suchen', async () => {
