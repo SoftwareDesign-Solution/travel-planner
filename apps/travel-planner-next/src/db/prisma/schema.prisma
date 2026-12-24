@@ -16,15 +16,19 @@ datasource db {
 
 /// Registrierte Benutzer. Gespeichert wird nur der Hash des Passworts.
 model User {
-  id           Int        @id @default(autoincrement())
+  id              Int        @id @default(autoincrement())
   /// Anmeldename; eindeutig, klein geschrieben.
-  email        String     @unique
-  firstName    String     @map("first_name")
-  lastName     String     @map("last_name")
+  email           String     @unique
+  firstName       String     @map("first_name")
+  lastName        String     @map("last_name")
   /// Hash des Passworts; ohne ihn ist keine Anmeldung möglich.
-  passwordHash String     @map("password_hash")
-  entries      Wishlist[]
-  trips        Trip[]
+  passwordHash    String     @map("password_hash")
+  /// Reisezeitraum für die KI-Vorschläge (Phase 11a); beide Daten gesetzt oder beide leer.
+  /// Die Check-Regel dazu steht nur in der SQL-Migration von Drizzle.
+  travelStartDate DateTime?  @map("travel_start_date") @db.Date
+  travelEndDate   DateTime?  @map("travel_end_date") @db.Date
+  entries         Wishlist[]
+  trips           Trip[]
   // Vor der Entscheidung für die selbst geschriebene Cookie-Sitzung (19.12.2026):
   // sessions     Session[]
 

@@ -15,6 +15,13 @@
       "when": 1798016511025,
       "tag": "0001_trips",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798113117692,
+      "tag": "0002_travel_period",
+      "breakpoints": true
     }
   ]
 }

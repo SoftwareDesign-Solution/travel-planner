@@ -1,0 +1,3 @@
+ALTER TABLE "users" ADD COLUMN "travel_start_date" date;--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN "travel_end_date" date;--> statement-breakpoint
+ALTER TABLE "users" ADD CONSTRAINT "users_travel_period_check" CHECK (("users"."travel_start_date" is null and "users"."travel_end_date" is null) or ("users"."travel_start_date" is not null and "users"."travel_end_date" is not null and "users"."travel_end_date" > "users"."travel_start_date"));

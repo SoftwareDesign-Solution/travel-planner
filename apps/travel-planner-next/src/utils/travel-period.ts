@@ -1,0 +1,63 @@
+/**
+ * Berechnungen und Formatierung rund um den Reisezeitraum (KI-Vorschläge).
+ *
+ * @remarks
+ * Arbeitet wie `trip-dates.ts` mit Text im Format `JJJJ-MM-TT`, damit weder
+ * Zeitzone noch Zeitumstellung das Ergebnis verändern.
+ */
+
+/* Imports */
+import type { TravelPeriod } from '@/schemas/travel-period.schema';
+
+import { daysBetween } from './trip-dates';
+
+/* Functions */
+
+/**
+ * Länge des Reisezeitraums in Tagen.
+ *
+ * @remarks
+ * Der Abreisetag zählt nicht mit, wie bei den Nächten einer Reise: So lässt sich
+ * der Wert direkt mit der Dauer eines Reiseziels vergleichen.
+ *
+ * @param period - Reisezeitraum
+ * @returns Tage, z. B. `14` vom 21.12. bis 04.01.
+ */
+export function countPeriodDays(period: TravelPeriod): number {
+  return daysBetween(period.startDate, period.endDate);
+}
+
+/**
+ * Monate, die der Reisezeitraum berührt.
+ *
+ * @remarks
+ * Passend zu `details.monthlyRatings` eines Reiseziels (Index 0 = Januar). Jeder
+ * Monat kommt höchstens einmal vor, auch wenn der Zeitraum länger als ein Jahr ist.
+ *
+ * @param period - Reisezeitraum
+ * @returns Monate als Index in zeitlicher Reihenfolge, z. B. `[11, 0]` für Dezember und Januar
+ */
+export function getPeriodMonths(period: TravelPeriod): number[] {
+  const [startYear, startMonth] = period.startDate.split('-').map(Number);
+  const [endYear, endMonth] = period.endDate.split('-').map(Number);
+  const monthCount = (endYear - startYear) * 12 + (endMonth - startMonth) + 1;
+
+  return Array.from(
+    { length: Math.min(monthCount, 12) },
+    (_, offset) => (startMonth - 1 + offset) % 12,
+  );
+}
+
+/**
+ * Formatiert den Reisezeitraum kurz mit Tag und Monat.
+ *
+ * @param period - Reisezeitraum
+ * @returns z. B. „21.12.–04.01.“
+ */
+export function formatTravelPeriod(period: TravelPeriod): string {
+  const toDayMonth = (isoDate: string) => {
+    const [, month, day] = isoDate.split('-');
+    return `${day}.${month}.`;
+  };
+  return `${toDayMonth(period.startDate)}–${toDayMonth(period.endDate)}`;
+}
