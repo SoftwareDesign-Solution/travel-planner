@@ -37,7 +37,7 @@ export async function addHighlightImages(
     details.highlights.map(({ title }) => title),
     details.coordinates,
     signal,
-    IMAGE_WIDTH,
+    { town: destinationTitle, imageWidth: IMAGE_WIDTH },
   );
   const highlights: WishlistDetails['highlights'] = [];
   // Was fehlt, nacheinander suchen: Gleichzeitige Suchen lehnt Wikimedia eher ab

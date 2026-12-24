@@ -37,6 +37,14 @@ export interface DestinationImageRequest {
   queries: string[];
 }
 
+/** Angaben zu {@link findPlaceImages}, die fehlen dürfen. */
+export interface PlaceImageOptions {
+  /** Name des Ziels, z. B. „Rom“; findet auch Artikel wie „Pantheon (Rom)“. */
+  town?: string;
+  /** Breite des Bildes, z. B. 500 für kleine Karten. */
+  imageWidth?: number;
+}
+
 /* Constants */
 const WIKIPEDIA_API_URL = 'https://de.wikipedia.org/w/api.php';
 const WIKIDATA_API_URL = 'https://www.wikidata.org/w/api.php';
@@ -62,6 +70,9 @@ const PLACE_SEPARATOR = /\s+(?:&|\+|und|sowie|mit|[-–])\s+|\s*[/()]\s*/i;
 
 /** Weiter entfernt ist ein anderer Ort mit gleichem Namen gemeint. */
 const MAX_DISTANCE_KM = 200;
+
+/** So viele Titel nimmt die API von Wikipedia je Anfrage an. */
+const MAX_TITLES = 50;
 
 /** Höchstdauer einer Anfrage. */
 const TIMEOUT_MS = 5_000;
@@ -171,11 +182,11 @@ async function request(
   return response.json();
 }
 
-/** Ein Fehler kostet nur das Bild; die Ursache steht im Server-Log. */
-function logError(label: string, error: unknown, signal: AbortSignal): void {
+/** Ein Fehler kostet nur das Bild, daher eine Warnung; die Ursache steht im Server-Log. */
+function logWarning(label: string, error: unknown, signal: AbortSignal): void {
   // Vom Benutzer abgebrochen ist kein Fehler, eine abgelaufene Frist schon
   if (signal.aborted && signal.reason?.name !== 'TimeoutError') return;
-  console.error(`Bildsuche „${label}“:`, error instanceof Error ? error.message : 'Fehler');
+  console.warn(`Bildsuche „${label}“:`, error instanceof Error ? error.message : 'Fehler');
 }
 
 /** Ist es ein Foto im Querformat und groß genug? */
@@ -204,11 +215,18 @@ function rename(title: string, renames: { from: string; to: string }[]): string 
 /**
  * Namen, unter denen es einen Artikel geben könnte: der ganze Name, danach seine Teile.
  * Zu „Vatikan & Petersdom“ gibt es keinen Artikel, zu „Petersdom“ schon.
+ *
+ * Mit `town` kommt jeweils der Name mit Ort davor: „Pantheon“ beschreibt den Begriff
+ * allgemein, das Bauwerk steht unter „Pantheon (Rom)“.
  */
-function getArticleNames(place: string): string[] {
+function getArticleNames(place: string, town?: string): string[] {
   // `|` trennt in der API die Titel
   const name = place.replaceAll('|', ' ').trim();
-  return [...new Set([name, ...name.split(PLACE_SEPARATOR)])].filter(Boolean);
+  const names = [name, ...name.split(PLACE_SEPARATOR)].filter(Boolean);
+  const withTown = names.flatMap((part) =>
+    town && part !== town && !part.includes('(') ? [`${part} (${town})`, part] : [part],
+  );
+  return [...new Set(withTown)];
 }
 
 /** Wikidata-ID je Ort über den Artikel mit diesem Namen, sonst `undefined`. */
@@ -310,17 +328,17 @@ async function getImageUrls(
  * @param places - Namen auf Deutsch, z. B. „Rom“ oder „Kolosseum“
  * @param near - Lage des Ziels; schließt gleichnamige Orte woanders aus
  * @param signal - Bricht die Suche ab
- * @param imageWidth - Breite des Bildes, z. B. 500 für kleine Karten
+ * @param options - Name des Ziels und Bildbreite
  * @returns Bild-URL oder `null` je Ort, in derselben Reihenfolge
  */
 export async function findPlaceImages(
   places: string[],
   near: Coordinates | null,
   signal: AbortSignal,
-  imageWidth = IMAGE_WIDTH,
+  { town, imageWidth = IMAGE_WIDTH }: PlaceImageOptions = {},
 ): Promise<(string | null)[]> {
-  const namesByPlace = places.map(getArticleNames);
-  const names = [...new Set(namesByPlace.flat())];
+  const namesByPlace = places.map((place) => getArticleNames(place, town?.trim()));
+  const names = [...new Set(namesByPlace.flat())].slice(0, MAX_TITLES);
   const nothing = places.map(() => null);
   if (names.length === 0) return nothing;
 
@@ -341,7 +359,7 @@ export async function findPlaceImages(
       return (file && urls.get(file)) || null;
     });
   } catch (error) {
-    logError(places.join(', '), error, signal);
+    logWarning(places.join(', '), error, signal);
     return nothing;
   }
 }
@@ -395,7 +413,7 @@ export async function searchImage(
       if (imageUrl) return imageUrl;
     }
   } catch (error) {
-    logError(queries[0] ?? '', error, signal);
+    logWarning(queries[0] ?? '', error, signal);
   }
   return null;
 }
@@ -412,6 +430,6 @@ export async function findDestinationImage(
   { places, near, queries }: DestinationImageRequest,
   signal: AbortSignal,
 ): Promise<string | null> {
-  const images = await findPlaceImages(places, near, signal);
+  const images = await findPlaceImages(places, near, signal, { town: places[0] });
   return images.find((imageUrl) => imageUrl !== null) ?? searchImage(queries, signal);
 }
