@@ -107,15 +107,15 @@ Der Button „✦ KI-Vorschläge“ im Header öffnet ein Seitenpanel. Es schlä
 - **Entwickleransicht** im Panel: Provider und Datenquelle umschalten, Prompt bzw. Berechnung, Token-Verbrauch und Rohantwort ansehen.
 - **Sicher eingebunden:** Der API-Schlüssel bleibt auf dem Server, jede Antwort wird mit Zod geprüft und mit dem Katalog abgeglichen, und es gilt ein Tageslimit pro Person.
 
-Wer die Vorschläge macht, bestimmt `AI_PROVIDER`:
+Wer die Vorschläge macht, bestimmt `AI_PROVIDER` (Nuxt: `NUXT_AI_PROVIDER`):
 
-| `AI_PROVIDER` | Vorschläge | API-Schlüssel |
+| Wert | Vorschläge | API-Schlüssel |
 | --- | --- | --- |
 | `mock` | feste Testantwort, für UI-Entwicklung und Tests | nein |
 | `rules` | Berechnung aus Reisezeit und Typen, ganz ohne KI, nur Ziele aus dem Katalog | nein |
 | `llm` | Sprachmodell von Google oder OpenAI über das [AI SDK](https://ai-sdk.dev), auf Wunsch mit Web-Recherche | ja |
 
-Die Werte stehen in `apps/travel-planner-next/.env`. Beispiel für Google Gemini:
+Jede App hat ihre eigene `.env`. Beispiel für Google Gemini in `apps/travel-planner-next/.env`:
 
 ```bash
 AI_PROVIDER=llm
@@ -126,7 +126,9 @@ GOOGLE_GENERATIVE_AI_API_KEY=     # eigener Schlüssel, nie committen
 AI_DAILY_LIMIT=5                  # Anfragen pro Person und Tag, nur für llm
 ```
 
-Ohne Modell und Schlüssel läuft die App mit `rules`. Alle Variablen sind in `apps/travel-planner-next/.env.example` erklärt. Die E2E-Tests nutzen nur `mock` und `rules` und rufen nie ein echtes Modell auf.
+In `apps/travel-planner-nuxt/.env` heißen die Variablen gleich, beginnen aber mit `NUXT_`, z. B. `NUXT_AI_PROVIDER` oder `NUXT_GOOGLE_GENERATIVE_AI_API_KEY`. So übernimmt Nuxt sie in die `runtimeConfig`. Das Tageslimit zählt pro Konto für beide Apps zusammen, weil sie sich die Datenbank teilen.
+
+Ohne Modell und Schlüssel laufen die Apps mit `rules`. Alle Variablen sind in der `.env.example` der jeweiligen App erklärt. Die E2E-Tests nutzen nur `mock` und `rules` und rufen nie ein echtes Modell auf.
 
 ## Projektstruktur
 

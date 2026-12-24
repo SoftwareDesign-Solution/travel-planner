@@ -70,6 +70,11 @@ export default defineConfig<ConfigOptions>({
       env: {
         NUXT_DATABASE_URL: DATABASE_URL,
         NUXT_APP_SECRET: APP_SECRET,
+        // KI-Vorschläge nur mit fester Testantwort. Der Testserver erbt auch die Werte aus der
+        // .env; ohne Modell ist `llm` dort nicht verfügbar, selbst mit API-Schlüssel
+        NUXT_AI_PROVIDER: 'mock',
+        NUXT_AI_MODEL: '',
+        NUXT_AI_MOCK_DELAY_MS: '0',
       },
       // Bauen dauert, besonders unter Windows
       setupTimeout: 300_000,
