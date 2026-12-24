@@ -8,6 +8,8 @@ Referenzprojekt für die Frontend-Workshops von [SoftwareDesign-Solution](https:
 
 Die App besteht aus einem öffentlichen **Katalog mit Reisezielen** (Suche, Filter, Sortierung, Detailseiten) und einer **persönlichen Wishlist**, die nach Registrierung und Login verfügbar ist. Zu jedem Ziel der Wishlist lassen sich **konkrete Reisen planen** – mit Zeitraum, Notizen und Status.
 
+In Next.js & Nuxt gibt es zusätzlich **[KI-Vorschläge](#ki-vorschläge)**: passende Reiseziele aus dem Katalog und neue Ideen von einem Sprachmodell. React und Vue bekommen die Funktion nicht, weil ihnen ein eigenes Backend für den API-Schlüssel fehlt.
+
 Alle vier Apps sind fachlich und optisch nahezu identisch, technisch aber bewusst framework-typisch umgesetzt. Sie teilen **keinen Code** – jede App bringt ihre eigenen Typen, Schemas, Demodaten und ihre eigene Backend-Anbindung mit. Aus jeder App wird später ein eigenständiges Workshop-Projekt abgeleitet; das Nx-Setup dieses Repositorys bekommen Workshop-Teilnehmer nicht zu sehen.
 
 ## Screenshots
@@ -19,8 +21,10 @@ Alle vier Apps sind fachlich und optisch nahezu identisch, technisch aber bewuss
 | ![Wishlist mit gemerkten Zielen und Hinweis auf geplante Reisen](docs/screenshots/04-wishlist.png) | ![Modal „Reise planen“ mit Zeitraum, Notizen und Hinweis zu den Nächten](docs/screenshots/05-reise-planen.png) |
 | **Meine Reisen** | **Login** |
 | ![Kommende und vergangene Reisen mit Status](docs/screenshots/06-meine-reisen.png) | ![Login mit Bild und Formular](docs/screenshots/03-login.png) |
+| **KI-Vorschläge** (Next.js & Nuxt) | **Detailseite eines KI-Ziels** (Next.js & Nuxt) |
+| ![Seitenpanel mit Vorschlägen aus dem Katalog und einem neuen Ziel](docs/screenshots/07-ki-vorschlaege.png) | ![Detailseite von Rom mit Angaben der KI und einem Foto von Wikimedia Commons](docs/screenshots/08-ki-detailseite.png) |
 
-Die Bilder zeigen die Next.js-App; die anderen drei sehen nahezu gleich aus. Erzeugt werden sie mit Playwright (`pnpm next:screenshots`, siehe `apps/travel-planner-next-e2e/playwright.screenshots.config.ts`).
+Die Bilder zeigen die Next.js-App; die anderen drei sehen nahezu gleich aus, React und Vue ohne KI-Vorschläge. Die KI-Bilder zeigen eine vorbereitete Beispielantwort, kein echtes Modell. Erzeugt werden sie mit Playwright (`pnpm next:screenshots`, siehe `apps/travel-planner-next-e2e/playwright.screenshots.config.ts`).
 
 ## Apps
 
@@ -92,6 +96,37 @@ Die Mock-API (React, Vue) läuft auf Port 3001 bzw. 3002. Die Datenbank-Befehle 
 ### Hinweis für Windows ARM64
 
 Cypress bringt esbuild nur für x64 mit. Auf Windows-ARM64-Geräten in der lokalen `.env` die Variable `ESBUILD_BINARY_PATH` setzen (Vorlage und Erklärung in der `.env.example`).
+
+## KI-Vorschläge
+
+Der Button „✦ KI-Vorschläge“ im Header öffnet ein Seitenpanel. Es schlägt Reiseziele vor, passend zum Reisezeitraum, zu den häufigsten Typen der Wishlist und zu einem freien Wunsch wie „Städtereise am Wasser“.
+
+- **Datenquelle wählbar:** nur Katalog, nur neue Ziele oder beides getrennt gruppiert.
+- **Der Mensch entscheidet:** Neue Ziele landen erst nach Prüfung im Formular in der Wishlist. Angaben der KI sind als Schätzung gekennzeichnet, Unbekanntes bleibt leer.
+- **Detailseite für neue Ziele** mit Reisezeit, Kosten und Höhepunkten. Die Fotos kommen von Wikimedia Commons, ein Schlüssel ist dafür nicht nötig.
+- **Entwickleransicht** im Panel: Provider und Datenquelle umschalten, Prompt bzw. Berechnung, Token-Verbrauch und Rohantwort ansehen.
+- **Sicher eingebunden:** Der API-Schlüssel bleibt auf dem Server, jede Antwort wird mit Zod geprüft und mit dem Katalog abgeglichen, und es gilt ein Tageslimit pro Person.
+
+Wer die Vorschläge macht, bestimmt `AI_PROVIDER`:
+
+| `AI_PROVIDER` | Vorschläge | API-Schlüssel |
+| --- | --- | --- |
+| `mock` | feste Testantwort, für UI-Entwicklung und Tests | nein |
+| `rules` | Berechnung aus Reisezeit und Typen, ganz ohne KI, nur Ziele aus dem Katalog | nein |
+| `llm` | Sprachmodell von Google oder OpenAI über das [AI SDK](https://ai-sdk.dev), auf Wunsch mit Web-Recherche | ja |
+
+Die Werte stehen in `apps/travel-planner-next/.env`. Beispiel für Google Gemini:
+
+```bash
+AI_PROVIDER=llm
+AI_VENDOR=google                  # oder openai mit OPENAI_API_KEY
+AI_MODEL=gemini-3.5-flash-lite
+AI_WEB_SEARCH=true                # neue Ziele vorher im Web recherchieren
+GOOGLE_GENERATIVE_AI_API_KEY=     # eigener Schlüssel, nie committen
+AI_DAILY_LIMIT=5                  # Anfragen pro Person und Tag, nur für llm
+```
+
+Ohne Modell und Schlüssel läuft die App mit `rules`. Alle Variablen sind in `apps/travel-planner-next/.env.example` erklärt. Die E2E-Tests nutzen nur `mock` und `rules` und rufen nie ein echtes Modell auf.
 
 ## Projektstruktur
 
