@@ -34,7 +34,8 @@ export const SUGGEST_PROVIDERS = ['mock', 'rules', 'llm'] as const;
  *  Auch die Entwickleransicht sperrt damit unmögliche Kombinationen. */
 export const PROVIDER_MODES: Record<
   (typeof SUGGEST_PROVIDERS)[number],
-  readonly (typeof SUGGEST_MODES)[number][]
+  // Mindestens ein Eintrag, damit es immer einen Standard gibt
+  readonly [(typeof SUGGEST_MODES)[number], ...(typeof SUGGEST_MODES)[number][]]
 > = {
   mock: ['hybrid', 'database', 'external'],
   rules: ['database'],

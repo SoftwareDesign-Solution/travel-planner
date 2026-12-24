@@ -32,9 +32,14 @@ export default defineNuxtConfig({
     },
   },
   css: ['~/assets/css/styles.css'],
-  // Nur auf dem Server lesbar; wird aus NUXT_DATABASE_URL (.env) überschrieben
+  // Nur auf dem Server lesbar; Werte kommen aus der .env (NUXT_DATABASE_URL, NUXT_AI_PROVIDER, …)
   runtimeConfig: {
     databaseUrl: '',
+    // KI-Vorschläge (Phase 11a), Erklärung in der .env.example
+    ai: {
+      provider: '',
+      mockDelayMs: 0,
+    },
   },
   vite: {
     plugins: [tsconfigPaths({ loose: true }), tailwindcss()],
