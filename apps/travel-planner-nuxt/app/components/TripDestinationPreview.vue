@@ -24,10 +24,16 @@ defineProps<{
 <template>
   <div class="flex items-center gap-4 rounded-xl border border-line bg-paper p-3">
     <img
+      v-if="destination.imageUrl"
       :src="destination.imageUrl"
       alt=""
       class="slot aspect-[4/3] w-20 shrink-0 rounded-lg object-cover"
     >
+    <!-- Ohne Bild (eigene Ziele, ab Phase 11a) nur das Streifenmuster aus `slot` -->
+    <div
+      v-else
+      class="slot aspect-[4/3] w-20 shrink-0 rounded-lg"
+    />
     <div class="min-w-0">
       <p class="font-display text-2xl leading-tight">
         {{ destination.title }}<span class="text-ink-mute">, {{ destination.country }}</span>

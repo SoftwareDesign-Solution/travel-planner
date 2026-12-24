@@ -48,11 +48,17 @@ const frameClass = computed(
 <template>
   <article :class="['grid overflow-hidden rounded-xl border sm:grid-cols-[260px_1fr]', frameClass]">
     <img
+      v-if="trip.imageUrl"
       :src="trip.imageUrl"
       :alt="`${trip.title}, ${trip.country}`"
       loading="lazy"
       class="slot aspect-video h-full w-full object-cover sm:aspect-auto"
     >
+    <!-- Ohne Bild (eigene Ziele, ab Phase 11a) nur das Streifenmuster aus `slot` -->
+    <div
+      v-else
+      class="slot aspect-video h-full w-full sm:aspect-auto"
+    />
 
     <div class="flex flex-col gap-2 p-6">
       <div class="flex items-start justify-between gap-4">

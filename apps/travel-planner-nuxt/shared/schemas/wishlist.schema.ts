@@ -10,6 +10,10 @@
  * `details` (keine Detailseite); beides ist daher optional.
  *
  * Für Formulare gibt es {@link wishlistFormSchema} mit den Feldern der Karte.
+ *
+ * Ab Phase 11a darf bei eigenen Einträgen das Bild fehlen (`imageUrl` ist dann
+ * leerer Text): Die KI schlägt auch Ziele ohne Bild vor. Reiseziele im Katalog haben
+ * weiterhin immer ein Bild. Unterschied zu React und Vue, dort bleibt es Pflicht.
  */
 
 /* Imports */
@@ -18,6 +22,18 @@ import { z } from 'zod';
 import { destinationDetailsSchema, destinationSchema, seasonSchema } from './destination.schema';
 
 /* Schemas */
+
+/**
+ * Bild-URL oder leerer Text, wenn es kein Bild gibt.
+ *
+ * @remarks
+ * Leerer Text statt `null`: Die Spalte bleibt `NOT NULL` wie im Katalog, und das
+ * Formularfeld liefert ohnehin Text.
+ */
+const optionalImageUrlSchema = z.union([
+  z.url('Bitte gib eine gültige Bild-URL ein (https://…) oder lass das Feld leer.'),
+  z.literal(''),
+]);
 
 /** Eintrag der Wishlist, wie er in `mock-api/data.json` (`wishlist`) gespeichert wird. */
 export const wishlistSchema = destinationSchema.extend({
@@ -29,6 +45,8 @@ export const wishlistSchema = destinationSchema.extend({
   slug: destinationSchema.shape.slug.optional(),
   /** Nur bei Kopien aus dem Katalog; eigene Einträge haben keine Zusatzinformationen. */
   details: destinationDetailsSchema.optional(),
+  /** Leer, wenn ein eigener Eintrag kein Bild hat. */
+  imageUrl: optionalImageUrlSchema,
 });
 
 /** Eingaben beim Hinzufügen zur Wishlist (die `id` vergibt die API). */
@@ -84,7 +102,9 @@ export const wishlistFormSchema = z
       .int({ error: 'Bitte gib die Höchstdauer in ganzen Tagen ein.' })
       .positive('Die Höchstdauer muss mindestens 1 Tag betragen.')
       .optional(),
-    imageUrl: z.url('Bitte gib eine gültige Bild-URL ein (https://…).'),
+    // Vor Phase 11a: Bild war Pflicht
+    // imageUrl: z.url('Bitte gib eine gültige Bild-URL ein (https://…).'),
+    imageUrl: z.string().trim().pipe(optionalImageUrlSchema),
   })
   .refine((entry) => entry.durationMax === undefined || entry.durationMax > entry.duration, {
     path: ['durationMax'],

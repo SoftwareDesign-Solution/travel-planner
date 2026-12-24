@@ -72,6 +72,38 @@ test.describe('Eigene Reiseziele verwalten', () => {
       await expect(app.card(ENTRY.title).getByRole('link')).toHaveCount(0);
     });
 
+    test('legt ein Ziel ohne Bild an und plant eine Reise dazu', async ({ page, app, goto, user: _user }) => {
+      await goto('/destinations', { waitUntil: 'hydration' });
+      const dialog = await openAddDialog(page);
+      await fillEntryForm(dialog);
+      // Eine ungültige Adresse wird abgelehnt, ein leeres Feld nicht
+      await dialog.getByLabel('Bild-URL').fill('gardasee.jpg');
+      await dialog.getByRole('button', { name: 'Zur Wishlist hinzufügen' }).click();
+      await expect(dialog).toContainText('Bitte gib eine gültige Bild-URL ein');
+      await dialog.getByLabel('Bild-URL').fill('');
+      await dialog.getByRole('button', { name: 'Zur Wishlist hinzufügen' }).click();
+
+      await expect(page).toHaveURL(/\/wishlist$/);
+      await expect(app.card(ENTRY.title)).toBeVisible();
+      await expect(app.card(ENTRY.title).getByRole('img')).toHaveCount(0);
+
+      // Auch das Modal und die Reisekarte kommen ohne Bild aus
+      await app
+        .card(ENTRY.title)
+        .getByRole('button', { name: /Reise planen/ })
+        .click();
+      const planDialog = page.getByRole('dialog', { name: 'Reise planen' });
+      const nextYear = new Date().getFullYear() + 1;
+      await planDialog.getByLabel('Startdatum').fill(`${nextYear}-06-07`);
+      await planDialog.getByLabel('Enddatum').fill(`${nextYear}-06-14`);
+      await planDialog.getByRole('button', { name: 'Reise speichern' }).click();
+      await expect(planDialog).toBeHidden();
+
+      await page.goto('/trips');
+      await expect(app.card(ENTRY.title)).toBeVisible();
+      await expect(app.card(ENTRY.title).getByRole('img')).toHaveCount(0);
+    });
+
     test('prüft die Eingaben vor dem Speichern', async ({ page, goto, user: _user }) => {
       const requests: string[] = [];
       page.on('request', (request) => {
