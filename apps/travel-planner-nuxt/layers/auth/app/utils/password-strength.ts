@@ -4,6 +4,8 @@
  * @remarks
  * Nur ein Hinweis für Benutzer, keine Sicherheitsprüfung: Die Mindestlänge
  * prüft das Registrierungsschema. Stufen: 0 = leer, 1 = schwach, 2 = solide, 3 = stark.
+ *
+ * Vor Phase 11b: `app/utils/password-strength.ts`.
  */
 
 /* Interfaces / Types */

@@ -7,6 +7,8 @@
  *
  * Nuxt: dazu {@link toServerErrorMessage} für Fehler der eigenen Server-Routen
  * (`$fetch` wirft einen `FetchError`, die Meldung steht in `data.message`).
+ *
+ * Vor Phase 11b: `app/utils/form-errors.ts`.
  */
 
 /* Imports */

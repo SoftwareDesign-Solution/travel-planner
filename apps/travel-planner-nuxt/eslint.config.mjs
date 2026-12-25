@@ -9,7 +9,9 @@ export default createConfigForNuxt({
   // Ordner mit Nuxt-Struktur: Projekt, App und Layer (Phase 11b)
   // Vorher: ohne Angabe, das entspricht ['.', './app']
   dirs: {
-    root: ['.', './app', './layers/ui/app'],
+    // Vorher: nur der Layer ui
+    // root: ['.', './app', './layers/ui/app'],
+    root: ['.', './app', './layers/auth/app', './layers/ui/app'],
   },
 })
   .prepend(...baseConfig)

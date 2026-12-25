@@ -7,6 +7,8 @@
  * sich ein Link bauen, der nach dem Login auf eine fremde Seite führt (Open
  * Redirect). Kopie von `lib/redirect.ts` aus travel-planner-next; in
  * `app/utils/` wird sie automatisch importiert.
+ *
+ * Vor Phase 11b: `app/utils/redirect.ts`.
  */
 
 /* Constants */

@@ -6,6 +6,8 @@
  * Deshalb steht die Gestaltung der linken Spalte hier je Pfad und nicht in den
  * Seiten selbst. Kopie aus travel-planner-vue; in `app/utils/` wird sie
  * automatisch importiert.
+ *
+ * Vor Phase 11b: `app/utils/auth-screens.ts`.
  */
 
 /* Interfaces / Types */

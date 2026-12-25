@@ -29,10 +29,10 @@ import {
   type TripFormInput,
   type TripFormValues,
 } from '#shared/schemas/trip.schema';
-import { toErrorMessage } from '~/utils/form-errors';
 import { countNights, formatNights, getDurationFit } from '~/utils/trip-dates';
 
 // Vorher: fester Pfad, jetzt automatischer Import aus dem Layer `ui` (Phase 11b)
+// import { toErrorMessage } from '~/utils/form-errors';
 // import { formatDuration } from '~/utils/format-duration';
 // import FormError from './FormError.vue';
 // import InputField from './InputField.vue';

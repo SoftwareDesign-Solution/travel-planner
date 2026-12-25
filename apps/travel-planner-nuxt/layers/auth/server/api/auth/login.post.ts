@@ -10,10 +10,14 @@
  *
  * In der Sitzung steht der öffentliche Benutzer ohne Passwort-Hash
  * (`shared/types/auth.d.ts`).
+ *
+ * Vor Phase 11b: `server/api/auth/login.post.ts`.
  */
 
 /* Imports */
-import { loginSchema } from '#shared/schemas/auth.schema';
+// Vorher: `#shared` zeigt immer auf die App, nie auf den Layer (Phase 11b)
+// import { loginSchema } from '#shared/schemas/auth.schema';
+import { loginSchema } from '#layers/auth/shared/schemas/auth.schema';
 
 import { findUserByEmail } from '../../services/auth.service';
 

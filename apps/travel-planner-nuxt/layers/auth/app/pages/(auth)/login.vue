@@ -14,12 +14,16 @@
  *
  * Vue-App zum Vergleich: `useLoginMutation` (Pinia Colada) bzw. Auth-Store,
  * Sitzung mit Token im Browser-Speicher.
+ *
+ * Vor Phase 11b: `app/pages/(auth)/login.vue`.
  */
 
 /* Imports */
 import { useForm } from '@vuehookform/core';
 
-import { loginSchema, type LoginValues } from '#shared/schemas/auth.schema';
+// Vorher: `#shared` zeigt immer auf die App, nie auf den Layer (Phase 11b)
+// import { loginSchema, type LoginValues } from '#shared/schemas/auth.schema';
+import { loginSchema, type LoginValues } from '#layers/auth/shared/schemas/auth.schema';
 
 /* Page Meta */
 definePageMeta({ layout: 'auth' });

@@ -18,6 +18,9 @@
       "~/*": [
         "./app/*"
       ],
+      "#layers/auth/*": [
+        "./layers/auth/*"
+      ],
       "#layers/ui/*": [
         "./layers/ui/*"
       ],

@@ -8,7 +8,9 @@ export default defineNuxtConfig({
   workspaceDir: '../../',
   devtools: { enabled: true },
   // nuxt-auth-utils: Sitzung im verschlüsselten Cookie (setUserSession, useUserSession, …)
-  modules: ['@nx/nuxt/ready-signal', 'nuxt-auth-utils'],
+  // Vorher: Modul in der App eingebunden, jetzt im Layer layers/auth (Phase 11b)
+  // modules: ['@nx/nuxt/ready-signal', 'nuxt-auth-utils'],
+  modules: ['@nx/nuxt/ready-signal'],
   // Eigenes Modul aus modules/trip-calendar/ (Phase 11b), von Nuxt automatisch registriert
   tripCalendar: {
     productName: 'Travel Planner',

@@ -10,6 +10,8 @@
  * auskommentiert – die gehören zu json-server-auth, dessen Token der Browser
  * speichert. Next.js hält die Sitzung in einem verschlüsselten Cookie, das der
  * Browser nie auslesen kann (`lib/session.ts`, `SessionPayload`).
+ *
+ * Vor Phase 11b: `shared/schemas/auth.schema.ts`.
  */
 
 /* Imports */

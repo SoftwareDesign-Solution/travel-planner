@@ -1,5 +1,5 @@
 /**
- * Layer `ui` – Design-System der App: Theme, neutrale Bausteine und `format-*`-Utils.
+ * Layer `ui` – Design-System der App: Theme, neutrale Bausteine, `format-*`- und Formular-Utils.
  *
  * @remarks
  * Ein Layer ist eine Nuxt-App im Kleinen: gleiche Ordner, eigene `nuxt.config.ts`.

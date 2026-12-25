@@ -9,6 +9,8 @@
  *
  * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
  * (Import: `db as prisma` aus `../db/prisma/client`).
+ *
+ * Vor Phase 11b: `server/services/auth.service.ts`.
  */
 
 // import 'server-only'; – nicht nötig, Code in server/ landet nie im Browser
@@ -16,10 +18,14 @@
 /* Imports */
 import { eq } from 'drizzle-orm';
 
-import type { PublicUser } from '#shared/schemas/user.schema';
+// Vorher: `#shared` zeigt immer auf die App, nie auf den Layer (Phase 11b)
+// import type { PublicUser } from '#shared/schemas/user.schema';
+import type { PublicUser } from '#layers/auth/shared/schemas/user.schema';
 
-import { users } from '../db/drizzle/schemas/users';
-import { db } from '../utils/db';
+// Vorher: feste Pfade in der App. `db` und `users` liefert weiterhin die App, jetzt als
+// automatische Importe aus ihrem `server/utils/db.ts` (Phase 11b)
+// import { users } from '../db/drizzle/schemas/users';
+// import { db } from '../utils/db';
 // import { Prisma } from '../db/prisma/generated/client';
 // import { db as prisma } from '../db/prisma/client';
 

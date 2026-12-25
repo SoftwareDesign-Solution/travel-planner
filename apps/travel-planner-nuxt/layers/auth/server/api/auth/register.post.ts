@@ -11,10 +11,14 @@
  * Nuxt und Next.js teilen die Datenbank, die Anmeldung aber nicht: Konten
  * beider Apps nutzen verschiedene Hash-Formate und funktionieren nur in der
  * App, in der sie angelegt wurden.
+ *
+ * Vor Phase 11b: `server/api/auth/register.post.ts`.
  */
 
 /* Imports */
-import { registerSchema } from '#shared/schemas/auth.schema';
+// Vorher: `#shared` zeigt immer auf die App, nie auf den Layer (Phase 11b)
+// import { registerSchema } from '#shared/schemas/auth.schema';
+import { registerSchema } from '#layers/auth/shared/schemas/auth.schema';
 
 import { createUser } from '../../services/auth.service';
 

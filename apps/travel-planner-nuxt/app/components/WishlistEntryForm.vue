@@ -14,10 +14,10 @@ import {
   wishlistFormSchema,
   type WishlistFormValues,
 } from '#shared/schemas/wishlist.schema';
-import { toErrorMessage } from '~/utils/form-errors';
 
 import DurationPresets from './DurationPresets.vue';
 // Vorher: fester Pfad, jetzt automatischer Import aus dem Layer `ui` (Phase 11b)
+// import { toErrorMessage } from '~/utils/form-errors';
 // import FormError from './FormError.vue';
 // import InputField from './InputField.vue';
 // import TextAreaField from './TextAreaField.vue';

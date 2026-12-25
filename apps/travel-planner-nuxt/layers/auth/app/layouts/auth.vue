@@ -9,6 +9,8 @@
  *
  * Seiten wählen das Layout mit `definePageMeta({ layout: 'auth' })`; in Nuxt
  * hat eine Route Group wie `(auth)` kein eigenes Layout.
+ *
+ * Vor Phase 11b: `app/layouts/auth.vue`.
  */
 
 /* Composables */

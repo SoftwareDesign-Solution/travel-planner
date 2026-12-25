@@ -10,12 +10,16 @@
  * neu, danach geht es zur gewünschten Seite (`?redirect=`).
  *
  * Vue-App zum Vergleich: `useRegisterMutation` (Pinia Colada) bzw. Auth-Store.
+ *
+ * Vor Phase 11b: `app/pages/(auth)/register.vue`.
  */
 
 /* Imports */
 import { useForm } from '@vuehookform/core';
 
-import { registerSchema, type RegisterValues } from '#shared/schemas/auth.schema';
+// Vorher: `#shared` zeigt immer auf die App, nie auf den Layer (Phase 11b)
+// import { registerSchema, type RegisterValues } from '#shared/schemas/auth.schema';
+import { registerSchema, type RegisterValues } from '#layers/auth/shared/schemas/auth.schema';
 
 /* Page Meta */
 definePageMeta({ layout: 'auth' });
