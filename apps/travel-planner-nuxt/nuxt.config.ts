@@ -9,6 +9,10 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   // nuxt-auth-utils: Sitzung im verschlüsselten Cookie (setUserSession, useUserSession, …)
   modules: ['@nx/nuxt/ready-signal', 'nuxt-auth-utils'],
+  // Eigenes Modul aus modules/trip-calendar/ (Phase 11b), von Nuxt automatisch registriert
+  tripCalendar: {
+    productName: 'Travel Planner',
+  },
   devServer: {
     host: 'localhost',
     port: 4200,

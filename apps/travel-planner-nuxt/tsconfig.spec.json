@@ -40,6 +40,7 @@
     "src/**/*.d.ts",
     "app/**/*.test.ts",
     "app/**/*.spec.ts",
+    "modules/**/*.spec.ts",
     "server/**/*.test.ts",
     "server/**/*.spec.ts",
     "shared/**/*.test.ts",

@@ -21,6 +21,7 @@
   "include": [
     ".nuxt/nuxt.d.ts",
     "app/**/*",
+    "modules/**/*",
     "server/**/*",
     "shared/**/*"
   ],
@@ -39,6 +40,7 @@
     "app/**/*.spec.js",
     "app/**/*.test.jsx",
     "app/**/*.spec.jsx",
+    "modules/**/*.spec.ts",
     "server/**/*.test.ts",
     "server/**/*.spec.ts",
     "server/**/*.test.tsx",
