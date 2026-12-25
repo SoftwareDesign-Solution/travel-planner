@@ -16,7 +16,7 @@
  */
 
 /* Imports */
-import { defineHandler } from 'nuxt/server';
+import { createError, defineHandler } from 'nuxt/server';
 // Vorher: `#shared` zeigt immer auf die App, nie auf den Layer (Phase 11b)
 // import { registerSchema } from '#shared/schemas/auth.schema';
 import { registerSchema } from '#layers/auth/shared/schemas/auth.schema';
@@ -35,7 +35,7 @@ export default defineHandler(async (event) => {
   });
   if (!user) {
     throw createError({
-      statusCode: 409,
+      status: 409,
       message: 'Für diese E-Mail-Adresse gibt es bereits ein Konto.',
     });
   }

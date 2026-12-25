@@ -45,7 +45,7 @@ describe('POST /api/auth/register', () => {
     vi.mocked(createUser).mockResolvedValue(null);
 
     await expect(register(VALID_BODY)).rejects.toMatchObject({
-      statusCode: 409,
+      status: 409,
       message: 'Für diese E-Mail-Adresse gibt es bereits ein Konto.',
     } satisfies Partial<RouteError>);
     expect(auth.setUserSession).not.toHaveBeenCalled();
@@ -55,7 +55,7 @@ describe('POST /api/auth/register', () => {
     const error = await register({ ...VALID_BODY, acceptTerms: false }).catch((e: RouteError) => e);
 
     expect(error).toMatchObject({
-      statusCode: 422,
+      status: 422,
       data: { fieldErrors: { acceptTerms: 'Bitte akzeptiere die Nutzungsbedingungen.' } },
     });
     expect(createUser).not.toHaveBeenCalled();

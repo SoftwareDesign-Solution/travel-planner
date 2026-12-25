@@ -14,7 +14,7 @@
  */
 
 /* Imports */
-import { defineHandler } from 'nuxt/server';
+import { defineHandler, readBody, setResponseStatus } from 'nuxt/server';
 
 import type { SuggestError, SuggestEvent } from '#shared/schemas/suggestion.schema';
 
@@ -101,11 +101,9 @@ export default defineHandler(async (event) => {
     });
   }
 
-  // „Abbrechen“ im Panel schließt die Verbindung. h3 gibt das nicht an den Stream weiter,
-  // Node.js meldet es an der Antwort. Am normalen Ende kommt `close` auch, dann ohne Wirkung.
-  const abortController = new AbortController();
-  const { signal } = abortController;
-  event.node.res.once('close', () => abortController.abort());
+  // „Abbrechen“ im Panel schließt die Verbindung. Das Signal der Anfrage bricht dann ab,
+  // aber nur, solange die Antwort noch nicht vollständig gesendet ist.
+  const { signal } = event.req;
 
   try {
     const [data, remainingToday] = await Promise.all([
@@ -140,11 +138,9 @@ export default defineHandler(async (event) => {
       yield* events;
     })();
 
-    setResponseHeaders(event, {
-      'Content-Type': 'application/x-ndjson; charset=utf-8',
-      // `no-transform`: nicht komprimieren, sonst sammelt der Server die Zeilen erst
-      'Cache-Control': 'no-store, no-transform',
-    });
+    event.res.headers.set('Content-Type', 'application/x-ndjson; charset=utf-8');
+    // `no-transform`: nicht komprimieren, sonst sammelt der Server die Zeilen erst
+    event.res.headers.set('Cache-Control', 'no-store, no-transform');
     return toNdjsonStream(reserved ? withCompletion(allEvents, reserved.id) : allEvents);
   } catch (error) {
     // Datenbank nicht erreichbar o. Ä.: Anfrage nicht anrechnen, Fehler weiterreichen (500)

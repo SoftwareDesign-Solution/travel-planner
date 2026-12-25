@@ -9,7 +9,7 @@
  */
 
 /* Imports */
-import { defineHandler } from 'nuxt/server';
+import { createError, defineHandler, getRouterParam } from 'nuxt/server';
 
 import { createTripFormSchema } from '#shared/schemas/trip.schema';
 import { toIsoDate } from '#shared/utils/iso-date';
@@ -25,7 +25,7 @@ export default defineHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'));
 
   const existing = Number.isInteger(id) ? await getTrip(id, user.id) : null;
-  if (!existing) throw createError({ statusCode: 404, message: NOT_FOUND });
+  if (!existing) throw createError({ status: 404, message: NOT_FOUND });
 
   const values = await readValidatedForm(
     event,
@@ -33,6 +33,6 @@ export default defineHandler(async (event) => {
   );
 
   const trip = await updateTrip(id, user.id, values);
-  if (!trip) throw createError({ statusCode: 404, message: NOT_FOUND });
+  if (!trip) throw createError({ status: 404, message: NOT_FOUND });
   return trip;
 });

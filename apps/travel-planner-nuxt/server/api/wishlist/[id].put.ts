@@ -10,7 +10,7 @@
  */
 
 /* Imports */
-import { defineHandler } from 'nuxt/server';
+import { createError, defineHandler, getRouterParam } from 'nuxt/server';
 
 import { wishlistFormSchema } from '#shared/schemas/wishlist.schema';
 
@@ -28,7 +28,7 @@ export default defineHandler(async (event) => {
   const entry = Number.isInteger(id) ? await replaceWishlistEntry(id, user.id, values) : null;
   if (!entry) {
     throw createError({
-      statusCode: 404,
+      status: 404,
       message: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.',
     });
   }

@@ -42,13 +42,13 @@ describe('PUT /api/wishlist/:id', () => {
 
     await expect(
       handler(fakeEvent({ params: { id: '5' }, body: VALUES }) as never),
-    ).rejects.toMatchObject({ statusCode: 404 } satisfies Partial<RouteError>);
+    ).rejects.toMatchObject({ status: 404 } satisfies Partial<RouteError>);
   });
 
   it('prüft die Werte mit dem Formularschema (422)', async () => {
     await expect(
       handler(fakeEvent({ params: { id: '5' }, body: { ...VALUES, price: -1 } }) as never),
-    ).rejects.toMatchObject({ statusCode: 422 });
+    ).rejects.toMatchObject({ status: 422 });
     expect(replaceWishlistEntry).not.toHaveBeenCalled();
   });
 });

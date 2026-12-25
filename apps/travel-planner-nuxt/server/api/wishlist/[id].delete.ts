@@ -13,7 +13,7 @@
  */
 
 /* Imports */
-import { defineHandler } from 'nuxt/server';
+import { createError, defineHandler, getRouterParam, setResponseStatus } from 'nuxt/server';
 
 import { hasTripsForWishlistEntry } from '../../services/trip.service';
 import { removeFromWishlist } from '../../services/wishlist.service';
@@ -43,19 +43,19 @@ export default defineHandler(async (event) => {
   //   });
   // }
   if (Number.isInteger(id) && (await hasTripsForWishlistEntry(id, user.id))) {
-    throw createError({ statusCode: 409, message: HAS_TRIPS });
+    throw createError({ status: 409, message: HAS_TRIPS });
   }
 
   let removed: boolean;
   try {
     removed = Number.isInteger(id) && (await removeFromWishlist(id, user.id));
   } catch (error) {
-    if (isForeignKeyViolation(error)) throw createError({ statusCode: 409, message: HAS_TRIPS });
+    if (isForeignKeyViolation(error)) throw createError({ status: 409, message: HAS_TRIPS });
     throw error;
   }
   if (!removed) {
     throw createError({
-      statusCode: 404,
+      status: 404,
       message: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.',
     });
   }

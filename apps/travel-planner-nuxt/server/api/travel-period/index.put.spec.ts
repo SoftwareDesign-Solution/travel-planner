@@ -34,7 +34,7 @@ describe('PUT /api/travel-period', () => {
       { ...PERIOD, endDate: PERIOD.startDate },
     ]) {
       await expect(handler(fakeEvent({ body }) as never)).rejects.toMatchObject({
-        statusCode: 422,
+        status: 422,
       });
     }
     expect(saveTravelPeriod).not.toHaveBeenCalled();
@@ -43,7 +43,7 @@ describe('PUT /api/travel-period', () => {
   it('verlangt eine Anmeldung (401)', async () => {
     signOut();
     await expect(handler(fakeEvent({ body: PERIOD }) as never)).rejects.toMatchObject({
-      statusCode: 401,
+      status: 401,
     });
   });
 });

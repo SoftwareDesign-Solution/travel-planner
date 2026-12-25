@@ -7,7 +7,7 @@
  */
 
 /* Imports */
-import { defineHandler } from 'nuxt/server';
+import { createError, defineHandler, getRouterParam, setResponseStatus } from 'nuxt/server';
 
 import { deleteTrip } from '../../services/trip.service';
 
@@ -17,7 +17,7 @@ export default defineHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'));
 
   if (!Number.isInteger(id) || !(await deleteTrip(id, user.id))) {
-    throw createError({ statusCode: 404, message: 'Diese Reise gibt es nicht mehr.' });
+    throw createError({ status: 404, message: 'Diese Reise gibt es nicht mehr.' });
   }
 
   setResponseStatus(event, 204);

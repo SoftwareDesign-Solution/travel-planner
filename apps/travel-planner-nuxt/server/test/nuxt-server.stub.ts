@@ -1,0 +1,57 @@
+/**
+ * Ersatz für `nuxt/server` in den Unit-Tests (Alias in `vitest.config.mts`).
+ *
+ * @remarks
+ * Die Server-Routen importieren `defineHandler` und die Helfer aus `nuxt/server`.
+ * Die echten Helfer erwarten ein Event mit `req`, `res` und `context`. In den
+ * Tests ist ein Event ein schlichtes Objekt aus {@link fakeEvent}: Body,
+ * Pfad-Parameter, Statuscode und Header liegen direkt darauf.
+ *
+ * Nur, was die Routen nutzen, ist nachgebaut. `useRuntimeConfig` reicht an die
+ * globale Funktion weiter, die ein Test mit `vi.stubGlobal` setzt.
+ */
+
+/* Imports */
+import type { FakeEvent, RouteError } from './nitro-stubs';
+
+/* Functions */
+
+/** Wie in Nuxt: gibt den Handler unverändert zurück. */
+export function defineHandler<T>(handler: T): T {
+  return handler;
+}
+
+/** Alias wie in `nuxt/server`. */
+export const defineEventHandler = defineHandler;
+
+/** Fehler mit `status`, `message` und `data`, wie `createError` aus `nuxt/server`. */
+export function createError(input: Omit<RouteError, 'name'>): RouteError {
+  return Object.assign(new Error(input.message), input);
+}
+
+export async function readBody(event: FakeEvent): Promise<unknown> {
+  return event.body;
+}
+
+/** Validator wie in Nuxt: `false` lehnt mit `400` ab, `true` übernimmt den Body. */
+export async function readValidatedBody(
+  event: FakeEvent,
+  validate: (body: unknown) => unknown,
+): Promise<unknown> {
+  const result = await validate(event.body);
+  if (result === false) throw createError({ status: 400, message: 'Validation failed' });
+  return result === true ? event.body : (result ?? event.body);
+}
+
+export function getRouterParam(event: FakeEvent, name: string): string | undefined {
+  return event.params?.[name];
+}
+
+export function setResponseStatus(event: FakeEvent, status: number): void {
+  event.status = status;
+}
+
+/** Liest die Konfiguration aus `vi.stubGlobal('useRuntimeConfig', …)`. */
+export function useRuntimeConfig(): unknown {
+  return (globalThis as unknown as { useRuntimeConfig: () => unknown }).useRuntimeConfig();
+}

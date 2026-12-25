@@ -15,7 +15,7 @@
  */
 
 /* Imports */
-import { defineHandler } from 'nuxt/server';
+import { createError, defineHandler } from 'nuxt/server';
 // Vorher: `#shared` zeigt immer auf die App, nie auf den Layer (Phase 11b)
 // import { loginSchema } from '#shared/schemas/auth.schema';
 import { loginSchema } from '#layers/auth/shared/schemas/auth.schema';
@@ -48,10 +48,10 @@ export default defineHandler(async (event) => {
   if (!user) {
     dummyHash ??= hashPassword(crypto.randomUUID());
     await passwordMatches(await dummyHash, password);
-    throw createError({ statusCode: 401, message: INVALID_CREDENTIALS });
+    throw createError({ status: 401, message: INVALID_CREDENTIALS });
   }
   if (!(await passwordMatches(user.passwordHash, password))) {
-    throw createError({ statusCode: 401, message: INVALID_CREDENTIALS });
+    throw createError({ status: 401, message: INVALID_CREDENTIALS });
   }
 
   const { passwordHash: _passwordHash, ...publicUser } = user;

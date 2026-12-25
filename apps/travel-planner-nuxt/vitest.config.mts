@@ -67,6 +67,10 @@ export default defineConfig({
             // Ab Phase 11b: Schemas des Layers `auth`
             '#layers': fileURLToPath(new URL('./layers', import.meta.url)),
             '#shared': fileURLToPath(new URL('./shared', import.meta.url)),
+            // Server-Routen ohne Nitro: Helfer aus `nuxt/server` arbeiten mit Fake-Events
+            'nuxt/server': fileURLToPath(
+              new URL('./server/test/nuxt-server.stub.ts', import.meta.url),
+            ),
           },
         },
         test: {

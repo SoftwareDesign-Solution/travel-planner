@@ -12,7 +12,7 @@
  */
 
 /* Imports */
-import { defineHandler } from 'nuxt/server';
+import { createError, defineHandler, getRouterParam } from 'nuxt/server';
 
 import {
   getDestinationBySlug,
@@ -25,7 +25,7 @@ export default defineHandler(async (event) => {
   const destination = await getDestinationBySlug(slug);
 
   if (!destination) {
-    throw createError({ statusCode: 404, message: 'Reiseziel nicht gefunden' });
+    throw createError({ status: 404, message: 'Reiseziel nicht gefunden' });
   }
   return getDestinationsByIds(destination.details.similarDestinationIds);
 });

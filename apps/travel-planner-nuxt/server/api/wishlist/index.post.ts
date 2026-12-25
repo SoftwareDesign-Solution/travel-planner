@@ -19,7 +19,7 @@
  */
 
 /* Imports */
-import { defineHandler } from 'nuxt/server';
+import { createError, defineHandler, readBody, setResponseStatus } from 'nuxt/server';
 
 import { z } from 'zod';
 
@@ -64,7 +64,7 @@ export default defineHandler(async (event) => {
 
   const entry = await addToWishlist(destinationId, user.id);
   if (!entry) {
-    throw createError({ statusCode: 404, message: 'Dieses Reiseziel gibt es nicht mehr.' });
+    throw createError({ status: 404, message: 'Dieses Reiseziel gibt es nicht mehr.' });
   }
 
   setResponseStatus(event, 201);

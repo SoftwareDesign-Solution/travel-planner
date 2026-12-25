@@ -26,13 +26,13 @@ describe('DELETE /api/wishlist/:id', () => {
     vi.mocked(removeFromWishlist).mockResolvedValue(false);
 
     await expect(handler(fakeEvent({ params: { id: '5' } }) as never)).rejects.toMatchObject({
-      statusCode: 404,
+      status: 404,
     } satisfies Partial<RouteError>);
   });
 
   it('lehnt eine ungültige ID ab, ohne die Datenbank zu fragen', async () => {
     await expect(handler(fakeEvent({ params: { id: 'abc' } }) as never)).rejects.toMatchObject({
-      statusCode: 404,
+      status: 404,
     });
     expect(removeFromWishlist).not.toHaveBeenCalled();
   });
@@ -41,7 +41,7 @@ describe('DELETE /api/wishlist/:id', () => {
     vi.mocked(hasTripsForWishlistEntry).mockResolvedValue(true);
 
     await expect(handler(fakeEvent({ params: { id: '5' } }) as never)).rejects.toMatchObject({
-      statusCode: 409,
+      status: 409,
       message: 'Für dieses Ziel sind noch Reisen geplant.',
     });
     expect(removeFromWishlist).not.toHaveBeenCalled();
@@ -54,7 +54,7 @@ describe('DELETE /api/wishlist/:id', () => {
     );
 
     await expect(handler(fakeEvent({ params: { id: '5' } }) as never)).rejects.toMatchObject({
-      statusCode: 409,
+      status: 409,
     });
   });
 });

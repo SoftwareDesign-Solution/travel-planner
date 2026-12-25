@@ -12,7 +12,7 @@
  */
 
 /* Imports */
-import { defineHandler } from 'nuxt/server';
+import { createError, defineHandler, getRouterParam, useRuntimeConfig } from 'nuxt/server';
 
 import { getTrip } from '../../../../server/services/trip.service';
 import { createCalendarFileName, createTripCalendar } from './create-trip-calendar';
@@ -23,14 +23,15 @@ export default defineHandler(async (event) => {
   const id = Number(getRouterParam(event, 'id'));
 
   const trip = Number.isInteger(id) ? await getTrip(id, user.id) : null;
-  if (!trip) throw createError({ statusCode: 404, message: 'Diese Reise gibt es nicht mehr.' });
+  if (!trip) throw createError({ status: 404, message: 'Diese Reise gibt es nicht mehr.' });
 
   // Option aus der nuxt.config.ts, vom Modul in die runtimeConfig geschrieben
-  const { productName } = useRuntimeConfig(event).tripCalendar;
+  const { productName } = useRuntimeConfig().tripCalendar;
 
-  setResponseHeaders(event, {
-    'Content-Type': 'text/calendar; charset=utf-8',
-    'Content-Disposition': `attachment; filename="${createCalendarFileName(trip)}"`,
-  });
+  event.res.headers.set('Content-Type', 'text/calendar; charset=utf-8');
+  event.res.headers.set(
+    'Content-Disposition',
+    `attachment; filename="${createCalendarFileName(trip)}"`,
+  );
   return createTripCalendar(trip, { productName, createdAt: new Date() });
 });

@@ -6,7 +6,7 @@
  */
 
 /* Imports */
-import { defineHandler } from 'nuxt/server';
+import { defineHandler, setResponseStatus } from 'nuxt/server';
 
 import { saveTravelPeriod } from '../../services/travel-period.service';
 

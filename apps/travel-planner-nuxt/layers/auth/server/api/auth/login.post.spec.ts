@@ -28,7 +28,7 @@ describe('POST /api/auth/login', () => {
 
   it('lehnt ein falsches Passwort mit 401 ab', async () => {
     await expect(login({ email: 'ada@example.com', password: 'falsch' })).rejects.toMatchObject({
-      statusCode: 401,
+      status: 401,
       message: 'E-Mail oder Passwort ist falsch.',
     } satisfies Partial<RouteError>);
     expect(auth.setUserSession).not.toHaveBeenCalled();
@@ -38,7 +38,7 @@ describe('POST /api/auth/login', () => {
     vi.mocked(findUserByEmail).mockResolvedValue(null);
 
     await expect(login({ email: 'neu@example.com', password: 'egal' })).rejects.toMatchObject({
-      statusCode: 401,
+      status: 401,
       message: 'E-Mail oder Passwort ist falsch.',
     });
   });
@@ -46,7 +46,7 @@ describe('POST /api/auth/login', () => {
   it('antwortet bei ungültigen Eingaben mit 422 und Meldungen je Feld', async () => {
     const error = await login({ email: 'keine-mail', password: '' }).catch((e: RouteError) => e);
 
-    expect(error).toMatchObject({ statusCode: 422 });
+    expect(error).toMatchObject({ status: 422 });
     expect(Object.keys((error as RouteError).data?.fieldErrors ?? {})).toEqual(
       expect.arrayContaining(['email', 'password']),
     );

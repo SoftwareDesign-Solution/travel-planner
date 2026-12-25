@@ -39,7 +39,7 @@ describe('GET /api/trips/:id/calendar.ics', () => {
     signOut();
 
     await expect(handler(fakeEvent({ params: { id: '5' } }) as never)).rejects.toMatchObject({
-      statusCode: 401,
+      status: 401,
     });
     expect(getTrip).not.toHaveBeenCalled();
   });
@@ -48,14 +48,14 @@ describe('GET /api/trips/:id/calendar.ics', () => {
     vi.mocked(getTrip).mockResolvedValue(null);
 
     await expect(handler(fakeEvent({ params: { id: '5' } }) as never)).rejects.toMatchObject({
-      statusCode: 404,
+      status: 404,
     });
     expect(getTrip).toHaveBeenCalledWith(5, TEST_USER.id);
   });
 
   it('meldet eine ungültige ID mit 404, ohne die Datenbank zu fragen', async () => {
     await expect(handler(fakeEvent({ params: { id: 'abc' } }) as never)).rejects.toMatchObject({
-      statusCode: 404,
+      status: 404,
     });
     expect(getTrip).not.toHaveBeenCalled();
   });
