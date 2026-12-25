@@ -1240,6 +1240,32 @@ Ziel: Die Teilnehmer binden ein Sprachmodell sicher und nachvollziehbar in eine 
 
 **Meilenstein:** KI-Vorschläge funktionieren in Next.js und Nuxt ohne offenen API-Schlüssel im Browser, mit geprüften Antworten und auch ganz ohne KI (`rules`).
 
+## Phase 11b – Nuxt Modules und Layers
+
+> **Nur Nuxt** (Entscheidung vom 25.12.2026): zeigt die beiden Erweiterungswege von Nuxt an echtem Code statt an Demo-Beispielen. React, Next.js und Vue sind nicht betroffen. Reihenfolge: zuerst das Modul (neu, verschiebt nichts), danach die Layer.
+
+Ziel: Die Teilnehmer sehen, wie ein Modul innen aufgebaut ist und wie Layer eine App in wiederverwendbare Teile zerlegen.
+
+**Modul `modules/trip-calendar/`** (lokales Modul, Nuxt registriert Module in `modules/` automatisch):
+
+- `defineNuxtModule` mit Optionen in der `nuxt.config.ts` (`tripCalendar: { productName: 'Travel Planner' }`), weitergereicht per `runtimeConfig`.
+- `addServerHandler`: `GET /api/trips/:id/calendar.ics` liefert die Reise als iCal-Datei, mit `requireUserSession` und Eigentümerprüfung wie die übrigen Trip-Routen; fremde Reisen ergeben 404.
+- `addImports` stellt das Composable `useTripCalendarLink(trip)` bereit, `addComponents` den Button `TripCalendarButton` für die Reisekarte.
+- Ganztägige Termine (`DTSTART;VALUE=DATE`), Enddatum laut iCal exklusiv; die `.ics`-Erzeugung als reine Funktion, damit sie ohne Server testbar ist.
+
+**Layer `layers/ui`** (Design-System): Tailwind-Theme (`styles.css`), neutrale Bausteine (`FieldShell`, `InputField`, `TextAreaField`, `Modal`, `EmptyState`, `ErrorState`, `LoadingState`, `FormError`, `EditDeleteActions`) und die `format-*`-Utils, dazu eine `app.config.ts` mit Markenname und Farbvarianten. Übungsbeispiele: gleichnamige Komponente in der App überschreibt den Layer (`EmptyState`), `app.config.ts` der App überschreibt Werte des Layers teilweise.
+
+**Layer `layers/auth`** (Feature-Layer): Seiten `login` und `register`, Layout `auth.vue`, Middleware `auth.global.ts`, Server-Routen `/api/auth/*`, `auth.service.ts`, Auth-Schemas und die Einbindung von `nuxt-auth-utils`. Zeigt, dass ein Layer Seiten, Server-Routen und Module mitbringt und die Reihenfolge der Layer entscheidet. Datenbankzugriff (`server/utils/db.ts`, Tabelle `users`) bleibt in der App; der Layer nutzt ihn über die automatischen Importe. Später als Git-Layer (`extends: ['github:…']`) in anderen Nuxt-Projekten nutzbar.
+
+**Verschieben statt auskommentieren:** Beim Umbau auf Layer wandern vorhandene Dateien mit `git mv`, damit die Historie erhalten bleibt; die Vitest-Projekte und ESLint müssen `layers/**` mit einschließen.
+
+- [ ] Lokales Modul `trip-calendar` mit Optionen, Server-Route `GET /api/trips/:id/calendar.ics`, Composable `useTripCalendarLink` und Komponente `TripCalendarButton` in der Reisekarte; Unit-Tests für die `.ics`-Erzeugung und die Route (Eigentümerprüfung, 401, 404) — `feat(nuxt): add trip calendar module` — Stand: React – · Next.js – · Vue – · Nuxt ☐
+- [ ] Layer `layers/ui` mit Theme, Bausteinen, `format-*`-Utils und `app.config.ts`; Vitest und ESLint um `layers/**` ergänzen; bestehende Komponententests laufen unverändert — `refactor(nuxt): extract ui layer` — Stand: React – · Next.js – · Vue – · Nuxt ☐
+- [ ] Layer `layers/auth` mit Seiten, Layout, Middleware, Server-Routen, Service und Schemas der Anmeldung; bestehende Unit-, Komponenten- und E2E-Tests der Anmeldung laufen unverändert — `refactor(nuxt): extract auth layer` — Stand: React – · Next.js – · Vue – · Nuxt ☐
+- [ ] E2E-Schritt „Reise als Kalender-Datei herunterladen“ in `trips.spec.ts` (Download prüfen: Dateiname, `BEGIN:VEVENT`, Zeitraum) — `test(nuxt): cover trip calendar export` — Stand: React – · Next.js – · Vue – · Nuxt ☐
+
+**Meilenstein:** Die Nuxt-App enthält ein eigenes Modul und zwei Layer, alle Tests laufen unverändert weiter.
+
 ## Phase 12 – Tests
 
 Ziel: Fachlogik, zentrale Komponenten und kritische Benutzerabläufe sind abgesichert (volle QA des Referenz-Workspace; die curriculum-spezifische Reduktion je Workshop erfolgt erst in Phase 15).
@@ -1434,6 +1460,7 @@ Die vier Anwendungen sollen fachlich denselben Zustand erreichen. Gemeinsamer An
 - [x] **Kapitel-Tags:** Kapitel und Unterthema eines Workshops über `@chapter <kurs> <kapitel>/<unterthema>` im Datei-Header, stabile Kennungen in `tools/workshop-chapters.json` (entsteht mit dem Export-Skript) — Entscheidung vom 17.12.2026.
 - [x] **KI-Integration:** Feature „KI-Vorschläge“ nur in Next.js und Nuxt, Google oder OpenAI über das AI SDK, dazu die Provider `mock` und `rules` ohne KI — Entscheidung vom 24.12.2026, siehe Phase 11a.
 - [ ] **KI-Workshop:** Zuschnitt (eigener Workshop oder Modul in Next.js/Nuxt) — offen.
+- [x] **Nuxt Modules und Layers:** lokales Modul `trip-calendar` (Kalender-Export) sowie Layer `ui` und `auth`, nur in Nuxt — Entscheidung vom 25.12.2026, siehe Phase 11b.
 - [ ] **Storybook für Vue:** Ob der Storybook-Workshop zusätzlich mit Vue angeboten wird und Storybook damit auch in `travel-planner-vue` kommt — im Vue-Durchlauf entscheiden.
 - [x] **Schreibrechte:** Katalog nur lesbar, keine Rollen; Anlegen, Bearbeiten und Löschen betreffen ausschließlich eigene Wishlist-Einträge (alle Projekte) — Entscheidung vom 14.12.2026.
 - [x] **Stylesheets:** CSS statt SCSS in allen Apps (Tailwind 4 ist nicht für Sass ausgelegt) — Entscheidung vom 12.12.2026.
