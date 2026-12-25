@@ -10,8 +10,11 @@
  * Vor Phase 11b: `server/api/auth/me.get.ts`.
  */
 
+/* Imports */
+import { defineHandler } from 'nuxt/server';
+
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { user } = await requireUserSession(event);
   return user;
 });

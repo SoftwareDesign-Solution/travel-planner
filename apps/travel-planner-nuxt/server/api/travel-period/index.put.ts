@@ -9,13 +9,15 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import { createTravelPeriodFormSchema } from '#shared/schemas/travel-period.schema';
 import { toIsoDate } from '#shared/utils/iso-date';
 
 import { saveTravelPeriod } from '../../services/travel-period.service';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { user } = await requireUserSession(event);
   const period = await readValidatedForm(
     event,

@@ -15,6 +15,7 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
 // Vorher: `#shared` zeigt immer auf die App, nie auf den Layer (Phase 11b)
 // import { loginSchema } from '#shared/schemas/auth.schema';
 import { loginSchema } from '#layers/auth/shared/schemas/auth.schema';
@@ -40,7 +41,7 @@ async function passwordMatches(hash: string, password: string): Promise<boolean>
 }
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { email, password } = await readValidatedForm(event, loginSchema);
   const user = await findUserByEmail(email);
 

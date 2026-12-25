@@ -9,13 +9,15 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import { createTripFormSchema } from '#shared/schemas/trip.schema';
 import { toIsoDate } from '#shared/utils/iso-date';
 
 import { createTrip } from '../../services/trip.service';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { user } = await requireUserSession(event);
   const values = await readValidatedForm(
     event,

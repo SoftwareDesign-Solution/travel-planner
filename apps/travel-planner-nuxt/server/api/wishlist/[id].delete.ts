@@ -13,6 +13,8 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import { hasTripsForWishlistEntry } from '../../services/trip.service';
 import { removeFromWishlist } from '../../services/wishlist.service';
 
@@ -29,7 +31,7 @@ function isForeignKeyViolation(error: unknown): boolean {
 }
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { user } = await requireUserSession(event);
   const id = Number(getRouterParam(event, 'id'));
 

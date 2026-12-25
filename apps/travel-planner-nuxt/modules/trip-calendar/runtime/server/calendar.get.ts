@@ -12,11 +12,13 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import { getTrip } from '../../../../server/services/trip.service';
 import { createCalendarFileName, createTripCalendar } from './create-trip-calendar';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { user } = await requireUserSession(event);
   const id = Number(getRouterParam(event, 'id'));
 

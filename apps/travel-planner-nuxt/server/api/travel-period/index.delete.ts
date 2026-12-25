@@ -6,10 +6,12 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import { saveTravelPeriod } from '../../services/travel-period.service';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { user } = await requireUserSession(event);
   await saveTravelPeriod(user.id, null);
   setResponseStatus(event, 204);

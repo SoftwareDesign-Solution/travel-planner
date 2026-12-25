@@ -14,6 +14,8 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import type { SuggestError, SuggestEvent } from '#shared/schemas/suggestion.schema';
 
 import { suggestRequestSchema } from '#shared/schemas/suggestion.schema';
@@ -59,7 +61,7 @@ async function* withCompletion(
 }
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   /** Setzt den Statuscode und liefert den Fehler als Antwort. */
   const fail = (status: number, error: SuggestError): SuggestError => {
     setResponseStatus(event, status);

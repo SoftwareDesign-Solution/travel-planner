@@ -10,8 +10,11 @@
  * Vor Phase 11b: `server/api/auth/logout.post.ts`.
  */
 
+/* Imports */
+import { defineHandler } from 'nuxt/server';
+
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   await clearUserSession(event);
   return { loggedOut: true };
 });

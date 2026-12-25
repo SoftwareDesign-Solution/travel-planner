@@ -9,10 +9,12 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import { getDestinationBySlug } from '../../services/destination.service';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const slug = getRouterParam(event, 'slug') ?? '';
   const destination = await getDestinationBySlug(slug);
 

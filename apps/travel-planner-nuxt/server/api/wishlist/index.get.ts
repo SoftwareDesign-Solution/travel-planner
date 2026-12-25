@@ -9,10 +9,12 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import { getWishlist } from '../../services/wishlist.service';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { user } = await requireUserSession(event);
   return getWishlist(user.id);
 });

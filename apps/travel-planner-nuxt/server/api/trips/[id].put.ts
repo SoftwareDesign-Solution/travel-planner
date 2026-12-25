@@ -9,6 +9,8 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import { createTripFormSchema } from '#shared/schemas/trip.schema';
 import { toIsoDate } from '#shared/utils/iso-date';
 
@@ -18,7 +20,7 @@ import { getTrip, updateTrip } from '../../services/trip.service';
 const NOT_FOUND = 'Diese Reise gibt es nicht mehr.';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { user } = await requireUserSession(event);
   const id = Number(getRouterParam(event, 'id'));
 

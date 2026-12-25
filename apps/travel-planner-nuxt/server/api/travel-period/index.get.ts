@@ -7,10 +7,12 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import { getTravelPeriod } from '../../services/travel-period.service';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { user } = await requireUserSession(event);
   return { period: await getTravelPeriod(user.id) };
 });

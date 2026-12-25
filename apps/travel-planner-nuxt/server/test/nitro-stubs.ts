@@ -3,17 +3,18 @@
  *
  * @remarks
  * Server-Routen nutzen automatisch importierte Funktionen von Nitro, h3 und
- * nuxt-auth-utils (`defineEventHandler`, `createError`, `requireUserSession`,
- * `hashPassword`, …). In einem normalen Vitest-Lauf gibt es sie nicht. Diese
- * Datei legt sie als globale Funktionen an, bevor eine Route geladen wird:
+ * nuxt-auth-utils (`createError`, `requireUserSession`, `hashPassword`, …). In
+ * einem normalen Vitest-Lauf gibt es sie nicht. Diese Datei legt sie als globale
+ * Funktionen an, bevor eine Route geladen wird:
  *
  * ```ts
  * import { auth, fakeEvent } from '../../test/nitro-stubs'; // zuerst!
  * import handler from './login.post';
  * ```
  *
- * `defineEventHandler` gibt den Handler einfach zurück, ein Event ist ein
- * schlichtes Objekt mit `body` und `params`. Die Sitzung steuern die Tests
+ * `defineHandler` importieren die Routen ausdrücklich aus `nuxt/server`; außerhalb
+ * von Nitro gibt es den Handler einfach zurück. Ein Event ist ein schlichtes
+ * Objekt mit `body` und `params`. Die Sitzung steuern die Tests
  * über {@link auth}; Services ersetzen sie mit `vi.mock`.
  *
  * `readValidatedForm` aus `server/utils/validation.ts` bleibt echt – die
@@ -94,7 +95,6 @@ beforeEach(() => {
 
 /* Globals */
 Object.assign(globalThis, {
-  defineEventHandler: <T>(handler: T) => handler,
   createError,
   readBody: async (event: FakeEvent) => event.body,
   readValidatedBody: async (event: FakeEvent, validate: (body: unknown) => unknown) =>

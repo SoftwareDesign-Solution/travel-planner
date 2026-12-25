@@ -10,12 +10,14 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import { wishlistFormSchema } from '#shared/schemas/wishlist.schema';
 
 import { replaceWishlistEntry } from '../../services/wishlist.service';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   // Vor dem Bearbeiten-Formular: Platzhalter
   // await requireUserSession(event);
   // throw createError({ statusCode: 501, statusMessage: 'Bearbeiten folgt.' });

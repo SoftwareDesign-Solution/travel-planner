@@ -19,6 +19,8 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import { z } from 'zod';
 
 import { suggestionExtrasSchema } from '#shared/schemas/destination-details.schema';
@@ -35,7 +37,7 @@ const addDestinationSchema = z.object({
 });
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { user } = await requireUserSession(event);
 
   // Eigener Eintrag aus dem Formular „Ziel hinzufügen“

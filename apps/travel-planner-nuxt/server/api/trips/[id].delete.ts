@@ -7,10 +7,12 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import { deleteTrip } from '../../services/trip.service';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { user } = await requireUserSession(event);
   const id = Number(getRouterParam(event, 'id'));
 
