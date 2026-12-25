@@ -21,15 +21,18 @@ const VALID_BODY = {
 
 /* Helpers */
 
-const register = (body: unknown) => handler(fakeEvent({ body }) as never);
+const register = (body: unknown, event = fakeEvent({ body })) => handler(event as never);
 
 describe('POST /api/auth/register', () => {
   beforeEach(() => {
     vi.mocked(createUser).mockResolvedValue(TEST_USER);
   });
 
-  it('legt das Konto mit gehashtem Passwort an und meldet direkt an', async () => {
-    const user = await register(VALID_BODY);
+  it('legt das Konto mit gehashtem Passwort an und meldet direkt an (201)', async () => {
+    const event = fakeEvent({ body: VALID_BODY });
+    const user = await register(VALID_BODY, event);
+
+    expect(event.status).toBe(201);
 
     expect(createUser).toHaveBeenCalledWith({
       firstName: 'Ada',
