@@ -7,6 +7,8 @@
  * Fehlermeldung (`for`, `aria-describedby`). Das eigentliche Feld kommt über den
  * Scoped Slot (React: Render-Funktion `children(id, describedBy)`), damit Input,
  * Select und Textarea denselben Rahmen nutzen können.
+ *
+ * Vor Phase 11b: `app/components/FieldShell.vue`.
  */
 
 /* Imports */

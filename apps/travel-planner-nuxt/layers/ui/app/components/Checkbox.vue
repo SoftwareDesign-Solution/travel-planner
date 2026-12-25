@@ -6,6 +6,8 @@
  * Alle übrigen Attribute gehen an das `<input>` (`inheritAttrs: false`), daher
  * direkt mit `v-bind="register('remember')"` aus Vue Hook Form nutzbar. Die
  * Beschriftung kommt über den Standard-Slot und darf Links enthalten.
+ *
+ * Vor Phase 11b: `app/components/Checkbox.vue`.
  */
 
 defineOptions({ inheritAttrs: false });

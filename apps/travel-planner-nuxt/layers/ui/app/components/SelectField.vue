@@ -9,6 +9,8 @@
  * Den `ref` aus `register` bekommt die Komponente; Vue Hook Form sucht darin das
  * erste Feld (`input`, `select` oder `textarea`). Die Optionen sind einfache
  * Texte; Wert und Anzeige sind gleich.
+ *
+ * Vor Phase 11b: `app/components/SelectField.vue`.
  */
 
 /* Imports */

@@ -3,10 +3,21 @@
  *
  * @remarks
  * Vier Nachkommastellen (ca. 11 m Genauigkeit), Himmelsrichtung statt Vorzeichen.
+ *
+ * Vor Phase 11b: `app/utils/format-coordinates.ts`.
  */
 
 /* Imports */
-import type { Coordinates } from '#shared/schemas/destination.schema';
+// Vorher: Typ aus dem Schema der App; der Layer soll ohne sie auskommen (Phase 11b)
+// import type { Coordinates } from '#shared/schemas/destination.schema';
+
+/* Interfaces / Types */
+
+/** Breiten- und Längengrad in Dezimalgrad; passt zum gleichnamigen Typ der App. */
+interface Coordinates {
+  latitude: number;
+  longitude: number;
+}
 
 /* Functions */
 

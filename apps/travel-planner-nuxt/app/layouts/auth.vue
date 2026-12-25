@@ -13,14 +13,19 @@
 
 /* Composables */
 const route = useRoute();
+// Marke und Farbvarianten aus der App-Config des Layers `ui` (Phase 11b)
+const { brand, tones } = useAppConfig();
 
 /* Computed Properties */
 
 /** Gestaltung der linken Spalte für den aktuellen Pfad; Rückfall ist der Login. */
 const screen = computed(() => AUTH_SCREENS[route.path] ?? LOGIN_SCREEN);
 
-/** Teal- oder Koralle-Variante der linken Spalte. */
-const isTeal = computed(() => screen.value.tone === 'teal');
+// Vorher: Klassen im Template je nach Variante
+// /** Teal- oder Koralle-Variante der linken Spalte. */
+// const isTeal = computed(() => screen.value.tone === 'teal');
+/** Klassen der Teal- oder Koralle-Variante für die linke Spalte. */
+const tone = computed(() => tones[screen.value.tone]);
 </script>
 
 <template>
@@ -34,9 +39,12 @@ const isTeal = computed(() => screen.value.tone === 'teal');
       <slot />
     </main>
     -->
+    <!-- Vorher: Farbe direkt im Template (Phase 11b)
+      :class="isTeal ? 'bg-teal-dark' : 'bg-coral-dark'"
+    -->
     <div
       class="relative hidden flex-col justify-between overflow-hidden p-12 md:flex"
-      :class="isTeal ? 'bg-teal-dark' : 'bg-coral-dark'"
+      :class="tone.panel"
     >
       <!-- Dekoratives Foto: Inhalt steht im Bildnachweis darunter -->
       <img
@@ -46,6 +54,7 @@ const isTeal = computed(() => screen.value.tone === 'teal');
       >
       <div class="absolute inset-0 bg-linear-to-b from-ink/50 via-ink/10 to-ink/70" />
 
+      <!-- Vorher: Markenname und Farbe fest eingetragen (Phase 11b)
       <NuxtLink
         to="/destinations"
         aria-label="Travel Planner – Startseite"
@@ -55,6 +64,17 @@ const isTeal = computed(() => screen.value.tone === 'teal');
           class="italic"
           :class="isTeal ? 'text-coral-soft' : 'text-teal-soft'"
         >Planner</span>
+      </NuxtLink>
+      -->
+      <NuxtLink
+        to="/destinations"
+        :aria-label="`${brand.name} – Startseite`"
+        class="focus-ring relative w-fit rounded font-display text-[28px] text-paper"
+      >
+        {{ brand.lead }}<span
+          class="italic"
+          :class="tone.accent"
+        >{{ brand.accent }}</span>
       </NuxtLink>
 
       <div class="relative max-w-[380px]">

@@ -8,6 +8,8 @@
  * `<InputField label="E-Mail" v-bind="register('email')" :error="…" />`. Den
  * `ref` aus `register` bekommt die Komponente; Vue Hook Form sucht darin das
  * erste `<input>`.
+ *
+ * Vor Phase 11b: `app/components/InputField.vue`.
  */
 
 /* Imports */

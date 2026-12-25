@@ -19,6 +19,8 @@
 
 /* Composables */
 const { loggedIn, user } = useUserSession();
+// Markenname aus der App-Config des Layers `ui` (Phase 11b)
+const { brand } = useAppConfig();
 
 /* State */
 
@@ -43,6 +45,7 @@ function navLinkClass(isActive: boolean): string {
     -->
     <div class="page-container flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-5">
       <div class="flex flex-wrap items-baseline gap-x-6 gap-y-3">
+        <!-- Vorher: Markenname fest eingetragen (Phase 11b)
         <NuxtLink
           to="/destinations"
           aria-label="Travel Planner – Startseite"
@@ -50,6 +53,16 @@ function navLinkClass(isActive: boolean): string {
         >
           <span class="font-display text-2xl">
             Travel<span class="italic text-coral">Planner</span>
+          </span>
+        </NuxtLink>
+        -->
+        <NuxtLink
+          to="/destinations"
+          :aria-label="`${brand.name} – Startseite`"
+          class="focus-ring rounded"
+        >
+          <span class="font-display text-2xl">
+            {{ brand.lead }}<span class="italic text-coral">{{ brand.accent }}</span>
           </span>
         </NuxtLink>
 

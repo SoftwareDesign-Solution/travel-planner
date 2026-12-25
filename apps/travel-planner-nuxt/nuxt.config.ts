@@ -35,7 +35,8 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'de' },
     },
   },
-  css: ['~/assets/css/styles.css'],
+  // Vorher: Stylesheet in der App, jetzt im Layer layers/ui (Phase 11b)
+  // css: ['~/assets/css/styles.css'],
   // Nur auf dem Server lesbar; Werte kommen aus der .env (NUXT_DATABASE_URL, NUXT_AI_PROVIDER, …)
   runtimeConfig: {
     databaseUrl: '',

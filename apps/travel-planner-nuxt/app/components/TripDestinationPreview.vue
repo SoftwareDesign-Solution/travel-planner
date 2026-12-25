@@ -11,8 +11,9 @@
 /* Imports */
 import type { Trip } from '#shared/schemas/trip.schema';
 
-import { formatDuration } from '~/utils/format-duration';
-import { formatPrice } from '~/utils/format-price';
+// Vorher: fester Pfad, jetzt automatischer Import aus dem Layer `ui` (Phase 11b)
+// import { formatDuration } from '~/utils/format-duration';
+// import { formatPrice } from '~/utils/format-price';
 
 /* Props */
 defineProps<{

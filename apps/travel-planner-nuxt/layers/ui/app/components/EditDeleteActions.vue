@@ -7,6 +7,8 @@
  * Browser-Dialog zu öffnen; der Fokus springt dabei auf „Abbrechen“, damit ein
  * versehentliches Enter nichts löscht. „Bearbeiten“ ist bis zu den Formularen
  * (Phase 10) gesperrt, solange `editable` nicht gesetzt ist (React: ohne `onEdit`).
+ *
+ * Vor Phase 11b: `app/components/EditDeleteActions.vue`.
  */
 
 /* Imports */

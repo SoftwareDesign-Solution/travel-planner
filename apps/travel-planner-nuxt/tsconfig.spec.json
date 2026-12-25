@@ -18,6 +18,9 @@
       "~/*": [
         "./app/*"
       ],
+      "#layers/ui/*": [
+        "./layers/ui/*"
+      ],
       "#shared/*": [
         "./shared/*"
       ]
@@ -40,6 +43,7 @@
     "src/**/*.d.ts",
     "app/**/*.test.ts",
     "app/**/*.spec.ts",
+    "layers/**/*.spec.ts",
     "modules/**/*.spec.ts",
     "server/**/*.test.ts",
     "server/**/*.spec.ts",

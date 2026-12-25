@@ -6,6 +6,11 @@ export default createConfigForNuxt({
   features: {
     typescript: true,
   },
+  // Ordner mit Nuxt-Struktur: Projekt, App und Layer (Phase 11b)
+  // Vorher: ohne Angabe, das entspricht ['.', './app']
+  dirs: {
+    root: ['.', './app', './layers/ui/app'],
+  },
 })
   .prepend(...baseConfig)
   .append(
