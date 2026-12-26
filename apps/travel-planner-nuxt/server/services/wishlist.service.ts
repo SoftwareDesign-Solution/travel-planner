@@ -20,9 +20,10 @@
 // import 'server-only'; – nicht nötig, Code in server/ landet nie im Browser
 
 /* Imports */
-import { and, asc, eq } from 'drizzle-orm';
+import { and, arrayContains, asc, desc, eq, ilike, or } from 'drizzle-orm';
 import { createSelectSchema } from 'drizzle-zod';
 
+import type { DestinationFilter } from '#shared/schemas/destination-filter.schema';
 import type { Destination } from '#shared/schemas/destination.schema';
 import type {
   CreateWishlist,
@@ -94,6 +95,80 @@ export async function getWishlist(userId: number): Promise<Wishlist[]> {
     .from(wishlist)
     .where(eq(wishlist.userId, userId))
     .orderBy(asc(wishlist.id));
+  return rows.map(toWishlist);
+}
+
+/**
+ * Maskiert `%`, `_` und `\` für ein LIKE-Muster.
+ *
+ * @remarks
+ * Der Suchtext geht als Parameter an die Datenbank, SQL-Injection ist also
+ * ausgeschlossen. In `ILIKE` wären `%` und `_` aber Platzhalter: „50%“ fände
+ * sonst auch „500 Euro“. PostgreSQL nutzt `\` als Standard-Escape-Zeichen.
+ *
+ * @param text - Suchtext
+ * @returns Text, in dem jedes Zeichen nur für sich selbst steht
+ */
+export function escapeLikePattern(text: string): string {
+  return text.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
+/**
+ * Sucht und sortiert in der Wishlist eines Benutzers (Filterung auf dem Server).
+ *
+ * @remarks
+ * Gleiche Regeln wie `filterDestinations` im Katalog: Suchtext in Titel, Land
+ * oder Beschreibung (Groß-/Kleinschreibung egal), Saison, alle gewählten Tags,
+ * Sortierung nach Name oder Preis. Die Bedingung auf `userId` gilt immer, auch
+ * ohne Suchtext; `and()` und `or()` überspringen `undefined`.
+ *
+ * @param userId - ID des angemeldeten Benutzers
+ * @param filter - Geprüfter Filter aus den Suchparametern
+ * @returns Passende Einträge in der gewählten Reihenfolge
+ */
+export async function searchWishlist(
+  userId: number,
+  filter: DestinationFilter,
+): Promise<Wishlist[]> {
+  const search = filter.search.trim();
+  const pattern = `%${escapeLikePattern(search)}%`;
+  const direction = filter.sortDirection === 'asc' ? asc : desc;
+  const sortColumn = filter.sortField === 'price' ? wishlist.price : wishlist.title;
+
+  // Prisma (`contains` maskiert die Platzhalter selbst):
+  // const rows = await prisma().wishlist.findMany({
+  //   where: {
+  //     userId,
+  //     ...(search && {
+  //       OR: [
+  //         { title: { contains: search, mode: 'insensitive' } },
+  //         { country: { contains: search, mode: 'insensitive' } },
+  //         { description: { contains: search, mode: 'insensitive' } },
+  //       ],
+  //     }),
+  //     ...(filter.season && { season: filter.season }),
+  //     ...(filter.tags.length > 0 && { tags: { hasEvery: filter.tags } }),
+  //   },
+  //   orderBy: [{ [filter.sortField]: filter.sortDirection }, { id: 'asc' }],
+  // });
+  const rows = await db()
+    .select()
+    .from(wishlist)
+    .where(
+      and(
+        eq(wishlist.userId, userId),
+        search
+          ? or(
+              ilike(wishlist.title, pattern),
+              ilike(wishlist.country, pattern),
+              ilike(wishlist.description, pattern),
+            )
+          : undefined,
+        filter.season ? eq(wishlist.season, filter.season) : undefined,
+        filter.tags.length > 0 ? arrayContains(wishlist.tags, filter.tags) : undefined,
+      ),
+    )
+    .orderBy(direction(sortColumn), asc(wishlist.id));
   return rows.map(toWishlist);
 }
 

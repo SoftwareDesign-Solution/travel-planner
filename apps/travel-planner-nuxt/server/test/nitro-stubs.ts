@@ -34,6 +34,8 @@ import { readValidatedForm } from '../utils/validation';
 export interface FakeEvent {
   body?: unknown;
   params?: Record<string, string>;
+  /** Suchparameter der Adresse, für `getValidatedQuery`. */
+  query?: Record<string, string | string[]>;
   /** Statuscode aus `setResponseStatus`. */
   status?: number;
   /** Header aus `event.res.headers.set`. */

@@ -43,6 +43,32 @@ export async function readValidatedBody(
   return result === true ? event.body : (result ?? event.body);
 }
 
+/** Schema nach Standard Schema (Zod, Valibot …), wie `getValidatedQuery` es annimmt. */
+interface StandardSchema {
+  '~standard': {
+    validate: (value: unknown) =>
+      | { value: unknown; issues?: undefined }
+      | { issues: ReadonlyArray<{ message: string }> }
+      | Promise<{ value: unknown; issues?: undefined } | { issues: ReadonlyArray<{ message: string }> }>;
+  };
+}
+
+/** Wie in Nuxt: prüft die Suchparameter, ungültige lehnt die Funktion mit `400` ab. */
+export async function getValidatedQuery(
+  event: FakeEvent,
+  schema: StandardSchema,
+): Promise<unknown> {
+  const result = await schema['~standard'].validate(event.query ?? {});
+  if (result.issues) {
+    throw createError({
+      status: 400,
+      message: 'Validation failed',
+      data: { issues: result.issues },
+    } as Omit<RouteError, 'name'>);
+  }
+  return result.value;
+}
+
 export function getRouterParam(event: FakeEvent, name: string): string | undefined {
   return event.params?.[name];
 }
