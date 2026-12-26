@@ -5,8 +5,6 @@
  * json-server-auth erwartet die Felder `email` und `password` genau unter
  * diesen Namen. Das Passwort wird von json-server-auth gehasht gespeichert
  * und nie an die App zurückgegeben – dafür gibt es {@link publicUserSchema}.
- *
- * Vor Phase 11b: `shared/schemas/user.schema.ts`.
  */
 
 /* Imports */

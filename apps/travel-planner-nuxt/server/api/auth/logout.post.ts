@@ -6,8 +6,6 @@
  * `useUserSession().clear()`; das ruft die eingebaute Route von nuxt-auth-utils
  * (`DELETE /api/_auth/session`) auf und macht dasselbe. Diese Route bleibt als
  * ausdrücklicher Endpunkt im Auth-Vertrag, z. B. für Tests oder andere Clients.
- *
- * Vor Phase 11b: `server/api/auth/logout.post.ts`.
  */
 
 /* Imports */

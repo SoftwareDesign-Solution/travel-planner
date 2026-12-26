@@ -10,8 +10,6 @@
  *
  * Next.js zum Vergleich: Das Cookie enthält nur die `userId`, der Benutzer wird
  * bei jeder Anfrage aus der Datenbank gelesen (`getCurrentUser`).
- *
- * Vor Phase 11b: `shared/types/auth.d.ts`.
  */
 
 declare module '#auth-utils' {

@@ -26,12 +26,6 @@ import { trips } from '../db/drizzle/schemas/trips';
 import { users } from '../db/drizzle/schemas/users';
 import { wishlist } from '../db/drizzle/schemas/wishlist';
 
-/* Exports */
-
-// Für den Layer `auth` (Phase 11b): Damit ist die Tabelle wie `db` ein automatischer Import,
-// der Layer braucht keinen festen Pfad in die App
-export { users };
-
 /* Konstanten */
 
 /** Alle Tabellen; damit kennt Drizzle die Tabellen auch für `db.query.<tabelle>`. */

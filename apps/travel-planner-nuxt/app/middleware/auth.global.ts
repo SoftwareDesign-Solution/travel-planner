@@ -12,8 +12,6 @@
  * selbst mit `requireUserSession` – eine Middleware im Browser lässt sich
  * umgehen (Vue: `authGuard` mit `meta.requiresAuth`, Next.js: Layout von
  * `(protected)` mit `requireUser`).
- *
- * Vor Phase 11b: `app/middleware/auth.global.ts`.
  */
 
 export default defineNuxtRouteMiddleware((to) => {
