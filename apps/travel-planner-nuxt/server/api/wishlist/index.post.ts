@@ -20,7 +20,6 @@
 
 /* Imports */
 import { createError, defineHandler, readBody, setResponseStatus } from 'nuxt/server';
-
 import { z } from 'zod';
 
 import { suggestionExtrasSchema } from '#shared/schemas/destination-details.schema';
