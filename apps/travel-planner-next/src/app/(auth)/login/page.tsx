@@ -4,7 +4,7 @@
  * @remarks
  * Server Component mit Überschrift und dem Formular {@link LoginForm}
  * (Client-Komponente mit Server Action). Das Umleitungsziel kommt als
- * `?redirect=` von `requireUser`; beim Wechsel zur Registrierung wird es
+ * `?redirect=` vom Proxy bzw. von `requireUser`; beim Wechsel zur Registrierung wird es
  * mitgenommen (React: `state.from` im Link). Wer schon angemeldet ist, landet
  * direkt beim Ziel.
  */

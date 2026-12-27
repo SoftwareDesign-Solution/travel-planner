@@ -443,7 +443,7 @@ apps/travel-planner-vue/
    └─ utils/
 ```
 
-**Next.js und Nuxt: Struktur des Frameworks** (Entscheidung vom 19.12.2026). Kein `features`-Konzept; als Einzelkurse (`next`, `nuxt`) werden sie beim Export nicht umgebaut. Beide gruppieren die Seiten mit denselben Route Groups (`(auth)`, `(main)`, `(protected)`). In Next.js regelt das `layout.tsx` der Gruppe Layout und Schutz; in Nuxt hat eine Gruppe kein eigenes Layout: Login und Registrierung wählen `layout: 'auth'` per `definePageMeta`, die globale Middleware `auth.global.ts` schützt alle Seiten, deren `to.meta.groups` `protected` enthält.
+**Next.js und Nuxt: Struktur des Frameworks** (Entscheidung vom 19.12.2026). Kein `features`-Konzept; als Einzelkurse (`next`, `nuxt`) werden sie beim Export nicht umgebaut. Beide gruppieren die Seiten mit denselben Route Groups (`(auth)`, `(main)`, `(protected)`). In Next.js regelt das `layout.tsx` der Gruppe das Layout; den Schutz übernehmen seit 27.12.2026 der Proxy (optimistisch, nur Cookie) und `requireUser` in Seiten und Server Actions – `(protected)` hat kein eigenes Layout mehr, weil ein Layout bei der Navigation innerhalb der Gruppe nicht neu rendert; in Nuxt hat eine Gruppe kein eigenes Layout: Login und Registrierung wählen `layout: 'auth'` per `definePageMeta`, die globale Middleware `auth.global.ts` schützt alle Seiten, deren `to.meta.groups` `protected` enthält.
 
 **Server-Seite Next.js und Nuxt (Entscheidung vom 19.12.2026):**
 

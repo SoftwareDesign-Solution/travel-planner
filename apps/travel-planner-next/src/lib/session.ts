@@ -106,7 +106,7 @@ export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
 });
 
 /**
- * Verlangt eine Anmeldung, z. B. im Layout von `(protected)` oder in Server Actions.
+ * Verlangt eine Anmeldung, z. B. in geschützten Seiten oder in Server Actions.
  *
  * @param redirectTo - Seite, auf die nach dem Login zurückgeleitet wird (React: `state.from`)
  * @returns Angemeldeter Benutzer; ohne Anmeldung leitet die Funktion zum Login weiter

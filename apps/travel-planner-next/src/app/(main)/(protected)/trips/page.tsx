@@ -11,7 +11,8 @@
  * Der heutige Tag wird hier auf dem Server bestimmt und an die
  * Client-Komponenten weitergegeben. Würde der Browser ihn selbst berechnen,
  * könnten Status und Datumsregel kurz nach Mitternacht vom Server abweichen
- * (Hydration Mismatch). Den Schutz übernimmt `(protected)/layout.tsx`.
+ * (Hydration Mismatch). Den Benutzer prüft die Seite selbst mit `requireUser`;
+ * der Proxy leitet ohne gültiges Cookie schon vorher zum Login.
  *
  * React-App zum Vergleich: `TripsPage` mit dem Trips-Slice im Browser.
  */
