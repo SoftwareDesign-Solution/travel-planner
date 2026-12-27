@@ -71,6 +71,44 @@ test.describe('Wishlist-Ablauf', () => {
     await expect(app.card(cheapest.title)).toBeVisible();
   });
 
+  test('zeigt nach dem Leeren der Suche wieder alle Einträge', async ({ page, app, goto, user: _user }) => {
+    await addToWishlist(page.request, lissabon.id);
+    await addToWishlist(page.request, cheapest.id);
+    await goto('/wishlist', { waitUntil: 'hydration' });
+
+    await app.searchField().fill(lissabon.title);
+    await expect(app.cards()).toHaveCount(1);
+
+    await app.searchField().clear();
+    await expect(app.cards()).toHaveCount(2);
+  });
+
+  test('zeigt einen Hinweis bei fehlenden Treffern', async ({ page, app, goto, user: _user }) => {
+    await addToWishlist(page.request, lissabon.id);
+    await goto('/wishlist', { waitUntil: 'hydration' });
+
+    await app.searchField().fill('XYZ-98765');
+
+    await expect(page.getByRole('heading', { name: 'Keine passenden Einträge' })).toBeVisible();
+  });
+
+  test('findet keine Einträge anderer Benutzer', async ({ page, goto, playwright, baseURL, user: _user }) => {
+    // Ein anderer Benutzer merkt sich Lissabon (eigener Request-Kontext, damit die Seite angemeldet bleibt)
+    const api = await playwright.request.newContext({ baseURL });
+    await registerUser(api, createUserData('Max'));
+    await addToWishlist(api, lissabon.id);
+    await api.dispose();
+
+    // Die Suche steht in der URL und läuft schon auf dem Server
+    await addToWishlist(page.request, cheapest.id);
+    await goto(`/wishlist?search=${lissabon.title}`, { waitUntil: 'hydration' });
+    await expect(page.getByRole('heading', { name: 'Keine passenden Einträge' })).toBeVisible();
+
+    const response = await page.request.get('/api/wishlist', { params: { search: lissabon.title } });
+    expect(response.ok()).toBe(true);
+    expect(await response.json()).toEqual([]);
+  });
+
   test('entfernt einen Eintrag erst nach der Rückfrage', async ({ page, app, goto, user: _user }) => {
     await addToWishlist(page.request, lissabon.id);
     await goto('/wishlist', { waitUntil: 'hydration' });

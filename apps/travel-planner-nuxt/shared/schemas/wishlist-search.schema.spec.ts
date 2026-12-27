@@ -29,6 +29,18 @@ describe('wishlistSearchSchema', () => {
     });
   });
 
+  it('wandelt die Suchparameter in einen Filter um', () => {
+    // Arrange: Eingabe vorbereiten
+    const query = { search: ' see ', tags: 'Strand,Kultur' };
+
+    // Act: zu testende Funktion ausführen
+    const filter = wishlistSearchSchema.parse(query);
+
+    // Assert: Ergebnis mit der Erwartung vergleichen
+    expect(filter.search).toBe('see');
+    expect(filter.tags).toEqual(['Strand', 'Kultur']);
+  });
+
   it.each([
     ['unbekannte Saison', { season: 'Regenzeit' }],
     ['unbekanntes Sortierfeld', { sort: 'rating' }],
