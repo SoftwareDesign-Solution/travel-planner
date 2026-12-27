@@ -24,6 +24,9 @@
  * node tools/export-workshop.mjs --course storybook-react --list   # Aufgaben auflisten
  * ```
  *
+ * Dateien, die im Workshop erst später an ihren Platz umziehen (z. B. in einen
+ * Nuxt-Layer), stehen in `tools/workshop-paths.json`.
+ *
  * Optionen: `--out <ordner>` (Standard `dist/workshops`), `--subtasks` (bei
  * `--stages all` auch Stände je Teilaufgabe).
  *
@@ -426,6 +429,42 @@ function isExcludedFile(relative, courses, workshopFiles) {
   );
 }
 
+/* Spätere Umzüge (tools/workshop-paths.json) */
+
+/**
+ * Regeln für Dateien, die erst mit einer Aufgabe an ihren Platz im Referenzprojekt umziehen.
+ *
+ * @remarks
+ * Beispiel: Die UI-Bausteine der Nuxt-App liegen in `layers/ui/app/`. Die Teilnehmer
+ * verschieben sie aber erst in Aufgabe 21 dorthin, vorher gehören sie nach `app/`.
+ *
+ * @returns Regeln des Kurses mit gelesener Aufgabennummer
+ */
+function loadPathRules(course, report) {
+  const file = path.join(ROOT, 'tools/workshop-paths.json');
+  if (!fs.existsSync(file)) return [];
+  const rules = JSON.parse(fs.readFileSync(file, 'utf8'))[course] ?? [];
+  return rules.flatMap((rule) => {
+    const exercise = parseExerciseId(rule.before ?? '');
+    // Ordner auf beiden Seiten, sonst entstünden Pfade wie `appcomponents/…`
+    const sameKind = rule.from?.endsWith('/') === rule.to?.endsWith('/');
+    if (exercise?.course === course && rule.from && rule.to && sameKind) return [{ ...rule, exercise }];
+    report(new Error(`tools/workshop-paths.json: ungültige Regel für „${course}“: ${JSON.stringify(rule)}`));
+    return [];
+  });
+}
+
+/** Pfad einer Datei in diesem Stand; ohne passende Regel unverändert. */
+function resolvePath(relative, rules, course, stage) {
+  for (const { exercise, from, to } of rules) {
+    if (isSolved(exercise, course, stage)) continue;
+    if (from.endsWith('/') ? relative.startsWith(from) : relative === from) {
+      return to + relative.slice(from.length);
+    }
+  }
+  return relative;
+}
+
 /** Entfernt Scripts, Nx-Targets, Pakete und Schlüssel fremder Kurse aus der `package.json`. */
 function filterPackageJson(text, courses, workshopFiles) {
   const pkg = JSON.parse(text);
@@ -457,6 +496,9 @@ function exportStage(course, stage, { outDir, write }) {
   const errors = [];
   const found = [];
   const report = (error) => errors.push(error.message);
+  const pathRules = loadPathRules(course, report);
+  /** Zielpfad → Quelldatei, um doppelte Ziele zu erkennen. */
+  const targets = new Map();
   let written = 0;
   let skipped = 0;
 
@@ -481,8 +523,18 @@ function exportStage(course, stage, { outDir, write }) {
       content = filterPackageJson(content.toString('utf8'), courses, workshopFiles);
     }
 
+    // Vorher: immer derselbe Pfad wie im Referenzprojekt
+    // const target = path.join(outDir, relative);
+    const targetPath = resolvePath(relative, pathRules, course, stage);
+    if (targets.has(targetPath)) {
+      report(new Error(`${entry.file}: im Stand „${stage.name}“ gibt es ${targetPath} schon (aus ${targets.get(targetPath)})`));
+      skipped++;
+      continue;
+    }
+    targets.set(targetPath, entry.file);
+
     if (write) {
-      const target = path.join(outDir, relative);
+      const target = path.join(outDir, targetPath);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, content);
     }
