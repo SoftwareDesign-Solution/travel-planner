@@ -4,6 +4,8 @@
  * @remarks
  * Ganze Euro ohne Nachkommastellen, deutsches Zahlenformat (z. B. „1.249 €“).
  * Mit `from: true` für Startpreise („ab 749 €“).
+ *
+ * Vor Phase 11b: `app/utils/format-price.ts`.
  */
 
 /* Constants */

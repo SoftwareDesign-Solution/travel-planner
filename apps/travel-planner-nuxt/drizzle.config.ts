@@ -37,8 +37,15 @@ export default defineConfig({
   out: './server/db/drizzle/migrations',
   casing: 'snake_case',
   dbCredentials: {
-    // Gleiche Variable wie runtimeConfig.databaseUrl in nuxt.config.ts
-    url: process.env.NUXT_DATABASE_URL ?? '',
+    // Vor der direkten Verbindung für Migrationen:
+    // // Gleiche Variable wie runtimeConfig.databaseUrl in nuxt.config.ts
+    // url: process.env.NUXT_DATABASE_URL ?? '',
+    // Migrationen brauchen bei Neon die direkte Verbindung (ohne "-pooler"), die App die gepoolte.
+    // Vor der Umbenennung mit NUXT_-Präfix (eigene Variablen beginnen mit NUXT_):
+    // url: process.env.DATABASE_URL_UNPOOLED ?? process.env.NUXT_DATABASE_URL ?? '',
+    // Ohne NUXT_DATABASE_URL_UNPOOLED (z. B. lokal mit Docker) gilt wie bisher NUXT_DATABASE_URL.
+    // Die Neon-Integration für Vercel legt beide Variablen an, wenn als "Connection Name" NUXT gewählt ist.
+    url: process.env.NUXT_DATABASE_URL_UNPOOLED ?? process.env.NUXT_DATABASE_URL ?? '',
   },
   strict: true,
   verbose: true,

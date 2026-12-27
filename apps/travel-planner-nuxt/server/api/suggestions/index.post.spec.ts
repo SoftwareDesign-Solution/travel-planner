@@ -203,7 +203,7 @@ describe('POST /api/suggestions', () => {
 
     const { event } = await post({});
     expect(providerSignal?.aborted).toBe(false);
-    event.node?.res.emit('close');
+    event.disconnect?.();
     expect(providerSignal?.aborted).toBe(true);
     // Das Modell hat schon gearbeitet: Die Anfrage zählt
     expect(releaseRequest).not.toHaveBeenCalled();

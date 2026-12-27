@@ -25,6 +25,15 @@
  * Ab Phase 11a steht über den Filtern die Leiste `WishlistSummary` mit Reisezeitraum
  * und Anzahl der Ziele – auch bei leerer Wishlist.
  *
+ * Ab Kapitel 24 (Nuxt-Workshop) filtert der Server: `useFetch('/api/wishlist')`
+ * schickt den Filter aus der Adresse als Suchparameter mit und lädt bei jeder
+ * Änderung neu (reaktive Option `query`). Die gefilterte Liste hat einen eigenen,
+ * automatisch erzeugten Key. `useWishlist` mit dem Key `'wishlist'` liefert
+ * weiter die ganze Wishlist für Anzahl, Tag-Auswahl und den Katalog – würde die
+ * gefilterte Liste dort landen, stimmten Zähler und Merken-Buttons nicht mehr.
+ * Ändert sich die ganze Wishlist (Löschen, Bearbeiten, KI-Vorschläge), lädt ein
+ * `watch` die Treffer neu. Der Katalog filtert weiterhin im Browser.
+ *
  * Vue-App zum Vergleich: `useWishlistQuery` und `useRemoveFromWishlistMutation`
  * (Pinia Colada).
  */
@@ -68,9 +77,28 @@ const filter = computed<DestinationFilter>({
   },
 });
 
-const visibleEntries = computed(() => filterDestinations(entries.value, filter.value));
+// Vor der Filterung auf dem Server: Filter im Browser
+// const visibleEntries = computed(() => filterDestinations(entries.value, filter.value));
 // Tags aus allen Einträgen, damit gewählte Tags beim Filtern nicht verschwinden
 const availableTags = computed(() => collectTags(entries.value));
+
+/* Data */
+
+/** Suchparameter für die Server-Route, dieselben wie in der Adresse. */
+const searchQuery = computed(() => Object.fromEntries(toFilterParams(filter.value)));
+
+/** Treffer der Suche; eigener Key, die ganze Wishlist bleibt unter `'wishlist'`. */
+const {
+  data: visibleEntries,
+  status: searchStatus,
+  refresh: refreshSearch,
+} = await useFetch('/api/wishlist', {
+  query: searchQuery,
+  default: () => [],
+});
+
+// Ganze Wishlist geändert (Löschen, Bearbeiten, KI-Vorschläge): Treffer neu laden
+watch(entries, () => refreshSearch());
 
 /* Functions */
 
@@ -182,8 +210,20 @@ async function handleRemove(id: number) {
         <FormError :message="removeError" />
       </div>
 
+      <!-- Ab Kapitel 24: Fehler der Suche auf dem Server -->
+      <ErrorState
+        v-if="searchStatus === 'error'"
+        title="Suche fehlgeschlagen"
+        message="Bitte versuche es in einem Moment noch einmal."
+        @retry="refreshSearch()"
+      />
+
+      <!-- Vor der Filterung auf dem Server:
       <EmptyState
         v-if="visibleEntries.length === 0"
+      -->
+      <EmptyState
+        v-else-if="visibleEntries.length === 0"
         title="Keine passenden Einträge"
         description="Passe die Suche oder die Filter an, um mehr Einträge zu sehen."
       >

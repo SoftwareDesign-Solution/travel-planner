@@ -15,7 +15,9 @@
  */
 
 /* Imports */
+import { defineHandler } from 'nuxt/server';
+
 import { getDestinations } from '../../services/destination.service';
 
 /* Handler */
-export default defineEventHandler(() => getDestinations());
+export default defineHandler(() => getDestinations());

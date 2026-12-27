@@ -6,6 +6,8 @@
  * Für leere Ergebnisse (z. B. keine Treffer für die Filter) oder eine leere
  * Wishlist. Über den Slot `action` kann ein Button oder Link ergänzt werden;
  * ohne Slot entfällt der Bereich darunter.
+ *
+ * Vor Phase 11b: `app/components/EmptyState.vue`.
  */
 
 /* Imports */

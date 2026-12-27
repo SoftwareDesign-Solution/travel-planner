@@ -12,18 +12,20 @@
  */
 
 /* Imports */
+import { createError, defineHandler, getRouterParam } from 'nuxt/server';
+
 import {
   getDestinationBySlug,
   getDestinationsByIds,
 } from '../../../services/destination.service';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const slug = getRouterParam(event, 'slug') ?? '';
   const destination = await getDestinationBySlug(slug);
 
   if (!destination) {
-    throw createError({ statusCode: 404, message: 'Reiseziel nicht gefunden' });
+    throw createError({ status: 404, message: 'Reiseziel nicht gefunden' });
   }
   return getDestinationsByIds(destination.details.similarDestinationIds);
 });

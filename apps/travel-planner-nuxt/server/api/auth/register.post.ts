@@ -6,7 +6,7 @@
  * `hashPassword` von nuxt-auth-utils (scrypt) und legt den Benutzer an. Ist die
  * E-Mail vergeben, antwortet die Route mit `409`. Danach startet
  * `setUserSession` die Sitzung im verschlüsselten Cookie; der Browser liest sie
- * mit `useUserSession().fetch()`.
+ * mit `useUserSession().fetch()`. Erfolg: `201` mit dem neuen Benutzer.
  *
  * Nuxt und Next.js teilen die Datenbank, die Anmeldung aber nicht: Konten
  * beider Apps nutzen verschiedene Hash-Formate und funktionieren nur in der
@@ -14,12 +14,14 @@
  */
 
 /* Imports */
+import { createError, defineHandler, setResponseStatus } from 'nuxt/server';
+
 import { registerSchema } from '#shared/schemas/auth.schema';
 
 import { createUser } from '../../services/auth.service';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { firstName, lastName, email, password } = await readValidatedForm(event, registerSchema);
 
   const user = await createUser({
@@ -30,11 +32,12 @@ export default defineEventHandler(async (event) => {
   });
   if (!user) {
     throw createError({
-      statusCode: 409,
+      status: 409,
       message: 'Für diese E-Mail-Adresse gibt es bereits ein Konto.',
     });
   }
 
   await setUserSession(event, { user });
+  setResponseStatus(event, 201);
   return user;
 });

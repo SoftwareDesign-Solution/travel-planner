@@ -13,8 +13,13 @@
  */
 
 /* Composables */
+// Markenname aus der App-Config des Layers `ui` (Phase 11b)
+const { brand } = useAppConfig();
+
 useHead({
-  titleTemplate: (title) => (title ? `${title} · Travel Planner` : 'Travel Planner'),
+  // Vorher: Name fest eingetragen
+  // titleTemplate: (title) => (title ? `${title} · Travel Planner` : 'Travel Planner'),
+  titleTemplate: (title) => (title ? `${title} · ${brand.name}` : brand.name),
 });
 </script>
 

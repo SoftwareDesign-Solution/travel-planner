@@ -4,6 +4,8 @@
  *
  * @remarks
  * Wird von Screenreadern angesagt (`aria-live="polite"`).
+ *
+ * Vor Phase 11b: `app/components/LoadingState.vue`.
  */
 
 /* Imports */

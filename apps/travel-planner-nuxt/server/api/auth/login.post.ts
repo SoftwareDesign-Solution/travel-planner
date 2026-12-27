@@ -13,6 +13,8 @@
  */
 
 /* Imports */
+import { createError, defineHandler } from 'nuxt/server';
+
 import { loginSchema } from '#shared/schemas/auth.schema';
 
 import { findUserByEmail } from '../../services/auth.service';
@@ -36,17 +38,17 @@ async function passwordMatches(hash: string, password: string): Promise<boolean>
 }
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { email, password } = await readValidatedForm(event, loginSchema);
   const user = await findUserByEmail(email);
 
   if (!user) {
     dummyHash ??= hashPassword(crypto.randomUUID());
     await passwordMatches(await dummyHash, password);
-    throw createError({ statusCode: 401, message: INVALID_CREDENTIALS });
+    throw createError({ status: 401, message: INVALID_CREDENTIALS });
   }
   if (!(await passwordMatches(user.passwordHash, password))) {
-    throw createError({ statusCode: 401, message: INVALID_CREDENTIALS });
+    throw createError({ status: 401, message: INVALID_CREDENTIALS });
   }
 
   const { passwordHash: _passwordHash, ...publicUser } = user;

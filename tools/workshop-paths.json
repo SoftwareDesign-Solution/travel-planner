@@ -1,0 +1,10 @@
+{
+  "$comment": "Dateien, die im Referenzprojekt schon am Ziel liegen, im Workshop aber erst später dorthin umziehen. Je Kurs eine Liste: In allen Ständen vor der Aufgabe `before` schreibt der Export `from` nach `to`, ab dieser Aufgabe bleibt der Pfad. Pfade relativ zum App-Ordner, mit / am Ende gilt die Regel für den ganzen Ordner.",
+  "nuxt": [
+    {
+      "before": "nuxt/21",
+      "from": "layers/ui/app/",
+      "to": "app/"
+    }
+  ]
+}

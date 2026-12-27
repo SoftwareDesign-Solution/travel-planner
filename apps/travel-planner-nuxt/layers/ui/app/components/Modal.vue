@@ -19,6 +19,8 @@
  * Ab Phase 11a gibt es den Dialog auch als Seitenpanel (`placement="side"`): rechts
  * angedockt und so hoch wie das Fenster. Kopf und Slot `footer` bleiben stehen, nur der
  * Inhalt dazwischen scrollt. Verhalten und Bedienung sind gleich.
+ *
+ * Vor Phase 11b: `app/components/Modal.vue`.
  */
 
 /* Imports */

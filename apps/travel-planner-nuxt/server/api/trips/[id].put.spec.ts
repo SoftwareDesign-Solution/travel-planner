@@ -50,7 +50,7 @@ describe('PUT /api/trips/:id', () => {
       }) as never,
     ).catch((caught: unknown) => caught)) as RouteError;
 
-    expect(error.statusCode).toBe(422);
+    expect(error.status).toBe(422);
     expect(updateTrip).not.toHaveBeenCalled();
   });
 
@@ -59,7 +59,7 @@ describe('PUT /api/trips/:id', () => {
 
     await expect(
       handler(fakeEvent({ params: { id: '5' }, body: {} }) as never),
-    ).rejects.toMatchObject({ statusCode: 404 });
+    ).rejects.toMatchObject({ status: 404 });
     expect(updateTrip).not.toHaveBeenCalled();
   });
 });

@@ -21,15 +21,18 @@ const VALID_BODY = {
 
 /* Helpers */
 
-const register = (body: unknown) => handler(fakeEvent({ body }) as never);
+const register = (body: unknown, event = fakeEvent({ body })) => handler(event as never);
 
 describe('POST /api/auth/register', () => {
   beforeEach(() => {
     vi.mocked(createUser).mockResolvedValue(TEST_USER);
   });
 
-  it('legt das Konto mit gehashtem Passwort an und meldet direkt an', async () => {
-    const user = await register(VALID_BODY);
+  it('legt das Konto mit gehashtem Passwort an und meldet direkt an (201)', async () => {
+    const event = fakeEvent({ body: VALID_BODY });
+    const user = await register(VALID_BODY, event);
+
+    expect(event.status).toBe(201);
 
     expect(createUser).toHaveBeenCalledWith({
       firstName: 'Ada',
@@ -45,7 +48,7 @@ describe('POST /api/auth/register', () => {
     vi.mocked(createUser).mockResolvedValue(null);
 
     await expect(register(VALID_BODY)).rejects.toMatchObject({
-      statusCode: 409,
+      status: 409,
       message: 'Für diese E-Mail-Adresse gibt es bereits ein Konto.',
     } satisfies Partial<RouteError>);
     expect(auth.setUserSession).not.toHaveBeenCalled();
@@ -55,7 +58,7 @@ describe('POST /api/auth/register', () => {
     const error = await register({ ...VALID_BODY, acceptTerms: false }).catch((e: RouteError) => e);
 
     expect(error).toMatchObject({
-      statusCode: 422,
+      status: 422,
       data: { fieldErrors: { acceptTerms: 'Bitte akzeptiere die Nutzungsbedingungen.' } },
     });
     expect(createUser).not.toHaveBeenCalled();

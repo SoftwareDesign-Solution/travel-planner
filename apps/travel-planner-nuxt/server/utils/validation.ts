@@ -8,18 +8,16 @@
  * Formular zeigt sie an den Feldern an. Wie alles in `server/utils/` wird die
  * Funktion automatisch importiert.
  *
- * Meldungen stehen in `message`, nicht in `statusMessage`: h3 entfernt aus
- * `statusMessage` alle Zeichen außerhalb von ASCII (es landet in der
- * HTTP-Statuszeile) – aus „prüfe“ würde „prfe“. `message` steht im JSON-Body.
+ * Meldungen stehen in `message`, nicht in `statusText`: Der Text landet in der
+ * HTTP-Statuszeile, die nur ASCII erlaubt – aus „prüfe“ würde „prfe“.
+ * `message` steht im JSON-Body.
  */
 
 /* Imports */
+import type { RequestEvent } from 'nuxt/server';
 import type { z } from 'zod';
 
-/* Interfaces / Types */
-
-/** Anfrage einer Server-Route; abgeleitet statt aus `h3` importiert (bei pnpm keine direkte Abhängigkeit). */
-type RouteEvent = Parameters<typeof readValidatedBody>[0];
+import { createError, readValidatedBody } from 'nuxt/server';
 
 /* Functions */
 
@@ -31,14 +29,14 @@ type RouteEvent = Parameters<typeof readValidatedBody>[0];
  * @returns Geprüfte Daten; bei Fehlern wirft die Funktion einen `422`-Fehler
  */
 export async function readValidatedForm<T extends z.ZodType>(
-  event: RouteEvent,
+  event: RequestEvent,
   schema: T,
 ): Promise<z.infer<T>> {
   const result = await readValidatedBody(event, (body) => schema.safeParse(body));
   if (!result.success) {
     const { fieldErrors } = result.error.flatten() as { fieldErrors: Record<string, string[]> };
     throw createError({
-      statusCode: 422,
+      status: 422,
       message: 'Bitte prüfe deine Eingaben.',
       data: {
         fieldErrors: Object.fromEntries(

@@ -8,6 +8,8 @@
  * `<TextAreaField label="Beschreibung" v-bind="register('description')" />`.
  * Optional zeigt der Slot `hint` einen Zusatz unter dem Feld, etwa einen
  * Zeichenzähler (React: Prop `hint`).
+ *
+ * Vor Phase 11b: `app/components/TextAreaField.vue`.
  */
 
 /* Imports */

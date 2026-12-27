@@ -30,12 +30,13 @@ import {
   type TripFormValues,
 } from '#shared/schemas/trip.schema';
 import { toErrorMessage } from '~/utils/form-errors';
-import { formatDuration } from '~/utils/format-duration';
 import { countNights, formatNights, getDurationFit } from '~/utils/trip-dates';
 
-import FormError from './FormError.vue';
-import InputField from './InputField.vue';
-import TextAreaField from './TextAreaField.vue';
+// Vorher: fester Pfad, jetzt automatischer Import aus dem Layer `ui` (Phase 11b)
+// import { formatDuration } from '~/utils/format-duration';
+// import FormError from './FormError.vue';
+// import InputField from './InputField.vue';
+// import TextAreaField from './TextAreaField.vue';
 
 /* Props */
 const props = withDefaults(
