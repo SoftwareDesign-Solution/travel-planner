@@ -14,7 +14,7 @@
  * lässt sich danach nicht mehr ändern. Deshalb wartet `POST` auf das erste Ergebnis:
  * Scheitert der Provider vorher, gibt es noch 502, später nur das Ereignis `error`.
  *
- * `requireUser` passt hier nicht, es leitet zum Login um. Eine API antwortet mit 401.
+ * `verifySession` passt hier nicht, es leitet zum Login um. Eine API antwortet mit 401.
  */
 
 /* Imports */

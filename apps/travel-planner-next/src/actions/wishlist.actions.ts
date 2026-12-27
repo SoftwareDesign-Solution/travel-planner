@@ -2,7 +2,7 @@
  * Wishlist-Actions – Server Actions für die persönliche Wishlist.
  *
  * @remarks
- * Jede Action liest den Benutzer selbst aus der Sitzung (`requireUser`) und
+ * Jede Action liest den Benutzer selbst aus der Sitzung (`verifySession`) und
  * nimmt keine Benutzer-ID vom Client an – sonst könnte jeder für fremde Konten
  * speichern. Nach einer Änderung markiert `revalidatePath` Katalog und
  * Wishlist als veraltet; Next.js rendert die aktuelle Seite neu, die Karte zeigt
@@ -24,7 +24,7 @@ import type {
   WishlistDetails,
 } from '@/schemas/destination-details.schema';
 
-import { requireUser } from '@/lib/session';
+import { verifySession } from '@/lib/session';
 import { suggestionExtrasSchema } from '@/schemas/destination-details.schema';
 import { type WishlistFormInput, wishlistFormSchema } from '@/schemas/wishlist.schema';
 import { hasTripsForWishlistEntry } from '@/services/trip.service';
@@ -125,10 +125,10 @@ async function addHighlightImages(
 export async function addDestinationToWishlist(
   destinationId: number,
 ): Promise<WishlistActionResult> {
-  const user = await requireUser('/destinations');
+  const { userId } = await verifySession('/destinations');
 
   try {
-    const entry = await addToWishlist(destinationId, user.id);
+    const entry = await addToWishlist(destinationId, userId);
     if (!entry) return { error: 'Dieses Reiseziel gibt es nicht mehr.' };
   } catch (error) {
     console.error(error);
@@ -155,12 +155,12 @@ export async function addDestinationToWishlist(
  * @returns Fehlermeldung, falls das Entfernen nicht geklappt hat
  */
 export async function removeWishlistEntry(id: number): Promise<WishlistActionResult> {
-  const user = await requireUser('/wishlist');
+  const { userId } = await verifySession('/wishlist');
 
   try {
     // Ab Phase 11: Einträge mit geplanten Reisen bleiben (verständliche Meldung statt Datenbankfehler)
-    if (await hasTripsForWishlistEntry(id, user.id)) return { error: WISHLIST_ENTRY_HAS_TRIPS };
-    const removed = await removeFromWishlist(id, user.id);
+    if (await hasTripsForWishlistEntry(id, userId)) return { error: WISHLIST_ENTRY_HAS_TRIPS };
+    const removed = await removeFromWishlist(id, userId);
     if (!removed) return { error: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.' };
   } catch (error) {
     // Reise zwischen Prüfung und Löschen angelegt: Der Fremdschlüssel verhindert das Löschen
@@ -193,7 +193,7 @@ export async function createWishlistEntry(
   _previous: WishlistFormState,
   input: WishlistFormInput,
 ): Promise<WishlistFormState> {
-  const user = await requireUser('/wishlist');
+  const { userId } = await verifySession('/wishlist');
 
   const parsed = wishlistFormSchema.safeParse(input);
   if (!parsed.success) {
@@ -201,7 +201,7 @@ export async function createWishlistEntry(
   }
 
   try {
-    await createOwnWishlistEntry(parsed.data, user.id);
+    await createOwnWishlistEntry(parsed.data, userId);
   } catch (error) {
     console.error(error);
     return { error: 'Der Eintrag konnte nicht gespeichert werden. Bitte versuche es erneut.' };
@@ -233,7 +233,7 @@ export async function createSuggestedWishlistEntry(
   _previous: WishlistFormState,
   input: WishlistFormInput,
 ): Promise<WishlistFormState> {
-  const user = await requireUser('/wishlist');
+  const { userId } = await verifySession('/wishlist');
 
   const parsed = wishlistFormSchema.safeParse(input);
   if (!parsed.success) {
@@ -244,7 +244,7 @@ export async function createSuggestedWishlistEntry(
     const { slug, details } = suggestionExtrasSchema.safeParse(extras).data ?? {};
     await createOwnWishlistEntry(
       parsed.data,
-      user.id,
+      userId,
       slug && details
         ? { slug, details: await addHighlightImages(details, parsed.data.title) }
         : undefined,
@@ -281,7 +281,7 @@ export async function editWishlistEntry(
   _previous: WishlistFormState,
   input: WishlistFormInput,
 ): Promise<WishlistFormState> {
-  const user = await requireUser('/wishlist');
+  const { userId } = await verifySession('/wishlist');
 
   const parsed = wishlistFormSchema.safeParse(input);
   if (!parsed.success) {
@@ -289,7 +289,7 @@ export async function editWishlistEntry(
   }
 
   try {
-    const entry = await replaceWishlistEntry(id, user.id, parsed.data);
+    const entry = await replaceWishlistEntry(id, userId, parsed.data);
     if (!entry) return { error: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.' };
   } catch (error) {
     console.error(error);

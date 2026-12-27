@@ -8,9 +8,9 @@
  * ({@link UrlDestinationFilters}). Die Filter gelten nur für diese Seite – die
  * Adresse `/wishlist?season=Sommer` ist unabhängig vom Katalog.
  *
- * Den Benutzer liest die Seite selbst mit `requireUser` – das ist die
+ * Den Benutzer liest die Seite selbst mit `verifySession` – das ist die
  * verbindliche Prüfung; der Proxy hat vorher nur das Cookie geprüft. Geladen
- * werden nur seine Einträge (`getWishlist(user.id)`).
+ * werden nur seine Einträge (`getWishlist(userId)`).
  *
  * Karten-Aktionen über {@link WishlistEntryActions}: „Löschen“ mit Rückfrage,
  * „Bearbeiten“ im Dialog. Die Startwerte bereitet die Seite hier auf dem Server
@@ -40,7 +40,7 @@ import { TripPlannedHint } from '@/components/TripPlannedHint';
 import { UrlDestinationFilters } from '@/components/UrlDestinationFilters';
 import { WishlistEntryActions } from '@/components/WishlistEntryActions';
 import { WishlistSummary } from '@/components/WishlistSummary';
-import { requireUser } from '@/lib/session';
+import { verifySession } from '@/lib/session';
 import { toWishlistFormInput } from '@/schemas/wishlist.schema';
 import { getTravelPeriod } from '@/services/travel-period.service';
 import { getTrips } from '@/services/trip.service';
@@ -64,7 +64,7 @@ interface WishlistPageProps {
 /* Component */
 export default async function WishlistPage({ searchParams }: WishlistPageProps) {
   /* Daten */
-  const user = await requireUser('/wishlist');
+  const { userId, user } = await verifySession('/wishlist');
   // Vor Phase 11: nur die Wishlist
   // const [entries, params] = await Promise.all([getWishlist(user.id), searchParams]);
   // Ab Phase 11: Reisen für „Geplant: …“ parallel mitladen
@@ -75,9 +75,9 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
   // ]);
   // Ab Phase 11a: auch den Reisezeitraum
   const [entries, trips, period, params] = await Promise.all([
-    getWishlist(user.id),
-    getTrips(user.id),
-    getTravelPeriod(user.id),
+    getWishlist(userId),
+    getTrips(userId),
+    getTravelPeriod(userId),
     searchParams,
   ]);
 

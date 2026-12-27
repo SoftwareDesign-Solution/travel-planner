@@ -273,7 +273,7 @@ Neon bietet einen eigenen HTTP/WebSocket-Treiber (`@neondatabase/serverless`). D
 
 Gleiche Ordner in beiden Apps: `(auth)` für Login und Registrierung, `(main)` mit Header, darin `(protected)` für die Wishlist. Die Klammern ändern die URL nicht.
 
-- **Next.js:** `(auth)` und `(main)` haben ein eigenes `layout.tsx`; `(protected)` gruppiert nur und hat kein Layout. `proxy.ts` (früher `middleware.ts`) prüft optimistisch das Sitzungs-Cookie und leitet sonst zum Login, die verbindliche Prüfung macht `requireUser` in jeder Seite und Server Action. Ein Layout eignet sich nicht für Auth-Prüfungen, weil es bei der Navigation innerhalb der Gruppe nicht neu rendert.
+- **Next.js:** `(auth)` und `(main)` haben ein eigenes `layout.tsx`; `(protected)` gruppiert nur und hat kein Layout. `proxy.ts` (früher `middleware.ts`) prüft optimistisch das Sitzungs-Cookie und leitet sonst zum Login, die verbindliche Prüfung macht `verifySession` (Name aus der Next.js-Doku) in jeder Seite und Server Action. Ein Layout eignet sich nicht für Auth-Prüfungen, weil es bei der Navigation innerhalb der Gruppe nicht neu rendert.
 - **Nuxt (ab 3.13):** Eine Gruppe hat kein eigenes Layout. Login und Registrierung wählen `definePageMeta({ layout: 'auth' })`; eine globale Middleware schützt alle Seiten, deren `to.meta.groups` `protected` enthält.
 - **Merksatz:** Die Prüfung im Layout bzw. in der Middleware ist Komfort – abgesichert wird immer zusätzlich im Server Action bzw. in der Server-Route.
 

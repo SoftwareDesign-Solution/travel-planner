@@ -12,7 +12,7 @@
 /* Imports */
 import { revalidatePath } from 'next/cache';
 
-import { requireUser } from '@/lib/session';
+import { verifySession } from '@/lib/session';
 import { createTravelPeriodFormSchema, type TravelPeriod } from '@/schemas/travel-period.schema';
 import { saveTravelPeriod } from '@/services/travel-period.service';
 import { toIsoDate } from '@/utils/iso-date';
@@ -35,14 +35,14 @@ export interface TravelPeriodActionResult {
 export async function updateTravelPeriod(
   period: TravelPeriod | null,
 ): Promise<TravelPeriodActionResult> {
-  const user = await requireUser('/wishlist');
+  const { userId } = await verifySession('/wishlist');
 
   const schema = createTravelPeriodFormSchema(toIsoDate(new Date())).nullable();
   const parsed = schema.safeParse(period);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   try {
-    await saveTravelPeriod(user.id, parsed.data);
+    await saveTravelPeriod(userId, parsed.data);
   } catch (error) {
     console.error(error);
     return {

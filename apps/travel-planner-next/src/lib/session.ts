@@ -105,16 +105,28 @@ export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
   return session ? findUserById(session.userId) : null;
 });
 
+/** Geprüfte Sitzung: ID und Daten des angemeldeten Benutzers. */
+export interface VerifiedSession {
+  userId: number;
+  user: PublicUser;
+}
+
 /**
  * Verlangt eine Anmeldung, z. B. in geschützten Seiten oder in Server Actions.
  *
+ * @remarks
+ * Name wie im Data Access Layer der Next.js-Doku (`verifySession`). Anders als
+ * dort prüft die Funktion auch, ob es den Benutzer noch gibt (`getCurrentUser`).
+ * Services bekommen die `userId` aus dieser Prüfung, nie aus Formular oder URL.
+ * Bis 27.12.2026 hieß die Funktion `requireUser` und lieferte nur den Benutzer.
+ *
  * @param redirectTo - Seite, auf die nach dem Login zurückgeleitet wird (React: `state.from`)
- * @returns Angemeldeter Benutzer; ohne Anmeldung leitet die Funktion zum Login weiter
+ * @returns Geprüfte Sitzung; ohne Anmeldung leitet die Funktion zum Login weiter
  */
-export async function requireUser(redirectTo?: string): Promise<PublicUser> {
+export async function verifySession(redirectTo?: string): Promise<VerifiedSession> {
   const user = await getCurrentUser();
   if (!user) {
     redirect(redirectTo ? `/login?redirect=${encodeURIComponent(redirectTo)}` : '/login');
   }
-  return user;
+  return { userId: user.id, user };
 }

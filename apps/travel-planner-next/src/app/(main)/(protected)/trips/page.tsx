@@ -11,7 +11,7 @@
  * Der heutige Tag wird hier auf dem Server bestimmt und an die
  * Client-Komponenten weitergegeben. Würde der Browser ihn selbst berechnen,
  * könnten Status und Datumsregel kurz nach Mitternacht vom Server abweichen
- * (Hydration Mismatch). Den Benutzer prüft die Seite selbst mit `requireUser`;
+ * (Hydration Mismatch). Den Benutzer prüft die Seite selbst mit `verifySession`;
  * der Proxy leitet ohne gültiges Cookie schon vorher zum Login.
  *
  * React-App zum Vergleich: `TripsPage` mit dem Trips-Slice im Browser.
@@ -26,7 +26,7 @@ import type { Trip } from '@/schemas/trip.schema';
 
 import { TripActions } from '@/components/TripActions';
 import { TripCard } from '@/components/TripCard';
-import { requireUser } from '@/lib/session';
+import { verifySession } from '@/lib/session';
 import { getTrips } from '@/services/trip.service';
 import { toIsoDate } from '@/utils/iso-date';
 import {
@@ -45,8 +45,8 @@ export const metadata: Metadata = {
 /* Component */
 export default async function TripsPage() {
   /* Daten */
-  const user = await requireUser('/trips');
-  const trips = await getTrips(user.id);
+  const { userId } = await verifySession('/trips');
+  const trips = await getTrips(userId);
 
   /* Derived Values */
   const today = toIsoDate(new Date());

@@ -8,7 +8,7 @@
  * ohne Datenbank, damit der Proxy schnell bleibt.
  *
  * Die verbindliche Prüfung bleibt auf dem Server: Seiten und Server Actions
- * lesen den Benutzer selbst mit `requireUser` (Cookie entschlüsseln und
+ * lesen den Benutzer selbst mit `verifySession` (Cookie entschlüsseln und
  * Benutzer in der Datenbank suchen). Ein Layout eignet sich dafür nicht, weil
  * es bei der Navigation innerhalb der Gruppe nicht neu rendert.
  */

@@ -3,7 +3,7 @@
  *
  * @remarks
  * Wie bei der Wishlist liest jede Action den Benutzer selbst aus der Sitzung
- * (`requireUser`) und prüft die Rohwerte des Formulars erneut mit demselben
+ * (`verifySession`) und prüft die Rohwerte des Formulars erneut mit demselben
  * Schema wie der Browser (`createTripFormSchema`). Zwei Werte kommen dabei nie
  * vom Client:
  * - der heutige Tag (`toIsoDate(new Date())` auf dem Server),
@@ -22,7 +22,7 @@
 /* Imports */
 import { revalidatePath } from 'next/cache';
 
-import { requireUser } from '@/lib/session';
+import { verifySession } from '@/lib/session';
 import { createTripFormSchema, type TripFormInput } from '@/schemas/trip.schema';
 import { createTrip, deleteTrip, getTrip, updateTrip } from '@/services/trip.service';
 import { toIsoDate } from '@/utils/iso-date';
@@ -74,7 +74,7 @@ export async function planTrip(
   _previous: TripFormState,
   input: TripFormInput,
 ): Promise<TripFormState> {
-  const user = await requireUser('/wishlist');
+  const { userId } = await verifySession('/wishlist');
 
   const parsed = createTripFormSchema({ today: toIsoDate(new Date()) }).safeParse(input);
   if (!parsed.success) {
@@ -82,7 +82,7 @@ export async function planTrip(
   }
 
   try {
-    const trip = await createTrip(user.id, parsed.data);
+    const trip = await createTrip(userId, parsed.data);
     if (!trip) return { error: 'Dieses Ziel gibt es in deiner Wishlist nicht mehr.' };
   } catch (error) {
     console.error(error);
@@ -110,10 +110,10 @@ export async function editTrip(
   _previous: TripFormState,
   input: TripFormInput,
 ): Promise<TripFormState> {
-  const user = await requireUser('/trips');
+  const { userId } = await verifySession('/trips');
 
   // Bisheriges Startdatum aus der Datenbank, nie vom Client
-  const existing = await getTrip(id, user.id);
+  const existing = await getTrip(id, userId);
   if (!existing) return { error: 'Diese Reise gibt es nicht mehr.' };
 
   const schema = createTripFormSchema({
@@ -126,7 +126,7 @@ export async function editTrip(
   }
 
   try {
-    const trip = await updateTrip(id, user.id, parsed.data);
+    const trip = await updateTrip(id, userId, parsed.data);
     if (!trip) return { error: 'Diese Reise gibt es nicht mehr.' };
   } catch (error) {
     console.error(error);
@@ -144,10 +144,10 @@ export async function editTrip(
  * @returns Fehlermeldung, falls das Löschen nicht geklappt hat
  */
 export async function removeTrip(id: number): Promise<TripActionResult> {
-  const user = await requireUser('/trips');
+  const { userId } = await verifySession('/trips');
 
   try {
-    const removed = await deleteTrip(id, user.id);
+    const removed = await deleteTrip(id, userId);
     if (!removed) return { error: 'Diese Reise gibt es nicht mehr.' };
   } catch (error) {
     console.error(error);
