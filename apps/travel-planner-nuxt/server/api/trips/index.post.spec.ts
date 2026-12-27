@@ -45,7 +45,7 @@ describe('POST /api/trips', () => {
       }) as never,
     ).catch((caught: unknown) => caught)) as RouteError;
 
-    expect(error.statusCode).toBe(422);
+    expect(error.status).toBe(422);
     expect(error.data?.fieldErrors).toEqual({
       startDate: 'Das Startdatum liegt in der Vergangenheit.',
       endDate: 'Das Enddatum muss nach dem Startdatum liegen.',
@@ -62,6 +62,6 @@ describe('POST /api/trips', () => {
           body: { wishlistId: 99, startDate: inDays(30), endDate: inDays(35), notes: '' },
         }) as never,
       ),
-    ).rejects.toMatchObject({ statusCode: 404 });
+    ).rejects.toMatchObject({ status: 404 });
   });
 });

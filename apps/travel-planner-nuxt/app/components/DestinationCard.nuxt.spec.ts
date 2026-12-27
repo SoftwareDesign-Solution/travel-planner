@@ -6,8 +6,11 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { h } from 'vue';
 
-import { formatDuration } from '~/utils/format-duration';
-import { formatPrice } from '~/utils/format-price';
+// Vorher: Utils in der App, jetzt im Layer `ui` (Phase 11b)
+// import { formatDuration } from '~/utils/format-duration';
+// import { formatPrice } from '~/utils/format-price';
+import { formatDuration } from '#layers/ui/app/utils/format-duration';
+import { formatPrice } from '#layers/ui/app/utils/format-price';
 
 import DestinationCard from './DestinationCard.vue';
 

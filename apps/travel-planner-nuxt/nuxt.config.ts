@@ -9,6 +9,10 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   // nuxt-auth-utils: Sitzung im verschlüsselten Cookie (setUserSession, useUserSession, …)
   modules: ['@nx/nuxt/ready-signal', 'nuxt-auth-utils'],
+  // Eigenes Modul aus modules/trip-calendar/ (Phase 11b), von Nuxt automatisch registriert
+  tripCalendar: {
+    productName: 'Travel Planner',
+  },
   devServer: {
     host: 'localhost',
     port: 4200,
@@ -31,7 +35,8 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'de' },
     },
   },
-  css: ['~/assets/css/styles.css'],
+  // Vorher: Stylesheet in der App, jetzt im Layer layers/ui (Phase 11b)
+  // css: ['~/assets/css/styles.css'],
   // Nur auf dem Server lesbar; Werte kommen aus der .env (NUXT_DATABASE_URL, NUXT_AI_PROVIDER, …)
   runtimeConfig: {
     databaseUrl: '',

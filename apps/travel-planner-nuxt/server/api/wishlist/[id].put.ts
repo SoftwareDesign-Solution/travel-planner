@@ -10,12 +10,14 @@
  */
 
 /* Imports */
+import { createError, defineHandler, getRouterParam } from 'nuxt/server';
+
 import { wishlistFormSchema } from '#shared/schemas/wishlist.schema';
 
 import { replaceWishlistEntry } from '../../services/wishlist.service';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   // Vor dem Bearbeiten-Formular: Platzhalter
   // await requireUserSession(event);
   // throw createError({ statusCode: 501, statusMessage: 'Bearbeiten folgt.' });
@@ -26,7 +28,7 @@ export default defineEventHandler(async (event) => {
   const entry = Number.isInteger(id) ? await replaceWishlistEntry(id, user.id, values) : null;
   if (!entry) {
     throw createError({
-      statusCode: 404,
+      status: 404,
       message: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.',
     });
   }

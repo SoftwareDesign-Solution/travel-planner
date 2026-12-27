@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Layer `ui` (vor Phase 11b: app/assets/css/styles.css).
+   Tailwind durchsucht von selbst nur den Ordner app/ der App. Ohne diese Zeile fehlen im CSS
+   alle Klassen, die nur im Layer vorkommen, z. B. die des Modals. Der Pfad gilt ab dieser
+   Datei und zeigt auf layers/ui/app/. */
+@source "../../";
+
 /* Design-Tokens und Utility-Klassen wie in den anderen drei Apps (Kopie aus travel-planner-vue).
    Keine Mock-API: der Ausschluss von mock-api/ entfällt. */
 

@@ -9,13 +9,15 @@
  */
 
 /* Imports */
+import { createError, defineHandler, setResponseStatus } from 'nuxt/server';
+
 import { createTripFormSchema } from '#shared/schemas/trip.schema';
 import { toIsoDate } from '#shared/utils/iso-date';
 
 import { createTrip } from '../../services/trip.service';
 
 /* Handler */
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const { user } = await requireUserSession(event);
   const values = await readValidatedForm(
     event,
@@ -25,7 +27,7 @@ export default defineEventHandler(async (event) => {
   const trip = await createTrip(user.id, values);
   if (!trip) {
     throw createError({
-      statusCode: 404,
+      status: 404,
       message: 'Dieses Ziel gibt es in deiner Wishlist nicht mehr.',
     });
   }

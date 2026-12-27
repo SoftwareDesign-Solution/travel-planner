@@ -8,9 +8,9 @@
  * ({@link UrlDestinationFilters}). Die Filter gelten nur für diese Seite – die
  * Adresse `/wishlist?season=Sommer` ist unabhängig vom Katalog.
  *
- * Den Benutzer liest die Seite selbst mit `requireUser` – das Layout von
- * `(protected)` hat ihn schon geprüft, dank `cache` kostet der zweite Aufruf
- * nichts. Geladen werden nur seine Einträge (`getWishlist(user.id)`).
+ * Den Benutzer liest die Seite selbst mit `requireUser` – das ist die
+ * verbindliche Prüfung; der Proxy hat vorher nur das Cookie geprüft. Geladen
+ * werden nur seine Einträge (`getWishlist(user.id)`).
  *
  * Karten-Aktionen über {@link WishlistEntryActions}: „Löschen“ mit Rückfrage,
  * „Bearbeiten“ im Dialog. Die Startwerte bereitet die Seite hier auf dem Server

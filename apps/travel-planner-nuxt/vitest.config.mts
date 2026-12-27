@@ -21,8 +21,12 @@ import { defineConfig } from 'vitest/config';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 
+// Vorher: ohne eigene Module (Phase 11b)
+// const NUXT_SPECS = '{app,server,shared}/**/*.nuxt.spec.ts';
+// Vorher: ohne Layer (Phase 11b)
+// const NUXT_SPECS = '{app,modules,server,shared}/**/*.nuxt.spec.ts';
 /** Komponenten- und Seitentests mit Nuxt-Umgebung. */
-const NUXT_SPECS = '{app,server,shared}/**/*.nuxt.spec.ts';
+const NUXT_SPECS = '{app,layers,modules,server,shared}/**/*.nuxt.spec.ts';
 
 /* Konfiguration */
 
@@ -61,6 +65,10 @@ export default defineConfig({
           alias: {
             '~': fileURLToPath(new URL('./app', import.meta.url)),
             '#shared': fileURLToPath(new URL('./shared', import.meta.url)),
+            // Server-Routen ohne Nitro: Helfer aus `nuxt/server` arbeiten mit Fake-Events
+            'nuxt/server': fileURLToPath(
+              new URL('./server/test/nuxt-server.stub.ts', import.meta.url),
+            ),
           },
         },
         test: {
@@ -68,7 +76,11 @@ export default defineConfig({
           root: rootDir,
           globals: true,
           environment: 'node',
-          include: ['{app,server,shared}/**/*.spec.ts'],
+          // Vorher: ohne eigene Module (Phase 11b)
+          // include: ['{app,server,shared}/**/*.spec.ts'],
+          // Vorher: ohne Layer (Phase 11b)
+          // include: ['{app,modules,server,shared}/**/*.spec.ts'],
+          include: ['{app,layers,modules,server,shared}/**/*.spec.ts'],
           exclude: [NUXT_SPECS],
           // Eigene Gruppe: @nuxt/test-utils setzt für `nuxt` andere Worker-Einstellungen
           sequence: { groupOrder: 0 },

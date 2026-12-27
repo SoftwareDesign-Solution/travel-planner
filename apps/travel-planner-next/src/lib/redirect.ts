@@ -2,7 +2,7 @@
  * Umleitungsziel nach Login oder Registrierung.
  *
  * @remarks
- * `requireUser` hängt die ursprünglich gewünschte Seite als `?redirect=…` an
+ * Proxy und `requireUser` hängen die ursprünglich gewünschte Seite als `?redirect=…` an
  * (React: `state.from`, Vue: Query `redirect`). Erlaubt sind nur Pfade dieser
  * App – sonst ließe sich ein Link bauen, der nach dem Login auf eine fremde
  * Seite führt (Open Redirect).

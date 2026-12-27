@@ -5,6 +5,8 @@
  * @remarks
  * Wird von Screenreadern sofort angesagt (`role="alert"`). Ohne Meldung rendert
  * die Komponente nichts.
+ *
+ * Vor Phase 11b: `app/components/FormError.vue`.
  */
 
 /* Props */

@@ -47,7 +47,7 @@ describe('POST /api/wishlist', () => {
     vi.mocked(addToWishlist).mockResolvedValue(null);
 
     await expect(post(fakeEvent({ body: { destinationId: 999 } }))).rejects.toMatchObject({
-      statusCode: 404,
+      status: 404,
     } satisfies Partial<RouteError>);
   });
 
@@ -102,7 +102,7 @@ describe('POST /api/wishlist', () => {
 
   it('prüft eigene Einträge mit dem Formularschema (422)', async () => {
     await expect(post(fakeEvent({ body: { ...OWN_ENTRY, title: '' } }))).rejects.toMatchObject({
-      statusCode: 422,
+      status: 422,
       data: { fieldErrors: { title: 'Bitte gib einen Titel ein.' } },
     });
   });
@@ -111,7 +111,7 @@ describe('POST /api/wishlist', () => {
     signOut();
 
     await expect(post(fakeEvent({ body: { destinationId: 3 } }))).rejects.toMatchObject({
-      statusCode: 401,
+      status: 401,
     });
     expect(addToWishlist).not.toHaveBeenCalled();
   });
