@@ -21,6 +21,7 @@
 
 /* Imports */
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
 
 import { verifySession } from '@/lib/session';
 import { createTripFormSchema, type TripFormInput } from '@/schemas/trip.schema';
@@ -78,7 +79,7 @@ export async function planTrip(
 
   const parsed = createTripFormSchema({ today: toIsoDate(new Date()) }).safeParse(input);
   if (!parsed.success) {
-    return { fieldErrors: toFieldErrors(parsed.error.flatten().fieldErrors) };
+    return { fieldErrors: toFieldErrors(z.flattenError(parsed.error).fieldErrors) };
   }
 
   try {
@@ -122,7 +123,7 @@ export async function editTrip(
   });
   const parsed = schema.safeParse(input);
   if (!parsed.success) {
-    return { fieldErrors: toFieldErrors(parsed.error.flatten().fieldErrors) };
+    return { fieldErrors: toFieldErrors(z.flattenError(parsed.error).fieldErrors) };
   }
 
   try {

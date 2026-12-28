@@ -17,6 +17,7 @@
 
 /* Imports */
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
 
 import type {
   SuggestionDetails,
@@ -197,7 +198,7 @@ export async function createWishlistEntry(
 
   const parsed = wishlistFormSchema.safeParse(input);
   if (!parsed.success) {
-    return { fieldErrors: toFieldErrors(parsed.error.flatten().fieldErrors) };
+    return { fieldErrors: toFieldErrors(z.flattenError(parsed.error).fieldErrors) };
   }
 
   try {
@@ -237,7 +238,7 @@ export async function createSuggestedWishlistEntry(
 
   const parsed = wishlistFormSchema.safeParse(input);
   if (!parsed.success) {
-    return { fieldErrors: toFieldErrors(parsed.error.flatten().fieldErrors) };
+    return { fieldErrors: toFieldErrors(z.flattenError(parsed.error).fieldErrors) };
   }
 
   try {
@@ -285,7 +286,7 @@ export async function editWishlistEntry(
 
   const parsed = wishlistFormSchema.safeParse(input);
   if (!parsed.success) {
-    return { fieldErrors: toFieldErrors(parsed.error.flatten().fieldErrors) };
+    return { fieldErrors: toFieldErrors(z.flattenError(parsed.error).fieldErrors) };
   }
 
   try {

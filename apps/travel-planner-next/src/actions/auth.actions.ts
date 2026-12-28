@@ -21,6 +21,7 @@
 
 /* Imports */
 import { redirect } from 'next/navigation';
+import { z } from 'zod';
 
 import { hashPassword, verifyPassword } from '@/lib/password';
 import { getRedirectTarget } from '@/lib/redirect';
@@ -65,7 +66,7 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
 
   const parsed = loginSchema.safeParse({ ...values, password: formData.get('password') ?? '' });
   if (!parsed.success) {
-    const { fieldErrors } = parsed.error.flatten();
+    const { fieldErrors } = z.flattenError(parsed.error);
     return {
       values,
       fieldErrors: { email: fieldErrors.email?.[0], password: fieldErrors.password?.[0] },
@@ -130,7 +131,7 @@ export async function register(
 
   const parsed = registerSchema.safeParse({ ...values, password: formData.get('password') ?? '' });
   if (!parsed.success) {
-    const { fieldErrors } = parsed.error.flatten();
+    const { fieldErrors } = z.flattenError(parsed.error);
     return {
       values,
       fieldErrors: {

@@ -15,9 +15,9 @@
 
 /* Imports */
 import type { RequestEvent } from 'nuxt/server';
-import type { z } from 'zod';
 
 import { createError, readValidatedBody } from 'nuxt/server';
+import { z } from 'zod';
 
 /* Functions */
 
@@ -34,7 +34,7 @@ export async function readValidatedForm<T extends z.ZodType>(
 ): Promise<z.infer<T>> {
   const result = await readValidatedBody(event, (body) => schema.safeParse(body));
   if (!result.success) {
-    const { fieldErrors } = result.error.flatten() as { fieldErrors: Record<string, string[]> };
+    const { fieldErrors } = z.flattenError(result.error) as { fieldErrors: Record<string, string[]> };
     throw createError({
       status: 422,
       message: 'Bitte prüfe deine Eingaben.',
