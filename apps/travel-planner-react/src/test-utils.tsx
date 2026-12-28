@@ -11,8 +11,8 @@
 import type { ReactElement } from 'react';
 
 import { configureStore } from '@reduxjs/toolkit';
-import { render, type RenderOptions } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render, type RenderOptions, type RenderResult } from '@testing-library/react';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router';
 
@@ -24,7 +24,18 @@ interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper'> {
   route?: string;
 }
 
+interface RenderWithProvidersResult extends RenderResult {
+  /** Eigener Redux-Store des Tests. */
+  store: ReturnType<typeof createTestStore>;
+  /** Instanz von user-event für Eingaben und Klicks. */
+  user: UserEvent;
+}
+
 /* Functions */
+/** Erstellt einen neuen Store, damit sich Tests nicht gegenseitig beeinflussen. */
+function createTestStore() {
+  return configureStore({ reducer: rootReducer });
+}
 
 /**
  * Rendert ein Element mit eigenem Store und `MemoryRouter`.
@@ -36,7 +47,7 @@ interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper'> {
 export function renderWithProviders(
   ui: ReactElement,
   { route = '/', ...options }: RenderWithProvidersOptions = {},
-) {
+): RenderWithProvidersResult {
   const store = configureStore({ reducer: rootReducer });
 
   return {

@@ -10,6 +10,7 @@ const eslintConfig = [
   playwright.configs['flat/recommended'],
   ...baseConfig,
   {
+    files: ['**/*.ts', '**/*.js'],
     // Override or add rules here
     // rules: {},
     rules: {
