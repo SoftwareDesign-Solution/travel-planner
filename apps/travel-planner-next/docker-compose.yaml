@@ -2,7 +2,7 @@ name: travel-planner
 
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_DB: travel_planner
       POSTGRES_USER: travel_planner
@@ -10,7 +10,7 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - travel:/var/lib/postgresql/data
+      - travel:/var/lib/postgresql
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "travel_planner", "-d", "travel_planner"]
       interval: 3s
