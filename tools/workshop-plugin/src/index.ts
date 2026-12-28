@@ -3,13 +3,12 @@
  *
  * @remarks
  * Hängt jeder App mit Kursen die Targets `export-check` und `export-<kurs>` an.
- * Die Targets rufen vorerst das Export-Skript `tools/export-workshop.mjs` über
- * `nx:run-commands` auf; später übernimmt der Executor `export` dieses Plugins.
+ * Beide nutzen den Executor `export` dieses Plugins
+ * (`src/executors/export/export.ts`), der das Export-Skript aufruft.
  *
  * Die E2E-Projekte einer App findet das Plugin über deren
- * `nx.implicitDependencies` und gibt sie dem Skript in der Umgebungsvariable
- * `WORKSHOP_WITH` mit (kommagetrennte Ordnernamen unter `apps/`). Das Skript
- * ignoriert sie, bis es Nachbarprojekte unterstützt.
+ * `nx.implicitDependencies`; sie gehören zu den Cache-Eingaben von
+ * `export-check`, weil der Export ihre Dateien übernimmt.
  *
  * Registrierung in `nx.json`:
  *
@@ -17,11 +16,12 @@
  * { "plugin": "@travel-planner/workshop-plugin" }
  * ```
  *
- * Aufruf (weitere Optionen werden an das Skript angehängt):
+ * Aufruf (Optionen siehe `src/executors/export/schema.json`):
  *
  * ```bash
  * pnpm exec nx run @travel-planner/travel-planner-nuxt:export-check
  * pnpm exec nx run @travel-planner/travel-planner-nuxt:export-nuxt --stage main
+ * pnpm exec nx run @travel-planner/travel-planner-nuxt:export-nuxt --stages all --out D:/Playground
  * pnpm exec nx run-many -t export-check
  * ```
  */
@@ -64,6 +64,9 @@ export const DEFAULT_COURSES: Record<string, string[]> = {
 /** Export-Skript, relativ zum Workspace-Root. */
 const EXPORT_SCRIPT = 'tools/export-workshop.mjs';
 
+/** Executor dieses Plugins. */
+const EXPORT_EXECUTOR = '@travel-planner/workshop-plugin:export';
+
 /* Hilfsfunktionen */
 
 /** Liest eine `package.json`; bei Fehlern `null`. */
@@ -98,7 +101,6 @@ function findE2eProjects(packageFiles: readonly string[], workspaceRoot: string)
 
 /** Targets einer App: `export-check` und je Kurs `export-<kurs>`. */
 function createTargets(courses: string[], e2eProjects: string[]): Record<string, TargetConfiguration> {
-  const env = { WORKSHOP_WITH: e2eProjects.join(',') };
   const inputs = [
     '{projectRoot}/**/*',
     ...e2eProjects.map((project) => `{workspaceRoot}/apps/${project}/**/*`),
@@ -107,18 +109,20 @@ function createTargets(courses: string[], e2eProjects: string[]): Record<string,
     ...courses.map((course) => `{workspaceRoot}/labs/${course}/**/*`),
   ];
 
+  // Vorher: Skript direkt über nx:run-commands aufrufen
+  // const env = { WORKSHOP_WITH: e2eProjects.join(',') };
+  // 'export-check': { executor: 'nx:run-commands', …, options: { cwd: '{workspaceRoot}', env,
+  // commands: courses.map((course) => `node ${EXPORT_SCRIPT} --course ${course} --check`), parallel: false } }
+  // `export-${course}`: { executor: 'nx:run-commands', …, options: { cwd: '{workspaceRoot}', env,
+  // command: `node ${EXPORT_SCRIPT} --course ${course}`, forwardAllArgs: true } }
+
   const targets: Record<string, TargetConfiguration> = {
     'export-check': {
-      executor: 'nx:run-commands',
+      executor: EXPORT_EXECUTOR,
       cache: true,
       inputs,
       outputs: [],
-      options: {
-        cwd: '{workspaceRoot}',
-        env,
-        commands: courses.map((course) => `node ${EXPORT_SCRIPT} --course ${course} --check`),
-        parallel: false,
-      },
+      options: { courses, check: true },
       metadata: {
         description: `Workshop-Marker prüfen (${courses.join(', ')})`,
         technologies: ['workshop'],
@@ -128,14 +132,9 @@ function createTargets(courses: string[], e2eProjects: string[]): Record<string,
 
   for (const course of courses) {
     targets[`export-${course}`] = {
-      executor: 'nx:run-commands',
+      executor: EXPORT_EXECUTOR,
       cache: false,
-      options: {
-        cwd: '{workspaceRoot}',
-        env,
-        command: `node ${EXPORT_SCRIPT} --course ${course}`,
-        forwardAllArgs: true,
-      },
+      options: { courses: [course] },
       metadata: {
         description: `Workshop „${course}“ exportieren (z. B. --stage main, --stages all, --out <ordner>)`,
         technologies: ['workshop'],

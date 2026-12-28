@@ -1,9 +1,44 @@
 {
   "$schema": "https://json-schema.org/schema",
   "version": 2,
-  "title": "Export executor",
-  "description": "",
+  "title": "Workshop-Export",
+  "description": "Erzeugt Workshop-Stände einer App über tools/export-workshop.mjs oder prüft deren Marker.",
   "type": "object",
-  "properties": {},
-  "required": []
+  "properties": {
+    "courses": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "description": "Kurse, die exportiert bzw. geprüft werden (z. B. [\"react-basics\"])."
+    },
+    "check": {
+      "type": "boolean",
+      "default": false,
+      "description": "Nur die Marker prüfen, nichts schreiben."
+    },
+    "list": {
+      "type": "boolean",
+      "default": false,
+      "description": "Aufgaben des Kurses auflisten."
+    },
+    "stage": {
+      "type": "string",
+      "description": "Stand: main, final, solution-<N> oder solution-<N>.<M>."
+    },
+    "stages": {
+      "type": "string",
+      "enum": ["all"],
+      "description": "Alle Stände exportieren (main, je Aufgabe solution-<N>, final)."
+    },
+    "subtasks": {
+      "type": "boolean",
+      "default": false,
+      "description": "Mit stages=all auch Stände je Teilaufgabe."
+    },
+    "out": {
+      "type": "string",
+      "description": "Zielordner (Standard dist/workshops), relativ zum Workspace-Root oder absolut."
+    }
+  },
+  "required": ["courses"]
 }

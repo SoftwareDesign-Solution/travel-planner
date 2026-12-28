@@ -3,7 +3,7 @@
     "export": {
       "implementation": "./dist/executors/export/export",
       "schema": "./dist/executors/export/schema.json",
-      "description": "export executor"
+      "description": "Workshop-Stände einer App exportieren oder deren Marker prüfen"
     }
   }
 }
