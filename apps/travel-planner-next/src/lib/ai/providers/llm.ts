@@ -154,10 +154,12 @@ export function createLlmProvider(
 
       try {
         if (webSearch) {
+          const researchPrompt = buildResearchPrompt(context);
           const result = await generateText({
             ...callOptions,
             ...webSearch,
-            ...buildResearchPrompt(context),
+            instructions: researchPrompt.system,
+            prompt: researchPrompt.prompt,
           });
           const sources = toSources(result.sources);
           research = result.text || null;
@@ -179,7 +181,7 @@ export function createLlmProvider(
         let streamError: unknown;
         const result = streamText({
           ...callOptions,
-          system,
+          instructions: system,
           prompt: [
             user,
             `Katalog: ${catalogExcerpt}`,

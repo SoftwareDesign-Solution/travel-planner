@@ -11,13 +11,13 @@
     }
   },
   "dependencies": {
-    "@ai-sdk/google": "^3.0.156",
-    "@ai-sdk/openai": "^3.0.151",
+    "@ai-sdk/google": "^4.0.149",
+    "@ai-sdk/openai": "^4.0.145",
     "@hookform/resolvers": "^7.0.13",
     "@neondatabase/serverless": "^1.2.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "^7.10.1",
-    "ai": "^6.0.353",
+    "ai": "^7.1.21",
     "drizzle-orm": "^0.45.4",
     "drizzle-zod": "^0.8.3",
     "next": "~16.5.2",
