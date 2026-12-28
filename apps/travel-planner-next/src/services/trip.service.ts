@@ -16,7 +16,7 @@
  * sucht `createTrip` den Eintrag vorher mit `userId`.
  *
  * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
- * (Import: `db as prisma` aus `@/db/prisma/client`).
+ * (Import: `prisma` aus `@/db/prisma/client`).
  */
 
 /* Imports */
@@ -29,7 +29,7 @@ import { db } from '@/db/drizzle/client';
 import { trips } from '@/db/drizzle/schemas/trips';
 import { wishlist } from '@/db/drizzle/schemas/wishlist';
 // import type { Prisma } from '@/db/prisma/generated/client';
-// import { db as prisma } from '@/db/prisma/client';
+// import { prisma } from '@/db/prisma/client';
 import { tripSchema } from '@/schemas/trip.schema';
 
 /* Constants */
@@ -89,7 +89,7 @@ export function toTrip(row: Record<string, unknown>): Trip {
 
 /** Abfrage aller Reisen mit Kartendaten (Join auf `wishlist`). */
 function selectTrips() {
-  return db()
+  return db
     .select(tripColumns)
     .from(trips)
     .innerJoin(wishlist, eq(trips.wishlistId, wishlist.id));
@@ -103,7 +103,7 @@ function selectTrips() {
  */
 export async function getTrips(userId: number): Promise<Trip[]> {
   // Prisma:
-  // const rows = await prisma().trip.findMany({
+  // const rows = await prisma.trip.findMany({
   //   where: { userId },
   //   include: prismaTripInclude,
   //   orderBy: { startDate: 'asc' },
@@ -122,7 +122,7 @@ export async function getTrips(userId: number): Promise<Trip[]> {
  */
 export async function getTrip(id: number, userId: number): Promise<Trip | null> {
   // Prisma:
-  // const row = await prisma().trip.findFirst({ where: { id, userId }, include: prismaTripInclude });
+  // const row = await prisma.trip.findFirst({ where: { id, userId }, include: prismaTripInclude });
   // return row ? fromPrisma(row) : null;
   const [row] = await selectTrips().where(and(eq(trips.id, id), eq(trips.userId, userId)));
   return row ? toTrip(row) : null;
@@ -140,8 +140,8 @@ export async function hasTripsForWishlistEntry(
   userId: number,
 ): Promise<boolean> {
   // Prisma:
-  // return (await prisma().trip.count({ where: { wishlistId, userId } })) > 0;
-  const [row] = await db()
+  // return (await prisma.trip.count({ where: { wishlistId, userId } })) > 0;
+  const [row] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(trips)
     .where(and(eq(trips.wishlistId, wishlistId), eq(trips.userId, userId)));
@@ -158,15 +158,15 @@ export async function hasTripsForWishlistEntry(
 export async function createTrip(userId: number, values: TripFormValues): Promise<Trip | null> {
   // Eigentümerprüfung: Der Fremdschlüssel allein prüft nicht, wem der Eintrag gehört
   // Prisma:
-  // const entry = await prisma().wishlist.findFirst({ where: { id: values.wishlistId, userId } });
-  const [entry] = await db()
+  // const entry = await prisma.wishlist.findFirst({ where: { id: values.wishlistId, userId } });
+  const [entry] = await db
     .select({ id: wishlist.id })
     .from(wishlist)
     .where(and(eq(wishlist.id, values.wishlistId), eq(wishlist.userId, userId)));
   if (!entry) return null;
 
   // Prisma:
-  // const row = await prisma().trip.create({
+  // const row = await prisma.trip.create({
   //   data: {
   //     userId,
   //     wishlistId: values.wishlistId,
@@ -177,7 +177,7 @@ export async function createTrip(userId: number, values: TripFormValues): Promis
   //   include: prismaTripInclude,
   // });
   // return fromPrisma(row);
-  const [created] = await db()
+  const [created] = await db
     .insert(trips)
     .values({
       userId,
@@ -207,7 +207,7 @@ export async function updateTrip(
   values: TripFormValues,
 ): Promise<Trip | null> {
   // Prisma:
-  // const { count } = await prisma().trip.updateMany({
+  // const { count } = await prisma.trip.updateMany({
   //   where: { id, userId },
   //   data: {
   //     startDate: new Date(values.startDate),
@@ -216,7 +216,7 @@ export async function updateTrip(
   //   },
   // });
   // return count > 0 ? getTrip(id, userId) : null;
-  const updated = await db()
+  const updated = await db
     .update(trips)
     .set({ startDate: values.startDate, endDate: values.endDate, notes: values.notes ?? null })
     .where(and(eq(trips.id, id), eq(trips.userId, userId)))
@@ -233,9 +233,9 @@ export async function updateTrip(
  */
 export async function deleteTrip(id: number, userId: number): Promise<boolean> {
   // Prisma:
-  // const { count } = await prisma().trip.deleteMany({ where: { id, userId } });
+  // const { count } = await prisma.trip.deleteMany({ where: { id, userId } });
   // return count > 0;
-  const removed = await db()
+  const removed = await db
     .delete(trips)
     .where(and(eq(trips.id, id), eq(trips.userId, userId)))
     .returning({ id: trips.id });

@@ -8,7 +8,7 @@
  * Anmeldung, alle anderen Funktionen einen `PublicUser`.
  *
  * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
- * (Import: `db as prisma` aus `../db/prisma/client`).
+ * (Import: `prisma` aus `../db/prisma/client`).
  */
 
 // import 'server-only'; – nicht nötig, Code in server/ landet nie im Browser
@@ -21,7 +21,7 @@ import type { PublicUser } from '#shared/schemas/user.schema';
 import { users } from '../db/drizzle/schemas/users';
 import { db } from '../utils/db';
 // import { Prisma } from '../db/prisma/generated/client';
-// import { db as prisma } from '../db/prisma/client';
+// import { prisma } from '../db/prisma/client';
 
 /* Interfaces / Types */
 
@@ -56,9 +56,9 @@ const publicColumns = {
  */
 export async function findUserByEmail(email: string): Promise<UserWithPasswordHash | null> {
   // Prisma:
-  // const row = await prisma().user.findUnique({ where: { email: email.toLowerCase() } });
+  // const row = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
   // return row;
-  const [row] = await db().select().from(users).where(eq(users.email, email.toLowerCase()));
+  const [row] = await db.select().from(users).where(eq(users.email, email.toLowerCase()));
   return row ?? null;
 }
 
@@ -70,11 +70,11 @@ export async function findUserByEmail(email: string): Promise<UserWithPasswordHa
  */
 export async function findUserById(id: number): Promise<PublicUser | null> {
   // Prisma:
-  // return prisma().user.findUnique({
+  // return prisma.user.findUnique({
   //   where: { id },
   //   select: { id: true, firstName: true, lastName: true, email: true },
   // });
-  const [row] = await db().select(publicColumns).from(users).where(eq(users.id, id));
+  const [row] = await db.select(publicColumns).from(users).where(eq(users.id, id));
   return row ?? null;
 }
 
@@ -89,7 +89,7 @@ export async function createUser(input: CreateUserInput): Promise<PublicUser | n
 
   // Prisma (P2002 = Unique-Einschränkung verletzt, hier: E-Mail vergeben):
   // try {
-  //   return await prisma().user.create({
+  //   return await prisma.user.create({
   //     data,
   //     select: { id: true, firstName: true, lastName: true, email: true },
   //   });
@@ -97,7 +97,7 @@ export async function createUser(input: CreateUserInput): Promise<PublicUser | n
   //   if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return null;
   //   throw error;
   // }
-  const [row] = await db()
+  const [row] = await db
     .insert(users)
     .values(data)
     .onConflictDoNothing({ target: users.email })

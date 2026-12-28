@@ -14,7 +14,7 @@
  * (`PUT`-Semantik), damit geleerte optionale Felder wirklich entfallen.
  *
  * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
- * (Import: `db as prisma` aus `@/db/prisma/client`).
+ * (Import: `prisma` aus `@/db/prisma/client`).
  */
 
 /* Imports */
@@ -33,7 +33,7 @@ import type {
 import { db } from '@/db/drizzle/client';
 import { wishlist } from '@/db/drizzle/schemas/wishlist';
 // import type { Prisma } from '@/db/prisma/generated/client';
-// import { db as prisma } from '@/db/prisma/client';
+// import { prisma } from '@/db/prisma/client';
 import { wishlistDetailsSchema } from '@/schemas/destination-details.schema';
 import { seasonSchema } from '@/schemas/destination.schema';
 
@@ -87,8 +87,8 @@ export function toWishlistEntry(destination: Destination, userId: number): Creat
  */
 export async function getWishlist(userId: number): Promise<Wishlist[]> {
   // Prisma:
-  // const rows = await prisma().wishlist.findMany({ where: { userId }, orderBy: { id: 'asc' } });
-  const rows = await db()
+  // const rows = await prisma.wishlist.findMany({ where: { userId }, orderBy: { id: 'asc' } });
+  const rows = await db
     .select()
     .from(wishlist)
     .where(eq(wishlist.userId, userId))
@@ -108,10 +108,10 @@ export async function findWishlistEntry(
   userId: number,
 ): Promise<Wishlist | null> {
   // Prisma:
-  // const row = await prisma().wishlist.findUnique({
+  // const row = await prisma.wishlist.findUnique({
   //   where: { userId_destinationId: { userId, destinationId } },
   // });
-  const [row] = await db()
+  const [row] = await db
     .select()
     .from(wishlist)
     .where(and(eq(wishlist.userId, userId), eq(wishlist.destinationId, destinationId)));
@@ -130,11 +130,11 @@ export async function findWishlistEntryBySlug(
   userId: number,
 ): Promise<Wishlist | null> {
   // Prisma:
-  // const row = await prisma().wishlist.findFirst({
+  // const row = await prisma.wishlist.findFirst({
   //   where: { slug, userId, destinationId: null },
   //   orderBy: { id: 'desc' },
   // });
-  const [row] = await db()
+  const [row] = await db
     .select()
     .from(wishlist)
     .where(
@@ -168,12 +168,12 @@ export async function addToWishlist(
   const entry = toWishlistEntry(destination, userId);
 
   // Prisma:
-  // await prisma().wishlist.upsert({
+  // await prisma.wishlist.upsert({
   //   where: { userId_destinationId: { userId, destinationId } },
   //   create: { ...entry, details: entry.details as Prisma.InputJsonValue },
   //   update: {},
   // });
-  await db().insert(wishlist).values(entry).onConflictDoNothing();
+  await db.insert(wishlist).values(entry).onConflictDoNothing();
   return findWishlistEntry(destinationId, userId);
 }
 
@@ -191,10 +191,10 @@ export async function createOwnWishlistEntry(
   extras?: Pick<Wishlist, 'slug' | 'details'>,
 ): Promise<Wishlist> {
   // Prisma:
-  // const row = await prisma().wishlist.create({
+  // const row = await prisma.wishlist.create({
   //   data: { ...values, userId, ...extras, details: extras?.details as Prisma.InputJsonValue },
   // });
-  const [row] = await db()
+  const [row] = await db
     .insert(wishlist)
     .values({ ...values, userId, ...extras })
     .returning();
@@ -221,9 +221,9 @@ export async function replaceWishlistEntry(
   const data = { ...values, durationMax: values.durationMax ?? null };
 
   // Prisma (updateMany, weil update nur eindeutige Felder im where erlaubt):
-  // const { count } = await prisma().wishlist.updateMany({ where: { id, userId }, data });
-  // const row = count ? await prisma().wishlist.findUnique({ where: { id } }) : null;
-  const [row] = await db()
+  // const { count } = await prisma.wishlist.updateMany({ where: { id, userId }, data });
+  // const row = count ? await prisma.wishlist.findUnique({ where: { id } }) : null;
+  const [row] = await db
     .update(wishlist)
     .set(data)
     .where(and(eq(wishlist.id, id), eq(wishlist.userId, userId)))
@@ -252,9 +252,9 @@ export async function updateWishlistEntry(
   // Prisma:
   // const { details, ...rest } = changes;
   // const data = { ...rest, ...(details && { details: details as Prisma.InputJsonValue }) };
-  // const { count } = await prisma().wishlist.updateMany({ where: { id, userId }, data });
-  // const row = count ? await prisma().wishlist.findUnique({ where: { id } }) : null;
-  const [row] = await db()
+  // const { count } = await prisma.wishlist.updateMany({ where: { id, userId }, data });
+  // const row = count ? await prisma.wishlist.findUnique({ where: { id } }) : null;
+  const [row] = await db
     .update(wishlist)
     .set(changes)
     .where(and(eq(wishlist.id, id), eq(wishlist.userId, userId)))
@@ -271,9 +271,9 @@ export async function updateWishlistEntry(
  */
 export async function removeFromWishlist(id: number, userId: number): Promise<boolean> {
   // Prisma:
-  // const { count } = await prisma().wishlist.deleteMany({ where: { id, userId } });
+  // const { count } = await prisma.wishlist.deleteMany({ where: { id, userId } });
   // return count > 0;
-  const removed = await db()
+  const removed = await db
     .delete(wishlist)
     .where(and(eq(wishlist.id, id), eq(wishlist.userId, userId)))
     .returning({ id: wishlist.id });

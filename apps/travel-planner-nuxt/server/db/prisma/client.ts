@@ -7,7 +7,7 @@
  * Drizzle und funktioniert lokal und mit Neon (`sslmode=require`). Der Client
  * wird mit `pnpm nuxt:prisma:generate` nach `./generated` erzeugt (nicht im Repo).
  *
- * Nuxt: liegt bewusst nicht in `server/utils/`, damit `db()` nicht doppelt
+ * Nuxt: liegt bewusst nicht in `server/utils/`, damit `db` und der Prisma-Client nicht doppelt
  * auto-importiert wird – Services importieren den Prisma-Client ausdrücklich.
  * `server-only` braucht es nicht, Code in `server/` landet nie im Browser.
  */
@@ -21,15 +21,20 @@ import { PrismaClient } from './generated/client';
 /* Funktionen */
 
 /**
- * Baut eine neue Verbindung auf.
+ * Baut einen neuen Client auf.
  *
- * @param connectionString - Postgres-Adresse, z. B. aus `DATABASE_URL`
+ * @remarks
+ * Prisma verbindet sich erst bei der ersten Abfrage. Deshalb wirft die Funktion
+ * nicht, wenn die Adresse fehlt: `nuxt build` läuft auch ohne Datenbank.
+ *
+ * @param connectionString - Postgres-Adresse aus `runtimeConfig.databaseUrl`
  * @returns Prisma-Client mit kleinem Verbindungspool
  */
-export function connect(connectionString: string | undefined): PrismaClient {
-  if (!connectionString) {
-    throw new Error('NUXT_DATABASE_URL fehlt – siehe apps/travel-planner-nuxt/.env.example');
-  }
+function connect(connectionString: string | undefined): PrismaClient {
+  // Vor dem Umbau auf die Konstante `prisma`: Fehler schon beim Aufbau
+  // if (!connectionString) {
+  //   throw new Error('NUXT_DATABASE_URL fehlt – siehe apps/travel-planner-nuxt/.env.example');
+  // }
   // Wenige Verbindungen reichen; Neon begrenzt sie im kostenlosen Tarif
   return new PrismaClient({ adapter: new PrismaPg({ connectionString, max: 3 }) });
 }
@@ -41,15 +46,18 @@ export function connect(connectionString: string | undefined): PrismaClient {
 const globalForPrisma = globalThis as typeof globalThis & { travelPlannerPrisma?: PrismaClient };
 
 /**
- * Liefert den gemeinsamen Prisma-Client.
+ * Gemeinsamer Prisma-Client für `runtimeConfig.databaseUrl` (`NUXT_DATABASE_URL`).
  *
  * @remarks
- * Eine Funktion statt einer Konstante: Die Verbindung entsteht erst beim ersten
- * Aufruf, `nuxt build` läuft also auch ohne Datenbank.
- *
- * @returns Prisma-Client für `runtimeConfig.databaseUrl` (`NUXT_DATABASE_URL`)
+ * Eine Konstante wie im Next.js-Projekt. Die Verbindung entsteht trotzdem erst bei
+ * der ersten Abfrage, siehe `connect`.
  */
-export function db(): PrismaClient {
-  globalForPrisma.travelPlannerPrisma ??= connect(useRuntimeConfig().databaseUrl);
-  return globalForPrisma.travelPlannerPrisma;
-}
+export const prisma: PrismaClient = (globalForPrisma.travelPlannerPrisma ??= connect(
+  useRuntimeConfig().databaseUrl,
+));
+
+// Vorher als Funktion db(), Aufruf mit db().destination.findMany() …
+// export function db(): PrismaClient {
+//   globalForPrisma.travelPlannerPrisma ??= connect(useRuntimeConfig().databaseUrl);
+//   return globalForPrisma.travelPlannerPrisma;
+// }

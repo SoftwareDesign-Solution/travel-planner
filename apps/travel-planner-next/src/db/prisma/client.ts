@@ -19,15 +19,20 @@ import { PrismaClient } from './generated/client';
 /* Funktionen */
 
 /**
- * Baut eine neue Verbindung auf.
+ * Baut einen neuen Client auf.
+ *
+ * @remarks
+ * Prisma verbindet sich erst bei der ersten Abfrage. Deshalb wirft die Funktion
+ * nicht, wenn `DATABASE_URL` fehlt: `next build` läuft auch ohne Datenbank.
  *
  * @param connectionString - Postgres-Adresse, z. B. aus `DATABASE_URL`
  * @returns Prisma-Client mit kleinem Verbindungspool
  */
-export function connect(connectionString: string | undefined): PrismaClient {
-  if (!connectionString) {
-    throw new Error('DATABASE_URL fehlt – siehe apps/travel-planner-next/.env.example');
-  }
+function connect(connectionString: string | undefined): PrismaClient {
+  // Vor dem Umbau auf die Konstante `prisma`: Fehler schon beim Aufbau
+  // if (!connectionString) {
+  //   throw new Error('DATABASE_URL fehlt – siehe apps/travel-planner-next/.env.example');
+  // }
   // Wenige Verbindungen reichen; Neon begrenzt sie im kostenlosen Tarif
   return new PrismaClient({ adapter: new PrismaPg({ connectionString, max: 3 }) });
 }
@@ -39,15 +44,18 @@ export function connect(connectionString: string | undefined): PrismaClient {
 const globalForPrisma = globalThis as typeof globalThis & { travelPlannerPrisma?: PrismaClient };
 
 /**
- * Liefert den gemeinsamen Prisma-Client.
+ * Gemeinsamer Prisma-Client für `DATABASE_URL`.
  *
  * @remarks
- * Eine Funktion statt einer Konstante: Die Verbindung entsteht erst beim ersten
- * Aufruf, `next build` läuft also auch ohne `DATABASE_URL`.
- *
- * @returns Prisma-Client für `DATABASE_URL`
+ * Eine Konstante wie auf den Folien (Kapitel 09). Die Verbindung entsteht
+ * trotzdem erst bei der ersten Abfrage, siehe `connect`.
  */
-export function db(): PrismaClient {
-  globalForPrisma.travelPlannerPrisma ??= connect(process.env.DATABASE_URL);
-  return globalForPrisma.travelPlannerPrisma;
-}
+export const prisma: PrismaClient = (globalForPrisma.travelPlannerPrisma ??= connect(
+  process.env.DATABASE_URL,
+));
+
+// Vorher als Funktion db(), Aufruf mit db().destination.findMany() …
+// export function db(): PrismaClient {
+//   globalForPrisma.travelPlannerPrisma ??= connect(process.env.DATABASE_URL);
+//   return globalForPrisma.travelPlannerPrisma;
+// }

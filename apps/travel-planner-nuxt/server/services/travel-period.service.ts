@@ -8,7 +8,7 @@
  * aus der Sitzung, nie vom Client.
  *
  * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
- * (Import: `db as prisma` aus `../db/prisma/client`).
+ * (Import: `prisma` aus `../db/prisma/client`).
  */
 
 /* Imports */
@@ -21,7 +21,7 @@ import type { TravelPeriod } from '#shared/schemas/travel-period.schema';
 import { travelPeriodSchema } from '#shared/schemas/travel-period.schema';
 
 import { users } from '../db/drizzle/schemas/users';
-// import { db as prisma } from '../db/prisma/client';
+// import { prisma } from '../db/prisma/client';
 import { db } from '../utils/db';
 
 /* Functions */
@@ -37,7 +37,7 @@ import { db } from '../utils/db';
  */
 export async function getTravelPeriod(userId: number): Promise<TravelPeriod | null> {
   // Prisma:
-  // const user = await prisma().user.findUnique({
+  // const user = await prisma.user.findUnique({
   //   where: { id: userId },
   //   select: { travelStartDate: true, travelEndDate: true },
   // });
@@ -45,7 +45,7 @@ export async function getTravelPeriod(userId: number): Promise<TravelPeriod | nu
   //   startDate: toIsoDay(user?.travelStartDate),
   //   endDate: toIsoDay(user?.travelEndDate),
   // };
-  const [row] = await db()
+  const [row] = await db
     .select({ startDate: users.travelStartDate, endDate: users.travelEndDate })
     .from(users)
     .where(eq(users.id, userId));
@@ -60,14 +60,14 @@ export async function getTravelPeriod(userId: number): Promise<TravelPeriod | nu
  */
 export async function saveTravelPeriod(userId: number, period: TravelPeriod | null): Promise<void> {
   // Prisma:
-  // await prisma().user.update({
+  // await prisma.user.update({
   //   where: { id: userId },
   //   data: {
   //     travelStartDate: period && new Date(period.startDate),
   //     travelEndDate: period && new Date(period.endDate),
   //   },
   // });
-  await db()
+  await db
     .update(users)
     .set({
       travelStartDate: period?.startDate ?? null,

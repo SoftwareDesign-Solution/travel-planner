@@ -34,15 +34,22 @@ const schema = { destinations, suggestionRequests, trips, users, wishlist };
 /* Funktionen */
 
 /**
- * Baut eine neue Verbindung auf.
+ * Baut einen neuen Client auf.
+ *
+ * @remarks
+ * Der Pool von `pg` verbindet sich erst bei der ersten Abfrage. Deshalb wirft
+ * die Funktion nicht, wenn `DATABASE_URL` fehlt: `next build` läuft auch ohne
+ * Datenbank (z. B. im Docker-Build). Fehlt die Adresse zur Laufzeit, versucht
+ * `pg` die Standardwerte (`localhost:5432`) und meldet `ECONNREFUSED`.
  *
  * @param connectionString - Postgres-Adresse, z. B. aus `DATABASE_URL`
  * @returns Drizzle-Client mit kleinem Verbindungspool
  */
-export function connect(connectionString: string | undefined) {
-  if (!connectionString) {
-    throw new Error('DATABASE_URL fehlt – siehe apps/travel-planner-next/.env.example');
-  }
+function connect(connectionString: string | undefined) {
+  // Vor dem Umbau auf die Konstante `db`: Fehler schon beim Aufbau
+  // if (!connectionString) {
+  //   throw new Error('DATABASE_URL fehlt – siehe apps/travel-planner-next/.env.example');
+  // }
   // Wenige Verbindungen reichen; Neon begrenzt sie im kostenlosen Tarif
   // casing: Spalten in der Datenbank snake_case (user_id), im Code camelCase (userId);
   // gleiche Einstellung wie in drizzle.config.ts
@@ -63,16 +70,16 @@ export type Database = ReturnType<typeof connect>;
 const globalForDb = globalThis as typeof globalThis & { travelPlannerDb?: Database };
 
 /**
- * Liefert den gemeinsamen Drizzle-Client.
+ * Gemeinsamer Drizzle-Client für `DATABASE_URL`.
  *
  * @remarks
- * Eine Funktion statt einer Konstante: Die Verbindung entsteht erst beim ersten
- * Aufruf. So bricht `next build` nicht ab, wenn beim Bauen noch keine
- * `DATABASE_URL` gesetzt ist.
- *
- * @returns Drizzle-Client für `DATABASE_URL`
+ * Eine Konstante wie auf den Folien (Kapitel 09). Die Verbindung entsteht
+ * trotzdem erst bei der ersten Abfrage, siehe `connect`.
  */
-export function db(): Database {
-  globalForDb.travelPlannerDb ??= connect(process.env.DATABASE_URL);
-  return globalForDb.travelPlannerDb;
-}
+export const db: Database = (globalForDb.travelPlannerDb ??= connect(process.env.DATABASE_URL));
+
+// Vorher als Funktion, Aufruf mit db().select() …
+// export function db(): Database {
+//   globalForDb.travelPlannerDb ??= connect(process.env.DATABASE_URL);
+//   return globalForDb.travelPlannerDb;
+// }

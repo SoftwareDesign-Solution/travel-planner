@@ -9,7 +9,7 @@
  * dann `notFound()` auf.
  *
  * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
- * (Import: `db as prisma` aus `@/db/prisma/client`).
+ * (Import: `prisma` aus `@/db/prisma/client`).
  *
  * Datenbank-Zeilen werden mit einem Schema aus `drizzle-zod` geprüft
  * (`createSelectSchema`, JSON-Spalte genauer beschrieben) und dann in den
@@ -26,7 +26,7 @@ import type { Destination } from '@/schemas/destination.schema';
 
 import { db } from '@/db/drizzle/client';
 import { destinations } from '@/db/drizzle/schemas/destinations';
-// import { db as prisma } from '@/db/prisma/client';
+// import { prisma } from '@/db/prisma/client';
 import { destinationDetailsSchema, seasonSchema } from '@/schemas/destination.schema';
 
 /* Schemas */
@@ -63,8 +63,8 @@ export function toDestination(row: unknown): Destination {
  */
 export async function getDestinations(): Promise<Destination[]> {
   // Prisma:
-  // const rows = await prisma().destination.findMany({ orderBy: { id: 'asc' } });
-  const rows = await db().select().from(destinations).orderBy(asc(destinations.id));
+  // const rows = await prisma.destination.findMany({ orderBy: { id: 'asc' } });
+  const rows = await db.select().from(destinations).orderBy(asc(destinations.id));
   return rows.map(toDestination);
 }
 
@@ -76,8 +76,8 @@ export async function getDestinations(): Promise<Destination[]> {
  */
 export async function getDestinationById(id: number): Promise<Destination | null> {
   // Prisma:
-  // const row = await prisma().destination.findUnique({ where: { id } });
-  const [row] = await db().select().from(destinations).where(eq(destinations.id, id));
+  // const row = await prisma.destination.findUnique({ where: { id } });
+  const [row] = await db.select().from(destinations).where(eq(destinations.id, id));
   return row ? toDestination(row) : null;
 }
 
@@ -89,8 +89,8 @@ export async function getDestinationById(id: number): Promise<Destination | null
  */
 export async function getDestinationBySlug(slug: string): Promise<Destination | null> {
   // Prisma:
-  // const row = await prisma().destination.findUnique({ where: { slug } });
-  const [row] = await db().select().from(destinations).where(eq(destinations.slug, slug));
+  // const row = await prisma.destination.findUnique({ where: { slug } });
+  const [row] = await db.select().from(destinations).where(eq(destinations.slug, slug));
   return row ? toDestination(row) : null;
 }
 
@@ -103,8 +103,8 @@ export async function getDestinationBySlug(slug: string): Promise<Destination | 
 export async function getDestinationsByIds(ids: number[]): Promise<Destination[]> {
   if (ids.length === 0) return [];
   // Prisma:
-  // const rows = await prisma().destination.findMany({ where: { id: { in: ids } } });
-  const rows = await db().select().from(destinations).where(inArray(destinations.id, ids));
+  // const rows = await prisma.destination.findMany({ where: { id: { in: ids } } });
+  const rows = await db.select().from(destinations).where(inArray(destinations.id, ids));
   const byId = new Map(rows.map((row) => [row.id, toDestination(row)]));
   return ids.flatMap((id) => byId.get(id) ?? []);
 }

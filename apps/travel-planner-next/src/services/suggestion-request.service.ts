@@ -12,7 +12,7 @@
  * „Heute“ ist der Kalendertag in Deutschland, unabhängig von der Zeitzone des Servers.
  *
  * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
- * (Import: `db as prisma` aus `@/db/prisma/client`).
+ * (Import: `prisma` aus `@/db/prisma/client`).
  */
 
 /* Imports */
@@ -24,7 +24,7 @@ import type { SuggestMode, SuggestProvider } from '@/schemas/suggestion.schema';
 import { type Database, db } from '@/db/drizzle/client';
 import { suggestionRequests } from '@/db/drizzle/schemas/suggestion-requests';
 import { users } from '@/db/drizzle/schemas/users';
-// import { db as prisma } from '@/db/prisma/client';
+// import { prisma } from '@/db/prisma/client';
 import { getDailyLimit } from '@/lib/ai/daily-limit';
 
 /* Interfaces / Types */
@@ -54,7 +54,7 @@ const startOfToday = sql`date_trunc('day', now(), ${TIME_ZONE})`;
  */
 async function countToday(executor: Pick<Database, 'select'>, userId: number): Promise<number> {
   // Prisma kennt keine Zeitzone im Filter, daher als SQL:
-  // const [row] = await prisma().$queryRaw<{ count: number }[]>`
+  // const [row] = await prisma.$queryRaw<{ count: number }[]>`
   //   SELECT count(*)::int AS count FROM suggestion_requests
   //   WHERE user_id = ${userId} AND created_at >= date_trunc('day', now(), ${TIME_ZONE})`;
   const [row] = await executor
@@ -73,7 +73,7 @@ async function countToday(executor: Pick<Database, 'select'>, userId: number): P
  * @returns Anzahl, mindestens `0`
  */
 export async function getRemainingRequests(userId: number): Promise<number> {
-  return Math.max(0, getDailyLimit() - (await countToday(db(), userId)));
+  return Math.max(0, getDailyLimit() - (await countToday(db, userId)));
 }
 
 /**
@@ -96,14 +96,14 @@ export async function reserveRequest(
   const dailyLimit = getDailyLimit();
 
   // Prisma:
-  // return prisma().$transaction(async (tx) => {
+  // return prisma.$transaction(async (tx) => {
   //   await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
   //   … zählen wie in countToday, aber mit tx …
   //   if (used >= dailyLimit) return null;
   //   const { id } = await tx.suggestionRequest.create({ data: { userId, ...request } });
   //   return { id, remainingToday: dailyLimit - used - 1 };
   // });
-  return db().transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('update');
 
     const used = await countToday(tx, userId);
@@ -124,8 +124,8 @@ export async function reserveRequest(
  */
 export async function releaseRequest(id: number): Promise<void> {
   // Prisma:
-  // await prisma().suggestionRequest.deleteMany({ where: { id } });
-  await db().delete(suggestionRequests).where(eq(suggestionRequests.id, id));
+  // await prisma.suggestionRequest.deleteMany({ where: { id } });
+  await db.delete(suggestionRequests).where(eq(suggestionRequests.id, id));
 }
 
 /**
@@ -136,11 +136,11 @@ export async function releaseRequest(id: number): Promise<void> {
  */
 export async function completeRequest(id: number, durationMs: number): Promise<void> {
   // Prisma:
-  // await prisma().suggestionRequest.updateMany({
+  // await prisma.suggestionRequest.updateMany({
   //   where: { id },
   //   data: { durationMs: Math.round(durationMs) },
   // });
-  await db()
+  await db
     .update(suggestionRequests)
     .set({ durationMs: Math.round(durationMs) })
     .where(eq(suggestionRequests.id, id));

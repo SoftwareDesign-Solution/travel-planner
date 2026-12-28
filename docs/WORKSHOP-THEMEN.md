@@ -250,7 +250,7 @@ Neon bietet einen eigenen HTTP/WebSocket-Treiber (`@neondatabase/serverless`). D
 ### Datenbank-Client: über Hot Reloads speichern, erst beim ersten Aufruf verbinden
 
 - Im Entwicklungsmodus lädt Next.js Module bei jeder Änderung neu. Ein neuer Client je Reload erzeugt jedes Mal einen neuen Verbindungspool, bis die Datenbank keine Verbindungen mehr annimmt. Lösung: Client auf `globalThis` speichern.
-- `db()` als Funktion statt Konstante: Die Verbindung entsteht erst beim ersten Aufruf, `next build` läuft also auch ohne `DATABASE_URL`.
+- `db` als Konstante (wie auf den Folien), ohne `throw` beim Import: Der Pool von `pg` verbindet sich erst bei der ersten Abfrage, `next build` läuft also auch ohne `DATABASE_URL`. Fehlt die Adresse zur Laufzeit, meldet `pg` `ECONNREFUSED` (Standardwert `localhost:5432`). Bis 28.12.2026 war es die Funktion `db()`.
 
 **Ort im Code:** `src/db/drizzle/client.ts`, `src/db/prisma/client.ts`.
 

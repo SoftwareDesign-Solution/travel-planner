@@ -48,9 +48,13 @@ const schema = { destinations, suggestionRequests, trips, users, wishlist };
  * @returns Drizzle-Client mit kleinem Verbindungspool
  */
 function connect(connectionString: string | undefined) {
-  if (!connectionString) {
-    throw new Error('NUXT_DATABASE_URL fehlt – siehe apps/travel-planner-nuxt/.env.example');
-  }
+  // Kein Fehler, wenn die Adresse fehlt: Der Pool von `pg` verbindet sich erst bei der
+  // ersten Abfrage, `nuxt build` läuft also auch ohne Datenbank. Fehlt die Adresse zur
+  // Laufzeit, versucht `pg` die Standardwerte (`localhost:5432`) und meldet `ECONNREFUSED`.
+  // Vor dem Umbau auf die Konstante `db`:
+  // if (!connectionString) {
+  //   throw new Error('NUXT_DATABASE_URL fehlt – siehe apps/travel-planner-nuxt/.env.example');
+  // }
   // Wenige Verbindungen reichen; Neon begrenzt sie im kostenlosen Tarif
   // casing: Spalten in der Datenbank snake_case (user_id), im Code camelCase (userId);
   // gleiche Einstellung wie in drizzle.config.ts
@@ -71,16 +75,20 @@ export type Database = ReturnType<typeof connect>;
 const globalForDb = globalThis as typeof globalThis & { travelPlannerDb?: Database };
 
 /**
- * Liefert den gemeinsamen Drizzle-Client.
+ * Gemeinsamer Drizzle-Client für `runtimeConfig.databaseUrl` (`NUXT_DATABASE_URL`).
  *
  * @remarks
- * Eine Funktion statt einer Konstante: Die Verbindung entsteht erst beim ersten
- * Aufruf. So bricht `nuxt build` nicht ab, wenn beim Bauen noch keine
- * Datenbank erreichbar ist.
- *
- * @returns Drizzle-Client für `runtimeConfig.databaseUrl` (`NUXT_DATABASE_URL`)
+ * Eine Konstante wie im Next.js-Projekt. Die Verbindung entsteht trotzdem erst bei
+ * der ersten Abfrage, siehe `connect`. `useRuntimeConfig()` ohne `event`: Der Client
+ * gehört zu keiner einzelnen Anfrage, die `NUXT_`-Variablen übernimmt Nitro trotzdem
+ * zur Laufzeit.
  */
-export function db(): Database {
-  globalForDb.travelPlannerDb ??= connect(useRuntimeConfig().databaseUrl);
-  return globalForDb.travelPlannerDb;
-}
+export const db: Database = (globalForDb.travelPlannerDb ??= connect(
+  useRuntimeConfig().databaseUrl,
+));
+
+// Vorher als Funktion, Aufruf mit db().select() …
+// export function db(): Database {
+//   globalForDb.travelPlannerDb ??= connect(useRuntimeConfig().databaseUrl);
+//   return globalForDb.travelPlannerDb;
+// }
