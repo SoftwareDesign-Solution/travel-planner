@@ -45,7 +45,7 @@
     }
   },
   "dependencies": {
-    "@nx/devkit": "24.1.1",
+    "@nx/devkit": "24.2.1",
     "tslib": "^2.3.0"
   },
   "executors": "./executors.json",
