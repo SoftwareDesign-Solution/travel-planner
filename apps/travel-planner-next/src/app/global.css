@@ -4,10 +4,15 @@
    (json-server), jede Änderung würde das CSS neu erzeugen und an den Browser schicken. */
 @source not "../../mock-api";
 
+/* Schriften aus next/font (Variablen am <html> im Root Layout); inline, damit die
+   Utilities die Variable direkt verwenden. Vorher: "Public Sans" usw. als Name im @theme */
+@theme inline {
+  --font-sans: var(--font-public-sans), system-ui, sans-serif;
+  --font-display: var(--font-instrument-serif), serif;
+  --font-mono: var(--font-plex-mono), monospace;
+}
+
 @theme {
-  --font-sans: "Public Sans", system-ui, sans-serif;
-  --font-display: "Instrument Serif", serif;
-  --font-mono: "IBM Plex Mono", monospace;
 
   --color-paper: oklch(0.965 0.012 85);
   --color-shell: oklch(0.93 0.012 85);

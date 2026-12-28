@@ -5,10 +5,9 @@
  * Fängt Fehler beim Laden der Seite ab, z. B. wenn die Datenbank nicht
  * erreichbar ist. Muss eine Client-Komponente sein (Error Boundary).
  *
- * „Erneut versuchen“: `reset()` allein rendert den Abschnitt nur neu, holt die
- * Daten auf dem Server aber nicht neu. Deshalb zusätzlich `router.refresh()`,
- * beides in einer Transition, damit die alte Ansicht bis zum Ergebnis stehen
- * bleibt (React: Thunk erneut auslösen).
+ * „Erneut versuchen“: `retry()` lädt den Abschnitt neu vom Server und rendert
+ * ihn neu (seit Next.js 16.3). `reset()` setzt dagegen nur den Fehlerzustand
+ * zurück, ohne die Daten neu zu holen.
  *
  * Die technische Meldung (`error.message`) wird nicht angezeigt: In der
  * Produktion ersetzt Next.js sie ohnehin durch einen allgemeinen Text, und
@@ -19,31 +18,21 @@
 'use client';
 
 /* Imports */
-import { useRouter } from 'next/navigation';
-import { startTransition } from 'react';
+// error: unknown, reset und retry; seit Next.js 16.3
+import type { ErrorInfo } from 'next/error';
 
 import { ErrorState } from '@/components/ErrorState';
 
-/* Props */
-interface DestinationsErrorProps {
-  /** Der aufgetretene Fehler; `digest` verweist auf den Eintrag im Server-Log. */
-  error: Error & { digest?: string };
-  /** Rendert den Abschnitt neu. */
-  reset: () => void;
-}
-
 /* Component */
-export default function DestinationsError({ reset }: DestinationsErrorProps) {
-  /* Hooks (Router) */
-  const router = useRouter();
-
-  /* Functions / Event Handlers */
-  function handleRetry() {
-    startTransition(() => {
-      router.refresh();
-      reset();
-    });
-  }
+export default function DestinationsError({ retry }: ErrorInfo) {
+  // Vor Next.js 16.3: reset() rendert nur neu, daher zusätzlich router.refresh()
+  // const router = useRouter();
+  // function handleRetry() {
+  //   startTransition(() => {
+  //     router.refresh();
+  //     reset();
+  //   });
+  // }
 
   /* Render */
   return (
@@ -51,7 +40,7 @@ export default function DestinationsError({ reset }: DestinationsErrorProps) {
       <ErrorState
         title="Reiseziele konnten nicht geladen werden"
         message="Bitte versuche es in einem Moment noch einmal."
-        onRetry={handleRetry}
+        onRetry={retry}
       />
     </section>
   );

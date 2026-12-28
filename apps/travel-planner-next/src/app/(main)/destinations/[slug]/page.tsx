@@ -8,7 +8,8 @@
  * ausdrücklich in `<Suspense>` (Ladezustand) und {@link SectionErrorBoundary}
  * (Fehler mit „Erneut versuchen“). Der Zurück-Link bleibt dabei immer sichtbar.
  *
- * `generateMetadata` setzt Titel und Beschreibung aus dem Reiseziel; dank
+ * `generateMetadata` setzt Titel, Beschreibung und bei Reisezielen aus dem
+ * Katalog die Open-Graph-Vorschau (absolute URLs über `metadataBase`); dank
  * `cache` (`_lib/get-destination.ts`) wird es je Anfrage nur einmal geladen.
  *
  * Gegenüber der React-App entfallen `useParams`, `useEffect`, `useState` und
@@ -49,12 +50,27 @@ interface DestinationDetailPageProps {
 export async function generateMetadata({ params }: DestinationDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   // Vor Phase 11a: const destination = await getDestination(slug);
-  const destination = (await getDestination(slug)) ?? (await getOwnDestination(slug));
+  const catalogDestination = await getDestination(slug);
+  const destination = catalogDestination ?? (await getOwnDestination(slug));
   if (!destination) return { title: 'Reiseziel nicht gefunden' };
 
+  const title = `${destination.title}, ${destination.country}`;
   return {
-    title: `${destination.title}, ${destination.country}`,
+    title,
     description: destination.description,
+    // Vorschaukarte beim Teilen, nur für den öffentlichen Katalog (eigene Ziele sieht nur der Besitzer).
+    // Ersetzt das openGraph des Root Layouts vollständig, daher siteName und locale noch einmal.
+    ...(catalogDestination && {
+      openGraph: {
+        title,
+        description: destination.description,
+        url: `/destinations/${slug}`,
+        siteName: 'Travel Planner',
+        locale: 'de_DE',
+        type: 'website',
+        images: [{ url: destination.imageUrl, alt: destination.title }],
+      },
+    }),
   };
 }
 
