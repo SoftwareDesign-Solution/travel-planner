@@ -115,7 +115,7 @@ test.describe('Registrierung und Login', () => {
     test('führt nach dem Login zur geschützten Seite zurück', async ({ page, app, user }) => {
       await page.context().clearCookies();
       await page.goto('/wishlist');
-      // requireUser kodiert das Ziel mit encodeURIComponent
+      // verifySession kodiert das Ziel mit encodeURIComponent
       await expect(page).toHaveURL(/\/login\?redirect=%2Fwishlist$/);
 
       await app.login(user.email, user.password);

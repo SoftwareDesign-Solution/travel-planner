@@ -133,7 +133,7 @@ test.describe('Öffentliche Destination-Ansicht', () => {
     test('leitet die Wishlist-Seite zum Login um', async ({ page }) => {
       await page.goto('/wishlist');
 
-      // requireUser kodiert das Ziel mit encodeURIComponent
+      // verifySession kodiert das Ziel mit encodeURIComponent
       await expect(page).toHaveURL(/\/login\?redirect=%2Fwishlist$/);
     });
   });
