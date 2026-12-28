@@ -1,6 +1,6 @@
 packages:
   - 'apps/*'
-
+  - 'tools/*'
 autoInstallPeers: true
 allowBuilds:
   nx: true
@@ -13,15 +13,11 @@ allowBuilds:
   prisma: true
   '@parcel/watcher': false
   msw: true
-
-# esbuild nicht in node_modules/.pnpm/node_modules heben – sonst findet Cypress (Windows ARM64)
-# eine fremde esbuild-Binärdatei (Host 0.28.1 vs. Binary 0.25.12)
 hoistPattern:
   - '*'
   - '!esbuild'
   - '!@esbuild/*'
-
 minimumReleaseAgeExclude:
   - '@ai-sdk/gateway@3.0.258'
   - '@ai-sdk/openai@3.0.151'
-  - ai@6.0.353
+  - 'ai@6.0.353'

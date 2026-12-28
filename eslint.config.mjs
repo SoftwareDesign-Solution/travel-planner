@@ -1,5 +1,5 @@
 import nx from '@nx/eslint-plugin';
-import perfectionist from "eslint-plugin-perfectionist";
+import perfectionist from 'eslint-plugin-perfectionist';
 
 export default [
   ...nx.configs['flat/base'],
@@ -50,53 +50,57 @@ export default [
       perfectionist,
     },
     rules: {
-      
-      "perfectionist/sort-imports": [
-        "error",
+      'perfectionist/sort-imports': [
+        'error',
         {
-          type: "natural",
-          order: "asc",
+          type: 'natural',
+          order: 'asc',
           newlinesBetween: 1,
           // Nuxt: `#shared/…` und `~/…` sind ebenfalls eigene Module, nicht extern
           // Vorher: ohne Nuxt-Layer (Phase 11b)
           // internalPattern: ["^@/.+", "^#shared/.+", "^~/.+"],
-          internalPattern: ["^@/.+", "^#layers/.+", "^#shared/.+", "^~/.+"],
+          internalPattern: ['^@/.+', '^#layers/.+', '^#shared/.+', '^~/.+'],
           groups: [
-            "type-import",
-            ["value-builtin", "value-external"],
-            "type-internal",
-            "value-internal",
-            ["type-parent", "type-sibling", "type-index"],
-            ["value-parent", "value-sibling", "value-index"],
-            "ts-equals-import",
-            "unknown",
+            'type-import',
+            ['value-builtin', 'value-external'],
+            'type-internal',
+            'value-internal',
+            ['type-parent', 'type-sibling', 'type-index'],
+            ['value-parent', 'value-sibling', 'value-index'],
+            'ts-equals-import',
+            'unknown',
           ],
         },
       ],
-      
-      "perfectionist/sort-named-imports": [
-        "error",
+      'perfectionist/sort-named-imports': [
+        'error',
         {
-          type: "natural",
-          order: "asc",
+          type: 'natural',
+          order: 'asc',
         },
       ],
-
-      "perfectionist/sort-named-exports": [
-        "error",
+      'perfectionist/sort-named-exports': [
+        'error',
         {
-          type: "natural",
-          order: "asc",
+          type: 'natural',
+          order: 'asc',
         },
       ],
-
-      "perfectionist/sort-exports": [
-        "error",
+      'perfectionist/sort-exports': [
+        'error',
         {
-          type: "natural",
-          order: "asc",
+          type: 'natural',
+          order: 'asc',
         },
       ],
     },
-  }
+  },
+  {
+    files: ['**/*.json'],
+    // Override or add rules here
+    rules: {},
+    languageOptions: {
+      parser: await import('jsonc-eslint-parser'),
+    },
+  },
 ];

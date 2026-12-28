@@ -1,0 +1,9 @@
+{
+  "executors": {
+    "export": {
+      "implementation": "./dist/executors/export/export",
+      "schema": "./dist/executors/export/schema.json",
+      "description": "export executor"
+    }
+  }
+}

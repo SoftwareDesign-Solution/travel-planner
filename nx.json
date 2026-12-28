@@ -109,11 +109,17 @@
       "options": {
         "targetName": "e2e"
       }
-    }
+    },
+    { "plugin": "@travel-planner/workshop-plugin" }
   ],
   "targetDefaults": {
     "test": {
       "dependsOn": ["^build"]
+    },
+    "@nx/js:tsc": {
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"]
     }
   },
   "generators": {

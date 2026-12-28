@@ -26,6 +26,9 @@
     },
     {
       "path": "./apps/travel-planner-nuxt"
+    },
+    {
+      "path": "./tools/workshop-plugin"
     }
   ]
 }

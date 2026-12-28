@@ -73,6 +73,7 @@
     "@nx/next": "24.1.1",
     "@nx/nuxt": "24.1.1",
     "@nx/playwright": "24.1.1",
+    "@nx/plugin": "24.1.1",
     "@nx/react": "24.1.1",
     "@nx/storybook": "24.1.1",
     "@nx/vite": "24.1.1",
@@ -85,6 +86,7 @@
     "@storybook/addon-vitest": "^11.0.5",
     "@storybook/react": "^11.0.5",
     "@storybook/react-vite": "^11.0.5",
+    "@swc-node/register": "~1.11.1",
     "@swc/cli": "~0.8.1",
     "@swc/core": "~1.15.5",
     "@swc/helpers": "~0.5.18",
@@ -115,6 +117,7 @@
     "h3": "^1.8.2",
     "jiti": "2.4.2",
     "jsdom": "^27.1.0",
+    "jsonc-eslint-parser": "^2.1.0",
     "nuxt": "^4.0.0",
     "nx": "24.1.1",
     "playwright": "latest",
@@ -133,5 +136,8 @@
   "packageManager": "pnpm@11.21.0",
   "optionalDependencies": {
     "@esbuild/win32-arm64": "0.28.1"
+  },
+  "dependencies": {
+    "@nx/devkit": "24.1.1"
   }
 }
