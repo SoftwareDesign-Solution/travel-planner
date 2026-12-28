@@ -42,6 +42,36 @@ Dieses Projekt ist ein Schulungsprojekt für die Next.js-Entwicklung. Die App ve
 
 ---
 
+## 📁 Projektstruktur
+
+```text
+e2e/                        # End-to-End-Tests mit Playwright (*.spec.ts)
+└── support/                # Fixtures und Hilfsfunktionen
+src/
+├── app/                    # App Router: Seiten, Layouts, Route Handler
+│   ├── (auth)/             # Login und Registrierung
+│   ├── (main)/             # Katalog und Detailseiten
+│   │   └── (protected)/    # nur mit Anmeldung: Wishlist, Reisen
+│   └── api/suggestions/    # Route Handler für die KI-Vorschläge (Streaming)
+├── actions/                # Server Actions
+├── components/             # UI-Bausteine (Server und Client Components)
+├── db/
+│   ├── drizzle/            # Schema und Migrationen (aktiv)
+│   ├── prisma/             # Schema zum Vergleich
+│   └── seed/               # Reiseziele für den Seed
+├── hooks/                  # Client-Hooks
+├── lib/
+│   ├── ai/                 # Provider und Prompts der KI-Vorschläge
+│   └── session.ts          # Sitzung mit signiertem Cookie
+├── schemas/                # Zod-Schemas
+├── services/               # Datenzugriff, nur auf dem Server
+├── types/
+├── utils/
+└── proxy.ts                # schützt die Seiten, die eine Anmeldung brauchen
+```
+
+---
+
 ## 📚 Schulungsaufgaben
 
 Im Verzeichnis `labs` liegt je Aufgabe ein Ordner mit dem Aufgabenblatt und eventuell vorgegebenen Dateien:

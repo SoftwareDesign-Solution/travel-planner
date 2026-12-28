@@ -44,6 +44,38 @@ Dieses Projekt ist ein Schulungsprojekt für die Nuxt-Entwicklung. Die App verwa
 
 ---
 
+## 📁 Projektstruktur
+
+```text
+app/                        # alles, was im Browser läuft
+├── components/             # Komponenten der App (automatisch importiert)
+├── composables/            # Datenladen und gemeinsamer Zustand
+├── layouts/                # default und auth
+├── middleware/             # Schutz der Seiten (auth.global.ts)
+├── pages/                  # dateibasiertes Routing
+│   ├── (auth)/             # Login und Registrierung
+│   └── (main)/             # Katalog, Detailseiten
+│       └── (protected)/    # nur mit Anmeldung: Wishlist, Reisen
+└── utils/
+e2e/                        # End-to-End-Tests mit Playwright (*.spec.ts)
+└── support/                # Fixtures und Hilfsfunktionen
+layers/ui/                  # Layer mit Tailwind-Theme und Basiskomponenten
+modules/trip-calendar/      # eigenes Modul: Kalender-Export einer Reise
+server/                     # Nitro-Server
+├── api/                    # Server-Routen (auth, destinations, wishlist, trips, suggestions, …)
+├── ai/                     # Provider und Prompts der KI-Vorschläge
+├── db/
+│   ├── drizzle/            # Schema und Migrationen (aktiv)
+│   ├── prisma/             # Schema zum Vergleich
+│   └── seed/               # Reiseziele für den Seed
+├── services/               # Datenzugriff
+└── utils/
+shared/                     # von App und Server genutzt: Zod-Schemas, Typen, Datumsfunktionen
+nuxt.config.ts
+```
+
+---
+
 ## 📚 Schulungsaufgaben
 
 Im Verzeichnis `labs` liegt je Aufgabe ein Ordner mit dem Aufgabenblatt und eventuell vorgegebenen Dateien:

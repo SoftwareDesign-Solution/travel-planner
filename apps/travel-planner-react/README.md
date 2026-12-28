@@ -47,6 +47,42 @@ Dieses Projekt ist ein Schulungsprojekt für die React-Entwicklung. Die App verw
 
 ---
 
+## 📁 Projektstruktur
+
+Endstand nach allen Kapiteln (Advanced). In React Basics startet das Projekt flacher, ohne Feature-Ordner.
+
+```text
+cypress/               # End-to-End-Tests
+├── e2e/               # Testfälle (*.cy.ts)
+├── fixtures/          # Testdaten
+└── support/           # eigene Kommandos (z. B. cy.login)
+mock-api/              # Daten (data.json) und Zugriffsregeln (routes.json) der API
+src/
+├── app/               # Einstieg: Router, Store, Layouts, allgemeine Seiten
+├── components/        # wiederverwendbare UI-Bausteine (Formularfelder, Modal, Zustände)
+├── features/          # fachliche Bereiche, jeweils mit index.ts als öffentlicher Schnittstelle
+│   ├── auth/          # Registrierung, Login, Sitzung
+│   ├── destinations/  # Katalog, Filter, Detailseite
+│   ├── wishlist/      # Wishlist und eigene Ziele
+│   └── trips/         # Reiseplanung
+│       ├── components/
+│       ├── pages/
+│       ├── services/  # Zugriff auf die API
+│       ├── store/     # Redux-Slice
+│       ├── utils/
+│       ├── routes.tsx
+│       └── index.ts
+├── hooks/             # allgemeine Hooks
+├── schemas/           # Zod-Schemas
+├── services/          # API-Client und Endpunkte
+├── types/
+├── utils/
+├── main.tsx
+└── styles.css         # Tailwind-Theme
+```
+
+---
+
 ## 📚 Schulungsaufgaben
 
 Im Verzeichnis `labs` liegt je Aufgabe ein Ordner mit dem Aufgabenblatt und eventuell vorgegebenen Dateien:

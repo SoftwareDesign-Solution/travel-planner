@@ -44,6 +44,42 @@ Dieses Projekt ist ein Schulungsprojekt für die Vue.js-Entwicklung. Die App ver
 
 ---
 
+## 📁 Projektstruktur
+
+Endstand nach allen Kapiteln (Advanced). In Vue.js Basics startet das Projekt flacher, ohne Feature-Ordner.
+
+```text
+cypress/               # End-to-End-Tests
+├── e2e/               # Testfälle (*.cy.ts)
+├── fixtures/          # Testdaten
+└── support/           # eigene Kommandos
+mock-api/              # Daten (data.json) und Zugriffsregeln (routes.json) der API
+src/
+├── app/               # Einstieg: Router, Layouts, allgemeine Seiten
+├── components/        # wiederverwendbare UI-Bausteine (Formularfelder, Modal, Zustände)
+├── features/          # fachliche Bereiche, jeweils mit index.ts als öffentlicher Schnittstelle
+│   ├── auth/          # Registrierung, Login, Sitzung, Navigation Guards
+│   ├── destinations/  # Katalog, Filter, Detailseite
+│   ├── wishlist/      # Wishlist und eigene Ziele
+│   └── trips/         # Reiseplanung
+│       ├── components/
+│       ├── pages/
+│       ├── queries/   # Datenladen mit Pinia Colada (useQuery)
+│       ├── mutations/ # Änderungen mit Pinia Colada (useMutation)
+│       ├── services/  # Zugriff auf die API
+│       ├── utils/
+│       ├── routes.ts
+│       └── index.ts
+├── schemas/           # Zod-Schemas
+├── services/          # API-Client und Endpunkte
+├── types/
+├── utils/
+├── main.ts
+└── styles.css         # Tailwind-Theme
+```
+
+---
+
 ## 📚 Schulungsaufgaben
 
 Im Verzeichnis `labs` liegt je Aufgabe ein Ordner mit dem Aufgabenblatt und eventuell vorgegebenen Dateien:
