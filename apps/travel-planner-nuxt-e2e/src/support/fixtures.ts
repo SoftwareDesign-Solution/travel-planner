@@ -15,7 +15,7 @@
  */
 
 /* Imports */
-import type { APIRequestContext } from '@playwright/test';
+import type { APIRequestContext, TestType } from '@playwright/test';
 
 import { expect, test as nuxtTest } from '@nuxt/test-utils/playwright';
 
@@ -39,6 +39,12 @@ interface Fixtures {
   app: AppPage;
   panel: SuggestionsPanel;
 }
+
+/** Typ von `test`: Fixtures von Nuxt, ergänzt um die eigenen. */
+type FixtureTest =
+  typeof nuxtTest extends TestType<infer TestArgs, infer WorkerArgs>
+    ? TestType<TestArgs & Fixtures, WorkerArgs>
+    : never;
 
 /* Constants */
 
@@ -72,7 +78,7 @@ export async function addToWishlist(request: APIRequestContext, destinationId: n
 }
 
 /* Fixtures */
-export const test = nuxtTest.extend<Fixtures>({
+export const test: FixtureTest = nuxtTest.extend<Fixtures>({
   // Playwright verlangt hier ein Objekt-Muster, auch wenn die Fixture keine anderen braucht
   // eslint-disable-next-line no-empty-pattern
   newUser: async ({}, use) => {
