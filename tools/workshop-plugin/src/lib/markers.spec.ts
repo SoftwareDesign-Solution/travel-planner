@@ -1,0 +1,105 @@
+/**
+ * Tests für das Auflösen der Workshop- und Aufgaben-Marker.
+ */
+
+/* Imports */
+import type { FoundExercise } from './types';
+
+import { resolveFile } from './markers';
+import { parseStage } from './stages';
+
+/* Hilfsfunktionen */
+
+/** Löst eine Datei auf und liefert Text, Fehler und gefundene Aufgaben. */
+function resolve(lines: string[], course: string, stage = 'final') {
+  const errors: string[] = [];
+  const found: FoundExercise[] = [];
+  const text = resolveFile(lines.join('\n'), 'test.ts', course, parseStage(stage), (error) => errors.push(error.message), found);
+  return { text, errors, found };
+}
+
+/* Tests */
+
+describe('Kurs-Blöcke', () => {
+  const file = [
+    "/** @workshop-begin react-advanced Redux */",
+    "const items = useAppSelector(selectItems)",
+    "/** @workshop-end */",
+    "/** @workshop-begin react-basics useEffect */",
+    "// const [items, setItems] = useState([])",
+    "/** @workshop-end */",
+  ];
+
+  it('behält den eigenen Kurs und entfernt die Marker', () => {
+    expect(resolve(file, 'react-advanced').text).toBe('const items = useAppSelector(selectItems)');
+  });
+
+  it('kommentiert den inaktiven Kurs ein', () => {
+    expect(resolve(file, 'react-basics').text).toBe('const [items, setItems] = useState([])');
+  });
+
+  it('übernimmt Blöcke eines eingeschlossenen Kurses (storybook-react → react-advanced)', () => {
+    expect(resolve(file, 'storybook-react').text).toBe('const items = useAppSelector(selectItems)');
+  });
+
+  it('meldet unbekannte Kurse und offene Blöcke', () => {
+    const { errors } = resolve(['/** @workshop-begin angular */', 'x'], 'react-basics');
+    expect(errors).toEqual([
+      'test.ts:1  unbekannter Kurs „angular“',
+      'test.ts:1  @workshop-begin ohne @workshop-end',
+    ]);
+  });
+});
+
+describe('Aufgaben', () => {
+  const file = [
+    '/** @exercise-begin nuxt/03 Karte bauen */',
+    '/** @solution-start */',
+    'export const card = 1',
+    '/** @solution-end */',
+    '/** @exercise-starter',
+    '// TODO: Aufgabe 3',
+    '*/',
+    '/** @exercise-end */',
+  ];
+
+  it('zeigt im Stand main den Starter', () => {
+    expect(resolve(file, 'nuxt', 'main').text).toBe('// TODO: Aufgabe 3');
+  });
+
+  it('zeigt ab dem Stand der Aufgabe die Lösung', () => {
+    expect(resolve(file, 'nuxt', 'solution-3').text).toBe('export const card = 1');
+    expect(resolve(file, 'nuxt', 'solution-2').text).toBe('// TODO: Aufgabe 3');
+  });
+
+  it('zeigt Aufgaben fremder Kurse immer als Lösung', () => {
+    expect(resolve(file, 'next', 'main').text).toBe('export const card = 1');
+  });
+
+  it('meldet die gefundene Aufgabe mit Titel', () => {
+    expect(resolve(file, 'nuxt').found).toMatchObject([{ id: 'nuxt/03', title: 'Karte bauen', major: 3, minor: null }]);
+  });
+
+  it('löst eine Teilaufgabe erst mit ihrem Teilstand', () => {
+    const subtask = file.map((line) => line.replace('nuxt/03', 'nuxt/03.2'));
+    expect(resolve(subtask, 'nuxt', 'solution-3.1').text).toBe('// TODO: Aufgabe 3');
+    expect(resolve(subtask, 'nuxt', 'solution-3.2').text).toBe('export const card = 1');
+  });
+
+  it('meldet ein fehlendes @solution-end', () => {
+    const { errors } = resolve(['/** @exercise-begin nuxt/04 x */', '/** @solution-start */', 'y', '/** @exercise-end */'], 'nuxt');
+    expect(errors).toContain('test.ts:1  Aufgabe nuxt/04: @solution-end fehlt');
+  });
+});
+
+describe('Datei-Header', () => {
+  it('lässt eine Datei mit fremdem @workshop weg', () => {
+    expect(resolve(['/**', ' * Store', ' * @workshop react-advanced', ' */', 'x'], 'react-basics').text).toBeNull();
+  });
+
+  it('lässt eine Aufgabe als ganze Datei vor ihrem Stand weg', () => {
+    const file = ['/**', ' * Kalender', ' * @exercise nuxt/21 Modul', ' */', 'x'];
+    expect(resolve(file, 'nuxt', 'solution-20').text).toBeNull();
+    expect(resolve(file, 'nuxt', 'solution-21').text).toBe(['/**', ' * Kalender', ' */', 'x'].join('\n'));
+  });
+});

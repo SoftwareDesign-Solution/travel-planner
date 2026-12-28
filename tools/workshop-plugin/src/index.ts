@@ -4,7 +4,7 @@
  * @remarks
  * Hängt jeder App mit Kursen die Targets `export-check` und `export-<kurs>` an.
  * Beide nutzen den Executor `export` dieses Plugins
- * (`src/executors/export/export.ts`), der das Export-Skript aufruft.
+ * (`src/executors/export/export.ts`) mit der Export-Logik aus `src/lib/`.
  *
  * Die E2E-Projekte einer App findet das Plugin über deren
  * `nx.implicitDependencies`; sie gehören zu den Cache-Eingaben von
@@ -28,8 +28,11 @@
 
 /* Imports */
 import type { CreateNodes, CreateNodesResult, TargetConfiguration } from '@nx/devkit';
+
 import { readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path/posix';
+
+import { DEFAULT_COURSES } from './lib/courses';
 
 /* Interfaces / Types */
 
@@ -47,22 +50,12 @@ interface PackageJson {
 
 /* Konstanten */
 
-/**
- * Kurse je App (Ordnername unter `apps/`).
- *
- * @remarks
- * Entspricht `COURSES` im Export-Skript. In `nx.json` über die Option
- * `courses` überschreibbar.
- */
-export const DEFAULT_COURSES: Record<string, string[]> = {
-  'travel-planner-react': ['react-basics', 'react-advanced', 'storybook-react'],
-  'travel-planner-vue': ['vue-basics', 'vue-advanced'],
-  'travel-planner-next': ['next'],
-  'travel-planner-nuxt': ['nuxt'],
-};
+// Vorher: Kurse je App hier im Plugin (jetzt in src/lib/courses.ts, gemeinsam mit dem Export)
+// export const DEFAULT_COURSES: Record<string, string[]> = { 'travel-planner-react': [...], … };
+export { DEFAULT_COURSES };
 
-/** Export-Skript, relativ zum Workspace-Root. */
-const EXPORT_SCRIPT = 'tools/export-workshop.mjs';
+// Vorher: Export-Skript als Cache-Eingabe
+// const EXPORT_SCRIPT = 'tools/export-workshop.mjs';
 
 /** Executor dieses Plugins. */
 const EXPORT_EXECUTOR = '@travel-planner/workshop-plugin:export';
@@ -104,7 +97,7 @@ function createTargets(courses: string[], e2eProjects: string[]): Record<string,
   const inputs = [
     '{projectRoot}/**/*',
     ...e2eProjects.map((project) => `{workspaceRoot}/apps/${project}/**/*`),
-    `{workspaceRoot}/${EXPORT_SCRIPT}`,
+    '{workspaceRoot}/tools/workshop-plugin/src/**/*',
     '{workspaceRoot}/tools/workshop-*.json',
     ...courses.map((course) => `{workspaceRoot}/labs/${course}/**/*`),
   ];

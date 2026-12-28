@@ -4,15 +4,15 @@
 
 /* Imports */
 import type { ExecutorContext } from '@nx/devkit';
-import { spawnSync } from 'node:child_process';
 
-import executor, { buildArgs, findE2eProjects } from './export';
+import { runExport } from '../../lib/export';
+import executor, { findAppRoot, findE2eProjects } from './export';
 
-vi.mock('node:child_process', () => ({ spawnSync: vi.fn() }));
+vi.mock('../../lib/export', () => ({ runExport: vi.fn() }));
 
 /* Testdaten */
 
-/** Kontext mit App und zugehörigem E2E-Projekt. */
+/** Kontext mit App, zugehörigem E2E-Projekt und einem fremden Projekt. */
 function createContext(): ExecutorContext {
   return {
     root: '/workspace',
@@ -31,7 +31,7 @@ function createContext(): ExecutorContext {
         other: [{ source: 'other', target: 'app', type: 'static' }],
       },
     },
-    projectsConfigurations: { projects: {}, version: 2 },
+    projectsConfigurations: { projects: { app: { root: 'apps/travel-planner-nuxt' } }, version: 2 },
     nxJsonConfiguration: {},
   };
 }
@@ -40,43 +40,43 @@ function createContext(): ExecutorContext {
 
 describe('Export Executor', () => {
   beforeEach(() => {
-    vi.mocked(spawnSync).mockReset();
+    vi.mocked(runExport).mockReset();
+  });
+
+  it('liest den Projektordner der App', () => {
+    expect(findAppRoot(createContext())).toBe('apps/travel-planner-nuxt');
   });
 
   it('findet nur E2E-Projekte mit impliziter Abhängigkeit auf die App', () => {
     expect(findE2eProjects(createContext())).toEqual(['travel-planner-nuxt-e2e']);
   });
 
-  it('baut die Argumente für einen Export', () => {
-    expect(buildArgs('nuxt', { courses: ['nuxt'], stage: 'main', out: 'D:/Playground' })).toEqual([
-      '--course', 'nuxt', '--stage', 'main', '--out', 'D:/Playground',
-    ]);
-  });
+  it('exportiert je Kurs mit den übrigen Optionen', async () => {
+    vi.mocked(runExport).mockReturnValue(true);
 
-  it('bevorzugt stages=all vor stage', () => {
-    expect(buildArgs('nuxt', { courses: ['nuxt'], stages: 'all', stage: 'main' })).toEqual([
-      '--course', 'nuxt', '--stages', 'all',
-    ]);
-  });
-
-  it('prüft je Kurs und reicht die E2E-Projekte weiter', async () => {
-    vi.mocked(spawnSync).mockReturnValue({ status: 0 } as ReturnType<typeof spawnSync>);
-
-    const output = await executor({ courses: ['react-basics', 'react-advanced'], check: true }, createContext());
+    const output = await executor({ courses: ['react-basics', 'react-advanced'], stage: 'main', out: 'D:/Playground' }, createContext());
 
     expect(output.success).toBe(true);
-    expect(spawnSync).toHaveBeenCalledTimes(2);
-    const [, args, spawnOptions] = vi.mocked(spawnSync).mock.calls[1];
-    expect(args).toEqual([expect.stringContaining('export-workshop.mjs'), '--course', 'react-advanced', '--check']);
-    expect(spawnOptions?.env?.WORKSHOP_WITH).toBe('travel-planner-nuxt-e2e');
+    expect(runExport).toHaveBeenCalledTimes(2);
+    expect(runExport).toHaveBeenLastCalledWith(
+      { root: '/workspace', appRoot: 'apps/travel-planner-nuxt' },
+      { course: 'react-advanced', stage: 'main', out: 'D:/Playground' },
+    );
   });
 
   it('bricht beim ersten Fehler ab', async () => {
-    vi.mocked(spawnSync).mockReturnValue({ status: 1 } as ReturnType<typeof spawnSync>);
+    vi.mocked(runExport).mockReturnValue(false);
 
     const output = await executor({ courses: ['react-basics', 'react-advanced'], check: true }, createContext());
 
     expect(output.success).toBe(false);
-    expect(spawnSync).toHaveBeenCalledTimes(1);
+    expect(runExport).toHaveBeenCalledTimes(1);
+  });
+
+  it('meldet einen fehlenden Projektordner', async () => {
+    const context = { ...createContext(), projectName: 'unbekannt' };
+
+    expect((await executor({ courses: ['nuxt'] }, context)).success).toBe(false);
+    expect(runExport).not.toHaveBeenCalled();
   });
 });

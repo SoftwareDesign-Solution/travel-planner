@@ -2,29 +2,31 @@
  * Executor `export` – Workshop-Stände einer App erzeugen oder deren Marker prüfen.
  *
  * @remarks
- * Ruft vorerst das Export-Skript `tools/export-workshop.mjs` je Kurs auf. Die
- * Optionen liest Nx anhand von `schema.json` ein; der Executor gibt sie als
- * `--option wert` weiter. Die E2E-Projekte der App ermittelt er aus dem
- * Projektgraphen (implizite Abhängigkeiten auf die App) und reicht sie in der
- * Umgebungsvariable `WORKSHOP_WITH` an das Skript (Ordnernamen unter `apps/`).
+ * Ruft die Export-Logik aus `src/lib/export.ts` je Kurs direkt auf. Die
+ * Optionen liest Nx anhand von `schema.json` ein. Den Projektordner der App
+ * nimmt der Executor aus der Projektkonfiguration.
  *
- * Sobald die Marker-Logik als Modul vorliegt, ruft der Executor sie direkt auf
- * statt über einen eigenen Node-Prozess.
+ * Die E2E-Projekte der App (implizite Abhängigkeiten auf die App) ermittelt
+ * {@link findE2eProjects}; der Export übernimmt sie in einem späteren Schritt.
  */
 
 /* Imports */
 import type { ExecutorContext, PromiseExecutor } from '@nx/devkit';
-import { spawnSync } from 'node:child_process';
-import { basename, join } from 'node:path';
+
+import { basename } from 'node:path';
 
 import type { ExportExecutorSchema } from './schema';
 
-/* Konstanten */
-
-/** Export-Skript, relativ zum Workspace-Root. */
-const EXPORT_SCRIPT = 'tools/export-workshop.mjs';
+import { runExport } from '../../lib/export';
 
 /* Hilfsfunktionen */
+
+/** Projektordner der App relativ zum Workspace-Root, z. B. `apps/travel-planner-nuxt`. */
+export function findAppRoot(context: ExecutorContext): string | null {
+  const name = context.projectName;
+  if (!name) return null;
+  return context.projectsConfigurations.projects[name]?.root ?? context.projectGraph.nodes[name]?.data.root ?? null;
+}
 
 /**
  * Ordnernamen der E2E-Projekte einer App.
@@ -43,31 +45,31 @@ export function findE2eProjects(context: ExecutorContext): string[] {
     .map((root) => basename(root));
 }
 
-/** Kommandozeilen-Argumente des Skripts für einen Kurs. */
-export function buildArgs(course: string, options: ExportExecutorSchema): string[] {
-  const args = ['--course', course];
-  if (options.check) return [...args, '--check'];
-  if (options.list) return [...args, '--list'];
-  if (options.stages) args.push('--stages', options.stages);
-  else if (options.stage) args.push('--stage', options.stage);
-  if (options.subtasks) args.push('--subtasks');
-  if (options.out) args.push('--out', options.out);
-  return args;
-}
+// Vorher: Skript tools/export-workshop.mjs je Kurs als eigenen Node-Prozess starten
+// export function buildArgs(course: string, options: ExportExecutorSchema): string[] {
+//   const args = ['--course', course];
+//   if (options.check) return [...args, '--check'];
+//   if (options.list) return [...args, '--list'];
+//   if (options.stages) args.push('--stages', options.stages);
+//   else if (options.stage) args.push('--stage', options.stage);
+//   if (options.subtasks) args.push('--subtasks');
+//   if (options.out) args.push('--out', options.out);
+//   return args;
+// }
 
 /* Executor */
 
 const runExecutor: PromiseExecutor<ExportExecutorSchema> = async (options, context) => {
-  const script = join(context.root, EXPORT_SCRIPT);
-  const env = { ...process.env, WORKSHOP_WITH: findE2eProjects(context).join(',') };
+  const appRoot = findAppRoot(context);
+  if (!appRoot) {
+    console.error(`Projektordner von „${context.projectName ?? '?'}“ nicht gefunden.`);
+    return { success: false };
+  }
 
-  for (const course of options.courses) {
-    const result = spawnSync(process.execPath, [script, ...buildArgs(course, options)], {
-      cwd: context.root,
-      env,
-      stdio: 'inherit',
-    });
-    if (result.status !== 0) return { success: false };
+  // Vorher: spawnSync(process.execPath, [script, ...buildArgs(course, options)], { cwd: context.root, env, stdio: 'inherit' })
+  const { courses, ...runOptions } = options;
+  for (const course of courses) {
+    if (!runExport({ root: context.root, appRoot }, { ...runOptions, course })) return { success: false };
   }
   return { success: true };
 };
