@@ -2,65 +2,21 @@
   "name": "@travel-planner/travel-planner-react",
   "version": "0.0.1",
   "private": true,
-  "nx": {
-    "targets": {
-      "api": {
-        "continuous": true,
-        "readyWhen": {
-          "port": 3001
-        },
-        "executor": "nx:run-commands",
-        "options": {
-          "command": "json-server-auth mock-api/data.json --routes mock-api/routes.json --port 3001",
-          "cwd": "apps/travel-planner-react"
-        }
-      },
-      "dev-all": {
-        "continuous": true,
-        "readyWhen": {
-          "url": "http://localhost:4200"
-        },
-        "executor": "nx:run-commands",
-        "options": {
-          "commands": [
-            "pnpm exec nx run @travel-planner/travel-planner-react:serve",
-            "pnpm exec nx run @travel-planner/travel-planner-react:api"
-          ],
-          "parallel": true
-        }
-      },
-      "preview-all": {
-        "continuous": true,
-        "readyWhen": {
-          "url": "http://localhost:4300"
-        },
-        "executor": "nx:run-commands",
-        "options": {
-          "commands": [
-            "pnpm exec nx run @travel-planner/travel-planner-react:preview",
-            "pnpm exec nx run @travel-planner/travel-planner-react:api"
-          ],
-          "parallel": true
-        }
-      },
-      "storybook": {
-        "options": {
-          "args": [
-            "--port=6006"
-          ]
-        }
-      },
-      "chromatic": {
-        "dependsOn": [
-          "build-storybook"
-        ]
-      }
-    }
-  },
   "scripts": {
-    "chromatic": "chromatic --storybook-build-dir storybook-static",
+    "dev": "vite",
+    "api": "json-server-auth mock-api/data.json --routes mock-api/routes.json --port 3001",
+    "dev-all": "pnpm run \"/^(dev|api)$/\"",
+    "build": "vite build",
+    "preview": "vite preview",
+    "preview:all": "pnpm run \"/^(preview|api)$/\"",
+    "lint": "eslint .",
+    "typecheck": "tsc -b --noEmit",
+    "test": "vitest run",
+    "test:e2e": "cypress run",
+    "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test-storybook": "vitest run --project=storybook --root ../.."
+    "test-storybook": "vitest run --project=storybook",
+    "chromatic": "chromatic --storybook-build-dir storybook-static"
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "^5.3.1",
