@@ -8,9 +8,9 @@
     "dev-all": "pnpm run \"/^(dev|api)$/\"",
     "build": "vite build",
     "preview": "vite preview",
-    "preview:all": "pnpm run \"/^(preview|api)$/\"",
+    "preview-all": "pnpm run \"/^(preview|api)$/\"",
     "lint": "eslint .",
-    "typecheck": "tsc -b --noEmit",
+    "typecheck": "vue-tsc -b --noEmit",
     "test": "vitest run",
     "test:e2e": "cypress run"
   },
