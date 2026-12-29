@@ -5,7 +5,7 @@
   "scripts": {
     "react:dev": "nx run @travel-planner/travel-planner-react:dev",
     "react:api": "nx run @travel-planner/travel-planner-react:api",
-    "react:dev:all": "nx run @travel-planner/travel-planner-react:dev:all",
+    "react:dev:all": "nx run @travel-planner/travel-planner-react:dev-all",
     "react:build": "nx run @travel-planner/travel-planner-react:build",
     "react:lint": "nx run @travel-planner/travel-planner-react:lint",
     "react:typecheck": "nx run @travel-planner/travel-planner-react:typecheck",
@@ -17,7 +17,7 @@
 
     "vue:dev": "nx run @travel-planner/travel-planner-vue:dev",
     "vue:api": "nx run @travel-planner/travel-planner-vue:api",
-    "vue:dev:all": "nx run @travel-planner/travel-planner-vue:dev:all",
+    "vue:dev:all": "nx run @travel-planner/travel-planner-vue:dev-all",
     "vue:build": "nx run @travel-planner/travel-planner-vue:build",
     "vue:lint": "nx run @travel-planner/travel-planner-vue:lint",
     "vue:typecheck": "nx run @travel-planner/travel-planner-vue:typecheck",
