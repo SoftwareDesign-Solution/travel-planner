@@ -31,6 +31,7 @@ import type {
   Wishlist,
   WishlistFormValues,
 } from '#shared/schemas/wishlist.schema';
+import type { Pagination } from '#shared/utils/pagination-params';
 
 // import type { Prisma } from '../db/prisma/generated/client';
 // import { prisma } from '../db/prisma/client';
@@ -113,6 +114,12 @@ export function escapeLikePattern(text: string): string {
   return text.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
+/** Eine Seite der Wishlist und die Anzahl aller Treffer. */
+export interface WishlistSearchResult {
+  items: Wishlist[];
+  total: number;
+}
+
 /**
  * Sucht und sortiert in der Wishlist eines Benutzers (Filterung auf dem Server).
  *
@@ -122,14 +129,21 @@ export function escapeLikePattern(text: string): string {
  * Sortierung nach Name oder Preis. Die Bedingung auf `userId` gilt immer, auch
  * ohne Suchtext; `and()` und `or()` überspringen `undefined`.
  *
+ * Offset-Pagination: Die Datenbank liefert nur die Zeilen der Seite
+ * (`LIMIT`/`OFFSET`), eine zweite Abfrage zählt die Treffer. Bei gleichem Titel
+ * oder Preis entscheidet die ID – sonst wäre die Reihenfolge offen und ein Eintrag
+ * könnte auf zwei Seiten stehen.
+ *
  * @param userId - ID des angemeldeten Benutzers
  * @param filter - Geprüfter Filter aus den Suchparametern
- * @returns Passende Einträge in der gewählten Reihenfolge
+ * @param pagination - Seite (ab 1) und Seitengröße
+ * @returns Einträge der Seite und Anzahl aller Treffer; hinter der letzten Seite leer
  */
 export async function searchWishlist(
   userId: number,
   filter: DestinationFilter,
-): Promise<Wishlist[]> {
+  { page, pageSize }: Pagination,
+): Promise<WishlistSearchResult> {
   const search = filter.search.trim();
   const pattern = `%${escapeLikePattern(search)}%`;
   const direction = filter.sortDirection === 'asc' ? asc : desc;
@@ -150,26 +164,41 @@ export async function searchWishlist(
   //     ...(filter.tags.length > 0 && { tags: { hasEvery: filter.tags } }),
   //   },
   //   orderBy: [{ [filter.sortField]: filter.sortDirection }, { id: 'asc' }],
+  //   take: pageSize,
+  //   skip: (page - 1) * pageSize,
   // });
-  const rows = await db
-    .select()
-    .from(wishlist)
-    .where(
-      and(
-        eq(wishlist.userId, userId),
-        search
-          ? or(
-              ilike(wishlist.title, pattern),
-              ilike(wishlist.country, pattern),
-              ilike(wishlist.description, pattern),
-            )
-          : undefined,
-        filter.season ? eq(wishlist.season, filter.season) : undefined,
-        filter.tags.length > 0 ? arrayContains(wishlist.tags, filter.tags) : undefined,
-      ),
-    )
-    .orderBy(direction(sortColumn), asc(wishlist.id));
-  return rows.map(toWishlist);
+  // const total = await prisma.wishlist.count({ where: … }); // gleiche Bedingung
+  const where = and(
+    eq(wishlist.userId, userId),
+    search
+      ? or(
+          ilike(wishlist.title, pattern),
+          ilike(wishlist.country, pattern),
+          ilike(wishlist.description, pattern),
+        )
+      : undefined,
+    filter.season ? eq(wishlist.season, filter.season) : undefined,
+    filter.tags.length > 0 ? arrayContains(wishlist.tags, filter.tags) : undefined,
+  );
+
+  // Vor der Pagination: alle Treffer
+  // const rows = await db
+  //   .select()
+  //   .from(wishlist)
+  //   .where(where)
+  //   .orderBy(direction(sortColumn), asc(wishlist.id));
+  // return rows.map(toWishlist);
+  const [rows, total] = await Promise.all([
+    db
+      .select()
+      .from(wishlist)
+      .where(where)
+      .orderBy(direction(sortColumn), asc(wishlist.id))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize),
+    db.$count(wishlist, where),
+  ]);
+  return { items: rows.map(toWishlist), total };
 }
 
 /**

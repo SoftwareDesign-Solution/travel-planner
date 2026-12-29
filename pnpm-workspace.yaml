@@ -13,6 +13,7 @@ allowBuilds:
   prisma: true
   '@parcel/watcher': false
   msw: true
+  vue-demi: false
 hoistPattern:
   - '*'
   - '!esbuild'

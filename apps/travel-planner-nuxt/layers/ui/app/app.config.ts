@@ -31,4 +31,20 @@ export default defineAppConfig({
     teal: { panel: 'bg-teal-dark', accent: 'text-coral-soft' },
     coral: { panel: 'bg-coral-dark', accent: 'text-teal-soft' },
   },
+  /** Nuxt UI: Farben und Aussehen der Komponenten. */
+  ui: {
+    // coral als eigene Farbskala in assets/css/styles.css
+    colors: { primary: 'coral', neutral: 'stone' },
+    pagination: {
+      slots: {
+        list: 'gap-1.5',
+        first: 'size-9 justify-center rounded-lg p-0 font-mono text-[13px]',
+        prev: 'size-9 justify-center rounded-lg p-0 font-mono text-[13px]',
+        item: 'size-9 justify-center rounded-lg p-0 font-mono text-[13px] data-selected:font-semibold',
+        next: 'size-9 justify-center rounded-lg p-0 font-mono text-[13px]',
+        last: 'size-9 justify-center rounded-lg p-0 font-mono text-[13px]',
+        ellipsis: 'flex size-9 items-center justify-center font-mono text-[13px] text-ink-soft',
+      },
+    },
+  },
 });

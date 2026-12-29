@@ -25,7 +25,7 @@
  * Ab Phase 11a steht über den Filtern die Leiste `WishlistSummary` mit Reisezeitraum
  * und Anzahl der Ziele – auch bei leerer Wishlist.
  *
- * Ab Kapitel 24 (Nuxt-Workshop) filtert der Server: `useFetch('/api/wishlist')`
+ * Ab Kapitel 24 (Nuxt-Workshop) filtert der Server: `useFetch('/api/wishlist/search')`
  * schickt den Filter aus der Adresse als Suchparameter mit und lädt bei jeder
  * Änderung neu (reaktive Option `query`). Die gefilterte Liste hat einen eigenen,
  * automatisch erzeugten Key. `useWishlist` mit dem Key `'wishlist'` liefert
@@ -34,6 +34,12 @@
  * Ändert sich die ganze Wishlist (Löschen, Bearbeiten, KI-Vorschläge), lädt ein
  * `watch` die Treffer neu. Der Katalog filtert weiterhin im Browser.
  *
+ * Pagination: `page` und `pageSize` stehen wie die Filter in der Adresse und gehen
+ * über dieselbe reaktive `query` an die Route. Beim Blättern bleibt die alte Seite
+ * sichtbar und wird blass (`searchStatus === 'pending'`). Gibt es die Seite nicht
+ * (mehr), z. B. nach dem Löschen des letzten Eintrags darauf, führt die Seite auf
+ * die letzte weiter.
+ *
  * Vue-App zum Vergleich: `useWishlistQuery` und `useRemoveFromWishlistMutation`
  * (Pinia Colada).
  */
@@ -41,6 +47,8 @@
 /* Imports */
 import type { DestinationFilter } from '#shared/schemas/destination-filter.schema';
 import type { Wishlist } from '#shared/schemas/wishlist.schema';
+
+import { SORT_FIELD_LABELS } from '#shared/schemas/destination-filter.schema';
 
 /* Composables */
 useHead({ title: 'Meine Wishlist' });
@@ -73,7 +81,12 @@ const editingEntry = ref<Wishlist | null>(null);
 const filter = computed<DestinationFilter>({
   get: () => parseFilterParams(route.query),
   set: (value) => {
-    void router.replace({ query: Object.fromEntries(toFilterParams(value)) });
+    // Vor der Pagination: nur die Filter
+    // void router.replace({ query: Object.fromEntries(toFilterParams(value)) });
+    // `page` entfällt, die Liste beginnt wieder bei Seite 1; `pageSize` bleibt
+    void router.replace({
+      query: { ...Object.fromEntries(toFilterParams(value)), pageSize: route.query.pageSize },
+    });
   },
 });
 
@@ -85,20 +98,33 @@ const availableTags = computed(() => collectTags(entries.value));
 /* Data */
 
 /** Suchparameter für die Server-Route, dieselben wie in der Adresse. */
-const searchQuery = computed(() => Object.fromEntries(toFilterParams(filter.value)));
+// Vor der Pagination: nur die Filter
+// const searchQuery = computed(() => Object.fromEntries(toFilterParams(filter.value)));
+const searchQuery = computed(() => ({
+  ...Object.fromEntries(toFilterParams(filter.value)),
+  ...parsePagination(route.query),
+}));
 
 /** Treffer der Suche; eigener Key, die ganze Wishlist bleibt unter `'wishlist'`. */
 const {
-  data: visibleEntries,
+  // Vor der Pagination: data: visibleEntries
+  data: result,
   status: searchStatus,
   refresh: refreshSearch,
-} = await useFetch('/api/wishlist', {
+} = await useFetch('/api/wishlist/search', {
   query: searchQuery,
-  default: () => [],
+  // default: () => [],
+  default: () => ({ items: [], total: 0, page: 1, pageSize: DEFAULT_PAGE_SIZE }),
 });
+/** Einträge der aktuellen Seite. */
+const visibleEntries = computed(() => result.value.items);
 
 // Ganze Wishlist geändert (Löschen, Bearbeiten, KI-Vorschläge): Treffer neu laden
 watch(entries, () => refreshSearch());
+
+// Seite gibt es nicht (mehr), z. B. ?page=9: weiter auf die letzte
+await redirectToLastPage();
+watch(result, () => redirectToLastPage());
 
 /* Functions */
 
@@ -109,6 +135,18 @@ const removeErrorWithoutCard = computed(
     !visibleEntries.value.some((entry) => entry.id === removeErrorId.value),
 );
 
+/** Ersetzt die Adresse, wenn `page` hinter der letzten Seite liegt. */
+async function redirectToLastPage() {
+  const { total, page, pageSize } = result.value;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  if (searchStatus.value !== 'success' || page <= pageCount) return;
+
+  await navigateTo(
+    { path: route.path, query: { ...route.query, page: pageCount }, hash: route.hash },
+    { replace: true },
+  );
+}
+
 /** Nächste Reise zu einem Eintrag (läuft gerade oder beginnt als nächste). */
 function nextTripOf(entry: Wishlist) {
   return findNextTrip(
@@ -117,9 +155,10 @@ function nextTripOf(entry: Wishlist) {
   );
 }
 
-/** Alle Filter zurücksetzen: Adresse ohne Suchparameter. */
+/** Alle Filter zurücksetzen; die gewählte Seitengröße bleibt. */
 function resetFilter() {
-  void router.replace({ query: {} });
+  // Vor der Pagination: void router.replace({ query: {} });
+  void router.replace({ query: { pageSize: route.query.pageSize } });
 }
 
 /** Entfernt einen Eintrag nach der Rückfrage in der Karte. */
@@ -223,7 +262,7 @@ async function handleRemove(id: number) {
         v-if="visibleEntries.length === 0"
       -->
       <EmptyState
-        v-else-if="visibleEntries.length === 0"
+        v-else-if="result.total === 0"
         title="Keine passenden Einträge"
         description="Passe die Suche oder die Filter an, um mehr Einträge zu sehen."
       >
@@ -242,7 +281,18 @@ async function handleRemove(id: number) {
         <h2 class="sr-only">
           Gemerkte Reiseziele
         </h2>
+        <ResultInfo
+          :page="result.page"
+          :page-size="result.pageSize"
+          :total="result.total"
+        />
+        <!-- Vor der Pagination: drei Spalten
         <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        -->
+        <ul
+          class="grid gap-6 transition-opacity sm:grid-cols-2 xl:grid-cols-4"
+          :class="{ 'opacity-60': searchStatus === 'pending' }"
+        >
           <li
             v-for="(entry, index) in visibleEntries"
             :key="entry.id"
@@ -255,7 +305,7 @@ async function handleRemove(id: number) {
             <DestinationCard
               :destination="entry"
               :to="entry.slug ? `/destinations/${entry.slug}` : undefined"
-              :eager="index < 3"
+              :eager="index < 4"
             >
               <template #actions>
                 <!-- Vor dem Bearbeiten-Dialog: „Bearbeiten“ gesperrt
@@ -303,6 +353,12 @@ async function handleRemove(id: number) {
             </DestinationCard>
           </li>
         </ul>
+        <WishlistPagination
+          :page="result.page"
+          :page-size="result.pageSize"
+          :total="result.total"
+          :sort-label="SORT_FIELD_LABELS[filter.sortField]"
+        />
       </template>
     </template>
 

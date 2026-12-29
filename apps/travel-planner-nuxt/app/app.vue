@@ -10,7 +10,13 @@
  * `useHead` setzt die Titel-Vorlage für alle Seiten: Eine Seite mit
  * `useHead({ title: 'Ziele entdecken' })` heißt im Browser-Tab
  * „Ziele entdecken · Travel Planner“ (Next.js: `metadata.title.template`).
+ *
+ * `<UApp>` stellt die Komponenten von Nuxt UI ein: `de` übersetzt ihre eingebauten
+ * Texte, z. B. die `aria-label` der Pagination. Toasts nutzt die App nicht.
  */
+
+/* Imports */
+import { de } from '@nuxt/ui/locale';
 
 /* Composables */
 // Markenname aus der App-Config des Layers `ui` (Phase 11b)
@@ -31,7 +37,13 @@ useHead({
     </h1>
   </main>
   -->
-  <NuxtLayout>
-    <NuxtPage />
-  </NuxtLayout>
+  <!-- Vor Nuxt UI: NuxtLayout direkt hier, ohne UApp -->
+  <UApp
+    :locale="de"
+    :toaster="null"
+  >
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
+  </UApp>
 </template>

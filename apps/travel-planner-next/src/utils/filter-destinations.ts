@@ -116,7 +116,11 @@ export function filterDestinations<T extends FilterableDestination>(
  * @param destinations - Liste der Reiseziele
  * @returns Sortierte Liste der Tags
  */
-export function collectTags(destinations: readonly FilterableDestination[]): string[] {
+// Vor der Pagination: vollständige Reiseziele
+// export function collectTags(destinations: readonly FilterableDestination[]): string[] {
+export function collectTags(
+  destinations: readonly Pick<FilterableDestination, 'tags'>[],
+): string[] {
   return [...new Set(destinations.flatMap((destination) => destination.tags))].sort(
     collator.compare,
   );

@@ -33,6 +33,7 @@ const CHAIN_METHODS = [
   'leftJoin',
   'orderBy',
   'limit',
+  'offset',
   'for',
   'values',
   'set',
@@ -81,6 +82,12 @@ export const db = {
   insert: vi.fn(() => createQuery()),
   update: vi.fn(() => createQuery()),
   delete: vi.fn(() => createQuery()),
+  /** Anzahl der Zeilen; `await` liefert wie bei Abfragen das nächste Ergebnis. */
+  $count: vi.fn(
+    (..._args: unknown[]): PromiseLike<unknown> => ({
+      then: (onFulfilled, onRejected) => nextResult().then(onFulfilled, onRejected),
+    }),
+  ),
   transaction: vi.fn((callback: (tx: unknown) => unknown) => callback(db)),
 };
 

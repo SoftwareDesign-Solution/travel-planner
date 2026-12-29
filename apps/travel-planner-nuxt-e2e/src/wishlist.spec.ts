@@ -104,9 +104,9 @@ test.describe('Wishlist-Ablauf', () => {
     await goto(`/wishlist?search=${lissabon.title}`, { waitUntil: 'hydration' });
     await expect(page.getByRole('heading', { name: 'Keine passenden Einträge' })).toBeVisible();
 
-    const response = await page.request.get('/api/wishlist', { params: { search: lissabon.title } });
+    const response = await page.request.get('/api/wishlist/search', { params: { search: lissabon.title } });
     expect(response.ok()).toBe(true);
-    expect(await response.json()).toEqual([]);
+    expect(await response.json()).toMatchObject({ items: [], total: 0 });
   });
 
   test('entfernt einen Eintrag erst nach der Rückfrage', async ({ page, app, goto, user: _user }) => {

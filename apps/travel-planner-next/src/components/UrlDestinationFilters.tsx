@@ -14,6 +14,9 @@
  * kurze Pause beim Tippen entsteht – sonst gäbe es eine Server-Anfrage je Taste.
  * Alle anderen Filter wirken sofort.
  *
+ * Eine Filteränderung baut die Adresse neu auf: `page` entfällt, die Liste beginnt
+ * wieder bei Seite 1. Nur `pageSize` bleibt erhalten (Pagination der Wishlist).
+ *
  * React-App zum Vergleich: dort hält die Seite den Filter mit `useState` und
  * filtert im Browser.
  */
@@ -21,7 +24,7 @@
 'use client';
 
 /* Imports */
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
 import type { DestinationFilter } from '@/schemas/destination-filter.schema';
@@ -48,6 +51,7 @@ export function UrlDestinationFilters({ filter, availableTags }: UrlDestinationF
   /* Hooks (Router) */
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
   /* State */
@@ -77,7 +81,12 @@ export function UrlDestinationFilters({ filter, availableTags }: UrlDestinationF
 
   /* Functions / Event Handlers */
   function navigate(next: DestinationFilter) {
-    const query = toFilterParams(next).toString();
+    // Vor der Pagination: nur die Filter
+    // const query = toFilterParams(next).toString();
+    const params = toFilterParams(next);
+    const pageSize = searchParams.get('pageSize');
+    if (pageSize) params.set('pageSize', pageSize);
+    const query = params.toString();
     startTransition(() => {
       router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
     });

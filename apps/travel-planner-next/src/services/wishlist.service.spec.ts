@@ -14,6 +14,7 @@ import type { Destination } from '@/schemas/destination.schema';
 import type { WishlistFormValues } from '@/schemas/wishlist.schema';
 
 import { wishlist } from '@/db/drizzle/schemas/wishlist';
+import { DEFAULT_DESTINATION_FILTER } from '@/schemas/destination-filter.schema';
 import { db, mockResults, queries, resetDb, sqlOf } from '@/test/mock-db';
 
 import {
@@ -22,6 +23,8 @@ import {
   findWishlistEntry,
   findWishlistEntryBySlug,
   getWishlist,
+  getWishlistOverview,
+  getWishlistPage,
   removeFromWishlist,
   replaceWishlistEntry,
   toWishlist,
@@ -153,6 +156,63 @@ describe('getWishlist', () => {
 
   it('liefert eine leere Liste ohne Einträge', async () => {
     await expect(getWishlist(USER_ID)).resolves.toEqual([]);
+  });
+});
+
+describe('getWishlistPage', () => {
+  const FIRST_PAGE = { page: 1, pageSize: 4 } as const;
+
+  it('lädt nur die Zeilen der Seite und zählt alle Treffer des Benutzers', async () => {
+    mockResults([CATALOG_ROW, OWN_ROW], 12);
+
+    const result = await getWishlistPage(USER_ID, DEFAULT_DESTINATION_FILTER, {
+      page: 3,
+      pageSize: 4,
+    });
+
+    expect(result.items.map((entry) => entry.id)).toEqual([11, 12]);
+    expect(result.total).toBe(12);
+    expect(sqlOf(queries[0])).toEqual({ sql: '"wishlist"."user_id" = $1', params: [USER_ID] });
+    expect(queries[0].limit).toHaveBeenCalledWith(4);
+    expect(queries[0].offset).toHaveBeenCalledWith(8);
+    // Gezählt wird mit derselben Bedingung
+    expect(db.$count).toHaveBeenCalledWith(wishlist, queries[0].where.mock.lastCall?.[0]);
+  });
+
+  it('verknüpft Benutzer, Suche, Saison und Tags mit UND', async () => {
+    mockResults([], 0);
+    await getWishlistPage(
+      USER_ID,
+      { ...DEFAULT_DESTINATION_FILTER, search: ' see ', season: 'Sommer', tags: ['Strand'] },
+      FIRST_PAGE,
+    );
+
+    const { sql, params } = sqlOf(queries[0]);
+    expect(sql).toBe(
+      '("wishlist"."user_id" = $1 and ("wishlist"."title" ilike $2 or ' +
+        '"wishlist"."country" ilike $3 or "wishlist"."description" ilike $4) and ' +
+        '"wishlist"."season" = $5 and "wishlist"."tags" @> $6)',
+    );
+    expect(params.slice(0, 5)).toEqual([USER_ID, '%see%', '%see%', '%see%', 'Sommer']);
+  });
+
+  it('sucht nach Sonderzeichen von LIKE wörtlich', async () => {
+    mockResults([], 0);
+    await getWishlistPage(USER_ID, { ...DEFAULT_DESTINATION_FILTER, search: '50%_' }, FIRST_PAGE);
+
+    expect(sqlOf(queries[0]).params[1]).toBe('%50\\%\\_%');
+  });
+});
+
+describe('getWishlistOverview', () => {
+  it('zählt die Einträge und sammelt die Tags ohne Doppelte', async () => {
+    mockResults([{ tags: ['Stadt', 'Kultur'] }, { tags: ['Kultur', 'Meer'] }]);
+
+    await expect(getWishlistOverview(USER_ID)).resolves.toEqual({
+      entryCount: 2,
+      availableTags: ['Kultur', 'Meer', 'Stadt'],
+    });
+    expect(sqlOf(queries[0]).params).toEqual([USER_ID]);
   });
 });
 

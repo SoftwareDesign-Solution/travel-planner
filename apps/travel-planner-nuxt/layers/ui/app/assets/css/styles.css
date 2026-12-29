@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@nuxt/ui";
 
 /* Layer `ui` (vor Phase 11b: app/assets/css/styles.css).
    Tailwind durchsucht von selbst nur den Ordner app/ der App. Ohne diese Zeile fehlen im CSS
@@ -44,6 +45,29 @@
   --spacing-destination: 1.5rem;
 
 }
+
+/* Farbskala für Nuxt UI (primary in app.config.ts). Nuxt UI erwartet die Stufen 50 bis 950;
+   500 ist genau --color-coral, 600 genau --color-coral-deep. */
+@theme static {
+  --color-coral-50: oklch(0.97 0.014 15);
+  --color-coral-100: oklch(0.94 0.03 15);
+  --color-coral-200: oklch(0.89 0.06 15);
+  --color-coral-300: oklch(0.81 0.09 15);
+  --color-coral-400: oklch(0.69 0.12 15);
+  --color-coral-500: oklch(0.55 0.13 15);
+  --color-coral-600: oklch(0.48 0.13 15);
+  --color-coral-700: oklch(0.41 0.11 15);
+  --color-coral-800: oklch(0.35 0.09 15);
+  --color-coral-900: oklch(0.3 0.07 15);
+  --color-coral-950: oklch(0.2 0.05 15);
+}
+
+/* Nuxt UI nutzt Text- und Rahmenfarbe der App */
+:root {
+  --ui-text: var(--color-ink);
+  --ui-border-accented: var(--color-field);
+}
+
 /* Sichtbarer Tastaturfokus für alle interaktiven Elemente (nur bei Tastaturbedienung, nicht beim Mausklick) */
 @utility focus-ring { @apply outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal; }
 /* Gemeinsame Inhaltsbreite für Header und Seiten, damit alles bündig steht */
