@@ -27,8 +27,15 @@ export type GridItem = CardDestination & { id: number };
 
 /* Constants */
 
-/** Erste Reihe im größten Raster (drei Spalten). */
-const EAGER_COUNT = 3;
+// Vor der Pagination: immer drei Spalten
+// /** Erste Reihe im größten Raster (drei Spalten). */
+// const EAGER_COUNT = 3;
+
+/** Klassen je Spaltenzahl; vollständig ausgeschrieben, damit Tailwind sie findet. */
+const GRID_COLUMNS = {
+  3: 'sm:grid-cols-2 lg:grid-cols-3',
+  4: 'sm:grid-cols-2 xl:grid-cols-4',
+} as const;
 
 /* Props */
 export interface DestinationGridProps<T extends GridItem> {
@@ -40,6 +47,8 @@ export interface DestinationGridProps<T extends GridItem> {
   renderActions?: (item: T) => ReactNode;
   /** Saison zusätzlich in der Meta-Zeile zeigen. */
   showSeasonInMeta?: boolean;
+  /** Spalten auf großen Bildschirmen; die Wishlist zeigt vier (Seitengrößen 4, 8, 12). */
+  columns?: keyof typeof GRID_COLUMNS;
 }
 
 /* Component */
@@ -48,10 +57,12 @@ export function DestinationGrid<T extends GridItem>({
   getHref,
   renderActions,
   showSeasonInMeta,
+  columns = 3,
 }: DestinationGridProps<T>) {
   /* Render */
   return (
-    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    // Vorher: <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className={`grid gap-6 ${GRID_COLUMNS[columns]}`}>
       {items.map((item, index) => (
         <li key={item.id} className="grid">
           <DestinationCard
@@ -60,7 +71,7 @@ export function DestinationGrid<T extends GridItem>({
             actions={renderActions?.(item)}
             showSeasonInMeta={showSeasonInMeta}
             // Erste Reihe sofort laden, der Rest beim Scrollen
-            eager={index < EAGER_COUNT}
+            eager={index < columns}
           />
         </li>
       ))}

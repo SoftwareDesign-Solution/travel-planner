@@ -39,6 +39,16 @@ export class AppPage {
     return this.cards().filter({ has: this.page.getByRole('heading', { name: title }) });
   }
 
+  /** Ergebniszeile der Wishlist, z. B. „Ziele 5–8 von 12“. */
+  resultInfo(): Locator {
+    return this.page.locator('#ergebnisse');
+  }
+
+  /** Seitennavigation der Wishlist. */
+  pagination(): Locator {
+    return this.page.getByRole('navigation', { name: 'Seitennavigation' });
+  }
+
   /** Suchfeld der Filterleiste. */
   searchField(): Locator {
     return this.page.getByRole('searchbox');

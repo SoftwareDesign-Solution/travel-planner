@@ -19,9 +19,20 @@
 
 /* Imports */
 import 'server-only';
-import { and, asc, desc, eq, isNull } from 'drizzle-orm';
+import {
+  and,
+  arrayContains,
+  asc,
+  desc,
+  eq,
+  ilike,
+  isNull,
+  or,
+  type SQL,
+} from 'drizzle-orm';
 import { createSelectSchema } from 'drizzle-zod';
 
+import type { DestinationFilter } from '@/schemas/destination-filter.schema';
 import type { Destination } from '@/schemas/destination.schema';
 import type {
   CreateWishlist,
@@ -29,6 +40,7 @@ import type {
   Wishlist,
   WishlistFormValues,
 } from '@/schemas/wishlist.schema';
+import type { Pagination } from '@/utils/pagination-params';
 
 import { db } from '@/db/drizzle/client';
 import { wishlist } from '@/db/drizzle/schemas/wishlist';
@@ -36,6 +48,7 @@ import { wishlist } from '@/db/drizzle/schemas/wishlist';
 // import { prisma } from '@/db/prisma/client';
 import { wishlistDetailsSchema } from '@/schemas/destination-details.schema';
 import { seasonSchema } from '@/schemas/destination.schema';
+import { collectTags } from '@/utils/filter-destinations';
 
 import { getDestinationById } from './destination.service';
 
@@ -94,6 +107,97 @@ export async function getWishlist(userId: number): Promise<Wishlist[]> {
     .where(eq(wishlist.userId, userId))
     .orderBy(asc(wishlist.id));
   return rows.map(toWishlist);
+}
+
+/**
+ * Übersetzt Suche, Saison und Tags in eine Bedingung für die Datenbank.
+ *
+ * @remarks
+ * Gleiche Regeln wie `filterDestinations`: Der Suchtext darf in Titel, Land oder
+ * Beschreibung stehen, ein Eintrag muss alle gewählten Tags haben. Die `userId`
+ * ist immer Teil der Bedingung, fremde Einträge kommen nie zurück.
+ *
+ * @param userId - ID des angemeldeten Benutzers
+ * @param filter - Filterzustand; die Sortierung spielt hier keine Rolle
+ * @returns Bedingung für `where`
+ */
+export function buildWhere(
+  userId: number,
+  { search, season, tags }: Pick<DestinationFilter, 'search' | 'season' | 'tags'>,
+): SQL | undefined {
+  // %, _ und \ sind in LIKE Sonderzeichen; im Suchtext stehen sie für sich selbst
+  const text = search.trim().replace(/[\\%_]/g, '\\$&');
+  const pattern = `%${text}%`;
+
+  return and(
+    eq(wishlist.userId, userId),
+    text
+      ? or(
+          ilike(wishlist.title, pattern),
+          ilike(wishlist.country, pattern),
+          ilike(wishlist.description, pattern),
+        )
+      : undefined,
+    season ? eq(wishlist.season, season) : undefined,
+    tags.length > 0 ? arrayContains(wishlist.tags, tags) : undefined,
+  );
+}
+
+/** Eine Seite der Wishlist und die Anzahl aller Treffer. */
+export interface WishlistPageResult {
+  items: Wishlist[];
+  total: number;
+}
+
+/**
+ * Lädt eine Seite der Wishlist, gefiltert und sortiert (Offset-Pagination).
+ *
+ * @remarks
+ * Die Datenbank liefert nur die Zeilen der Seite (`LIMIT`/`OFFSET`), eine zweite
+ * Abfrage zählt die Treffer. Bei gleichem Titel oder Preis entscheidet die ID –
+ * sonst wäre die Reihenfolge offen und ein Eintrag könnte auf zwei Seiten stehen.
+ *
+ * @param userId - ID des angemeldeten Benutzers
+ * @param filter - Filter und Sortierung
+ * @param pagination - Seite (ab 1) und Seitengröße
+ * @returns Einträge der Seite und Anzahl aller Treffer; hinter der letzten Seite leer
+ */
+export async function getWishlistPage(
+  userId: number,
+  filter: DestinationFilter,
+  { page, pageSize }: Pagination,
+): Promise<WishlistPageResult> {
+  const where = buildWhere(userId, filter);
+  const direction = filter.sortDirection === 'asc' ? asc : desc;
+  const column = filter.sortField === 'price' ? wishlist.price : wishlist.title;
+
+  const [rows, total] = await Promise.all([
+    db
+      .select()
+      .from(wishlist)
+      .where(where)
+      .orderBy(direction(column), asc(wishlist.id))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize),
+    db.$count(wishlist, where),
+  ]);
+  return { items: rows.map(toWishlist), total };
+}
+
+/**
+ * Anzahl der Einträge und alle Tags der Wishlist, unabhängig von Filter und Seite.
+ *
+ * @param userId - ID des angemeldeten Benutzers
+ * @returns Anzahl für die Übersicht und Tags für die Filterleiste
+ */
+export async function getWishlistOverview(
+  userId: number,
+): Promise<{ entryCount: number; availableTags: string[] }> {
+  const rows = await db
+    .select({ tags: wishlist.tags })
+    .from(wishlist)
+    .where(eq(wishlist.userId, userId));
+  return { entryCount: rows.length, availableTags: collectTags(rows) };
 }
 
 /**
