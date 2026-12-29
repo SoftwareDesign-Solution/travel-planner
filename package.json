@@ -3,26 +3,27 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "react:dev": "nx run @travel-planner/travel-planner-react:dev-all",
+    "react:dev": "nx run @travel-planner/travel-planner-react:dev",
     "react:api": "nx run @travel-planner/travel-planner-react:api",
+    "react:dev:all": "nx run @travel-planner/travel-planner-react:dev:all",
     "react:build": "nx run @travel-planner/travel-planner-react:build",
-    "react:test": "nx run @travel-planner/travel-planner-react:test",
     "react:lint": "nx run @travel-planner/travel-planner-react:lint",
+    "react:typecheck": "nx run @travel-planner/travel-planner-react:typecheck",
+    "react:test": "nx run @travel-planner/travel-planner-react:test",
     "react:e2e": "nx run @travel-planner/travel-planner-react-e2e:e2e",
     "react:storybook": "nx run @travel-planner/travel-planner-react:storybook",
     "react:storybook:test": "nx run @travel-planner/travel-planner-react:test-storybook",
     "react:chromatic": "nx run @travel-planner/travel-planner-react:chromatic",
-    "react:export:react-basics": "node tools/export-workshop.mjs --course react-basics",
-    "react:export:react-advanced": "node tools/export-workshop.mjs --course react-advanced",
-    "react:export:storybook-react": "node tools/export-workshop.mjs --course storybook-react",
-    "vue:dev": "nx run @travel-planner/travel-planner-vue:dev-all",
+
+    "vue:dev": "nx run @travel-planner/travel-planner-vue:dev",
     "vue:api": "nx run @travel-planner/travel-planner-vue:api",
+    "vue:dev:all": "nx run @travel-planner/travel-planner-vue:dev:all",
     "vue:build": "nx run @travel-planner/travel-planner-vue:build",
-    "vue:test": "nx run @travel-planner/travel-planner-vue:test",
     "vue:lint": "nx run @travel-planner/travel-planner-vue:lint",
+    "vue:typecheck": "nx run @travel-planner/travel-planner-vue:typecheck",
+    "vue:test": "nx run @travel-planner/travel-planner-vue:test",
     "vue:e2e": "nx run @travel-planner/travel-planner-vue-e2e:e2e",
-    "vue:export:vue-basics": "node tools/export-workshop.mjs --course vue-basics",
-    "vue:export:vue-advanced": "node tools/export-workshop.mjs --course vue-advanced",
+    
     "next:dev": "nx run @travel-planner/travel-planner-next:dev",
     "next:build": "nx run @travel-planner/travel-planner-next:build",
     "next:test": "nx run @travel-planner/travel-planner-next:test",
@@ -39,7 +40,7 @@
     "next:prisma:migrate": "pnpm --filter @travel-planner/travel-planner-next exec prisma migrate deploy",
     "next:prisma:seed": "pnpm --filter @travel-planner/travel-planner-next exec prisma db seed",
     "next:prisma:studio": "pnpm --filter @travel-planner/travel-planner-next exec prisma studio",
-    "next:export": "node tools/export-workshop.mjs --course next",
+    
     "nuxt:dev": "nx run @travel-planner/travel-planner-nuxt:serve",
     "nuxt:build": "nx run @travel-planner/travel-planner-nuxt:build",
     "nuxt:test": "nx run @travel-planner/travel-planner-nuxt:test",
@@ -52,10 +53,19 @@
     "nuxt:prisma:migrate": "pnpm --filter @travel-planner/travel-planner-nuxt exec prisma migrate deploy",
     "nuxt:prisma:seed": "pnpm --filter @travel-planner/travel-planner-nuxt exec prisma db seed",
     "nuxt:prisma:studio": "pnpm --filter @travel-planner/travel-planner-nuxt exec prisma studio",
-    "nuxt:export": "node tools/export-workshop.mjs --course nuxt",
-    "export:check": "node tools/export-workshop.mjs --check",
+    
     "test": "nx run-many -t test",
-    "lint": "nx run-many -t lint"
+    "lint": "nx run-many -t lint",
+
+    "react:export:react-basics": "node tools/export-workshop.mjs --course react-basics",
+    "react:export:react-advanced": "node tools/export-workshop.mjs --course react-advanced",
+    "react:export:storybook-react": "node tools/export-workshop.mjs --course storybook-react",
+    "vue:export:vue-basics": "node tools/export-workshop.mjs --course vue-basics",
+    "vue:export:vue-advanced": "node tools/export-workshop.mjs --course vue-advanced",
+    "next:export": "node tools/export-workshop.mjs --course next",
+    "nuxt:export": "node tools/export-workshop.mjs --course nuxt",
+    "export:check": "node tools/export-workshop.mjs --check"
+
   },
   "private": true,
   "devDependencies": {
