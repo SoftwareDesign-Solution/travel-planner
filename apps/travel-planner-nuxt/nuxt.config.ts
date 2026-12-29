@@ -1,4 +1,5 @@
-import tailwindcss from "@tailwindcss/vite";
+// Vor Nuxt UI: eigenes Tailwind-Plugin, jetzt bringt @nuxt/ui es mit
+// import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from 'node:url';
 import { defineNuxtConfig } from 'nuxt/config';
 import tsconfigPaths from 'vite-tsconfig-paths';
@@ -8,7 +9,23 @@ export default defineNuxtConfig({
   workspaceDir: '../../',
   devtools: { enabled: true },
   // nuxt-auth-utils: Sitzung im verschlüsselten Cookie (setUserSession, useUserSession, …)
-  modules: ['@nx/nuxt/ready-signal', 'nuxt-auth-utils'],
+  // Vor Nuxt UI (Pagination der Wishlist):
+  // modules: ['@nx/nuxt/ready-signal', 'nuxt-auth-utils'],
+  modules: ['@nx/nuxt/ready-signal', 'nuxt-auth-utils', '@nuxt/ui'],
+  // Nuxt UI ohne Dark Mode, das Design kennt nur helle Farben
+  ui: {
+    colorMode: false,
+  },
+  // Schriften aus styles.css: @nuxt/fonts (Teil von Nuxt UI) lädt sie beim Build herunter und
+  // liefert sie selbst aus. Vorher: nur sichtbar, wenn sie lokal installiert waren
+  fonts: {
+    defaults: { subsets: ['latin'] },
+    families: [
+      { name: 'Public Sans', provider: 'google', weights: ['100 900'], styles: ['normal'] },
+      { name: 'Instrument Serif', provider: 'google', weights: [400], styles: ['normal', 'italic'] },
+      { name: 'IBM Plex Mono', provider: 'google', weights: [400, 500, 600], styles: ['normal'] },
+    ],
+  },
   // Eigenes Modul aus modules/trip-calendar/ (Phase 11b), von Nuxt automatisch registriert
   tripCalendar: {
     productName: 'Travel Planner',
@@ -55,6 +72,7 @@ export default defineNuxtConfig({
     openaiApiKey: '',
   },
   vite: {
-    plugins: [tsconfigPaths({ loose: true }), tailwindcss()],
+    // Vor Nuxt UI: plugins: [tsconfigPaths({ loose: true }), tailwindcss()],
+    plugins: [tsconfigPaths({ loose: true })],
   },
 });

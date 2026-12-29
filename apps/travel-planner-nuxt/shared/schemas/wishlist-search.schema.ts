@@ -1,5 +1,5 @@
 /**
- * Wishlist-Suche – Suchparameter von `GET /api/wishlist` prüfen.
+ * Wishlist-Suche – Suchparameter von `GET /api/wishlist/search` prüfen.
  *
  * @remarks
  * Die Wishlist-Seite filtert auf dem Server (Kapitel 24 im Nuxt-Workshop), der

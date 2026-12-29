@@ -195,13 +195,15 @@ describe('searchWishlist', () => {
     sortField: 'title',
     sortDirection: 'asc',
   };
+  const FIRST_PAGE = { page: 1, pageSize: 4 } as const;
 
   it('filtert ohne Suchtext nur nach dem Benutzer', async () => {
-    mockResults([OWN_ROW]);
+    mockResults([OWN_ROW], 1);
 
-    const entries = await searchWishlist(USER_ID, FILTER);
+    const { items, total } = await searchWishlist(USER_ID, FILTER, FIRST_PAGE);
 
-    expect(entries).toHaveLength(1);
+    expect(items).toHaveLength(1);
+    expect(total).toBe(1);
     expect(sqlOf(queries[0])).toEqual({
       sql: '"wishlist"."user_id" = $1',
       params: [USER_ID],
@@ -209,7 +211,8 @@ describe('searchWishlist', () => {
   });
 
   it('sucht in Titel, Land und Beschreibung mit maskierten Platzhaltern', async () => {
-    await searchWishlist(USER_ID, { ...FILTER, search: ' 50% ' });
+    mockResults([], 0);
+    await searchWishlist(USER_ID, { ...FILTER, search: ' 50% ' }, FIRST_PAGE);
 
     expect(sqlOf(queries[0])).toEqual({
       sql: '("wishlist"."user_id" = $1 and ("wishlist"."title" ilike $2 or "wishlist"."country" ilike $3 or "wishlist"."description" ilike $4))',
@@ -218,7 +221,8 @@ describe('searchWishlist', () => {
   });
 
   it('verlangt Saison und alle gewählten Tags', async () => {
-    await searchWishlist(USER_ID, { ...FILTER, season: 'Sommer', tags: ['See', 'Sport'] });
+    mockResults([], 0);
+    await searchWishlist(USER_ID, { ...FILTER, season: 'Sommer', tags: ['See', 'Sport'] }, FIRST_PAGE);
 
     expect(sqlOf(queries[0])).toEqual({
       sql: '("wishlist"."user_id" = $1 and "wishlist"."season" = $2 and "wishlist"."tags" @> $3)',
@@ -228,10 +232,22 @@ describe('searchWishlist', () => {
   });
 
   it('sortiert nach dem gewählten Feld, bei Gleichstand nach ID', async () => {
-    await searchWishlist(USER_ID, { ...FILTER, sortField: 'price', sortDirection: 'desc' });
+    mockResults([], 0);
+    await searchWishlist(USER_ID, { ...FILTER, sortField: 'price', sortDirection: 'desc' }, FIRST_PAGE);
 
     expect(sqlOf(queries[0], 'orderBy')).toEqual({ sql: '"wishlist"."price" desc', params: [] });
     expect(queries[0].orderBy.mock.lastCall).toHaveLength(2);
+  });
+
+  it('lädt nur die Zeilen der Seite und zählt mit derselben Bedingung', async () => {
+    mockResults([OWN_ROW], 12);
+
+    const { total } = await searchWishlist(USER_ID, FILTER, { page: 3, pageSize: 4 });
+
+    expect(total).toBe(12);
+    expect(queries[0].limit).toHaveBeenCalledWith(4);
+    expect(queries[0].offset).toHaveBeenCalledWith(8);
+    expect(db.$count).toHaveBeenCalledWith(wishlist, queries[0].where.mock.lastCall?.[0]);
   });
 });
 
