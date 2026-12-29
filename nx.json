@@ -124,6 +124,15 @@
       "cache": true,
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
+    },
+    "dev-all": {
+      "continuous": true,
+      "readyWhen": { "url": "http://localhost:4200" }
+    },
+    "preview-all": {
+      "continuous": true,
+      "dependsOn": ["build"],
+      "readyWhen": { "url": "http://localhost:4300" }
     }
   },
   "generators": {
