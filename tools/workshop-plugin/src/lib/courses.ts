@@ -20,6 +20,20 @@ export const INCLUDES: Record<string, string[]> = {
   'storybook-react': ['react-advanced'],
 };
 
+/** GitHub-Organisation der Workshop-Repositories. */
+const GITHUB_OWNER = 'SoftwareDesign-Solution';
+
+/** Workshop-Repository je Kurs (Repo-Name = Ordnername nach dem Klonen, siehe ROADMAP Phase 15). */
+export const REPOSITORIES: Record<string, string> = {
+  'react-basics': `${GITHUB_OWNER}/travel-planner-react-basics`,
+  'react-advanced': `${GITHUB_OWNER}/travel-planner-react-advanced`,
+  'storybook-react': `${GITHUB_OWNER}/travel-planner-storybook`,
+  'vue-basics': `${GITHUB_OWNER}/travel-planner-vue-basics`,
+  'vue-advanced': `${GITHUB_OWNER}/travel-planner-vue-advanced`,
+  next: `${GITHUB_OWNER}/travel-planner-next`,
+  nuxt: `${GITHUB_OWNER}/travel-planner-nuxt`,
+};
+
 /** Alle bekannten Kurs-Kennungen. */
 export const KNOWN_COURSES = new Set(Object.values(DEFAULT_COURSES).flat());
 

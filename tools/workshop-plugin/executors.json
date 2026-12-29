@@ -4,6 +4,11 @@
       "implementation": "./dist/executors/export/export",
       "schema": "./dist/executors/export/schema.json",
       "description": "Workshop-Stände einer App exportieren oder deren Marker prüfen"
+    },
+    "publish": {
+      "implementation": "./dist/executors/publish/publish",
+      "schema": "./dist/executors/publish/schema.json",
+      "description": "Workshop-Stände eines Kurses als Branches ins Workshop-Repository auf GitHub übertragen"
     }
   }
 }

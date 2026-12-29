@@ -2,9 +2,11 @@
  * Lokales Nx-Plugin – Workshop-Targets für die Apps des Travel Planners.
  *
  * @remarks
- * Hängt jeder App mit Kursen die Targets `export-check` und `export-<kurs>` an.
- * Beide nutzen den Executor `export` dieses Plugins
- * (`src/executors/export/export.ts`) mit der Export-Logik aus `src/lib/`.
+ * Hängt jeder App mit Kursen die Targets `export-check`, `export-<kurs>` und
+ * `publish-<kurs>` an. Die ersten beiden nutzen den Executor `export` dieses
+ * Plugins (`src/executors/export/export.ts`), `publish-<kurs>` den Executor
+ * `publish` (`src/executors/publish/publish.ts`), der die Stände ins
+ * Workshop-Repository auf GitHub überträgt. Die Logik liegt in `src/lib/`.
  *
  * Die E2E-Projekte einer App findet das Plugin über deren
  * `nx.implicitDependencies`; sie gehören zu den Cache-Eingaben von
@@ -16,13 +18,15 @@
  * { "plugin": "@travel-planner/workshop-plugin" }
  * ```
  *
- * Aufruf (Optionen siehe `src/executors/export/schema.json`):
+ * Aufruf (Optionen siehe `schema.json` des jeweiligen Executors):
  *
  * ```bash
  * pnpm exec nx run @travel-planner/travel-planner-nuxt:export-check
  * pnpm exec nx run @travel-planner/travel-planner-nuxt:export-nuxt --stage main
  * pnpm exec nx run @travel-planner/travel-planner-nuxt:export-nuxt --stages all --out D:/Playground
  * pnpm exec nx run-many -t export-check
+ * pnpm exec nx run @travel-planner/travel-planner-nuxt:publish-nuxt --tag 2027-01-20
+ * pnpm exec nx run @travel-planner/travel-planner-nuxt:publish-nuxt --tag 2027-01-20 --push
  * ```
  */
 
@@ -57,8 +61,11 @@ export { DEFAULT_COURSES };
 // Vorher: Export-Skript als Cache-Eingabe
 // const EXPORT_SCRIPT = 'tools/export-workshop.mjs';
 
-/** Executor dieses Plugins. */
+/** Executor für den Export der Stände. */
 const EXPORT_EXECUTOR = '@travel-planner/workshop-plugin:export';
+
+/** Executor für das Übertragen der Stände nach GitHub. */
+const PUBLISH_EXECUTOR = '@travel-planner/workshop-plugin:publish';
 
 /* Hilfsfunktionen */
 
@@ -92,7 +99,7 @@ function findE2eProjects(packageFiles: readonly string[], workspaceRoot: string)
   return byApp;
 }
 
-/** Targets einer App: `export-check` und je Kurs `export-<kurs>`. */
+/** Targets einer App: `export-check` und je Kurs `export-<kurs>` und `publish-<kurs>`. */
 function createTargets(courses: string[], e2eProjects: string[]): Record<string, TargetConfiguration> {
   const inputs = [
     '{projectRoot}/**/*',
@@ -130,6 +137,15 @@ function createTargets(courses: string[], e2eProjects: string[]): Record<string,
       options: { courses: [course] },
       metadata: {
         description: `Workshop „${course}“ exportieren (z. B. --stage main, --stages all, --out <ordner>)`,
+        technologies: ['workshop'],
+      },
+    };
+    targets[`publish-${course}`] = {
+      executor: PUBLISH_EXECUTOR,
+      cache: false,
+      options: { course },
+      metadata: {
+        description: `Workshop „${course}“ nach GitHub übertragen (Probelauf; mit --tag <JJJJ-MM-TT> --push wirklich)`,
         technologies: ['workshop'],
       },
     };

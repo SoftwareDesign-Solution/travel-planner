@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "version": 2,
+  "title": "Workshop veröffentlichen",
+  "description": "Überträgt main und alle solution-Stände eines Kurses als Branches ins Workshop-Repository. Ohne --push nur ein Probelauf.",
+  "type": "object",
+  "properties": {
+    "course": {
+      "type": "string",
+      "description": "Kurs, der veröffentlicht wird (z. B. react-basics)."
+    },
+    "push": {
+      "type": "boolean",
+      "default": false,
+      "description": "Wirklich übertragen (überschreibt main und solution-* im Workshop-Repository). Ohne Angabe Probelauf."
+    },
+    "tag": {
+      "type": "string",
+      "description": "Termin als Tag im Format JJJJ-MM-TT; mit push Pflicht."
+    },
+    "subtasks": {
+      "type": "boolean",
+      "default": false,
+      "description": "Auch Branches je Teilaufgabe."
+    },
+    "repository": {
+      "type": "string",
+      "description": "Anderes Ziel als das Workshop-Repository des Kurses: <owner>/<name> oder Git-Adresse."
+    },
+    "out": {
+      "type": "string",
+      "description": "Ordner für das lokale Git-Repository (Standard: im Temp-Ordner), relativ zum Workspace-Root oder absolut."
+    }
+  },
+  "required": ["course"]
+}

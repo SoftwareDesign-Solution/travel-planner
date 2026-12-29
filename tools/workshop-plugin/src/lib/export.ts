@@ -130,6 +130,31 @@ export function exportStage(
   return { errors, found, written, skipped };
 }
 
+/* Stände eines Kurses */
+
+/** Stand mit dem Titel seiner Aufgabe (leer bei `main` und `final`). */
+export interface NamedStage {
+  stage: Stage;
+  title: string;
+}
+
+/**
+ * Alle Stände eines Kurses in ihrer Reihenfolge: `main`, je Aufgabe `solution-<N>-<name>`, `final`.
+ *
+ * @param withSubtasks Auch Stände je Teilaufgabe
+ */
+export function listStages(target: ExportTarget, course: string, withSubtasks = false): NamedStage[] {
+  const { found } = exportStage(target, course, parseStage('final'), { write: false });
+  return [
+    { stage: parseStage('main'), title: '' },
+    ...stagesFor(course, found, withSubtasks).map(({ stage, title }) => {
+      const parsed = parseStage(stage);
+      return { stage: { ...parsed, name: `${parsed.name}${title ? `-${slugify(title)}` : ''}` }, title };
+    }),
+    { stage: parseStage('final'), title: '' },
+  ];
+}
+
 /* Ablauf */
 
 /** Gibt Fehler ohne Dubletten aus und liefert ihre Anzahl. */
@@ -174,15 +199,17 @@ export function runExport(target: ExportTarget, options: RunOptions): boolean {
 
   let stages: Stage[];
   if (options.stages === 'all') {
-    const { found } = exportStage(target, course, parseStage('final'), { write: false });
-    stages = [
-      parseStage('main'),
-      ...stagesFor(course, found, options.subtasks).map(({ stage, title }) => {
-        const parsed = parseStage(stage);
-        return { ...parsed, name: `${parsed.name}${title ? `-${slugify(title)}` : ''}` };
-      }),
-      parseStage('final'),
-    ];
+    // Vorher: Stände direkt hier ermitteln (jetzt in listStages, gemeinsam mit dem Executor publish)
+    // const { found } = exportStage(target, course, parseStage('final'), { write: false });
+    // stages = [
+    //   parseStage('main'),
+    //   ...stagesFor(course, found, options.subtasks).map(({ stage, title }) => {
+    //     const parsed = parseStage(stage);
+    //     return { ...parsed, name: `${parsed.name}${title ? `-${slugify(title)}` : ''}` };
+    //   }),
+    //   parseStage('final'),
+    // ];
+    stages = listStages(target, course, options.subtasks).map(({ stage }) => stage);
   } else {
     stages = [parseStage(options.stage ?? 'final')];
   }
