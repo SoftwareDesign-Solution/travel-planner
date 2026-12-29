@@ -1,0 +1,65 @@
+# Fassung der Folien und Teilnehmer (eigenständiges Projekt, Kapitel 28).
+# Monorepo-Fassung: .github/workflows/next.yml an der Wurzel. Änderungen in beiden Dateien nachziehen.
+name: Next.js CI
+on:
+  pull_request:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  quality:
+    name: Lint, Typprüfung und Vitest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec eslint .
+      # Routentypen erzeugen, sonst kennt tsc PageProps, LayoutProps und typisierte Links nicht
+      - run: pnpm exec next typegen
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm exec vitest run
+
+  e2e:
+    name: Playwright
+    needs: quality
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: travel_planner
+          POSTGRES_PASSWORD: travel_planner
+          POSTGRES_DB: travel_planner
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://travel_planner:travel_planner@localhost:5432/travel_planner
+      SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec drizzle-kit migrate
+      - run: pnpm exec jiti src/db/drizzle/seed.ts
+      # Mit CI baut Playwright die App über den webServer neu, wiederholt fehlgeschlagene Tests und verbietet test.only
+      - run: pnpm exec playwright test
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: test-output/report
