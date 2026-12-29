@@ -8,15 +8,15 @@
     "dev-all": "pnpm run \"/^(dev|api)$/\"",
     "build": "vite build",
     "preview": "vite preview",
-    "preview:all": "pnpm run \"/^(preview|api)$/\"",
+    "preview-all": "pnpm run \"/^(preview|api)$/\"",
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:e2e": "cypress run",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test-storybook": "vitest run --project=storybook",
-    "chromatic": "chromatic --storybook-build-dir storybook-static"
+    "test-storybook": "vitest run --project=storybook --root ../..",
+    "chromatic": "pnpm run build-storybook && chromatic --storybook-build-dir storybook-static"
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "^5.3.1",
