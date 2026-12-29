@@ -1,6 +1,59 @@
 packages:
   - 'apps/*'
   - 'tools/*'
+# Gemeinsame Versionen der Apps; Verweis in der package.json mit "catalog:"
+catalog:
+  # Werkzeuge (bisher nur in der Root-package.json)
+  '@playwright/test': ^1.66.1
+  '@types/node': ^22.0.0
+  '@types/react': ^19.3.4
+  '@types/react-dom': ^19.0.0
+  '@vitejs/plugin-react': ^6.4.0
+  '@vitejs/plugin-vue': ^6.1.2
+  '@vue/test-utils': ^2.6.0
+  cypress: ^16.4.0
+  eslint: ^10.17.0
+  eslint-plugin-perfectionist: ^5.14.0
+  jiti: 2.7.0
+  jsdom: ^27.1.0
+  typescript: ~6.0.3
+  typescript-eslint: ^8.77.0
+  vite: ^8.4.6
+  vitest: ~5.1.2
+  vue-tsc: ^2.2.8
+  # React und Next.js
+  '@hookform/resolvers': ^7.0.13
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  react-hook-form: ^7.93.0
+  # Vue und Nuxt
+  '@vuehookform/core': ^0.7.0
+  pinia: ^4.1.0
+  vue: ^3.5.47
+  # React und Vue; json-server und json-server-auth nicht anheben (siehe CLAUDE.md)
+  axios: ^1.22.0
+  json-server: 0.17.4
+  json-server-auth: 2.1.0
+  # Next.js und Nuxt
+  '@ai-sdk/google': ^4.0.149
+  '@ai-sdk/openai': ^4.0.145
+  '@neondatabase/serverless': ^1.2.2
+  '@prisma/adapter-pg': 7.10.1
+  '@prisma/client': ^7.10.1
+  '@types/pg': ^8.23.1
+  ai: ^7.1.21
+  drizzle-kit: ^0.31.11
+  drizzle-orm: ^0.45.4
+  drizzle-zod: ^0.8.3
+  eslint-plugin-playwright: ^2.12.3
+  pg: ^8.23.1
+  prisma: 7.10.1
+  # Nuxt und Nuxt-E2E
+  '@nuxt/test-utils': ^4.5.0
+  # Alle Apps (@tailwindcss/vite ohne Next.js)
+  '@tailwindcss/vite': ^4.3.5
+  tailwindcss: ^4.3.5
+  zod: ^4.6.7
 autoInstallPeers: true
 allowBuilds:
   nx: true
