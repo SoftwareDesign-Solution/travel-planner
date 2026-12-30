@@ -11,6 +11,7 @@ import type { PromiseExecutor } from '@nx/devkit';
 
 import type { PublishExecutorSchema } from './schema';
 
+import { logErrors } from '../../lib/log';
 import { runPublish } from '../../lib/publish';
 import { findAppRoot } from '../export/export';
 
@@ -19,7 +20,8 @@ import { findAppRoot } from '../export/export';
 const runExecutor: PromiseExecutor<PublishExecutorSchema> = async (options, context) => {
   const appRoot = findAppRoot(context);
   if (!appRoot) {
-    console.error(`Projektordner von „${context.projectName ?? '?'}“ nicht gefunden.`);
+    // Vorher: console.error(`Projektordner von „${context.projectName ?? '?'}“ nicht gefunden.`);
+    logErrors(`Projektordner von „${context.projectName ?? '?'}“ nicht gefunden`);
     return { success: false };
   }
   return { success: runPublish({ root: context.root, appRoot }, options) };

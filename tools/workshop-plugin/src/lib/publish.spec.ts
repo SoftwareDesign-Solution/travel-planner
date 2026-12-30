@@ -7,6 +7,7 @@
  */
 
 /* Imports */
+import { output } from '@nx/devkit';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -106,7 +107,8 @@ describe('runPublish', () => {
 
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    // Vorher: vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    for (const method of ['error', 'note', 'success'] as const) vi.spyOn(output, method).mockImplementation(() => undefined);
     for (const role of ['AUTHOR', 'COMMITTER']) {
       vi.stubEnv(`GIT_${role}_NAME`, 'Test');
       vi.stubEnv(`GIT_${role}_EMAIL`, 'test@example.com');

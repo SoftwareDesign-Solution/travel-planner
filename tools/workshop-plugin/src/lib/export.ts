@@ -19,6 +19,7 @@ import type { FoundExercise, Stage } from './types';
 import { filterPackageJson, isExcludedFile, loadPathRules, loadWorkshopFiles, resolvePath } from './config';
 import { includedCourses } from './courses';
 import { listProjectFiles, readProjectFile } from './files';
+import { highlight, logErrors, logSuccess, muted } from './log';
 import { resolveFile } from './markers';
 import { parseStage, slugify, stagesFor } from './stages';
 
@@ -160,7 +161,8 @@ export function listStages(target: ExportTarget, course: string, withSubtasks = 
 /** Gibt Fehler ohne Dubletten aus und liefert ihre Anzahl. */
 function printErrors(errors: string[]): number {
   const unique = [...new Set(errors)];
-  for (const error of unique) console.error(`  ✗ ${error}`);
+  // Vorher: for (const error of unique) console.error(`  ✗ ${error}`);
+  if (unique.length > 0) logErrors(`${unique.length} Fehler`, unique);
   return unique.length;
 }
 
@@ -183,7 +185,8 @@ export function runExport(target: ExportTarget, options: RunOptions): boolean {
       (stageName) => exportStage(target, course, parseStage(stageName), { write: false }).errors,
     );
     const total = printErrors(errors);
-    console.log(total ? `\n${total} Fehler` : 'Alle Marker in Ordnung.');
+    // Vorher: console.log(total ? `\n${total} Fehler` : 'Alle Marker in Ordnung.');
+    if (total === 0) logSuccess(`${course}: alle Marker in Ordnung`);
     return total === 0;
   }
 
@@ -192,7 +195,9 @@ export function runExport(target: ExportTarget, options: RunOptions): boolean {
     const own = found.filter((exercise) => exercise.course === course);
     if (own.length === 0) console.log(`Keine Aufgaben für ${course}.`);
     for (const exercise of own.sort((a, b) => a.major - b.major || (a.minor ?? 0) - (b.minor ?? 0))) {
-      console.log(`${exercise.id.padEnd(24)} ${exercise.title.padEnd(40)} ${exercise.file}:${exercise.line}${exercise.wholeFile ? ' (ganze Datei)' : ''}`);
+      // Vorher: console.log(`${exercise.id.padEnd(24)} ${exercise.title.padEnd(40)} ${exercise.file}:${exercise.line}${exercise.wholeFile ? ' (ganze Datei)' : ''}`);
+      const place = `${exercise.file}:${exercise.line}${exercise.wholeFile ? ' (ganze Datei)' : ''}`;
+      console.log(`${highlight(exercise.id.padEnd(24))} ${exercise.title.padEnd(40)} ${muted(place)}`);
     }
     return printErrors(errors) === 0;
   }
@@ -219,7 +224,9 @@ export function runExport(target: ExportTarget, options: RunOptions): boolean {
     const outDir = resolve(target.root, options.out ?? 'dist/workshops', course, stage.name);
     rmSync(outDir, { recursive: true, force: true });
     const { errors, written, skipped } = exportStage(target, course, stage, { outDir, write: true });
-    console.log(`${course} · ${stage.name}: ${written} Dateien → ${relativePath(target.root, outDir)} (${skipped} ausgelassen)`);
+    // Vorher: console.log(`${course} · ${stage.name}: ${written} Dateien → ${relativePath(target.root, outDir)} (${skipped} ausgelassen)`);
+    const place = `→ ${relativePath(target.root, outDir)} (${skipped} ausgelassen)`;
+    console.log(`${course} · ${highlight(stage.name)}: ${written} Dateien ${muted(place)}`);
     if (printErrors(errors)) failed = true;
   }
   return !failed;

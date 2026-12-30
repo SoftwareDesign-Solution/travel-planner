@@ -18,6 +18,7 @@ import { basename } from 'node:path';
 import type { ExportExecutorSchema } from './schema';
 
 import { runExport } from '../../lib/export';
+import { logErrors } from '../../lib/log';
 
 /* Hilfsfunktionen */
 
@@ -62,7 +63,8 @@ export function findE2eProjects(context: ExecutorContext): string[] {
 const runExecutor: PromiseExecutor<ExportExecutorSchema> = async (options, context) => {
   const appRoot = findAppRoot(context);
   if (!appRoot) {
-    console.error(`Projektordner von „${context.projectName ?? '?'}“ nicht gefunden.`);
+    // Vorher: console.error(`Projektordner von „${context.projectName ?? '?'}“ nicht gefunden.`);
+    logErrors(`Projektordner von „${context.projectName ?? '?'}“ nicht gefunden`);
     return { success: false };
   }
 

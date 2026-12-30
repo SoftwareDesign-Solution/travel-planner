@@ -24,6 +24,7 @@ import { basename, join, resolve } from 'node:path';
 
 import { REPOSITORIES } from './courses';
 import { exportStage, type ExportTarget, listStages, type NamedStage } from './export';
+import { added, changed, highlight, logErrors, logNote, logSuccess, muted, removed } from './log';
 
 /* Interfaces / Types */
 
@@ -231,7 +232,12 @@ export function planPush(branches: Branch[], remote: Map<string, string>, tag?: 
     const current = remote.get(ref);
     plan.refspecs.push(`${ref}:${ref}`);
     plan.leases.push(`--force-with-lease=${ref}:${current ?? ''}`);
-    plan.summary.push(current ? `überschreiben  ${name} (${short(current)} → ${short(sha)})` : `neu            ${name} (${short(sha)})`);
+    // Vorher: plan.summary.push(current ? `überschreiben  ${name} (${short(current)} → ${short(sha)})` : `neu            ${name} (${short(sha)})`);
+    plan.summary.push(
+      current
+        ? `${changed('überschreiben')}  ${name} ${muted(`(${short(current)} → ${short(sha)})`)}`
+        : `${added('neu')}            ${name} ${muted(`(${short(sha)})`)}`,
+    );
   }
 
   const names = new Set(branches.map(({ name }) => name));
@@ -240,12 +246,14 @@ export function planPush(branches: Branch[], remote: Map<string, string>, tag?: 
     if (!name || names.has(name)) continue;
     plan.refspecs.push(`:${ref}`);
     plan.leases.push(`--force-with-lease=${ref}:${sha}`);
-    plan.summary.push(`löschen        ${name} (${short(sha)})`);
+    // Vorher: plan.summary.push(`löschen        ${name} (${short(sha)})`);
+    plan.summary.push(`${removed('löschen')}        ${name} ${muted(`(${short(sha)})`)}`);
   }
 
   if (tag) {
     plan.refspecs.push(`refs/tags/${tag}:refs/tags/${tag}`);
-    plan.summary.push(`neuer Tag      ${tag} (auf ${branches.at(-1)?.name})`);
+    // Vorher: plan.summary.push(`neuer Tag      ${tag} (auf ${branches.at(-1)?.name})`);
+    plan.summary.push(`${highlight('neuer Tag')}      ${tag} ${muted(`(auf ${branches.at(-1)?.name})`)}`);
   }
   return plan;
 }
@@ -276,7 +284,8 @@ export function runPublish(target: ExportTarget, options: PublishOptions): boole
   try {
     return publish(target, options);
   } catch (error) {
-    console.error(`  ✗ ${(error as Error).message}`);
+    // Vorher: console.error(`  ✗ ${(error as Error).message}`);
+    logErrors((error as Error).message);
     return false;
   }
 }
@@ -305,23 +314,29 @@ function publish(target: ExportTarget, options: PublishOptions): boolean {
   if (tag && remote.has(`refs/tags/${tag}`)) problems.push(`Den Termin-Tag ${tag} gibt es schon`);
 
   const plan = planPush(branches, remote, tag);
-  console.log(`${course} → ${url}`);
+  // Vorher: console.log(`${course} → ${url}`);
+  console.log(`${highlight(course)} → ${url}`);
   for (const line of plan.summary) console.log(`  ${line}`);
-  console.log(`Lokales Repository: ${folder}`);
+  // Vorher: console.log(`Lokales Repository: ${folder}`);
+  console.log(muted(`Lokales Repository: ${folder}`));
 
   if (problems.length > 0) {
-    console.error(`\n${push ? 'Nicht übertragen' : 'Das würde den Push verhindern'}:`);
-    for (const problem of problems) console.error(`  ✗ ${problem}`);
+    // Vorher:
+    // console.error(`\n${push ? 'Nicht übertragen' : 'Das würde den Push verhindern'}:`);
+    // for (const problem of problems) console.error(`  ✗ ${problem}`);
+    logErrors(push ? 'Nicht übertragen' : 'Das würde den Push verhindern', problems);
     return false;
   }
   if (!push) {
-    console.log('\nProbelauf, nichts übertragen. Zum Übertragen --push ergänzen.');
+    // Vorher: console.log('\nProbelauf, nichts übertragen. Zum Übertragen --push ergänzen.');
+    logNote('Probelauf, nichts übertragen', 'Zum Übertragen --push ergänzen.');
     return true;
   }
 
   if (tag) git(folder, ['tag', '--no-sign', tag]);
   // --atomic: entweder alle Branches und der Tag oder nichts
   git(folder, ['push', '--no-verify', '--atomic', ...plan.leases, url, ...plan.refspecs]);
-  console.log(`\nÜbertragen: ${branches.length} Branches, Tag ${tag}.`);
+  // Vorher: console.log(`\nÜbertragen: ${branches.length} Branches, Tag ${tag}.`);
+  logSuccess(`Übertragen: ${branches.length} Branches, Tag ${tag}`);
   return true;
 }
