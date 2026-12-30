@@ -53,15 +53,66 @@ export function slugify(text: string): string {
     .replace(/^-|-$/g, '');
 }
 
+/** Trennt im Marker den Titel der Aufgabe vom Titel der Teilaufgabe. */
+const TITLE_SEPARATOR = '\\';
+
+/**
+ * Zerlegt den Titel eines Markers in Aufgabe und Teilaufgabe.
+ *
+ * @remarks
+ * `next/01.2 Grundstruktur erstellen\Seiten anlegen` → Aufgabe „Grundstruktur
+ * erstellen“, Teilaufgabe „Seiten anlegen“. Ohne Trennzeichen gehört der Titel
+ * zur angegebenen Nummer: bei `01` zur Aufgabe, bei `01.2` zur Teilaufgabe.
+ */
+export function splitTitle({ title, minor }: Pick<FoundExercise, 'minor' | 'title'>): { task: string; subtask: string } {
+  const index = title.indexOf(TITLE_SEPARATOR);
+  if (index >= 0) return { task: title.slice(0, index).trim(), subtask: title.slice(index + 1).trim() };
+  return minor === null ? { task: title, subtask: '' } : { task: '', subtask: title };
+}
+
+/**
+ * Meldet verschiedene Titel für dieselbe Nummer.
+ *
+ * @remarks
+ * Der Titel der Aufgabe bestimmt den Branch-Namen; ein Tippfehler in einem
+ * einzelnen Marker soll deshalb auffallen.
+ */
+export function findTitleConflicts(course: string, found: FoundExercise[]): string[] {
+  const first = new Map<string, { title: string; place: string }>();
+  const conflicts: string[] = [];
+  for (const exercise of found) {
+    if (exercise.course !== course) continue;
+    const { task, subtask } = splitTitle(exercise);
+    const place = `${exercise.file}:${exercise.line}`;
+    const number = String(exercise.major).padStart(2, '0');
+    const titles: [string, string][] = [[`${course}/${number}`, task]];
+    if (exercise.minor !== null) titles.push([`${course}/${number}.${exercise.minor}`, subtask]);
+    for (const [id, title] of titles) {
+      if (!title) continue;
+      const known = first.get(id);
+      if (!known) first.set(id, { title, place });
+      else if (known.title !== title) {
+        conflicts.push(`${place}  ${id}: Titel „${title}“ weicht ab von „${known.title}“ (${known.place})`);
+      }
+    }
+  }
+  return conflicts;
+}
+
 /** Lösungsstände eines Kurses aus den gefundenen Aufgaben. */
 export function stagesFor(course: string, found: FoundExercise[], withSubtasks = false): { stage: string; title: string }[] {
   const own = found.filter((exercise) => exercise.course === course);
   const stages = new Map<string, { stage: string; title: string }>();
   for (const exercise of own.sort((a, b) => a.major - b.major || (a.minor ?? 99) - (b.minor ?? 99))) {
     const key = `${exercise.major}`;
-    if (!stages.has(key) || exercise.minor === null) stages.set(key, { stage: key, title: exercise.title });
+    const { task, subtask } = splitTitle(exercise);
+    // Vorher: Titel des Markers ohne Teilnummer, sonst der ersten Teilaufgabe
+    // if (!stages.has(key) || exercise.minor === null) stages.set(key, { stage: key, title: exercise.title });
+    if (!stages.has(key)) stages.set(key, { stage: key, title: task || subtask });
+    else if (task) stages.set(key, { stage: key, title: task });
     if (withSubtasks && exercise.minor !== null) {
-      stages.set(`${exercise.major}.${exercise.minor}`, { stage: `${exercise.major}.${exercise.minor}`, title: exercise.title });
+      // Vorher: title: exercise.title
+      stages.set(`${exercise.major}.${exercise.minor}`, { stage: `${exercise.major}.${exercise.minor}`, title: subtask || task });
     }
   }
   return [...stages.values()];

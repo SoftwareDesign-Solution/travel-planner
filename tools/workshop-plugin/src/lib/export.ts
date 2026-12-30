@@ -21,7 +21,7 @@ import { includedCourses } from './courses';
 import { listProjectFiles, readProjectFile } from './files';
 import { highlight, logErrors, logSuccess, muted } from './log';
 import { resolveFile } from './markers';
-import { parseStage, slugify, stagesFor } from './stages';
+import { findTitleConflicts, parseStage, slugify, stagesFor } from './stages';
 
 /* Konstanten */
 
@@ -123,6 +123,9 @@ export function exportStage(
     }
     written++;
   }
+
+  // Gleiche Nummer, gleicher Titel: Aus dem Titel entsteht der Branch-Name
+  errors.push(...findTitleConflicts(course, found));
 
   // Aufgabenblätter des Kurses beilegen (labs/<kurs>/ → labs/)
   const labs = join(root, 'labs', course);
