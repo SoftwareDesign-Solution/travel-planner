@@ -19,9 +19,9 @@ import type { FoundExercise, Stage } from './types';
 import { filterPackageJson, isExcludedFile, loadPathRules, loadWorkshopFiles, resolvePath } from './config';
 import { includedCourses } from './courses';
 import { listProjectFiles, readProjectFile } from './files';
-import { highlight, logErrors, logSuccess, muted } from './log';
+import { highlight, logErrors, logSuccess, muted, removed } from './log';
 import { resolveFile } from './markers';
-import { findTitleConflicts, parseStage, slugify, stagesFor } from './stages';
+import { findTitleConflicts, parseStage, slugify, splitTitle, stagesFor } from './stages';
 
 /* Konstanten */
 
@@ -159,6 +159,43 @@ export function listStages(target: ExportTarget, course: string, withSubtasks = 
   ];
 }
 
+/* Liste */
+
+/**
+ * Aufgaben als Tabelle: Nummer, Aufgabe, Teilaufgabe und Fundstelle.
+ *
+ * @remarks
+ * Nennt der Marker einer Teilaufgabe nur deren Titel, steht in der Spalte
+ * „Aufgabe“ „fehlt“ – ohne ihn stimmt der Branch-Name nicht. „–“ heißt: Der
+ * Marker gehört zur ganzen Aufgabe.
+ */
+export function formatExercises(exercises: FoundExercise[]): string[] {
+  const rows = [...exercises]
+    .sort((a, b) => a.major - b.major || (a.minor ?? 0) - (b.minor ?? 0))
+    .map((exercise) => {
+      const { task, subtask } = splitTitle(exercise);
+      const place = `${exercise.file}:${exercise.line}${exercise.wholeFile ? ' (ganze Datei)' : ''}`;
+      return { id: exercise.id, task, subtask, place };
+    });
+  const width = (header: string, values: string[]) => Math.max(header.length, ...values.map((value) => value.length));
+  const idWidth = width('Nummer', rows.map(({ id }) => id));
+  const taskWidth = width('Aufgabe', rows.map(({ task }) => task));
+  const subtaskWidth = width('Teilaufgabe', rows.map(({ subtask }) => subtask));
+
+  // Erst auffüllen, dann färben: Farbcodes zählen sonst zur Breite
+  return [
+    muted(`${'Nummer'.padEnd(idWidth)}  ${'Aufgabe'.padEnd(taskWidth)}  ${'Teilaufgabe'.padEnd(subtaskWidth)}  Datei`),
+    ...rows.map(({ id, task, subtask, place }) =>
+      [
+        highlight(id.padEnd(idWidth)),
+        task ? task.padEnd(taskWidth) : removed('fehlt'.padEnd(taskWidth)),
+        subtask ? subtask.padEnd(subtaskWidth) : muted('–'.padEnd(subtaskWidth)),
+        muted(place),
+      ].join('  '),
+    ),
+  ];
+}
+
 /* Ablauf */
 
 /** Gibt Fehler ohne Dubletten aus und liefert ihre Anzahl. */
@@ -197,11 +234,9 @@ export function runExport(target: ExportTarget, options: RunOptions): boolean {
     const { errors, found } = exportStage(target, course, parseStage('final'), { write: false });
     const own = found.filter((exercise) => exercise.course === course);
     if (own.length === 0) console.log(`Keine Aufgaben für ${course}.`);
-    for (const exercise of own.sort((a, b) => a.major - b.major || (a.minor ?? 0) - (b.minor ?? 0))) {
-      // Vorher: console.log(`${exercise.id.padEnd(24)} ${exercise.title.padEnd(40)} ${exercise.file}:${exercise.line}${exercise.wholeFile ? ' (ganze Datei)' : ''}`);
-      const place = `${exercise.file}:${exercise.line}${exercise.wholeFile ? ' (ganze Datei)' : ''}`;
-      console.log(`${highlight(exercise.id.padEnd(24))} ${exercise.title.padEnd(40)} ${muted(place)}`);
-    }
+    // Vorher: eine Zeile je Marker mit dem ganzen Titel (Aufgabe\Teilaufgabe)
+    // console.log(`${highlight(exercise.id.padEnd(24))} ${exercise.title.padEnd(40)} ${muted(place)}`);
+    else for (const line of formatExercises(own)) console.log(line);
     return printErrors(errors) === 0;
   }
 
