@@ -11,7 +11,7 @@
 /* Imports */
 import type { ExerciseId, FoundExercise, Line, Report, Stage } from './types';
 
-import { includedCourses, KNOWN_COURSES } from './courses';
+import { checkCourse, includedCourses } from './courses';
 import { isSolved, parseExerciseId } from './stages';
 
 /* Konstanten */
@@ -39,6 +39,59 @@ export class MarkerError extends Error {
   }
 }
 
+/* Schreibweise */
+
+/** Marker mit eigener Kommentarzeile. */
+const BLOCK_KEYWORDS = new Set([
+  'workshop-begin', 'workshop-end', 'exercise-begin', 'exercise-end', 'exercise-starter', 'solution-start', 'solution-end',
+]);
+
+/** Marker am Zeilenanfang (auch mit kaputtem Kommentaranfang) oder direkt nach einem Kommentaranfang. */
+const RE_CANDIDATE = /(?:^[\s/{<!*-]*|\/\*+\s*|<!--\s*)@((?:workshop|exercise|solution)[\w-]*)/;
+
+/** Zusammengehörige Kommentarzeichen. */
+const COMMENT_PAIRS: [open: RegExp, close: RegExp, text: string][] = [
+  [/^\{\/\*/, /\*\/\}$/, '*/}'],
+  [/^<!--/, /-->$/, '-->'],
+  [/^\/\*/, /\*\/$/, '*/'],
+];
+
+/**
+ * Prüft, ob ein Marker richtig geschrieben ist.
+ *
+ * @remarks
+ * Ein Tippfehler wie `/** @solution-start *` macht den Marker für den Export
+ * unsichtbar: Er bliebe als Text im Workshop-Projekt stehen.
+ *
+ * @returns Meldung oder `null`, wenn die Zeile stimmt oder keinen Marker enthält
+ */
+export function checkMarkerSyntax(text: string): string | null {
+  const keyword = RE_CANDIDATE.exec(text)?.[1];
+  if (!keyword) return null;
+  const line = text.trim();
+
+  // `@workshop <kurs>` und `@exercise <kurs>/<nr>` stehen im Datei-Header
+  if (keyword === 'workshop' || keyword === 'exercise') {
+    if (RE_HEADER.test(text)) return null;
+    return new RegExp(`@${keyword}\\s*(?:\\*/|$)`).test(line)
+      ? `@${keyword}: Angabe fehlt (${keyword === 'workshop' ? '<kurs>' : '<kurs>/<nr> <titel>'})`
+      : `@${keyword}: gehört in den Datei-Header (Zeile mit „ * “)`;
+  }
+  if (!BLOCK_KEYWORDS.has(keyword)) return `unbekannter Marker „@${keyword}“`;
+
+  const pair = COMMENT_PAIRS.find(([open]) => open.test(line));
+  if (!pair) return `@${keyword}: Kommentar nicht richtig geöffnet oder Marker nicht allein in der Zeile`;
+  if (!new RegExp(`^(?:\\{?/\\*+|<!--)\\s*@${keyword}`).test(line)) return `@${keyword}: muss allein in einer Zeile stehen`;
+
+  const [, close, closeText] = pair;
+  if (close.test(line)) return null;
+  // Der Starter darf über mehrere Zeilen gehen; ein Stern am Ende ist aber ein halbes Kommentarende
+  if (keyword === 'exercise-starter' && !/(?:\*\/?|--)$/.test(line.replace(/^\{?\/\*+/, ''))) return null;
+  return line.includes('*/') || line.includes('-->')
+    ? `@${keyword}: Zeile muss mit „${closeText}“ enden`
+    : `@${keyword}: Kommentar nicht geschlossen, „${closeText}“ fehlt am Zeilenende`;
+}
+
 /* Kurs-Blöcke */
 
 /**
@@ -61,7 +114,9 @@ export function resolveWorkshopBlocks(lines: Line[], file: string, courses: Set<
       if (block) report(new MarkerError(file, line.n, `@workshop-begin in offenem Block (Zeile ${block.line}) – Kurs-Blöcke nicht verschachteln`));
       const ids = match?.[2].trim().split(/\s+/)[0]?.split(',') ?? [];
       for (const id of ids) {
-        if (!KNOWN_COURSES.has(id)) report(new MarkerError(file, line.n, `unbekannter Kurs „${id}“`));
+        // Vorher: if (!KNOWN_COURSES.has(id)) report(new MarkerError(file, line.n, `unbekannter Kurs „${id}“`));
+        const problem = checkCourse(file, id);
+        if (problem) report(new MarkerError(file, line.n, problem));
       }
       block = { line: line.n, courses: ids, body: [] };
       continue;
@@ -165,7 +220,9 @@ export function resolveExercises(
     const [id = '', ...titleWords] = rest.split(/\s+/);
     const exercise = parseExerciseId(id);
     if (!exercise) report(new MarkerError(file, beginLine, `ungültige Aufgabe „${id}“ (Format <kurs>/<nr>, z. B. react-basics/03 oder react-basics/03.1)`));
-    else if (!KNOWN_COURSES.has(exercise.course)) report(new MarkerError(file, beginLine, `unbekannter Kurs „${exercise.course}“`));
+    // Vorher: else if (!KNOWN_COURSES.has(exercise.course)) report(new MarkerError(file, beginLine, `unbekannter Kurs „${exercise.course}“`));
+    const courseProblem = exercise && checkCourse(file, exercise.course);
+    if (courseProblem) report(new MarkerError(file, beginLine, courseProblem));
     if (exercise) found.push({ ...exercise, id, title: titleWords.join(' '), file, line: beginLine });
     index++;
 
@@ -202,7 +259,8 @@ export function resolveExercises(
             closed = true;
             break;
           }
-          if (RE_BLOCK.test(line.t)) report(new MarkerError(file, line.n, `Aufgabe ${id}: Marker im Starter`));
+          // Vorher: if (RE_BLOCK.test(line.t)) – ein doppeltes @exercise-starter fiel nicht auf
+          if (RE_BLOCK.test(line.t) || RE_STARTER.test(line.t)) report(new MarkerError(file, line.n, `Aufgabe ${id}: Marker im Starter`));
           starter.push(line);
         }
         if (!closed) report(new MarkerError(file, starterLine, `Aufgabe ${id}: Starter nicht geschlossen (eigene Zeile mit */, */} bzw. -->)`));
@@ -252,7 +310,9 @@ export function resolveHeader(
     const closer = /(\*\/\}?|-->)\s*$/.exec(line.t);
     if (closer && !RE_OPENS.test(line.t)) out.push({ ...line, t: `${/^\s*/.exec(line.t)?.[0] ?? ''}${closer[1]}` });
     if (tag === 'workshop') {
-      if (!KNOWN_COURSES.has(value)) report(new MarkerError(file, line.n, `unbekannter Kurs „${value}“`));
+      // Vorher: if (!KNOWN_COURSES.has(value)) report(new MarkerError(file, line.n, `unbekannter Kurs „${value}“`));
+      const problem = checkCourse(file, value);
+      if (problem) report(new MarkerError(file, line.n, problem));
       workshops.push(value);
       continue;
     }
@@ -262,6 +322,8 @@ export function resolveHeader(
         report(new MarkerError(file, line.n, `ungültige Aufgabe „${value}“`));
         continue;
       }
+      const problem = checkCourse(file, exercise.course);
+      if (problem) report(new MarkerError(file, line.n, problem));
       fileExercise = exercise;
       found.push({ ...exercise, id: value, title: rest.trim(), file, line: line.n, wholeFile: true });
       continue;
@@ -299,10 +361,19 @@ export function resolveFile(
   const newline = text.includes('\r\n') ? '\r\n' : '\n';
   const source: Line[] = text.split(/\r?\n/).map((t, index) => ({ t, n: index + 1 }));
 
+  const syntaxErrors = source.flatMap(({ t, n }) => {
+    const problem = checkMarkerSyntax(t);
+    return problem ? [new MarkerError(file, n, problem)] : [];
+  });
+  syntaxErrors.forEach(report);
+  // Ein falsch geschriebener Marker zieht Folgefehler nach sich („@solution-start fehlt“); erst ihn beheben
+  const reportStructure: Report = syntaxErrors.length > 0 ? () => undefined : report;
+
   const header = resolveHeader(source, file, course, courses, stage, report, found);
   if (header === null) return null;
-  const blocks = resolveWorkshopBlocks(header, file, courses, report);
-  const lines = resolveExercises(blocks, file, course, stage, report, found);
+  // Vorher: resolveWorkshopBlocks(…, report) und resolveExercises(…, report, found)
+  const blocks = resolveWorkshopBlocks(header, file, courses, reportStructure);
+  const lines = resolveExercises(blocks, file, course, stage, reportStructure, found);
   // Entfernte Blöcke hinterlassen doppelte Leerzeilen: auf eine kürzen
   return lines
     .filter((line, index) => !(line.t.trim() === '' && lines[index - 1]?.t.trim() === ''))

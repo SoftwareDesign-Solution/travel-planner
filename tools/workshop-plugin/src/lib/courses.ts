@@ -37,6 +37,23 @@ export const REPOSITORIES: Record<string, string> = {
 /** Alle bekannten Kurs-Kennungen. */
 export const KNOWN_COURSES = new Set(Object.values(DEFAULT_COURSES).flat());
 
+/**
+ * Prüft den Kurs eines Markers.
+ *
+ * @remarks
+ * Ein Kurs einer anderen App gilt sonst still als fremd: Die Aufgabe fehlt in
+ * der Liste, und ihre Lösung steht schon in `main`.
+ *
+ * @param file Pfad ab Workspace-Root, z. B. `apps/travel-planner-next/src/app/page.tsx`
+ * @returns Meldung oder `null`, wenn der Kurs passt
+ */
+export function checkCourse(file: string, course: string): string | null {
+  if (!KNOWN_COURSES.has(course)) return `unbekannter Kurs „${course}“`;
+  const app = /^apps\/([^/]+?)(?:-e2e)?\//.exec(file)?.[1];
+  const own = app ? DEFAULT_COURSES[app] : undefined;
+  return own && !own.includes(course) ? `Kurs „${course}“ gehört nicht zu ${app} (${own.join(', ')})` : null;
+}
+
 /** Kurse, die ein Export enthält (z. B. storybook-react → auch react-advanced). */
 export function includedCourses(course: string): Set<string> {
   return new Set([course, ...(INCLUDES[course] ?? [])]);
