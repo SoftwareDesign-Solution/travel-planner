@@ -19,7 +19,7 @@ import type {
 import { PROVIDER_MODES, SUGGEST_MODES, SUGGEST_PROVIDERS } from '@/schemas/suggestion.schema';
 import { getMissingFields } from '@/utils/suggestion-item';
 
-import { SegmentedField } from './SegmentedField';
+import { SegmentedField } from '../ui/SegmentedField';
 
 /* Props */
 export interface SuggestDevOverviewProps {

@@ -15,7 +15,7 @@
 import type { Metadata } from 'next';
 
 import { AppHeader } from '@/components/AppHeader';
-import { NotFoundState } from '@/components/NotFoundState';
+import { NotFoundState } from '@/components/ui/NotFoundState';
 
 /* Metadata */
 export const metadata: Metadata = {

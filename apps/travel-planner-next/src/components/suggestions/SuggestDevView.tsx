@@ -18,8 +18,8 @@ import { type KeyboardEvent, useId, useState } from 'react';
 import type { Suggestions } from '@/hooks/useSuggestions';
 import type { SuggestResponse } from '@/schemas/suggestion.schema';
 
-import { CopyButton } from './CopyButton';
-import { JsonView } from './JsonView';
+import { CopyButton } from '../ui/CopyButton';
+import { JsonView } from '../ui/JsonView';
 import { SuggestDevDebug } from './SuggestDevDebug';
 import { SuggestDevOverview } from './SuggestDevOverview';
 

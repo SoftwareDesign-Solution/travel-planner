@@ -17,7 +17,7 @@ import { formatDuration } from '@/utils/format-duration';
 import { getSuggestionKey, type SuggestionItem } from '@/utils/suggestion-item';
 import { countPeriodDays, formatTravelPeriod } from '@/utils/travel-period';
 
-import { EmptyState } from './EmptyState';
+import { EmptyState } from '../ui/EmptyState';
 import { SuggestionCard } from './SuggestionCard';
 import { SuggestionSources } from './SuggestionSources';
 import { MODE_LABELS } from './SuggestModeField';

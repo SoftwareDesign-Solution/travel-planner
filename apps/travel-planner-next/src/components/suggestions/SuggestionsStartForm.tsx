@@ -15,8 +15,8 @@ import type { SuggestMode } from '@/schemas/suggestion.schema';
 
 import { WISH_MAX_LENGTH } from '@/schemas/suggestion.schema';
 
+import { TextAreaField } from '../ui/TextAreaField';
 import { SuggestModeField } from './SuggestModeField';
-import { TextAreaField } from './TextAreaField';
 
 /* Props */
 export interface SuggestionsStartFormProps {

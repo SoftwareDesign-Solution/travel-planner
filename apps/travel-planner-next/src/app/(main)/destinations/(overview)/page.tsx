@@ -20,6 +20,9 @@
  * gerendert. Ohne diese Angabe würde Next.js sie beim Build einmalig erzeugen –
  * dafür bräuchte schon `next build` eine erreichbare Datenbank, und neue
  * Reiseziele erschienen erst nach dem nächsten Build.
+ * 
+ * @workshop next
+ * @exercise next/01.2 Grundstruktur des Travel Planners erstellen\Startseite und Katalogseite anlegen
  */
 
 /* Imports */
@@ -27,11 +30,11 @@ import type { Metadata } from 'next';
 
 import Link from 'next/link';
 
-import { AddToWishlistButton } from '@/components/AddToWishlistButton';
 // import { DestinationCard } from '@/components/DestinationCard';
 import { DestinationGrid } from '@/components/DestinationGrid';
-import { EmptyState } from '@/components/EmptyState';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { UrlDestinationFilters } from '@/components/UrlDestinationFilters';
+import { AddToWishlistButton } from '@/components/wishlist/AddToWishlistButton';
 import { getCurrentUser } from '@/lib/session';
 import { getDestinations } from '@/services/destination.service';
 import { getWishlist } from '@/services/wishlist.service';
@@ -77,6 +80,9 @@ export default async function DestinationsPage({ searchParams }: DestinationsPag
     <section className="page-container py-10">
       <h1 className="mb-8 font-display text-4xl">Ziele entdecken</h1>
 
+      {/* @exercise-begin next/02.1 DestinationCard und DestinationGrid erstellen\Karte und Raster erstellen */}
+      {/* @solution-start */}
+
       {/* Leerer Katalog: lokal mit pnpm next:db:seed befüllen */}
       {destinations.length === 0 ? (
         <EmptyState
@@ -84,6 +90,8 @@ export default async function DestinationsPage({ searchParams }: DestinationsPag
           description="Sobald Reiseziele im Katalog stehen, erscheinen sie hier."
         />
       ) : (
+        /** @exercise-begin next/03 Detailseiten für Reiseziele erstellen */
+        /** @solution-start */
         <>
           <UrlDestinationFilters filter={filter} availableTags={availableTags} />
 
@@ -98,54 +106,33 @@ export default async function DestinationsPage({ searchParams }: DestinationsPag
               }
             />
           ) : (
-            // Vor DestinationCard: einfache Liste mit Name und Land
-            // <ul className="list-disc pl-6">
-            //   {visibleDestinations.map((destination) => (
-            //     <li key={destination.id}>
-            //       {destination.title}, {destination.country}
-            //     </li>
-            //   ))}
-            // </ul>
-
-            // Raster direkt in der Seite: Laden und Fehler übernehmen loading.tsx und error.tsx,
-            // eine eigene DestinationList wie in React lohnt sich erst mit der Wishlist (Phase 9)
-            // <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            //   {visibleDestinations.map((destination, index) => (
-            //     <li key={destination.id} className="grid">
-            //       <DestinationCard
-            //         destination={destination}
-            //         href={`/destinations/${destination.slug}`}
-            //         // Erste Reihe sofort laden, der Rest beim Scrollen
-            //         eager={index < 3}
-            //         actions={
-            //           <AddToWishlistButton
-            //             destinationId={destination.id}
-            //             title={destination.title}
-            //             added={wishlistIds.has(destination.id)}
-            //             isAuthenticated={user !== null}
-            //           />
-            //         }
-            //       />
-            //     </li>
-            //   ))}
-            // </ul>
-
             // Raster als eigene Komponente, gemeinsam mit der Wishlist
             <DestinationGrid
               items={visibleDestinations}
               getHref={(destination) => `/destinations/${destination.slug}`}
               renderActions={(destination) => (
+                /** @exercise-begin next/10 CRUD-Funktionen für die Wishlist implementieren */
+                /** @solution-start */
                 <AddToWishlistButton
                   destinationId={destination.id}
                   title={destination.title}
                   added={wishlistIds.has(destination.id)}
                   isAuthenticated={user !== null}
                 />
+                /** @solution-end */
+                /** @exercise-end */
               )}
             />
           )}
         </>
+        /** @solution-end */
+        /** @exercise-starter
+        <DestinationGrid items={destinations} />
+        */
+        /** @exercise-end */
       )}
+      {/* @solution-end */}
+      {/* @exercise-end */}
     </section>
   );
 }

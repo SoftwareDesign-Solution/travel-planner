@@ -23,8 +23,8 @@ import { updateTravelPeriod } from '@/actions/travel-period.actions';
 import { formatDuration } from '@/utils/format-duration';
 import { countPeriodDays, formatTravelPeriod } from '@/utils/travel-period';
 
-import { FormError } from './FormError';
-import { Modal } from './Modal';
+import { FormError } from '../ui/FormError';
+import { Modal } from '../ui/Modal';
 import { TravelPeriodCalendar, type TravelPeriodSelection } from './TravelPeriodCalendar';
 
 /* Props */

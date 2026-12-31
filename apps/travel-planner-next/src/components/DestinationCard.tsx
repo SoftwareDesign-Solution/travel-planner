@@ -18,6 +18,9 @@
  *   `aspect-video`; `sizes` sagt dem Browser, wie breit die Karte im Raster ist,
  *   damit er die passende Bildgröße lädt. Erlaubte Hosts stehen in
  *   `next.config.js` (`images.remotePatterns`).
+ * 
+ * @workshop next
+ * @exercise next/02.1 DestinationCard und DestinationGrid erstellen\Karte und Raster erstellen
  */
 
 /* Imports */
@@ -32,7 +35,7 @@ import { formatDuration } from '@/utils/format-duration';
 import { formatPrice } from '@/utils/format-price';
 import { getCommonsPageUrl } from '@/utils/wikimedia';
 
-import { ImageSource } from './ImageSource';
+import { ImageSource } from './ui/ImageSource';
 
 /* Interfaces / Types */
 
@@ -93,7 +96,8 @@ export function DestinationCard({
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border border-line bg-white transition-shadow hover:shadow-lg">
       <div className="slot relative aspect-video">
-        {/* Ohne Bild (eigene Ziele, ab Phase 11a) bleibt das Streifenmuster aus `slot` sichtbar */}
+        {/* @exercise-begin next/05 Reiseziel-Detailseiten für Suchmaschinen optimieren */}
+        {/* @solution-start */}
         {imageUrl && (
           <Image
             src={imageUrl}
@@ -106,6 +110,16 @@ export function DestinationCard({
             className="object-cover"
           />
         )}
+        {/* @solution-end */}
+        {/* @exercise-starter
+        <img
+          src={imageUrl}
+          alt={`${title}, ${country}`}
+          loading="lazy"
+          className="absolute inset-0 size-full object-cover"
+        />
+        */}
+        {/* @exercise-end */}
         <ImageSource
           imageUrl={imageUrl}
           className="absolute bottom-0 left-0 rounded-tr-md bg-ink/75 px-2 py-0.5 text-[10.5px] text-white"

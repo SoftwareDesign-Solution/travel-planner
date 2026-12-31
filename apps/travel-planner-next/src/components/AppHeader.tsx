@@ -21,10 +21,10 @@ import Link from 'next/link';
 
 import { getCurrentUser } from '@/lib/session';
 
-import { AddWishlistEntryButton } from './AddWishlistEntryButton';
-import { NavLink } from './NavLink';
-import { SuggestionsButton } from './SuggestionsButton';
+import { SuggestionsButton } from './suggestions/SuggestionsButton';
+import { NavLink } from './ui/NavLink';
 import { UserMenu } from './UserMenu';
+import { AddWishlistEntryButton } from './wishlist/AddWishlistEntryButton';
 
 /* Constants */
 

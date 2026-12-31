@@ -25,7 +25,7 @@ import type { WishlistFormInput } from '@/schemas/wishlist.schema';
 
 import { createSuggestedWishlistEntry, createWishlistEntry } from '@/actions/wishlist.actions';
 
-import { Modal } from './Modal';
+import { Modal } from '../ui/Modal';
 import { WishlistEntryForm } from './WishlistEntryForm';
 
 /* Props */

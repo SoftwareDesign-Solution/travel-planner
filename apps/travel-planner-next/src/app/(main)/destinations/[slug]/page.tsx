@@ -23,8 +23,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
-import { LoadingState } from '@/components/LoadingState';
-import { SectionErrorBoundary } from '@/components/SectionErrorBoundary';
+import { LoadingState } from '@/components/ui/LoadingState';
+import { SectionErrorBoundary } from '@/components/ui/SectionErrorBoundary';
 
 import { DestinationDetail } from './_components/DestinationDetail';
 import { getDestination } from './_lib/get-destination';

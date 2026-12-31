@@ -25,7 +25,7 @@ import type { NewSuggestion } from '@/schemas/suggestion.schema';
 import { useSuggestions } from '@/hooks/useSuggestions';
 import { toSuggestionFormInput } from '@/utils/suggestion-item';
 
-import { AddWishlistEntryDialog } from './AddWishlistEntryDialog';
+import { AddWishlistEntryDialog } from '../wishlist/AddWishlistEntryDialog';
 import { SuggestionsPanel } from './SuggestionsPanel';
 
 /* Props */

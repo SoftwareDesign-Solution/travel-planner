@@ -30,9 +30,9 @@ import { useForm, useWatch } from 'react-hook-form';
 
 import type { WishlistFormState } from '@/actions/wishlist.actions';
 
-import { FormError } from '@/components/FormError';
-import { InputField } from '@/components/InputField';
-import { TextAreaField } from '@/components/TextAreaField';
+import { FormError } from '@/components/ui/FormError';
+import { InputField } from '@/components/ui/InputField';
+import { TextAreaField } from '@/components/ui/TextAreaField';
 import { SEASONS } from '@/schemas/destination.schema';
 import {
   WISHLIST_MAX_TAGS,
@@ -41,6 +41,7 @@ import {
   type WishlistFormValues,
 } from '@/schemas/wishlist.schema';
 
+//import { DurationPresets } from './DurationPresets';
 import { DurationPresets } from './DurationPresets';
 
 /* Constants */

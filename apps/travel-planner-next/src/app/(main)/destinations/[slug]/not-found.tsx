@@ -10,7 +10,7 @@
  */
 
 /* Imports */
-import { NotFoundState } from '@/components/NotFoundState';
+import { NotFoundState } from '@/components/ui/NotFoundState';
 
 /* Component */
 export default function DestinationNotFound() {

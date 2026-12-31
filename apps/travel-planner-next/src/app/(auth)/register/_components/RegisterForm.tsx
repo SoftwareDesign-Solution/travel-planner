@@ -17,10 +17,10 @@
 import { useActionState, useState } from 'react';
 
 import { register, type RegisterState } from '@/actions/auth.actions';
-import { Checkbox } from '@/components/Checkbox';
-import { FormError } from '@/components/FormError';
-import { InputField } from '@/components/InputField';
-import { PasswordField } from '@/components/PasswordField';
+import { Checkbox } from '@/components/ui/Checkbox';
+import { FormError } from '@/components/ui/FormError';
+import { InputField } from '@/components/ui/InputField';
+import { PasswordField } from '@/components/ui/PasswordField';
 import { PASSWORD_STRENGTH_LABELS, passwordStrength } from '@/utils/password-strength';
 
 /* Constants */

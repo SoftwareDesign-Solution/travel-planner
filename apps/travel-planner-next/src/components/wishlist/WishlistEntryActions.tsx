@@ -20,7 +20,7 @@ import type { WishlistFormInput } from '@/schemas/wishlist.schema';
 
 import { removeWishlistEntry } from '@/actions/wishlist.actions';
 
-import { EditDeleteActions } from './EditDeleteActions';
+import { EditDeleteActions } from '../ui/EditDeleteActions';
 import { EditWishlistEntryDialog } from './EditWishlistEntryDialog';
 
 /* Props */

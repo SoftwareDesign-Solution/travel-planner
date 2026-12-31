@@ -7,7 +7,7 @@
  */
 
 /* Imports */
-import { LoadingState } from '@/components/LoadingState';
+import { LoadingState } from '@/components/ui/LoadingState';
 
 /* Component */
 export default function TripsLoading() {

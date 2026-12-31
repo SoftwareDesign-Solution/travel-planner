@@ -18,7 +18,7 @@
 // error: unknown, reset und retry; seit Next.js 16.3
 import type { ErrorInfo } from 'next/error';
 
-import { ErrorState } from '@/components/ErrorState';
+import { ErrorState } from '@/components/ui/ErrorState';
 
 import './global.css';
 

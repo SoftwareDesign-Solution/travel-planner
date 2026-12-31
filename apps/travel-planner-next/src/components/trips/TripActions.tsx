@@ -19,8 +19,8 @@ import type { Trip } from '@/schemas/trip.schema';
 import { editTrip, removeTrip } from '@/actions/trip.actions';
 import { toTripFormInput } from '@/schemas/trip.schema';
 
-import { EditDeleteActions } from './EditDeleteActions';
-import { Modal } from './Modal';
+import { EditDeleteActions } from '../ui/EditDeleteActions';
+import { Modal } from '../ui/Modal';
 import { TripDestinationPreview } from './TripDestinationPreview';
 import { TripForm } from './TripForm';
 

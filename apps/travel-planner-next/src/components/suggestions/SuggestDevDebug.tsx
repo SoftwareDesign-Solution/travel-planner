@@ -13,7 +13,7 @@ import type { SuggestDebug } from '@/schemas/suggestion.schema';
 
 import { estimateTokens } from '@/utils/estimate-tokens';
 
-import { CopyButton } from './CopyButton';
+import { CopyButton } from '../ui/CopyButton';
 
 /* Interfaces / Types */
 type PromptDebug = Extract<SuggestDebug, { kind: 'prompt' }>;

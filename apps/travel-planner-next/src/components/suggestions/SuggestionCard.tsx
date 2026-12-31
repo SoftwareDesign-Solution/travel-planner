@@ -22,7 +22,7 @@ import { formatDuration } from '@/utils/format-duration';
 import { formatPrice } from '@/utils/format-price';
 import { isExistingHit, type SuggestionItem } from '@/utils/suggestion-item';
 
-import { ImageSource } from './ImageSource';
+import { ImageSource } from '../ui/ImageSource';
 
 /* Constants */
 

@@ -18,7 +18,7 @@ import { formatDuration } from '@/utils/format-duration';
 import { formatPrice } from '@/utils/format-price';
 import { getCommonsPageUrl } from '@/utils/wikimedia';
 
-import { ImageSource } from './ImageSource';
+import { ImageSource } from '../ui/ImageSource';
 
 /* Props */
 export interface TripDestinationPreviewProps {

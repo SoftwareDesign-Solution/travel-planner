@@ -33,11 +33,11 @@ import { Suspense } from 'react';
 
 import type { WishlistDetails } from '@/schemas/destination-details.schema';
 
-import { AddToWishlistButton } from '@/components/AddToWishlistButton';
-import { ImageSource } from '@/components/ImageSource';
-import { LoadingState } from '@/components/LoadingState';
-import { PlanTripButton } from '@/components/PlanTripButton';
-import { SectionErrorBoundary } from '@/components/SectionErrorBoundary';
+import { PlanTripButton } from '@/components/trips/PlanTripButton';
+import { ImageSource } from '@/components/ui/ImageSource';
+import { LoadingState } from '@/components/ui/LoadingState';
+import { SectionErrorBoundary } from '@/components/ui/SectionErrorBoundary';
+import { AddToWishlistButton } from '@/components/wishlist/AddToWishlistButton';
 import { getCurrentUser } from '@/lib/session';
 import { findWishlistEntry } from '@/services/wishlist.service';
 import { formatCoordinates } from '@/utils/format-coordinates';

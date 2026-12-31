@@ -22,9 +22,9 @@ import { useForm, useWatch } from 'react-hook-form';
 
 import type { TripFormState } from '@/actions/trip.actions';
 
-import { FormError } from '@/components/FormError';
-import { InputField } from '@/components/InputField';
-import { TextAreaField } from '@/components/TextAreaField';
+import { FormError } from '@/components/ui/FormError';
+import { InputField } from '@/components/ui/InputField';
+import { TextAreaField } from '@/components/ui/TextAreaField';
 import {
   createTripFormSchema,
   isoDateSchema,

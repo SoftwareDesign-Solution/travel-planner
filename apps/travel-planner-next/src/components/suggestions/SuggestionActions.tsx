@@ -18,7 +18,7 @@ import { useState, useTransition } from 'react';
 import { addDestinationToWishlist } from '@/actions/wishlist.actions';
 import { isExistingHit, type SuggestionItem } from '@/utils/suggestion-item';
 
-import { AddToWishlistAction } from './AddToWishlistAction';
+import { AddToWishlistAction } from '../wishlist/AddToWishlistAction';
 
 /* Props */
 export interface SuggestionActionsProps {

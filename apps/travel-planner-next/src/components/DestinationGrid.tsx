@@ -13,6 +13,9 @@
  *
  * React-App zum Vergleich: `DestinationList` mit Lade-, Fehler- und
  * Leerzustand, weil dort die Daten im Browser geladen werden.
+ * 
+ * @workshop next
+ * @exercise next/02.1 DestinationCard und DestinationGrid erstellen\Karte und Raster erstellen
  */
 
 /* Imports */

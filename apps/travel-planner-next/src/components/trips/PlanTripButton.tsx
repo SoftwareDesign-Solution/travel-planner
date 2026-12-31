@@ -20,7 +20,7 @@ import type { Wishlist } from '@/schemas/wishlist.schema';
 
 import { planTrip } from '@/actions/trip.actions';
 
-import { Modal } from './Modal';
+import { Modal } from '../ui/Modal';
 import { TripDestinationPreview } from './TripDestinationPreview';
 import { TripForm } from './TripForm';
 
