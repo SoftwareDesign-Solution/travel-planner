@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "./out-tsc/vitest",
+    "lib": ["dom", "dom.iterable", "esnext"],
     "types": [
       "vitest/globals",
       "vitest/importMeta",
@@ -39,6 +40,8 @@
     "specs/**/*.test.js",
     "specs/**/*.spec.js",
     "specs/**/*.test.jsx",
-    "specs/**/*.spec.jsx"
+    "specs/**/*.spec.jsx",
+    "src/**/*.json",
+    "next-env.d.ts"
   ]
 }
