@@ -2,6 +2,12 @@
  * Exportierte Stände ohne das Monorepo installieren und starten.
  *
  * @remarks
+ * Kurse mit Vorlagen unter `tools/workshops/<kurs>/` sehen aus wie ein neu
+ * angelegtes Projekt, z. B. mit `create-next-app`: Die Vorlagen ersetzen die
+ * gleichnamigen Dateien der App ({@link readTemplates}), und die Werkzeuge aus
+ * der Root-`package.json` stehen in der eigenen ({@link createPackageJson}).
+ * Die anderen Kurse behalten ihre Dateien samt `tsconfig.base.json`.
+ *
  * Alle Stände eines Kurses teilen sich ein `node_modules` im Kurs-Ordner:
  *
  * ```text
@@ -14,12 +20,14 @@
 
 /* Imports */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 import type { ExportTarget } from './export';
+import type { Report, Stage, WorkshopConfigs } from './types';
 
-import { filterPackageJson, loadWorkshopConfigs } from './config';
-import { includedCourses } from './courses';
+import { CONFIG_FOLDER, filterPackageJson, loadWorkshopConfigs, readToolRules } from './config';
+import { includedCourses, REPOSITORIES } from './courses';
+import { isSolved, parseStage } from './stages';
 
 /* Konstanten */
 
@@ -34,6 +42,98 @@ const RE_BASE_REFERENCE = /(["'])(?:\.\.\/)+tsconfig\.base\.json\1/g;
 
 /** Abschnitt `packages:` der `pnpm-workspace.yaml` mit seinen Einträgen. */
 const RE_PACKAGES = /^packages:.*\r?\n(?:[ \t]+.*\r?\n)*/m;
+
+/* Interfaces / Types */
+
+/** Pakete mit ihrer Version. */
+type Packages = Record<string, string>;
+
+/* Vorlagen */
+
+/** Einstellungen von pnpm; als Vorlage nur in den Workshop-Repositories, nicht im lokalen Export. */
+export const WORKSPACE_FILE = 'pnpm-workspace.yaml';
+
+/** Vorlagen des Kurses aus `tools/workshops/<kurs>/` (Pfad im Export → Inhalt). */
+export function readTemplates(root: string, course: string): Map<string, string> {
+  const folder = join(root, CONFIG_FOLDER, course);
+  if (!existsSync(folder)) return new Map();
+  return new Map(
+    readdirSync(folder, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => {
+        const file = join(entry.parentPath, entry.name);
+        return [relative(folder, file).replaceAll('\\', '/'), readFileSync(file, 'utf8')] as const;
+      }),
+  );
+}
+
+/* package.json */
+
+/**
+ * `package.json` eines Stands.
+ *
+ * @remarks
+ * Ohne `devDependencies` in der Konfiguration des Kurses entfällt nur, was
+ * anderen Kursen gehört. Sonst entsteht die Datei eines eigenständigen Projekts:
+ * Name des Workshop-Repositories, dazu die Werkzeuge mit ihren Versionen aus
+ * der Root-`package.json`.
+ */
+export function createPackageJson(
+  root: string,
+  text: string,
+  course: string,
+  stage: Stage,
+  configs: WorkshopConfigs,
+  report: Report,
+): string {
+  const filtered = filterPackageJson(text, includedCourses(course), configs);
+  const tools = readToolRules(configs, course, report);
+  if (!tools) return filtered;
+
+  const app = JSON.parse(filtered) as { devDependencies?: Packages; scripts?: Packages };
+  const workspace = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+    dependencies?: Packages;
+    devDependencies?: Packages;
+    packageManager?: string;
+  };
+  const versions: Packages = { ...workspace.dependencies, ...workspace.devDependencies };
+  const devDependencies: Packages = { ...app.devDependencies };
+  for (const { name, exercise } of tools) {
+    if (!versions[name]) {
+      report(new Error(`${CONFIG_FOLDER}/${course}.json: „${name}“ fehlt in der package.json im Hauptordner`));
+    } else if (!exercise || isSolved(exercise, course, stage)) devDependencies[name] = versions[name];
+  }
+
+  const pkg = {
+    ...app,
+    name: REPOSITORIES[course].split('/')[1],
+    scripts: { ...app.scripts, ...configs[course]?.scripts },
+    devDependencies: Object.fromEntries(Object.entries(devDependencies).sort(([a], [b]) => (a < b ? -1 : 1))),
+    packageManager: workspace.packageManager,
+  };
+  return `${JSON.stringify(pkg, null, 2)}\n`;
+}
+
+/* Migrationen */
+
+/** Verzeichnis der Migrationen von drizzle-kit. */
+export const RE_JOURNAL = /(?:^|\/)migrations\/meta\/_journal\.json$/;
+
+/**
+ * Kürzt das Verzeichnis der Migrationen auf die des Stands.
+ *
+ * @remarks
+ * Sonst hielte `drizzle-kit generate` noch fehlende Migrationen für vorhanden.
+ *
+ * @param migrations Namen der vorhandenen SQL-Dateien ohne Endung, z. B. `0000_init`
+ * @returns `null`, wenn es in diesem Stand noch keine Migration gibt
+ */
+export function filterJournal(text: string, migrations: Set<string>): string | null {
+  const journal = JSON.parse(text) as { entries: { tag: string }[] };
+  const entries = journal.entries.filter(({ tag }) => migrations.has(tag));
+  if (entries.length === journal.entries.length) return text;
+  return entries.length > 0 ? `${JSON.stringify({ ...journal, entries }, null, 2)}\n` : null;
+}
 
 /* TypeScript */
 
@@ -98,9 +198,12 @@ export function writeInstallFiles({ root, appRoot }: ExportTarget, course: strin
   // Fehler in der Konfiguration meldet schon exportStage
   const configs = loadWorkshopConfigs(root, () => undefined);
   const source = readFileSync(join(root, appRoot, 'package.json'), 'utf8');
-  const { dependencies, devDependencies } = JSON.parse(filterPackageJson(source, includedCourses(course), configs)) as {
-    dependencies?: Record<string, string>;
-    devDependencies?: Record<string, string>;
+  // Vorher: nur die Pakete der App, ohne die Werkzeuge aus der Root-package.json
+  // JSON.parse(filterPackageJson(source, includedCourses(course), configs))
+  const final = createPackageJson(root, source, course, parseStage('final'), configs, () => undefined);
+  const { dependencies, devDependencies } = JSON.parse(final) as {
+    dependencies?: Packages;
+    devDependencies?: Packages;
   };
   const pkg = {
     name: `workshop-${course}`,

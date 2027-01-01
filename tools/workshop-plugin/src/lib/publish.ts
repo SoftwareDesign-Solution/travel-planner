@@ -166,7 +166,8 @@ export function findProblems(folder: string): string[] {
  */
 function findUncommitted({ root, appRoot }: ExportTarget, course: string): string[] {
   // Vorher: 'tools/workshop-files.json' und 'tools/workshop-paths.json'
-  const paths = [appRoot, `labs/${course}`, CONFIG_FOLDER];
+  // package.json: Versionen der Werkzeuge
+  const paths = [appRoot, `labs/${course}`, CONFIG_FOLDER, 'package.json'];
   return git(root, ['status', '--porcelain', '--untracked-files=all', '--', ...paths]).split('\n').filter(Boolean);
 }
 

@@ -55,6 +55,20 @@ export interface LabRule {
   files: string[];
 }
 
+/** Datei ohne eigenen Marker, die es erst ab einer Aufgabe gibt (`from`) oder nie (`remove`). */
+export interface FileRule {
+  glob: string;
+  /** Erste Aufgabe mit der Datei; `null`: kommt in keinen Stand. */
+  exercise: ExerciseId | null;
+}
+
+/** Werkzeug aus der Root-`package.json` für ein eigenständiges Projekt. */
+export interface ToolRule {
+  name: string;
+  /** Erste Aufgabe mit dem Paket; `null`: von Anfang an. */
+  exercise: ExerciseId | null;
+}
+
 /** Dateien und `package.json`-Einträge, die nur dieser Kurs bekommt. */
 export interface CourseFiles {
   files?: string[];
@@ -73,6 +87,14 @@ export interface WorkshopConfig extends CourseFiles {
   paths?: Partial<Omit<PathRule, 'exercise'>>[];
   /** Mitgelieferte Dateien je Aufgabe, z. B. `"next/03": ["src/…"]`. */
   labs?: Record<string, string[]>;
+  /** Dateien, die nur das Monorepo braucht, Muster mit `*` und `**`. */
+  remove?: string[];
+  /** Dateien ohne Marker je Aufgabe, ab der es sie gibt, z. B. `"next/06.1": ["docker-compose.yaml"]`. */
+  from?: Record<string, string[]>;
+  /** Werkzeuge aus der Root-`package.json`: `"main"` oder die Aufgabe, ab der es sie gibt. */
+  devDependencies?: Record<string, string[]>;
+  /** Scripts, die im eigenständigen Projekt anders lauten. */
+  scripts?: Record<string, string>;
 }
 
 /** Konfigurationen aller Kurse (Kurs → Inhalt). */

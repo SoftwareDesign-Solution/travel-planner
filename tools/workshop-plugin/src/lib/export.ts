@@ -12,19 +12,23 @@
 // import fs from 'node:fs';
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 // import path from 'node:path';
-import { dirname, extname, join, relative as relativePath, resolve } from 'node:path';
+import { basename, dirname, extname, join, relative as relativePath, resolve } from 'node:path';
 
 import type { FoundExercise, GitFile, Report, Stage, WorkshopConfigs } from './types';
 
 import {
-  CONFIG_FOLDER, filterPackageJson, globToRegExp, isExcludedFile, loadWorkshopConfigs, readLabRules, readPathRules, resolvePath,
+  CONFIG_FOLDER, globToRegExp, isAvailable, isExcludedFile, loadWorkshopConfigs, readFileRules, readLabRules, readPathRules,
+  resolvePath,
 } from './config';
 import { includedCourses } from './courses';
 import { listProjectFiles, readProjectFile } from './files';
 import { highlight, logErrors, logNote, logSuccess, muted, removed } from './log';
 import { resolveFile } from './markers';
 import { findTitleConflicts, parseStage, slugify, splitTitle, stagesFor } from './stages';
-import { BASE_TSCONFIG, clearStage, createBaseTsconfig, useOwnBaseTsconfig, usesBaseTsconfig, writeInstallFiles } from './standalone';
+import {
+  BASE_TSCONFIG, clearStage, createBaseTsconfig, createPackageJson, filterJournal, RE_JOURNAL, readTemplates,
+  useOwnBaseTsconfig, usesBaseTsconfig, WORKSPACE_FILE, writeInstallFiles,
+} from './standalone';
 
 /* Konstanten */
 
@@ -139,7 +143,8 @@ export function exportStage(
   target: ExportTarget,
   course: string,
   stage: Stage,
-  { outDir, write }: { outDir?: string; write: boolean },
+  // sharedInstall: Pakete liegen im Kurs-Ordner (writeInstallFiles), nicht im Stand
+  { outDir, write, sharedInstall = false }: { outDir?: string; write: boolean; sharedInstall?: boolean },
 ): StageResult {
   const { root, appRoot } = target;
   const courses = includedCourses(course);
@@ -150,6 +155,8 @@ export function exportStage(
   // Vorher: loadWorkshopFiles(root) und loadPathRules(root, course, report)
   const configs = loadWorkshopConfigs(root, report);
   const pathRules = readPathRules(configs, course, report);
+  const fileRules = readFileRules(configs, course, report);
+  const templates = readTemplates(root, course);
   /** Zielpfad → Quelldatei, um doppelte Ziele zu erkennen. */
   const targets = new Map<string, string>();
   let written = 0;
@@ -158,9 +165,28 @@ export function exportStage(
 
   // Vorher: for (const entry of listProjectFiles(root, appRoot)) {
   const entries = listProjectFiles(root, appRoot);
+  const names = entries.map(({ file }) => file.slice(appPrefix.length));
+  for (const { glob } of fileRules) {
+    const pattern = globToRegExp(glob);
+    if (![...names, ...templates.keys()].some((name) => pattern.test(name))) {
+      report(new Error(`${CONFIG_FOLDER}/${course}.json: keine Datei für „${glob}“`));
+    }
+  }
+  /** SQL-Dateien des Stands, für das Verzeichnis der Migrationen. */
+  const migrations = new Set(
+    names
+      .filter((name) => name.endsWith('.sql') && isAvailable(name, fileRules, course, stage))
+      .map((name) => basename(name, '.sql')),
+  );
+
   for (const entry of entries) {
     const relative = entry.file.slice(appPrefix.length);
-    if (isExcludedFile(relative, courses, configs)) {
+    // Vorher: nur isExcludedFile
+    if (
+      isExcludedFile(relative, courses, configs) ||
+      !isAvailable(relative, fileRules, course, stage) ||
+      templates.has(relative)
+    ) {
       skipped++;
       continue;
     }
@@ -176,7 +202,15 @@ export function exportStage(
       }
       content = resolved;
     } else if (relative === 'package.json') {
-      content = filterPackageJson(content.toString('utf8'), courses, configs);
+      // Vorher: filterPackageJson(content.toString('utf8'), courses, configs)
+      content = createPackageJson(root, content.toString('utf8'), course, stage, configs, report);
+    } else if (RE_JOURNAL.test(relative)) {
+      const journal = filterJournal(content.toString('utf8'), migrations);
+      if (journal === null) {
+        skipped++;
+        continue;
+      }
+      content = journal;
     } else if (usesBaseTsconfig(relative, content)) {
       // Die Basis liegt im Export neben der tsconfig statt im Monorepo
       content = useOwnBaseTsconfig(content.toString('utf8'));
@@ -201,6 +235,23 @@ export function exportStage(
 
   if (needsBaseTsconfig && !targets.has(BASE_TSCONFIG)) {
     if (write && outDir) writeFileSync(join(outDir, BASE_TSCONFIG), createBaseTsconfig(root));
+    written++;
+  }
+
+  // Vorlagen des Kurses, auch mit Markern (tools/workshops/<kurs>/)
+  for (const [targetPath, template] of templates) {
+    if (!isAvailable(targetPath, fileRules, course, stage)) continue;
+    // Sonst wäre der Stand ein eigener Workspace, und pnpm installierte dort noch einmal
+    if (sharedInstall && targetPath === WORKSPACE_FILE) continue;
+    const content = TEXT_EXTENSIONS.has(extname(targetPath))
+      ? resolveFile(template, `${CONFIG_FOLDER}/${course}/${targetPath}`, course, stage, report, found)
+      : template;
+    if (content === null) continue;
+    if (write && outDir) {
+      const file = join(outDir, targetPath);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, content);
+    }
     written++;
   }
 
@@ -355,7 +406,7 @@ export function runExport(target: ExportTarget, options: RunOptions): boolean {
     const outDir = join(courseDir, stage.name);
     // Vorher: rmSync(outDir, { recursive: true, force: true });
     clearStage(outDir);
-    const { errors, written, skipped } = exportStage(target, course, stage, { outDir, write: true });
+    const { errors, written, skipped } = exportStage(target, course, stage, { outDir, write: true, sharedInstall: true });
     // Vorher: console.log(`${course} · ${stage.name}: ${written} Dateien → ${relativePath(target.root, outDir)} (${skipped} ausgelassen)`);
     const place = `→ ${relativePath(target.root, outDir)} (${skipped} ausgelassen)`;
     console.log(`${course} · ${highlight(stage.name)}: ${written} Dateien ${muted(place)}`);

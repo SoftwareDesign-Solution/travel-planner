@@ -6,6 +6,12 @@
  * - `files`, `packageJson`: was nur dieser Kurs bekommt; alle anderen Exporte entfernen es
  * - `paths`: Dateien, die erst mit einer Aufgabe an ihren Platz umziehen
  * - `labs`: mitgelieferte Dateien, die der Export in die Lab-Ordner kopiert
+ * - `remove`: Dateien, die nur das Monorepo braucht
+ * - `from`: Dateien ohne Marker (z. B. YAML und SQL), die es erst ab einer Aufgabe gibt
+ * - `devDependencies`, `scripts`: Werkzeuge und Scripts des eigenständigen Projekts
+ *
+ * Vorlagen, die Dateien der App ersetzen, liegen unter `tools/workshops/<kurs>/`
+ * (siehe `standalone.ts`).
  *
  * Vorher: `tools/workshop-files.json` und `tools/workshop-paths.json` für alle Kurse.
  */
@@ -17,7 +23,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 // import path from 'node:path';
 import { join } from 'node:path';
 
-import type { LabRule, PathRule, Report, Stage, WorkshopConfig, WorkshopConfigs } from './types';
+import type {
+  ExerciseId, FileRule, LabRule, PathRule, Report, Stage, ToolRule, WorkshopConfig, WorkshopConfigs,
+} from './types';
 
 import { KNOWN_COURSES } from './courses';
 import { isSolved, parseExerciseId } from './stages';
@@ -44,7 +52,9 @@ export function globToRegExp(glob: string): RegExp {
 export const CONFIG_FOLDER = 'tools/workshops';
 
 /** Erlaubte Abschnitte; ein Tippfehler bliebe sonst ohne Wirkung. */
-const SECTIONS = new Set(['$comment', '$schema', 'files', 'labs', 'packageJson', 'paths']);
+const SECTIONS = new Set([
+  '$comment', '$schema', 'devDependencies', 'files', 'from', 'labs', 'packageJson', 'paths', 'remove', 'scripts',
+]);
 
 /**
  * Liest die Konfiguration aller Kurse.
@@ -165,5 +175,48 @@ export function readLabRules(configs: WorkshopConfigs, course: string, report: R
     }
     report(new Error(`${CONFIG_FOLDER}/${course}.json: ungültiger Eintrag „${id}“ in „labs“ (Format ${course}/03)`));
     return [];
+  });
+}
+
+/* Dateien ohne Marker (remove, from) */
+
+/** Liest die Aufgabe eines Eintrags; meldet eine ungültige Kennung. */
+function readExercise(id: string, course: string, section: string, report: Report): ExerciseId | null {
+  const exercise = parseExerciseId(id);
+  if (exercise?.course === course) return exercise;
+  report(new Error(`${CONFIG_FOLDER}/${course}.json: ungültiger Eintrag „${id}“ in „${section}“ (Format ${course}/03 oder ${course}/03.1)`));
+  return null;
+}
+
+/** Regeln aus `remove` und `from` des Kurses. */
+export function readFileRules(configs: WorkshopConfigs, course: string, report: Report): FileRule[] {
+  const { remove = [], from = {} } = configs[course] ?? {};
+  return [
+    ...remove.map((glob) => ({ glob, exercise: null })),
+    ...Object.entries(from).flatMap<FileRule>(([id, globs]) => {
+      const exercise = readExercise(id, course, 'from', report);
+      return exercise ? globs.map((glob) => ({ glob, exercise })) : [];
+    }),
+  ];
+}
+
+/** Gibt es die Datei (relativ zur App) in diesem Stand? Ohne passende Regel ja. */
+export function isAvailable(relative: string, rules: FileRule[], course: string, stage: Stage): boolean {
+  return rules.every(
+    ({ glob, exercise }) =>
+      !globToRegExp(glob).test(relative) || (exercise !== null && isSolved(exercise, course, stage)),
+  );
+}
+
+/* Werkzeuge (devDependencies) */
+
+/** Werkzeuge des Kurses; `null`, wenn seine `package.json` unverändert bleibt. */
+export function readToolRules(configs: WorkshopConfigs, course: string, report: Report): ToolRule[] | null {
+  const tools = configs[course]?.devDependencies;
+  if (!tools) return null;
+  return Object.entries(tools).flatMap<ToolRule>(([id, names]) => {
+    if (id === 'main') return names.map((name) => ({ name, exercise: null }));
+    const exercise = readExercise(id, course, 'devDependencies', report);
+    return exercise ? names.map((name) => ({ name, exercise })) : [];
   });
 }

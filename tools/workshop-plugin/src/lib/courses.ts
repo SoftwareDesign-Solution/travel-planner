@@ -38,6 +38,15 @@ export const REPOSITORIES: Record<string, string> = {
 export const KNOWN_COURSES = new Set(Object.values(DEFAULT_COURSES).flat());
 
 /**
+ * Kennung für Code, den nur das Referenzprojekt braucht, z. B. wegen Nx.
+ *
+ * @remarks
+ * `@workshop-begin reference` … `@workshop-end` bzw. `@workshop reference` im
+ * Datei-Header: Der Block bzw. die Datei fehlt in jedem Export.
+ */
+export const REFERENCE = 'reference';
+
+/**
  * Prüft den Kurs eines Markers.
  *
  * @remarks
@@ -48,6 +57,7 @@ export const KNOWN_COURSES = new Set(Object.values(DEFAULT_COURSES).flat());
  * @returns Meldung oder `null`, wenn der Kurs passt
  */
 export function checkCourse(file: string, course: string): string | null {
+  if (course === REFERENCE) return null;
   if (!KNOWN_COURSES.has(course)) return `unbekannter Kurs „${course}“`;
   const app = /^apps\/([^/]+?)(?:-e2e)?\//.exec(file)?.[1];
   const own = app ? DEFAULT_COURSES[app] : undefined;

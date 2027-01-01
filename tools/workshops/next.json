@@ -2,7 +2,10 @@
   "$comment": [
     "Pfade relativ zum App-Ordner, in labs auch Muster mit * und **.",
     "paths: Dateien, die im Referenzprojekt schon am Ziel liegen, im Workshop aber erst später umziehen. In allen Ständen vor der Aufgabe `before` schreibt der Export `from` nach `to`; mit / am Ende gilt die Regel für den ganzen Ordner.",
-    "labs: mitgelieferte Dateien. Der Export kopiert sie im Lösungsstand der jeweiligen Aufgabe nach labs/exercise-<N>-<name>/files/. Weicht die mitgelieferte Fassung von der Lösung ab, liegt sie von Hand im Lab-Ordner und fehlt hier."
+    "labs: mitgelieferte Dateien. Der Export kopiert sie im Lösungsstand der jeweiligen Aufgabe nach labs/exercise-<N>-<name>/files/. Weicht die mitgelieferte Fassung von der Lösung ab, liegt sie von Hand im Lab-Ordner und fehlt hier.",
+    "remove: Dateien, die nur das Monorepo braucht. from: Dateien ohne Marker (YAML, SQL, …), die es erst ab der genannten Aufgabe gibt.",
+    "devDependencies: Werkzeuge aus der package.json im Hauptordner, von dort kommen auch die Versionen. „main“ heißt von Anfang an. scripts: Befehle, die im eigenständigen Projekt anders lauten.",
+    "Vorlagen in tools/workshops/next/ ersetzen die gleichnamigen Dateien der App. Sie entsprechen einem Projekt aus create-next-app."
   ],
   "paths": [
     {
@@ -11,6 +14,58 @@
       "to": "src/app/page.tsx"
     }
   ],
+  "remove": [
+    ".swcrc",
+    "index.d.ts",
+    "next-env.d.ts",
+    "tsconfig.build.json",
+    "tsconfig.spec.json"
+  ],
+  "from": {
+    "next/06.1": [
+      "docker-compose.yaml",
+      ".env.example"
+    ],
+    "next/07.2": [
+      "src/db/drizzle/migrations/**/0000_*",
+      "src/db/prisma/schema.prisma"
+    ],
+    "next/17.1": [
+      "src/db/drizzle/migrations/**/0001_*"
+    ],
+    "next/23.1": [
+      "src/db/drizzle/migrations/**/0002_*",
+      "src/db/drizzle/migrations/**/0003_*"
+    ],
+    "next/25.1": [
+      ".github/**"
+    ]
+  },
+  "devDependencies": {
+    "main": [
+      "@testing-library/dom",
+      "@testing-library/react",
+      "@types/node",
+      "@types/react",
+      "@types/react-dom",
+      "@vitejs/plugin-react",
+      "eslint",
+      "eslint-config-next",
+      "eslint-plugin-perfectionist",
+      "jiti",
+      "jsdom",
+      "typescript",
+      "vite",
+      "vitest"
+    ],
+    "next/24.1": [
+      "@testing-library/jest-dom",
+      "@testing-library/user-event"
+    ]
+  },
+  "scripts": {
+    "typecheck": "next typegen && tsc --noEmit"
+  },
   "labs": {
     "next/03": [
       "src/app/(main)/destinations/[slug]/_components/MonthlyRatingChart.tsx"

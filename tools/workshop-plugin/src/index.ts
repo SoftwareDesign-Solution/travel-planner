@@ -106,7 +106,8 @@ function createTargets(courses: string[], e2eProjects: string[]): Record<string,
     ...e2eProjects.map((project) => `{workspaceRoot}/apps/${project}/**/*`),
     '{workspaceRoot}/tools/workshop-plugin/src/**/*',
     // Vorher: '{workspaceRoot}/tools/workshop-*.json',
-    '{workspaceRoot}/tools/workshops/*.json',
+    '{workspaceRoot}/tools/workshops/**/*',
+    '{workspaceRoot}/package.json',
     ...courses.map((course) => `{workspaceRoot}/labs/${course}/**/*`),
   ];
 
