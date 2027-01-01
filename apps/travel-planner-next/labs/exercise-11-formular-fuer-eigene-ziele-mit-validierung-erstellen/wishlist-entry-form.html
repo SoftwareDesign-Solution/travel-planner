@@ -1,0 +1,189 @@
+<!--
+  Vorlage für die Komponente WishlistEntryForm (Aufgabe 11.1).
+  Für Label, Feld und Fehlermeldung gibt es fertige Komponenten in src/components/ui.
+  Welche passt, steht im Kommentar über dem Feld.
+-->
+<form class="flex flex-col gap-5" novalidate>
+  <!-- FormError: Meldung, die zu keinem Feld gehört, zum Beispiel ein Datenbankfehler -->
+  <p role="alert" class="error-msg">
+    <span aria-hidden="true">!</span> Der Eintrag konnte nicht gespeichert werden. Bitte versuche es
+    erneut.
+  </p>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <!-- InputField, hier mit Fehlermeldung -->
+    <div class="flex flex-col gap-1.5">
+      <label for="title" class="label-cap">Titel</label>
+      <div class="relative">
+        <input
+          id="title"
+          name="title"
+          type="text"
+          placeholder="z. B. Gardasee"
+          aria-invalid="true"
+          aria-describedby="title-error"
+          class="field field-error"
+        />
+      </div>
+      <p id="title-error" role="alert" class="error-msg">
+        <span aria-hidden="true">!</span> Bitte gib einen Titel ein.
+      </p>
+    </div>
+
+    <!-- InputField -->
+    <div class="flex flex-col gap-1.5">
+      <label for="country" class="label-cap">Land</label>
+      <div class="relative">
+        <input
+          id="country"
+          name="country"
+          type="text"
+          placeholder="z. B. Italien"
+          autocomplete="country-name"
+          class="field"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- TextAreaField, der Zähler kommt über die Prop hint -->
+  <div class="flex flex-col gap-1.5">
+    <label for="description" class="label-cap">Beschreibung</label>
+    <textarea
+      id="description"
+      name="description"
+      rows="4"
+      placeholder="Was macht das Ziel besonders?"
+      class="field resize-y text-sm leading-relaxed"
+    ></textarea>
+    <p class="text-right font-mono text-[11px] text-ink-mute">0 / 500</p>
+  </div>
+
+  <!-- Ein Eintrag je Saison aus SEASONS -->
+  <fieldset>
+    <legend class="label-cap mb-2">Saison</legend>
+    <div class="flex flex-wrap gap-2">
+      <label
+        class="chip has-checked:border-teal has-checked:bg-teal-soft has-checked:text-teal-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal"
+      >
+        <input type="radio" name="season" value="Frühling" class="sr-only" />
+        Frühling
+      </label>
+      <label
+        class="chip has-checked:border-teal has-checked:bg-teal-soft has-checked:text-teal-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal"
+      >
+        <input type="radio" name="season" value="Sommer" class="sr-only" checked />
+        Sommer
+      </label>
+      <label
+        class="chip has-checked:border-teal has-checked:bg-teal-soft has-checked:text-teal-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal"
+      >
+        <input type="radio" name="season" value="Herbst" class="sr-only" />
+        Herbst
+      </label>
+      <label
+        class="chip has-checked:border-teal has-checked:bg-teal-soft has-checked:text-teal-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal"
+      >
+        <input type="radio" name="season" value="Winter" class="sr-only" />
+        Winter
+      </label>
+    </div>
+  </fieldset>
+
+  <!-- DurationPresets: hier zwei der sechs Kacheln, die erste ist aktiv -->
+  <fieldset>
+    <legend class="label-cap mb-2">Reisedauer</legend>
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <button
+        type="button"
+        aria-pressed="true"
+        class="focus-ring cursor-pointer rounded-lg border border-teal bg-teal-soft px-3 py-2.5 text-center text-teal-ink"
+      >
+        <span class="block text-[13px] font-semibold">Wochenende</span>
+        <span class="block font-mono text-[11px] text-ink-soft">2–3 Tage</span>
+      </button>
+      <button
+        type="button"
+        aria-pressed="false"
+        class="focus-ring cursor-pointer rounded-lg border border-line bg-shell px-3 py-2.5 text-center text-ink hover:border-teal-line"
+      >
+        <span class="block text-[13px] font-semibold">Kurzurlaub</span>
+        <span class="block font-mono text-[11px] text-ink-soft">4–6 Tage</span>
+      </button>
+    </div>
+  </fieldset>
+
+  <div class="grid gap-4 sm:grid-cols-3">
+    <!-- InputField -->
+    <div class="flex flex-col gap-1.5">
+      <label for="duration" class="label-cap">Dauer (Tage)</label>
+      <div class="relative">
+        <input
+          id="duration"
+          name="duration"
+          type="number"
+          min="1"
+          inputmode="numeric"
+          class="field"
+        />
+      </div>
+    </div>
+
+    <!-- InputField -->
+    <div class="flex flex-col gap-1.5">
+      <label for="durationMax" class="label-cap">Höchstdauer (optional)</label>
+      <div class="relative">
+        <input
+          id="durationMax"
+          name="durationMax"
+          type="number"
+          min="1"
+          inputmode="numeric"
+          class="field"
+        />
+      </div>
+    </div>
+
+    <!-- InputField -->
+    <div class="flex flex-col gap-1.5">
+      <label for="price" class="label-cap">Preis ab (€)</label>
+      <div class="relative">
+        <input
+          id="price"
+          name="price"
+          type="number"
+          min="0"
+          step="1"
+          inputmode="numeric"
+          class="field"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- InputField -->
+  <div class="flex flex-col gap-1.5">
+    <label for="tags" class="label-cap">Tags (kommagetrennt, höchstens 8)</label>
+    <div class="relative">
+      <input
+        id="tags"
+        name="tags"
+        type="text"
+        placeholder="z. B. See, Sport, Kulinarik"
+        class="field"
+      />
+    </div>
+  </div>
+
+  <!-- InputField -->
+  <div class="flex flex-col gap-1.5">
+    <label for="imageUrl" class="label-cap">Bild-URL</label>
+    <div class="relative">
+      <input id="imageUrl" name="imageUrl" type="url" placeholder="https://…" class="field" />
+    </div>
+  </div>
+
+  <button type="submit" class="btn-primary cursor-pointer py-4.5 text-[15px] disabled:opacity-60">
+    Zur Wishlist hinzufügen
+  </button>
+</form>

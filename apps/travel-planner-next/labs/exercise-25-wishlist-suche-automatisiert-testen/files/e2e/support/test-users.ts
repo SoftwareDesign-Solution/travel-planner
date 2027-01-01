@@ -1,0 +1,30 @@
+/** Testbenutzer in der gemeinsamen Datenbank aufräumen. */
+
+/* Imports */
+import pg from 'pg';
+
+/* Constants */
+
+/** Muster der E-Mails aller Testbenutzer (SQL `LIKE`). */
+export const TEST_USER_EMAIL_PATTERN = 'e2e-%@example.com';
+
+/* Functions */
+
+/**
+ * Löscht alle Testbenutzer.
+ *
+ * @param connectionString - Datenbank der App (`DATABASE_URL`)
+ * @returns Anzahl gelöschter Benutzer
+ */
+export async function deleteTestUsers(connectionString: string): Promise<number> {
+  const client = new pg.Client({ connectionString });
+  await client.connect();
+  try {
+    const { rowCount } = await client.query('DELETE FROM users WHERE email LIKE $1', [
+      TEST_USER_EMAIL_PATTERN,
+    ]);
+    return rowCount ?? 0;
+  } finally {
+    await client.end();
+  }
+}

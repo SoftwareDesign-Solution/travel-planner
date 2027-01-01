@@ -1,0 +1,106 @@
+<!--
+  Vorlage für die Komponente DestinationDetail (Aufgabe 3.1).
+  Statisches Beispiel für Lissabon: Ersetzen Sie die festen Texte durch die Daten des Reiseziels.
+-->
+<article>
+  <div class="slot relative aspect-21/9 overflow-hidden rounded-xl border border-line">
+    <img
+      src="https://images.unsplash.com/photo-1555881400-74d7acaacd8b?auto=format&fit=crop&w=1600&q=85"
+      alt="Lissabon, Portugal"
+      class="absolute inset-0 size-full object-cover"
+    />
+  </div>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
+    <!-- Hauptspalte -->
+    <div class="min-w-0">
+      <!-- Saison, danach ein Eintrag je Tag -->
+      <ul class="flex flex-wrap items-center gap-1.5" aria-label="Saison und Tags">
+        <li class="rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-white">
+          Frühling
+        </li>
+        <li class="tag">Städtereise</li>
+        <li class="tag">Kultur</li>
+        <li class="tag">Kulinarik</li>
+        <li class="tag">Meer</li>
+      </ul>
+
+      <h1 class="mt-3 font-display text-5xl leading-tight">Lissabon, Portugal</h1>
+      <p class="mt-3 max-w-[62ch] text-[16px] leading-relaxed text-ink-soft">
+        Historische Straßenbahnen, farbenfrohe Häuser und Aussichtspunkte über den Tejo machen
+        Lissabon zum idealen Ziel für einen abwechslungsreichen Städtetrip.
+      </p>
+
+      <!-- Eckdaten -->
+      <dl class="mt-6 grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-white sm:grid-cols-4">
+        <div class="border-line px-4 py-3.5 not-last:border-r">
+          <dt class="label-cap">Beste Saison</dt>
+          <dd class="mt-1 font-display text-xl">Frühling</dd>
+        </div>
+        <div class="border-line px-4 py-3.5 not-last:border-r">
+          <dt class="label-cap">Dauer</dt>
+          <dd class="mt-1 font-display text-xl">5 Tage</dd>
+        </div>
+        <div class="border-line px-4 py-3.5 not-last:border-r">
+          <dt class="label-cap">Flugzeit</dt>
+          <dd class="mt-1 font-display text-xl">ca. 3,5 h</dd>
+        </div>
+        <div class="border-line px-4 py-3.5 not-last:border-r">
+          <dt class="label-cap">Sprache</dt>
+          <dd class="mt-1 font-display text-xl">Portugiesisch</dd>
+        </div>
+      </dl>
+
+      <h2 class="mt-10 font-display text-3xl">Beste Reisezeit</h2>
+      <div class="mt-4">
+        <!-- Hier die mitgelieferte Komponente MonthlyRatingChart einsetzen -->
+      </div>
+
+      <h2 class="mt-10 font-display text-3xl">Höhepunkte</h2>
+      <ul class="mt-4 grid gap-4 sm:grid-cols-3">
+        <!-- Ein Eintrag je Höhepunkt -->
+        <li class="overflow-hidden rounded-xl border border-line bg-white">
+          <div class="slot relative aspect-4/3">
+            <img
+              src="https://loremflickr.com/800/600/lisbon,alfama?lock=101"
+              alt="Alfama"
+              loading="lazy"
+              class="absolute inset-0 size-full object-cover"
+            />
+          </div>
+          <div class="p-4">
+            <h3 class="text-[15px] font-semibold">Alfama</h3>
+            <p class="mt-1 text-[13.5px] text-ink-soft">
+              Enge Gassen, kleine Plätze und traditionelle Fado-Lokale.
+            </p>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Seitenleiste -->
+    <aside class="flex h-fit flex-col gap-4">
+      <section class="rounded-xl border border-line bg-white p-6">
+        <h2 class="label-cap">Richtwert pro Person</h2>
+        <p class="mt-1 font-display text-4xl">ab 749 €</p>
+        <p class="mt-1 text-[13.5px] text-ink-soft">Flug, Unterkunft und Nahverkehr für 5 Tage</p>
+
+        <dl class="mt-5 space-y-2.5 border-t border-line/60 pt-5 text-[13.5px]">
+          <!-- Ein Eintrag je Kostenpunkt -->
+          <div class="flex justify-between gap-4">
+            <dt class="text-ink-soft">Flug (retour)</dt>
+            <dd class="font-mono">220 €</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="overflow-hidden rounded-xl border border-line bg-white">
+        <h2 class="sr-only">Lage</h2>
+        <div class="slot aspect-16/10 font-mono text-[12px] text-ink-soft">
+          Karte – Lage Lissabon
+        </div>
+        <p class="px-4 py-3 font-mono text-[13px]">38.7223° N, 9.1393° W</p>
+      </section>
+    </aside>
+  </div>
+</article>
