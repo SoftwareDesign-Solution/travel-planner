@@ -8,6 +8,9 @@
  * wird mit `pnpm next:prisma:generate` nach `./generated` erzeugt (nicht im Repo).
  *
  * `server-only` verhindert, dass die Datei in Client-Code landet.
+ *
+ * @workshop next
+ * @exercise next/07.1 Datenmodell des Travel Planners erstellen\Tabellen definieren
  */
 
 /* Imports */

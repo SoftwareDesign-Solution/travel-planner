@@ -10,6 +10,9 @@
  * dahin bekannten Diagnosedaten. Der Text ist für Benutzer gedacht; die Ursache
  * steht nur im Server-Log, weil Meldungen von Anbietern Interna enthalten können.
  * Bricht der Benutzer ab, endet der Generator einfach.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

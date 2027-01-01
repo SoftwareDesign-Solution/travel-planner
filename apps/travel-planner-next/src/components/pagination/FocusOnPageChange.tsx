@@ -7,6 +7,9 @@
  * letzten Seite sogar („Nächste Seite“ ist dann kein Link mehr).
  *
  * Rendert nichts; so bleibt die Ergebniszeile eine Server Component.
+ *
+ * @workshop next
+ * @exercise next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern
  */
 
 'use client';

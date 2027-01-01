@@ -10,6 +10,9 @@
  *
  * Nur im Produktionsbetrieb sichtbar; in der Entwicklung zeigt Next.js die
  * Fehler-Overlay an.
+ *
+ * @workshop next
+ * @exercise next/04.5 Ladezustände und Fehlerseiten implementieren\Globale Fehlerseiten
  */
 
 'use client';

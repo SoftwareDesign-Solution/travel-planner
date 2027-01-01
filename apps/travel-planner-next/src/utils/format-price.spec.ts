@@ -1,3 +1,10 @@
+/**
+ * Tests für `format-price.ts`.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
+ */
+
 import { formatPrice } from './format-price';
 
 describe('formatPrice', () => {

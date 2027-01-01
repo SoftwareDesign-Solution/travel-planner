@@ -10,6 +10,9 @@
  * Abbrechen läuft über einen `AbortController` je Anfrage; der Server beendet
  * daraufhin auch seine Arbeit. `useRef` hält, was keine neue Darstellung auslöst: die
  * laufende und die letzte Anfrage sowie die schon gezeigten Ziele.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 'use client';

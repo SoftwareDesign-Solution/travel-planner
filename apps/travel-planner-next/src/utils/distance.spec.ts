@@ -1,3 +1,10 @@
+/**
+ * Tests für `distance.ts`.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
+ */
+
 import { getDistanceKm } from './distance';
 
 describe('getDistanceKm', () => {

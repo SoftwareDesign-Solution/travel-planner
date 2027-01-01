@@ -5,6 +5,9 @@
  * Next.js legt automatisch ein `<Suspense>` mit dieser Datei als Fallback um
  * die Seite. Der Header aus `(main)/layout.tsx` bleibt dabei stehen (React:
  * `status === 'loading'` im Slice und `LoadingState` in der Seite).
+ *
+ * @workshop next
+ * @exercise next/04.1 Ladezustände und Fehlerseiten implementieren\Ladezustand der Katalogseite
  */
 
 /* Imports */

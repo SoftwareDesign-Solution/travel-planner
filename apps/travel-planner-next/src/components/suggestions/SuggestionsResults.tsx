@@ -5,6 +5,9 @@
  * Oben steht, was berücksichtigt wurde. Zeitraum und Typen stammen aus dem Moment der
  * Anfrage (`snapshot`) und ändern sich nicht mit, wenn man danach die Wishlist
  * bearbeitet. Gruppen ohne Treffer entfallen.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

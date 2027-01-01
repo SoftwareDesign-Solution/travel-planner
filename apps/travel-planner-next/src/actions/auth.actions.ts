@@ -15,6 +15,9 @@
  *
  * React-App zum Vergleich: Thunk `loginUser` im Auth-Slice ruft den Service auf,
  * der Token landet im Store und im Browser-Speicher.
+ *
+ * @workshop next
+ * @exercise next/14.1 Login und Registrierung implementieren\Registrierung
  */
 
 'use server';
@@ -24,8 +27,16 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { hashPassword, verifyPassword } from '@/lib/password';
+/** @exercise-begin next/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */
+/** @solution-start */
 import { getRedirectTarget } from '@/lib/redirect';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/15.1 Benutzerbezogene Navigation erstellen\Session erstellen und prüfen */
+/** @solution-start */
 import { createSession, deleteSession } from '@/lib/session';
+/** @solution-end */
+/** @exercise-end */
 import { loginSchema, registerSchema } from '@/schemas/auth.schema';
 import { createUser, findUserByEmail } from '@/services/auth.service';
 
@@ -85,9 +96,20 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
     return { values, error: INVALID_CREDENTIALS };
   }
 
+  /** @exercise-begin next/15.1 Benutzerbezogene Navigation erstellen\Session erstellen und prüfen */
+  /** @solution-start */
   await createSession(user.id, { remember });
+  /** @solution-end */
+  /** @exercise-end */
   // redirect wirft intern – deshalb außerhalb von try/catch
+  /** @exercise-begin next/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */
+  /** @solution-start */
   redirect(getRedirectTarget(formData.get('redirect')));
+  /** @solution-end */
+  /** @exercise-starter
+  redirect('/destinations');
+  */
+  /** @exercise-end */
 }
 
 /** Zustand des Registrierungsformulars zwischen zwei Absendevorgängen (`useActionState`). */
@@ -153,11 +175,24 @@ export async function register(
   });
   if (!user) return { values, error: EMAIL_TAKEN };
 
+  /** @exercise-begin next/15.1 Benutzerbezogene Navigation erstellen\Session erstellen und prüfen */
+  /** @solution-start */
   await createSession(user.id, { remember: false });
+  /** @solution-end */
+  /** @exercise-end */
   // redirect wirft intern – deshalb außerhalb von try/catch
+  /** @exercise-begin next/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */
+  /** @solution-start */
   redirect(getRedirectTarget(formData.get('redirect')));
+  /** @solution-end */
+  /** @exercise-starter
+  redirect('/destinations');
+  */
+  /** @exercise-end */
 }
 
+/** @exercise-begin next/15.2 Benutzerbezogene Navigation erstellen\Navigation anpassen */
+/** @solution-start */
 /**
  * Meldet den Benutzer ab und führt zum Katalog.
  *
@@ -175,3 +210,5 @@ export async function logout(): Promise<void> {
   await deleteSession();
   redirect('/destinations');
 }
+/** @solution-end */
+/** @exercise-end */

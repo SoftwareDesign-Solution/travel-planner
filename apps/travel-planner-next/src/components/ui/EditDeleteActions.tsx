@@ -12,6 +12,9 @@
  *
  * Ab Phase 11 auch für Reisen; `confirmHint` ergänzt die Rückfrage, z. B. „Das
  * Ziel bleibt in deiner Wishlist.“
+ *
+ * @workshop next
+ * @exercise next/10.3 CRUD-Funktionen für die Wishlist implementieren\Wishlist-Seite und Merken-Button
  */
 
 'use client';
@@ -29,8 +32,12 @@ export interface EditDeleteActionsProps {
   onDelete: () => void;
   /** Löschen läuft gerade. */
   deleting?: boolean;
+  /** @exercise-begin next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+  /** @solution-start */
   /** Zusatz zur Rückfrage „Wirklich entfernen?“. */
   confirmHint?: string;
+  /** @solution-end */
+  /** @exercise-end */
 }
 
 /* Component */
@@ -39,7 +46,11 @@ export function EditDeleteActions({
   onEdit,
   onDelete,
   deleting = false,
+  /** @exercise-begin next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+  /** @solution-start */
   confirmHint,
+  /** @solution-end */
+  /** @exercise-end */
 }: EditDeleteActionsProps) {
   /* Hooks (Store, Router, Formulare, Custom Hooks) */
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -62,13 +73,18 @@ export function EditDeleteActions({
   /* Render */
   if (isConfirming) {
     return (
-      <div role="group" aria-label={`${title} entfernen?`} className="flex flex-wrap items-center justify-end gap-2 pt-1">
-        {/* Vor Phase 11: ohne Zusatz
-        <span className="basis-full text-[13px] font-medium text-ink">Wirklich entfernen?</span>
-        */}
+      <div
+        role="group"
+        aria-label={`${title} entfernen?`}
+        className="flex flex-wrap items-center justify-end gap-2 pt-1"
+      >
         <span className="basis-full text-[13px] font-medium text-ink">
           Wirklich entfernen?
+          {/* @exercise-begin next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */}
+          {/* @solution-start */}
           {confirmHint && <span className="font-normal text-ink-soft"> {confirmHint}</span>}
+          {/* @solution-end */}
+          {/* @exercise-end */}
         </span>
         <button
           ref={cancelRef}

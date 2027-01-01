@@ -5,6 +5,9 @@
  * Kleine Client-Komponente, damit der Header eine Server Component bleiben
  * kann: Nur der Zustand „Dialog offen“ braucht den Browser (React: `useState`
  * direkt im `AppHeader`).
+ *
+ * @workshop next
+ * @exercise next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen
  */
 
 'use client';

@@ -16,6 +16,9 @@
  * Geprüft wird über die `vi.fn()`: welche Tabelle, welche Werte, welche Bedingung
  * ({@link sqlOf}). SQL wird nicht ausgeführt – ob eine Abfrage in PostgreSQL die
  * richtigen Zeilen findet, zeigen erst die E2E-Tests mit echter Datenbank.
+ *
+ * @workshop next
+ * @exercise next/24.3 Suchkomponente automatisiert testen\Abfrage der Wishlist testen
  */
 
 /* Imports */

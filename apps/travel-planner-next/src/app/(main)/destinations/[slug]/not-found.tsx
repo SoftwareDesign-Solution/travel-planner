@@ -7,6 +7,9 @@
  * diese Seite). Der Slug steht hier nicht zur Verfügung (`not-found.tsx`
  * bekommt keine Props), deshalb ein allgemeiner Text (React: „Zu „<slug>“ gibt
  * es kein Reiseziel“).
+ *
+ * @workshop next
+ * @exercise next/04.3 Ladezustände und Fehlerseiten implementieren\Seite für unbekannte Reiseziele
  */
 
 /* Imports */

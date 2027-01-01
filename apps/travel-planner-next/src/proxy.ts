@@ -11,6 +11,9 @@
  * lesen den Benutzer selbst mit `verifySession` (Cookie entschlüsseln und
  * Benutzer in der Datenbank suchen). Ein Layout eignet sich dafür nicht, weil
  * es bei der Navigation innerhalb der Gruppe nicht neu rendert.
+ *
+ * @workshop next
+ * @exercise next/16.1 Persönlichen Bereich des Travel Planners schützen\Proxy einrichten
  */
 
 /* Imports */
@@ -19,17 +22,8 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { SESSION_COOKIE } from '@/lib/session';
 import { decryptSession } from '@/lib/session-crypto';
 
-// Vor der optimistischen Prüfung: Pfad als Header für das Layout von (protected)
-// /** Header mit dem angefragten Pfad, gelesen im Layout von `(protected)`. */
-// export const PATHNAME_HEADER = 'x-pathname';
-
 /* Proxy */
 export function proxy(request: NextRequest) {
-  // Vorher: nur den Pfad weitergeben, die Anmeldung prüfte das Layout
-  // const headers = new Headers(request.headers);
-  // headers.set(PATHNAME_HEADER, request.nextUrl.pathname + request.nextUrl.search);
-  // return NextResponse.next({ request: { headers } });
-
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   // Ohne SESSION_SECRET liefert decryptSession null – dann gilt niemand als angemeldet
   const session = decryptSession(token, process.env.SESSION_SECRET ?? '');
@@ -46,7 +40,12 @@ export function proxy(request: NextRequest) {
 /* Config */
 export const config = {
   // Nur geschützte Seiten; neue Bereiche unter (protected) hier ergänzen
-  // Vor Phase 11: nur die Wishlist
-  // matcher: ['/wishlist/:path*'],
+  /** @exercise-begin next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+  /** @solution-start */
   matcher: ['/wishlist/:path*', '/trips/:path*'],
+  /** @solution-end */
+  /** @exercise-starter
+  matcher: ['/wishlist/:path*'],
+  */
+  /** @exercise-end */
 };

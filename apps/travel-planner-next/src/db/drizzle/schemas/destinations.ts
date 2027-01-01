@@ -7,6 +7,9 @@
  * Seed befüllt. Die Zusatzinformationen der Detailseite (Flugzeit, Kosten,
  * Highlights …) liegen als JSON in `details`, weil sie nur gemeinsam gelesen
  * werden.
+ *
+ * @workshop next
+ * @exercise next/07.1 Datenmodell des Travel Planners erstellen\Tabellen definieren
  */
 
 /* Imports */

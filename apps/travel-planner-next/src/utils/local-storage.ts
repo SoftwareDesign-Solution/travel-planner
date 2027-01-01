@@ -4,6 +4,9 @@
  * @remarks
  * In strengen Datenschutz-Einstellungen wirft schon der Zugriff einen Fehler. Für
  * gemerkte Bedienelemente ist das kein Problem – dann gilt einfach der Standard.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Functions */

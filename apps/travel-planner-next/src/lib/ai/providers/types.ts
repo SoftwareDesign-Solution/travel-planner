@@ -9,6 +9,9 @@
  *
  * Geliefert wird schrittweise über einen asynchronen Generator, damit jeder
  * Treffer sofort im Panel erscheinen kann.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

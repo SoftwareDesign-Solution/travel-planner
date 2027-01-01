@@ -8,6 +8,9 @@
  *
  * Next.js: unverändert aus der React-App; wird nur im Client-Formular
  * {@link WishlistEntryForm} verwendet (`onSelect` ist eine Funktion).
+ *
+ * @workshop next
+ * @exercise next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen
  */
 
 /* Constants */

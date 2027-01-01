@@ -9,6 +9,9 @@
  *
  * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
  * (Import: `prisma` aus `@/db/prisma/client`).
+ *
+ * @workshop next
+ * @exercise next/14.1 Login und Registrierung implementieren\Registrierung
  */
 
 /* Imports */

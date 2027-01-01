@@ -1,5 +1,8 @@
 /**
  * Tests für die Prompts. Ob das Modell sich daran hält, zeigt nur ein echter Aufruf.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

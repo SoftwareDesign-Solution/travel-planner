@@ -1,5 +1,8 @@
 /**
  * Tests für den Destination-Service mit nachgebautem Drizzle-Client – ohne Datenbank.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */
@@ -18,6 +21,7 @@ import {
 
 /* Mocks */
 vi.mock('server-only', () => ({}));
+vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 vi.mock('@/db/drizzle/client', () => import('@/test/mock-db'));
 
 /* Constants */

@@ -11,6 +11,9 @@
  * Next.js: reine Darstellung ohne eigene Logik, unverändert aus der React-App.
  * Den Klick verbindet {@link AddToWishlistButton} mit der Server Action; weil
  * `onAdd` eine Funktion ist, wird die Komponente nur aus Client-Komponenten verwendet.
+ *
+ * @workshop next
+ * @exercise next/10.3 CRUD-Funktionen für die Wishlist implementieren\Wishlist-Seite und Merken-Button
  */
 
 /* Props */

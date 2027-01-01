@@ -1,5 +1,8 @@
 /**
  * Häufigste Typen (Tags) der Wishlist.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

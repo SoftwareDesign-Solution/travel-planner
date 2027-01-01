@@ -5,6 +5,9 @@
  * Echte Radiobuttons in Karten: Pfeiltasten und Screenreader funktionieren ohne
  * eigenen Code. Was der Provider nicht kann, ist gesperrt – `rules` kennt nur den
  * Katalog.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

@@ -9,6 +9,9 @@
  *
  * React-App zum Vergleich: Button in der Wishlist-Seite und `PlanTripDialog`
  * mit dem Wishlist-Eintrag als Prop.
+ *
+ * @workshop next
+ * @exercise next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 'use client';

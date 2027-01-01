@@ -9,6 +9,9 @@
  *
  * Die Aktionen kommen als `actions` hinein (wie bei `DestinationCard`); beim Laden
  * fehlen sie noch.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

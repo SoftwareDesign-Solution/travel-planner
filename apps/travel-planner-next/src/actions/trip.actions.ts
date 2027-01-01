@@ -15,6 +15,9 @@
  *
  * React-App zum Vergleich: Thunks im Trips-Slice, der Service prüft dort den
  * Wishlist-Eintrag per `GET /wishlist/:id`.
+ *
+ * @workshop next
+ * @exercise next/17.1 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen speichern
  */
 
 'use server';

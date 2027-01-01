@@ -6,6 +6,9 @@
  * (React: `state.from`, Vue: Query `redirect`). Erlaubt sind nur Pfade dieser
  * App – sonst ließe sich ein Link bauen, der nach dem Login auf eine fremde
  * Seite führt (Open Redirect).
+ *
+ * @workshop next
+ * @exercise next/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren
  */
 
 /* Constants */

@@ -9,6 +9,9 @@
  * innerhalb eines `<Link>`.
  *
  * Nuxt-App zum Vergleich: `status === 'pending'` aus `useFetch`.
+ *
+ * @workshop next
+ * @exercise next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern
  */
 
 'use client';

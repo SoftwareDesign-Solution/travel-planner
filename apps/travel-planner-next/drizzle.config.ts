@@ -13,6 +13,9 @@
  * Migrationen laufen über `DIRECT_URL` (bei Neon die Verbindung ohne Pooler),
  * sonst über `DATABASE_URL`. Spaltennamen in der Datenbank sind snake_case
  * (`user_id`), im Code camelCase (`userId`) – gleiche Einstellung wie im Client.
+ *
+ * @workshop next
+ * @exercise next/06.2 PostgreSQL mit dem Travel Planner verbinden\Drizzle konfigurieren
  */
 
 /* Imports */

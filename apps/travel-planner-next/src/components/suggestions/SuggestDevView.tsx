@@ -8,6 +8,9 @@
  * `<details>` bringt Auf- und Zuklappen samt Tastatur mit. Nach jedem Öffnen des Panels
  * ist die Ansicht eingeklappt. Bei den Tabs wechseln die Pfeiltasten, nur der aktive Tab
  * liegt in der Tab-Reihenfolge.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 'use client';

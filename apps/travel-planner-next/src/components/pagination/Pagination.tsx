@@ -10,6 +10,9 @@
  * einer Seite rendert die Komponente nichts.
  *
  * Nuxt-App zum Vergleich: `UPagination` aus Nuxt UI.
+ *
+ * @workshop next
+ * @exercise next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern
  */
 
 /* Imports */

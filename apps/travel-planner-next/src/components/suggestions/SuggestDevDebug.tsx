@@ -6,6 +6,9 @@
  * - `llm`: System-Prompt und Nutzer-Nachricht im Klartext, vom Katalog nur den Umfang,
  * - `rules`: Formel, Schwellen und Punkte je Ziel,
  * - `mock`: nichts zu zeigen, die Antwort steht fest.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

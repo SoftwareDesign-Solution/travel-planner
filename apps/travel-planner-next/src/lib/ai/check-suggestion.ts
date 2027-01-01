@@ -11,6 +11,9 @@
  * Titel und Land werden vereinfacht verglichen (Groß- und Kleinschreibung,
  * Akzente, Leer- und Satzzeichen zählen nicht). Andere Namen für dasselbe Ziel
  * („Lisbon“, „Reykjavík“ statt „Reykjavík und Südisland“) erkennt das nicht.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

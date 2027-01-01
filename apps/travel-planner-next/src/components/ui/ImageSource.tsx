@@ -4,6 +4,9 @@
  * @remarks
  * Der Link führt zur Seite des Bildes mit Urheber und Lizenz. Bei Bildern aus anderen
  * Quellen zeigt die Komponente nichts an. Farbe und Größe bestimmt die Umgebung.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

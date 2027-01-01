@@ -1,5 +1,8 @@
 /**
  * Tests für die Übernahme neuer Ziele ins Wishlist-Formular.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

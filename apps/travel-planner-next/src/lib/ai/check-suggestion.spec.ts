@@ -1,5 +1,8 @@
 /**
  * Tests für die Prüfung der Treffer.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

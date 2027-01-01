@@ -8,6 +8,9 @@
  * Datenbankabfrage; das prüft die Seite selbst.
  *
  * Ohne Importe aus der App, die Nuxt-App nutzt eine Kopie dieser Datei.
+ *
+ * @workshop next
+ * @exercise next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern
  */
 
 /* Imports */

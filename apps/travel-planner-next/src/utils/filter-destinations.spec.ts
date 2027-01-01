@@ -1,5 +1,8 @@
 /**
  * Tests für filterDestinations und die einzelnen Filterfunktionen.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

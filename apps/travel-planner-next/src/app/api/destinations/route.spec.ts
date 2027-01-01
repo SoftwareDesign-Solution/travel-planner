@@ -1,6 +1,9 @@
 // @vitest-environment node
 /**
  * Tests für GET /api/destinations mit ersetztem Destination-Service.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

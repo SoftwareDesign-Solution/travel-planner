@@ -9,19 +9,36 @@
  *
  * Unbekannte Reiseziele (`/destinations/gibts-nicht`) zeigen dagegen die
  * eigene `not-found.tsx` der Detailseite.
+ *
+ * @workshop next
+ * @exercise next/04.5 Ladezustände und Fehlerseiten implementieren\Globale Fehlerseiten
  */
 
 /* Imports */
+/** @exercise-begin next/05.1 Reiseziel-Detailseiten für Suchmaschinen optimieren\Titel und Beschreibung setzen */
+/** @solution-start */
 import type { Metadata } from 'next';
 
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/12.1 Wishlist nach Änderungen aktualisieren\Cache Components aktivieren */
+/** @solution-start */
+import { Suspense } from 'react';
+
+/** @solution-end */
+/** @exercise-end */
 import { AppHeader } from '@/components/AppHeader';
 import { NotFoundState } from '@/components/ui/NotFoundState';
 
+/** @exercise-begin next/05.1 Reiseziel-Detailseiten für Suchmaschinen optimieren\Titel und Beschreibung setzen */
+/** @solution-start */
 /* Metadata */
 export const metadata: Metadata = {
   title: 'Seite nicht gefunden',
 };
 
+/** @solution-end */
+/** @exercise-end */
 /* Component */
 export default function NotFound() {
   /* Render */
@@ -34,7 +51,16 @@ export default function NotFound() {
         Zum Inhalt springen
       </a>
 
+      {/* @exercise-begin next/12.1 Wishlist nach Änderungen aktualisieren\Cache Components aktivieren */}
+      {/* @solution-start */}
+      <Suspense fallback={<div className="h-[77px] border-b border-line bg-white" />}>
+        <AppHeader />
+      </Suspense>
+      {/* @solution-end */}
+      {/* @exercise-starter
       <AppHeader />
+      */}
+      {/* @exercise-end */}
 
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <section className="page-container py-10">

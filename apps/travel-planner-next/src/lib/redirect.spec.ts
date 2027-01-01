@@ -1,5 +1,8 @@
 /**
  * Tests für das Umleitungsziel nach dem Login.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

@@ -4,6 +4,9 @@
  * @remarks
  * Erscheint nur, wenn der Provider Quellen liefert (Websuche). Sie gelten für die
  * ganze Recherche: Welche Angabe woher stammt, meldet das Modell nicht zuverlässig.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

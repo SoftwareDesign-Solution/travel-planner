@@ -8,6 +8,9 @@
  *
  * Die Antwort hängt nicht von der Wishlist ab (`ignoresWishlist`): Ist Lissabon schon
  * gemerkt, kommt es trotzdem. Die gewählte Datenquelle gilt auch hier.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

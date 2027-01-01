@@ -4,6 +4,9 @@
  * @remarks
  * Jeder Treffer erscheint, sobald er gestreamt ist. Wie viele es am Ende werden, steht
  * vorher nicht fest (bis zu drei je Gruppe), deshalb zählt die Statuszeile nur mit.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

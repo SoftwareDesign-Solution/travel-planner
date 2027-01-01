@@ -33,35 +33,102 @@
  *
  * React-App zum Vergleich: `WishlistPage` mit `fetchWishlist` im Slice,
  * Filterzustand über den Custom Hook `useDestinationFilter`.
+ *
+ * @workshop next
+ * @exercise next/10.3 CRUD-Funktionen für die Wishlist implementieren\Wishlist-Seite und Merken-Button
  */
 
 /* Imports */
 import type { Metadata } from 'next';
 
 import Link from 'next/link';
+/** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+/** @solution-start */
 import { redirect } from 'next/navigation';
+/** @solution-end */
+/** @exercise-end */
 
 import { DestinationGrid } from '@/components/DestinationGrid';
+/** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+/** @solution-start */
 import { Pagination } from '@/components/pagination/Pagination';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+/** @solution-start */
 import { ResultInfo } from '@/components/pagination/ResultInfo';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+/** @solution-start */
 import { PlanTripButton } from '@/components/trips/PlanTripButton';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+/** @solution-start */
 import { TripPlannedHint } from '@/components/trips/TripPlannedHint';
+/** @solution-end */
+/** @exercise-end */
 import { EmptyState } from '@/components/ui/EmptyState';
 import { UrlDestinationFilters } from '@/components/UrlDestinationFilters';
 import { WishlistEntryActions } from '@/components/wishlist/WishlistEntryActions';
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import { WishlistSummary } from '@/components/wishlist/WishlistSummary';
+/** @solution-end */
+/** @exercise-end */
 import { verifySession } from '@/lib/session';
+/** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+/** @solution-start */
 import { SORT_FIELD_LABELS } from '@/schemas/destination-filter.schema';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/11.2 Formular für eigene Ziele mit Validierung erstellen\Einträge bearbeiten */
+/** @solution-start */
 import { toWishlistFormInput } from '@/schemas/wishlist.schema';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import { getTravelPeriod } from '@/services/travel-period.service';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+/** @solution-start */
 import { getTrips } from '@/services/trip.service';
-// import { getWishlist } from '@/services/wishlist.service';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+/** @solution-start */
 import { getWishlistOverview, getWishlistPage } from '@/services/wishlist.service';
+/** @solution-end */
+/** @exercise-starter
+import { getWishlist } from '@/services/wishlist.service';
+*/
+/** @exercise-end */
 import { parseFilterParams, type SearchParamsRecord } from '@/utils/destination-filter-params';
-// import { collectTags, filterDestinations } from '@/utils/filter-destinations';
+/** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+/** @solution-start */
 import { toIsoDate } from '@/utils/iso-date';
 import { DEFAULT_PAGE_SIZE, hrefFor, parsePagination } from '@/utils/pagination-params';
+/** @solution-end */
+/** @exercise-starter
+import { collectTags, filterDestinations } from '@/utils/filter-destinations';
+*/
+/** @exercise-end */
+/** @exercise-begin next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+/** @solution-start */
+/** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+/** @solution-start */
 import { findNextTrip } from '@/utils/trip-dates';
+/** @solution-end */
+/** @exercise-starter
+import { toIsoDate } from '@/utils/iso-date';
+import { findNextTrip } from '@/utils/trip-dates';
+*/
+/** @exercise-end */
+/** @solution-end */
+/** @exercise-end */
 
 /* Metadata */
 export const metadata: Metadata = {
@@ -77,26 +144,23 @@ interface WishlistPageProps {
 /* Component */
 export default async function WishlistPage({ searchParams }: WishlistPageProps) {
   /* Daten */
+  /** @exercise-begin next/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */
+  /** @solution-start */
   const { userId, user } = await verifySession('/wishlist');
-  // Vor Phase 11: nur die Wishlist
-  // const [entries, params] = await Promise.all([getWishlist(user.id), searchParams]);
-  // Ab Phase 11: Reisen für „Geplant: …“ parallel mitladen
-  // const [entries, trips, params] = await Promise.all([
-  //   getWishlist(user.id),
-  //   getTrips(user.id),
-  //   searchParams,
-  // ]);
-  // Ab Phase 11a: auch den Reisezeitraum
-  // Vor der Pagination: ganze Wishlist, gefiltert in JavaScript
-  // const [entries, trips, period, params] = await Promise.all([
-  //   getWishlist(userId),
-  //   getTrips(userId),
-  //   getTravelPeriod(userId),
-  //   searchParams,
-  // ]);
+  /** @solution-end */
+  /** @exercise-starter
+  const { userId, user } = await verifySession();
+  */
+  /** @exercise-end */
+  /** @exercise-begin next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+  /** @solution-start */
+  /** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+  /** @solution-start */
   const params = await searchParams;
   const filter = parseFilterParams(params);
   const { page, pageSize } = parsePagination(params);
+  /** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+  /** @solution-start */
   const [{ items, total }, { entryCount, availableTags }, trips, period] = await Promise.all([
     getWishlistPage(userId, filter, { page, pageSize }),
     // Anzahl und Tags aus allen Einträgen, damit gewählte Tags beim Filtern nicht verschwinden
@@ -104,20 +168,54 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
     getTrips(userId),
     getTravelPeriod(userId),
   ]);
+  /** @solution-end */
+  /** @exercise-starter
+  const [{ items, total }, { entryCount, availableTags }, trips] = await Promise.all([
+    getWishlistPage(userId, filter, { page, pageSize }),
+    // Anzahl und Tags aus allen Einträgen, damit gewählte Tags beim Filtern nicht verschwinden
+    getWishlistOverview(userId),
+    getTrips(userId),
+  ]);
+  */
+  /** @exercise-end */
 
   // Seite gibt es nicht (mehr), z. B. ?page=9: auf die letzte umleiten
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   if (page > pageCount) redirect(hrefFor(params, pageCount));
+  /** @solution-end */
+  /** @exercise-starter
+  const [entries, trips, params] = await Promise.all([
+    getWishlist(userId),
+    getTrips(userId),
+    searchParams,
+  ]);
+  */
+  /** @exercise-end */
+  /** @solution-end */
+  /** @exercise-starter
+  const [entries, params] = await Promise.all([getWishlist(userId), searchParams]);
+  */
+  /** @exercise-end */
 
   /* Derived Values */
-  // Vor der Pagination:
-  // const filter = parseFilterParams(params);
-  // const visibleEntries = filterDestinations(entries, filter);
-  // const availableTags = collectTags(entries);
+  /** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+  /** @solution-start */
   // Zurücksetzen entfernt die Filter, die gewählte Seitengröße bleibt
   const resetHref = pageSize === DEFAULT_PAGE_SIZE ? '/wishlist' : `/wishlist?pageSize=${pageSize}`;
+  /** @solution-end */
+  /** @exercise-starter
+  const filter = parseFilterParams(params);
+  const visibleEntries = filterDestinations(entries, filter);
+  // Tags aus allen Einträgen, damit gewählte Tags beim Filtern nicht verschwinden
+  const availableTags = collectTags(entries);
+  */
+  /** @exercise-end */
+  /** @exercise-begin next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+  /** @solution-start */
   // Heutiger Tag vom Server (gleicher Wert für Hinweis und Formular, kein Hydration Mismatch)
   const today = toIsoDate(new Date());
+  /** @solution-end */
+  /** @exercise-end */
 
   /* Render */
   return (
@@ -129,15 +227,20 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
         </p>
       </header>
 
+      {/* @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */}
+      {/* @solution-start */}
       <WishlistSummary period={period} entryCount={entryCount} today={today} />
 
-      {/* Vor dem Laden der Wishlist: Platzhalter
-      <p className="mt-3 text-[15px] text-ink-soft">
-        Hallo {user.firstName}, hier entsteht deine Wishlist.
-      </p>
-      */}
-
+      {/* @solution-end */}
+      {/* @exercise-end */}
+      {/* @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */}
+      {/* @solution-start */}
       {entryCount === 0 ? (
+        /** @solution-end */
+        /** @exercise-starter
+      {entries.length === 0 ? (
+        */
+        /** @exercise-end */
         <EmptyState
           title="Deine Wishlist ist noch leer"
           description="Merke dir Reiseziele aus dem Katalog, um sie hier zu sammeln."
@@ -151,44 +254,68 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
         <>
           <UrlDestinationFilters filter={filter} availableTags={availableTags} />
 
+          {/* @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */}
+          {/* @solution-start */}
           {total === 0 ? (
+            /** @solution-end */
+            /** @exercise-starter
+          {visibleEntries.length === 0 ? (
+            */
+            /** @exercise-end */
             <EmptyState
               title="Keine passenden Einträge"
               description="Passe die Suche oder die Filter an, um mehr Einträge zu sehen."
               action={
+                /** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+                /** @solution-start */
                 <Link href={resetHref} className="btn-ghost inline-block">
                   Filter zurücksetzen
                 </Link>
+                /** @solution-end */
+                /** @exercise-starter
+                <Link href="/wishlist" className="btn-ghost inline-block">
+                  Filter zurücksetzen
+                </Link>
+                */
+                /** @exercise-end */
               }
             />
           ) : (
+            /** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+            /** @solution-start */
             // group: LinkPending und PageSizeSelect melden darüber, dass die nächste Seite lädt
             <div className="group">
               <h2 className="sr-only">Gemerkte Reiseziele</h2>
               <ResultInfo page={page} pageSize={pageSize} total={total} params={params} />
-              {/* Vor der Pagination: DestinationGrid direkt hier, mit items={visibleEntries} */}
               <div className="transition-opacity group-has-data-pending:opacity-60">
+                {/* @solution-end */}
+                {/* @exercise-end */}
                 <DestinationGrid
+                  /** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+                  /** @solution-start */
                   items={items}
                   columns={4}
-                  // Vor Phase 11a: nur Kopien aus dem Katalog hatten eine Detailseite
-                  // getHref={(entry) =>
-                  //   entry.destinationId ? `/destinations/${entry.slug}` : undefined
-                  // }
+                  /** @solution-end */
+                  /** @exercise-starter
+                  items={visibleEntries}
+                  */
+                  /** @exercise-end */
+                  /** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+                  /** @solution-start */
                   // Auch Ziele der KI haben einen Slug; selbst angelegte bleiben ohne Link
                   getHref={(entry) => (entry.slug ? `/destinations/${entry.slug}` : undefined)}
-                  // Vor dem Bearbeiten: nur Löschen
-                  // renderActions={(entry) => (
-                  //   <WishlistEntryActions id={entry.id} title={entry.title} />
-                  // )}
-                  // Vor Phase 11: nur Bearbeiten und Löschen
-                  // renderActions={(entry) => (
-                  //   <WishlistEntryActions
-                  //     id={entry.id}
-                  //     title={entry.title}
-                  //     formValues={toWishlistFormInput(entry)}
-                  //   />
-                  // )}
+                  /** @solution-end */
+                  /** @exercise-starter
+                  // Nur Kopien aus dem Katalog haben eine Detailseite
+                  getHref={(entry) =>
+                    entry.destinationId ? `/destinations/${entry.slug}` : undefined
+                  }
+                  */
+                  /** @exercise-end */
+                  /** @exercise-begin next/11.2 Formular für eigene Ziele mit Validierung erstellen\Einträge bearbeiten */
+                  /** @solution-start */
+                  /** @exercise-begin next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+                  /** @solution-start */
                   renderActions={(entry) => {
                     const nextTrip = findNextTrip(
                       trips.filter((trip) => trip.wishlistId === entry.id),
@@ -218,7 +345,25 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
                       </div>
                     );
                   }}
+                  /** @solution-end */
+                  /** @exercise-starter
+                  renderActions={(entry) => (
+                    <WishlistEntryActions
+                      id={entry.id}
+                      title={entry.title}
+                      formValues={toWishlistFormInput(entry)}
+                    />
+                  )}
+                  */
+                  /** @exercise-end */
+                  /** @solution-end */
+                  /** @exercise-starter
+                  renderActions={(entry) => <WishlistEntryActions id={entry.id} title={entry.title} />}
+                  */
+                  /** @exercise-end */
                 />
+                {/* @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */}
+                {/* @solution-start */}
               </div>
               <Pagination
                 page={page}
@@ -227,6 +372,8 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
                 sortLabel={SORT_FIELD_LABELS[filter.sortField]}
               />
             </div>
+            /** @solution-end */
+            /** @exercise-end */
           )}
         </>
       )}

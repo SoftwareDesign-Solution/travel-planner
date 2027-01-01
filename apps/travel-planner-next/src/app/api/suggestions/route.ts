@@ -15,6 +15,9 @@
  * Scheitert der Provider vorher, gibt es noch 502, später nur das Ereignis `error`.
  *
  * `verifySession` passt hier nicht, es leitet zum Login um. Eine API antwortet mit 401.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

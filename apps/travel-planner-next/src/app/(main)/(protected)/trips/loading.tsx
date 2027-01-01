@@ -4,6 +4,9 @@
  * @remarks
  * Wie bei der Wishlist: Next.js legt ein `<Suspense>` mit dieser Datei als
  * Fallback um die Seite, Header und Seitenrahmen bleiben stehen.
+ *
+ * @workshop next
+ * @exercise next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */

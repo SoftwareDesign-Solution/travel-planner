@@ -7,6 +7,9 @@
  *
  * @param text - Text, z. B. der System-Prompt
  * @returns Geschätzte Anzahl, aufgerundet
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 export function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4);

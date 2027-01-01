@@ -11,31 +11,72 @@
  * React-App zum Vergleich: Thunk `addDestinationToWishlist` im Wishlist-Slice,
  * der neue Eintrag landet im Store (Reset beim Abmelden). Hier gibt es keinen
  * Zustand im Browser, den man zurücksetzen müsste.
+ *
+ * @workshop next
+ * @exercise next/10.2 CRUD-Funktionen für die Wishlist implementieren\Server Actions erstellen
  */
 
 'use server';
 
 /* Imports */
+/** @exercise-begin next/12.3 Wishlist nach Änderungen aktualisieren\Wishlist gezielt aktualisieren */
+/** @solution-start */
+import { updateTag } from 'next/cache';
+/** @solution-end */
+/** @exercise-starter
 import { revalidatePath } from 'next/cache';
+*/
+/** @exercise-end */
+/** @exercise-begin next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */
+/** @solution-start */
 import { z } from 'zod';
+/** @solution-end */
+/** @exercise-end */
 
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import type {
   SuggestionDetails,
   SuggestionExtras,
   WishlistDetails,
 } from '@/schemas/destination-details.schema';
 
+/** @solution-end */
+/** @exercise-end */
 import { verifySession } from '@/lib/session';
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import { suggestionExtrasSchema } from '@/schemas/destination-details.schema';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */
+/** @solution-start */
 import { type WishlistFormInput, wishlistFormSchema } from '@/schemas/wishlist.schema';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Löschen absichern */
+/** @solution-start */
 import { hasTripsForWishlistEntry } from '@/services/trip.service';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import { findPlaceImages, searchImage } from '@/services/wikimedia.service';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */
+/** @solution-start */
 import {
   addToWishlist,
   createOwnWishlistEntry,
   removeFromWishlist,
   replaceWishlistEntry,
 } from '@/services/wishlist.service';
+/** @solution-end */
+/** @exercise-starter
+import { addToWishlist, removeFromWishlist } from '@/services/wishlist.service';
+*/
+/** @exercise-end */
 
 /* Interfaces / Types */
 
@@ -44,6 +85,8 @@ export interface WishlistActionResult {
   error?: string;
 }
 
+/** @exercise-begin next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */
+/** @solution-start */
 /** Zustand des Wishlist-Formulars zwischen zwei Absendevorgängen (`useActionState`). */
 export interface WishlistFormState {
   /** Gespeichert; das Formular ruft `onSuccess` auf. */
@@ -54,19 +97,31 @@ export interface WishlistFormState {
   fieldErrors?: Partial<Record<keyof WishlistFormInput, string>>;
 }
 
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Löschen absichern */
+/** @solution-start */
 /* Constants */
 
-/** Meldung, wenn für einen Eintrag noch Reisen geplant sind (Phase 11). */
+/** Meldung, wenn für einen Eintrag noch Reisen geplant sind. */
 const WISHLIST_ENTRY_HAS_TRIPS = 'Für dieses Ziel sind noch Reisen geplant.';
 
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 /** So lange darf die Bildsuche das Speichern höchstens aufhalten. */
 const HIGHLIGHT_IMAGES_TIMEOUT_MS = 10_000;
 
 /** Breite der Bilder für die Höhepunkte; die Karten sind klein. */
 const HIGHLIGHT_IMAGE_WIDTH = 500;
 
+/** @solution-end */
+/** @exercise-end */
+/** @solution-end */
+/** @exercise-end */
 /* Functions */
 
+/** @exercise-begin next/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Löschen absichern */
+/** @solution-start */
 /** Verletzt ein Löschen einen Fremdschlüssel (Postgres-Code 23503)? */
 function isForeignKeyViolation(error: unknown): boolean {
   // Drizzle verpackt den Fehler des Treibers in `cause`
@@ -74,6 +129,10 @@ function isForeignKeyViolation(error: unknown): boolean {
   return candidate?.code === '23503' || candidate?.cause?.code === '23503';
 }
 
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */
+/** @solution-start */
 /** Erste Meldung je Feld aus einer fehlgeschlagenen Prüfung mit `wishlistFormSchema`. */
 function toFieldErrors(
   fieldErrors: Partial<Record<string, string[]>>,
@@ -83,6 +142,10 @@ function toFieldErrors(
   );
 }
 
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 /** Ergänzt die Höhepunkte um Fotos; ohne Treffer bleibt der Platz leer. */
 async function addHighlightImages(
   details: SuggestionDetails,
@@ -112,6 +175,8 @@ async function addHighlightImages(
   return { ...details, highlights, similarDestinationIds: [] };
 }
 
+/** @solution-end */
+/** @exercise-end */
 /* Actions */
 
 /**
@@ -126,7 +191,14 @@ async function addHighlightImages(
 export async function addDestinationToWishlist(
   destinationId: number,
 ): Promise<WishlistActionResult> {
+  /** @exercise-begin next/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */
+  /** @solution-start */
   const { userId } = await verifySession('/destinations');
+  /** @solution-end */
+  /** @exercise-starter
+  const { userId } = await verifySession();
+  */
+  /** @exercise-end */
 
   try {
     const entry = await addToWishlist(destinationId, userId);
@@ -136,11 +208,16 @@ export async function addDestinationToWishlist(
     return { error: 'Das Reiseziel konnte nicht gemerkt werden. Bitte versuche es erneut.' };
   }
 
-  // Vor „Zur Wishlist“ auf der Detailseite:
-  // revalidatePath('/destinations');
+  /** @exercise-begin next/12.3 Wishlist nach Änderungen aktualisieren\Wishlist gezielt aktualisieren */
+  /** @solution-start */
+  updateTag(`wishlist:${userId}`);
+  /** @solution-end */
+  /** @exercise-starter
   // 'layout': Katalog und alle Detailseiten unter /destinations
   revalidatePath('/destinations', 'layout');
   revalidatePath('/wishlist');
+  */
+  /** @exercise-end */
   return {};
 }
 
@@ -156,25 +233,49 @@ export async function addDestinationToWishlist(
  * @returns Fehlermeldung, falls das Entfernen nicht geklappt hat
  */
 export async function removeWishlistEntry(id: number): Promise<WishlistActionResult> {
+  /** @exercise-begin next/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */
+  /** @solution-start */
   const { userId } = await verifySession('/wishlist');
+  /** @solution-end */
+  /** @exercise-starter
+  const { userId } = await verifySession();
+  */
+  /** @exercise-end */
 
   try {
-    // Ab Phase 11: Einträge mit geplanten Reisen bleiben (verständliche Meldung statt Datenbankfehler)
+    /** @exercise-begin next/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Löschen absichern */
+    /** @solution-start */
+    // Einträge mit geplanten Reisen bleiben (verständliche Meldung statt Datenbankfehler)
     if (await hasTripsForWishlistEntry(id, userId)) return { error: WISHLIST_ENTRY_HAS_TRIPS };
+    /** @solution-end */
+    /** @exercise-end */
     const removed = await removeFromWishlist(id, userId);
     if (!removed) return { error: 'Dieser Eintrag ist nicht mehr in deiner Wishlist.' };
   } catch (error) {
+    /** @exercise-begin next/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Löschen absichern */
+    /** @solution-start */
     // Reise zwischen Prüfung und Löschen angelegt: Der Fremdschlüssel verhindert das Löschen
     if (isForeignKeyViolation(error)) return { error: WISHLIST_ENTRY_HAS_TRIPS };
+    /** @solution-end */
+    /** @exercise-end */
     console.error(error);
     return { error: 'Der Eintrag konnte nicht entfernt werden. Bitte versuche es erneut.' };
   }
 
+  /** @exercise-begin next/12.3 Wishlist nach Änderungen aktualisieren\Wishlist gezielt aktualisieren */
+  /** @solution-start */
+  updateTag(`wishlist:${userId}`);
+  /** @solution-end */
+  /** @exercise-starter
+  revalidatePath('/destinations', 'layout');
   revalidatePath('/wishlist');
-  revalidatePath('/destinations');
+  */
+  /** @exercise-end */
   return {};
 }
 
+/** @exercise-begin next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */
+/** @solution-start */
 /**
  * Legt einen eigenen Wishlist-Eintrag ohne Katalog-Bezug an („Ziel hinzufügen“).
  *
@@ -194,7 +295,14 @@ export async function createWishlistEntry(
   _previous: WishlistFormState,
   input: WishlistFormInput,
 ): Promise<WishlistFormState> {
+  /** @exercise-begin next/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */
+  /** @solution-start */
   const { userId } = await verifySession('/wishlist');
+  /** @solution-end */
+  /** @exercise-starter
+  const { userId } = await verifySession();
+  */
+  /** @exercise-end */
 
   const parsed = wishlistFormSchema.safeParse(input);
   if (!parsed.success) {
@@ -208,10 +316,21 @@ export async function createWishlistEntry(
     return { error: 'Der Eintrag konnte nicht gespeichert werden. Bitte versuche es erneut.' };
   }
 
+  /** @exercise-begin next/12.3 Wishlist nach Änderungen aktualisieren\Wishlist gezielt aktualisieren */
+  /** @solution-start */
+  updateTag(`wishlist:${userId}`);
+  /** @solution-end */
+  /** @exercise-starter
   revalidatePath('/wishlist');
+  */
+  /** @exercise-end */
   return { success: true };
 }
 
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 /**
  * Speichert ein Ziel aus den KI-Vorschlägen samt Zusatzinformationen (Phase 11a).
  *
@@ -234,7 +353,14 @@ export async function createSuggestedWishlistEntry(
   _previous: WishlistFormState,
   input: WishlistFormInput,
 ): Promise<WishlistFormState> {
+  /** @exercise-begin next/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */
+  /** @solution-start */
   const { userId } = await verifySession('/wishlist');
+  /** @solution-end */
+  /** @exercise-starter
+  const { userId } = await verifySession();
+  */
+  /** @exercise-end */
 
   const parsed = wishlistFormSchema.safeParse(input);
   if (!parsed.success) {
@@ -255,10 +381,21 @@ export async function createSuggestedWishlistEntry(
     return { error: 'Der Eintrag konnte nicht gespeichert werden. Bitte versuche es erneut.' };
   }
 
+  /** @exercise-begin next/12.3 Wishlist nach Änderungen aktualisieren\Wishlist gezielt aktualisieren */
+  /** @solution-start */
+  updateTag(`wishlist:${userId}`);
+  /** @solution-end */
+  /** @exercise-starter
   revalidatePath('/wishlist');
+  */
+  /** @exercise-end */
   return { success: true };
 }
 
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/11.2 Formular für eigene Ziele mit Validierung erstellen\Einträge bearbeiten */
+/** @solution-start */
 /**
  * Speichert die geänderten Felder eines Wishlist-Eintrags („Bearbeiten“).
  *
@@ -282,7 +419,14 @@ export async function editWishlistEntry(
   _previous: WishlistFormState,
   input: WishlistFormInput,
 ): Promise<WishlistFormState> {
+  /** @exercise-begin next/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */
+  /** @solution-start */
   const { userId } = await verifySession('/wishlist');
+  /** @solution-end */
+  /** @exercise-starter
+  const { userId } = await verifySession();
+  */
+  /** @exercise-end */
 
   const parsed = wishlistFormSchema.safeParse(input);
   if (!parsed.success) {
@@ -297,6 +441,15 @@ export async function editWishlistEntry(
     return { error: 'Die Änderungen konnten nicht gespeichert werden. Bitte versuche es erneut.' };
   }
 
+  /** @exercise-begin next/12.3 Wishlist nach Änderungen aktualisieren\Wishlist gezielt aktualisieren */
+  /** @solution-start */
+  updateTag(`wishlist:${userId}`);
+  /** @solution-end */
+  /** @exercise-starter
   revalidatePath('/wishlist');
+  */
+  /** @exercise-end */
   return { success: true };
 }
+/** @solution-end */
+/** @exercise-end */

@@ -12,6 +12,9 @@
  * Beide tragen dieselbe Einschätzung ({@link assessmentSchema}). Die übrigen
  * Felder der Antwort sind Diagnosedaten für die Entwickleransicht; der
  * API-Schlüssel gehört nie dazu.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

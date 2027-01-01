@@ -5,6 +5,9 @@
  * Wie bei der Katalog-Übersicht: „Erneut versuchen“ lädt den Abschnitt mit
  * `retry()` neu vom Server. Die technische Meldung bleibt im Server-Log
  * (`error.digest`). Fehler beim Entfernen zeigt die Karte selbst an.
+ *
+ * @workshop next
+ * @exercise next/10.3 CRUD-Funktionen für die Wishlist implementieren\Wishlist-Seite und Merken-Button
  */
 
 'use client';

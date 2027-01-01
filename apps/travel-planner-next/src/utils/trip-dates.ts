@@ -8,6 +8,9 @@
  * Tage nicht verfälscht. Den heutigen Tag bekommen sie übergeben – so bleiben
  * sie testbar, und die Seiten geben ihn auf dem Server vor (sonst könnte der
  * Browser einen anderen Tag sehen als der Server – Hydration Mismatch).
+ *
+ * @workshop next
+ * @exercise next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */

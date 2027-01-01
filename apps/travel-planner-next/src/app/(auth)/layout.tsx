@@ -8,6 +8,9 @@
  * Bildpanel mit Foto, Logo und Claim je Seite ({@link AuthHeroPanel}), rechts
  * die Seite. Den Ladezustand braucht es hier nicht – die Formulare sind sofort
  * da (React: `<Suspense>` um das `<Outlet />` für per `lazy` geladene Seiten).
+ *
+ * @workshop next
+ * @exercise next/14.1 Login und Registrierung implementieren\Registrierung
  */
 
 /* Imports */

@@ -15,6 +15,9 @@
  *
  * Vergleich: Die Next.js-Doku zeigt dasselbe mit dem Paket `jose` (signiertes
  * JWT); Nuxt nutzt `useSession` aus h3 (ebenfalls verschlüsselt).
+ *
+ * @workshop next
+ * @exercise next/15.1 Benutzerbezogene Navigation erstellen\Session erstellen und prüfen
  */
 
 /* Imports */

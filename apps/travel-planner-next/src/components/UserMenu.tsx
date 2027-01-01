@@ -10,6 +10,9 @@
  * als Prop vom Server-Header. „Abmelden“ ist ein kleines Formular mit der
  * Server Action `logout` – funktioniert auch ohne JavaScript (React: Route
  * `/logout` mit `LogoutPage`).
+ *
+ * @workshop next
+ * @exercise next/15.2 Benutzerbezogene Navigation erstellen\Navigation anpassen
  */
 
 'use client';

@@ -1,5 +1,8 @@
 /**
  * Tests für Länge, Monate und Formatierung des Reisezeitraums.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

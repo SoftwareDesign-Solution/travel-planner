@@ -13,6 +13,9 @@
  * Produktion ersetzt Next.js sie ohnehin durch einen allgemeinen Text, und
  * Details aus der Datenbank gehören nicht in die Oberfläche. Für die Fehlersuche
  * steht `error.digest` im Server-Log.
+ *
+ * @workshop next
+ * @exercise next/04.2 Ladezustände und Fehlerseiten implementieren\Fehlerseite der Katalogseite
  */
 
 'use client';

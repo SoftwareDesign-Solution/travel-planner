@@ -18,13 +18,15 @@
  * 3. Die Antwort landet in `state`: Feldfehler vom Server überträgt `setError`
  *    an dieselbe Stelle wie Fehler aus dem Browser, bei Erfolg folgt `onSuccess`.
  * `isPending` aus `useActionState` ersetzt `isSubmitting` von React Hook Form.
+ *
+ * @workshop next
+ * @exercise next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen
  */
 
 'use client';
 
 /* Imports */
 import { zodResolver } from '@hookform/resolvers/zod';
-// import { useForm, useWatch } from 'react-hook-form';
 import { startTransition, useActionState, useEffect, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -41,7 +43,6 @@ import {
   type WishlistFormValues,
 } from '@/schemas/wishlist.schema';
 
-//import { DurationPresets } from './DurationPresets';
 import { DurationPresets } from './DurationPresets';
 
 /* Constants */
@@ -69,10 +70,6 @@ export interface WishlistEntryFormProps {
   defaultValues?: WishlistFormInput;
   /** Beschriftung des Absende-Buttons. */
   submitLabel: string;
-  // /** Speichert die geprüften Werte; ein Fehler wird als `formError` angezeigt. */
-  // onSubmit: (values: WishlistFormValues) => Promise<void> | void;
-  // /** Formularweiter Fehler, z. B. vom Server. */
-  // formError?: string | null;
   /** Server Action, die die Rohwerte prüft und speichert (für `useActionState`). */
   action: (previous: WishlistFormState, input: WishlistFormInput) => Promise<WishlistFormState>;
   /** Wird nach erfolgreichem Speichern aufgerufen, z. B. um den Dialog zu schließen. */
@@ -83,8 +80,6 @@ export interface WishlistEntryFormProps {
 export function WishlistEntryForm({
   defaultValues = EMPTY_WISHLIST_FORM,
   submitLabel,
-  // onSubmit,
-  // formError,
   action,
   onSuccess,
 }: WishlistEntryFormProps) {
@@ -93,9 +88,7 @@ export function WishlistEntryForm({
     register,
     handleSubmit,
     setValue,
-    // watch,
     control,
-    // formState: { errors, isSubmitting },
     getValues,
     setError,
     formState: { errors },
@@ -108,11 +101,7 @@ export function WishlistEntryForm({
   const handledStateRef = useRef(state);
 
   /* Derived Values */
-  // Vorher: `watch(…)` – der React Compiler kann Komponenten mit `watch` nicht optimieren
-  // (ESLint react-hooks/incompatible-library); `useWatch` ist dafür gedacht
-  // const duration = watch('duration');
-  // const durationMax = watch('durationMax');
-  // const descriptionLength = watch('description').length;
+  // `useWatch` statt `watch`: verträgt sich mit dem React Compiler
   const duration = useWatch({ control, name: 'duration' });
   const durationMax = useWatch({ control, name: 'durationMax' });
   const descriptionLength = useWatch({ control, name: 'description' }).length;
@@ -143,9 +132,7 @@ export function WishlistEntryForm({
 
   /* Render */
   return (
-    // <form className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)} noValidate>
     <form className="flex flex-col gap-5" onSubmit={handleValidSubmit} noValidate>
-      {/* <FormError message={formError} /> */}
       <FormError message={state.error} />
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -197,7 +184,11 @@ export function WishlistEntryForm({
         )}
       </fieldset>
 
-      <DurationPresets duration={duration} durationMax={durationMax} onSelect={handlePresetSelect} />
+      <DurationPresets
+        duration={duration}
+        durationMax={durationMax}
+        onSelect={handlePresetSelect}
+      />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <InputField
@@ -235,8 +226,14 @@ export function WishlistEntryForm({
       />
 
       <InputField
-        // Vor Phase 11a: label="Bild-URL" (Pflichtfeld)
+        /** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+        /** @solution-start */
         label="Bild-URL (optional)"
+        /** @solution-end */
+        /** @exercise-starter
+        label="Bild-URL"
+        */
+        /** @exercise-end */
         type="url"
         placeholder="https://…"
         error={errors.imageUrl?.message}
@@ -245,11 +242,9 @@ export function WishlistEntryForm({
 
       <button
         type="submit"
-        // disabled={isSubmitting}
         disabled={isPending}
         className="btn-primary cursor-pointer py-4.5 text-[15px] disabled:opacity-60"
       >
-        {/* {isSubmitting ? 'Wird gespeichert …' : submitLabel} */}
         {isPending ? 'Wird gespeichert …' : submitLabel}
       </button>
     </form>

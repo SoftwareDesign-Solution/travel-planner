@@ -5,6 +5,9 @@
  * Geprüft wird, was der Service an Drizzle übergibt (Tabelle, Werte, Bedingung)
  * und wie er die Antwort umwandelt. Wichtig ist vor allem, dass jede Abfrage nach
  * der `userId` filtert: Fremde Einträge sind „nicht gefunden“.
+ *
+ * @workshop next
+ * @exercise next/24.3 Suchkomponente automatisiert testen\Abfrage der Wishlist testen
  */
 
 /* Imports */
@@ -34,6 +37,7 @@ import {
 
 /* Mocks */
 vi.mock('server-only', () => ({}));
+vi.mock('next/cache', () => ({ cacheTag: vi.fn() }));
 vi.mock('@/db/drizzle/client', () => import('@/test/mock-db'));
 
 /* Constants */

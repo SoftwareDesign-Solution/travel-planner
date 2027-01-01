@@ -8,6 +8,9 @@
  * mehrmals bereist werden.
  *
  * Next.js: Server Component aus der React-App, `next/link` statt React Router.
+ *
+ * @workshop next
+ * @exercise next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */

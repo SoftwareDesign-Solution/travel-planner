@@ -19,78 +19,45 @@
 /* Imports */
 import Link from 'next/link';
 
+/** @exercise-begin next/15.2 Benutzerbezogene Navigation erstellen\Navigation anpassen */
+/** @solution-start */
 import { getCurrentUser } from '@/lib/session';
 
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import { SuggestionsButton } from './suggestions/SuggestionsButton';
+/** @solution-end */
+/** @exercise-end */
 import { NavLink } from './ui/NavLink';
+/** @exercise-begin next/15.2 Benutzerbezogene Navigation erstellen\Navigation anpassen */
+/** @solution-start */
 import { UserMenu } from './UserMenu';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */
+/** @solution-start */
 import { AddWishlistEntryButton } from './wishlist/AddWishlistEntryButton';
-
-/* Constants */
-
-/* Interfaces / Types */
-
-/* Props */
-
-/* Functions */
-
-// Jetzt in NavLink.tsx (braucht usePathname, also eine Client-Komponente):
-// /** Klassen für Navigationslinks; der aktive Link bekommt den Unterstrich aus dem Entwurf. */
-// function navLinkClassName({ isActive }: { isActive: boolean }) {
-//   return isActive
-//     ? 'focus-ring rounded-t border-b-2 border-coral pb-1 text-ink'
-//     : 'focus-ring rounded border-b-2 border-transparent pb-1 hover:text-ink';
-// }
+/** @solution-end */
+/** @exercise-end */
 
 /* Component */
+/** @exercise-begin next/15.2 Benutzerbezogene Navigation erstellen\Navigation anpassen */
+/** @solution-start */
 export async function AppHeader() {
-  /* Hooks (Store, Router, Formulare, Custom Hooks) */
-
-  /* Daten */
   const user = await getCurrentUser();
-  
-  /* State */
-  
-  /* Derived Values */
-
-  /* Functions / Event Handlers */
-
-  /* Effects */
+  /** @solution-end */
+  /** @exercise-starter
+export function AppHeader() {
+*/
+  /** @exercise-end */
 
   /* Render */
   return (
     <header className="border-b border-line bg-white">
-      {/* Vor Phase 11a: ohne Umbruch, auf dem Handy waren die Buttons rechts nicht erreichbar
-      <div className="page-container flex items-center justify-between py-5">
-        <div className="flex items-baseline gap-6">
-      */}
       <div className="page-container flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-5">
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-3">
-          {/* Vor der Verlinkung: Logo und Navigation ohne Ziel
-          <a
-            aria-label="Travel Planner – Startseite"
-            className="focus-ring rounded"
-          >
-            <span className="font-display text-2xl">
-              Travel<span className="italic text-coral">Planner</span>
-            </span>
-          </a>
-
-          <nav
-            aria-label="Hauptnavigation"
-            className="flex gap-5 text-sm font-medium text-ink-soft"
-          >
-            <a className="focus-ring rounded">
-              Ziele entdecken
-            </a>
-            <a href="/wishlist" className="focus-ring rounded">
-              Meine Wishlist
-                <span className="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
-                  Login nötig
-                </span>
-            </a>
-          </nav>
-          */}
           <Link
             href="/destinations"
             aria-label="Travel Planner – Startseite"
@@ -106,83 +73,80 @@ export async function AppHeader() {
             className="flex gap-5 text-sm font-medium text-ink-soft"
           >
             <NavLink href="/destinations">Ziele entdecken</NavLink>
+            {/* @exercise-begin next/10.3 CRUD-Funktionen für die Wishlist implementieren\Wishlist-Seite und Merken-Button */}
+            {/* @solution-start */}
             <NavLink href="/wishlist">
               Meine Wishlist
-              {/* Vor der Anmeldung: Hinweis immer sichtbar
-              <span className="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
-                Login nötig
-              </span>
-              */}
+              {/* @exercise-begin next/15.2 Benutzerbezogene Navigation erstellen\Navigation anpassen */}
+              {/* @solution-start */}
               {/* Hinweis nur ohne Anmeldung */}
               {!user && (
                 <span className="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
                   Login nötig
                 </span>
               )}
+              {/* @solution-end */}
+              {/* @exercise-end */}
             </NavLink>
-            {/* Ab Phase 11: geplante Reisen, wie die Wishlist nur mit Anmeldung */}
+            {/* @solution-end */}
+            {/* @exercise-starter
+            <button
+              type="button"
+              className="focus-ring cursor-pointer rounded border-b-2 border-transparent pb-1 hover:text-ink"
+            >
+              Meine Wishlist
+            </button>
+            */}
+            {/* @exercise-end */}
+            {/* @exercise-begin next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */}
+            {/* @solution-start */}
             <NavLink href="/trips">
               Meine Reisen
+              {/* @exercise-begin next/15.2 Benutzerbezogene Navigation erstellen\Navigation anpassen */}
+              {/* @solution-start */}
+              {/* Hinweis nur ohne Anmeldung */}
               {!user && (
                 <span className="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute">
                   Login nötig
                 </span>
               )}
+              {/* @solution-end */}
+              {/* @exercise-end */}
             </NavLink>
+            {/* @solution-end */}
+            {/* @exercise-starter
+            <button
+              type="button"
+              className="focus-ring cursor-pointer rounded border-b-2 border-transparent pb-1 hover:text-ink"
+            >
+              Meine Reisen
+            </button>
+            */}
+            {/* @exercise-end */}
           </nav>
         </div>
 
-        {/* `flex-wrap`: Ohne Anmeldung stehen hier drei Buttons, zu breit für kleine Handys */}
+        {/* `flex-wrap`: Ohne Anmeldung stehen hier mehrere Buttons, zu breit für kleine Handys */}
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Vor der Anmeldung: beide Zustände gleichzeitig sichtbar
-          Eingeloggt:
-          <>
-            <button type="button" className="btn-primary">
-              + Ziel hinzufügen
-            </button>
-            <button
-              type="button"
-              aria-label="Konto"
-              className="grid size-9 place-items-center rounded-full bg-teal-soft text-xs font-semibold text-teal-ink"
-            >
-              TP
-            </button>
-          </>
-
-          Ausgeloggt:
-          <>
-            <Link href="/login" className="btn-ghost">
-              Anmelden
-            </Link>
-            <Link href="/register" className="btn-primary">
-              Registrieren
-            </Link>
-          </>
-          */}
-
-          {/* Vor der Verlinkung mit next/link: normale Links (laden die ganze Seite neu)
-          <>
-            <a href="/login" className="btn-ghost">
-              Anmelden
-            </a>
-            <a href="/register" className="btn-primary">
-              Registrieren
-            </a>
-          </>
-          */}
-
-          {/* Ab Phase 11a. `key`: Beim An- und Abmelden neu beginnen, sonst blieben die
-              Vorschläge des vorigen Benutzers erhalten */}
+          {/* @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */}
+          {/* @solution-start */}
+          {/* `key`: Beim An- und Abmelden neu beginnen, sonst blieben die Vorschläge des vorigen Benutzers erhalten */}
           <SuggestionsButton key={user?.id ?? 'guest'} isAuthenticated={user !== null} />
-
+          {/* @solution-end */}
+          {/* @exercise-starter
+          <button type="button" className="btn-ghost cursor-pointer">
+            <span aria-hidden="true">✦ </span>KI-Vorschläge
+          </button>
+          */}
+          {/* @exercise-end */}
+          {/* @exercise-begin next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */}
+          {/* @solution-start */}
+          {/* @exercise-begin next/14.1 Login und Registrierung implementieren\Registrierung */}
+          {/* @solution-start */}
+          {/* @exercise-begin next/15.2 Benutzerbezogene Navigation erstellen\Navigation anpassen */}
+          {/* @solution-start */}
           {user ? (
             <>
-              {/* Vor dem Modal: Button ohne Funktion
-              <button type="button" className="btn-primary">
-                + Ziel hinzufügen
-              </button>
-              */}
-              {/* Button und Dialog als Client-Komponente; der Header bleibt Server Component */}
               <AddWishlistEntryButton />
               <UserMenu user={user} />
             </>
@@ -196,6 +160,41 @@ export async function AppHeader() {
               </Link>
             </>
           )}
+          {/* @solution-end */}
+          {/* @exercise-starter
+          <AddWishlistEntryButton />
+          <Link href="/login" className="btn-ghost">
+            Anmelden
+          </Link>
+          <Link href="/register" className="btn-primary">
+            Registrieren
+          </Link>
+          */}
+          {/* @exercise-end */}
+          {/* @solution-end */}
+          {/* @exercise-starter
+          <AddWishlistEntryButton />
+          <button type="button" className="btn-ghost cursor-pointer">
+            Anmelden
+          </button>
+          <button type="button" className="btn-primary cursor-pointer">
+            Registrieren
+          </button>
+          */}
+          {/* @exercise-end */}
+          {/* @solution-end */}
+          {/* @exercise-starter
+          <button type="button" className="btn-primary cursor-pointer">
+            + Ziel hinzufügen
+          </button>
+          <button type="button" className="btn-ghost cursor-pointer">
+            Anmelden
+          </button>
+          <button type="button" className="btn-primary cursor-pointer">
+            Registrieren
+          </button>
+          */}
+          {/* @exercise-end */}
         </div>
       </div>
     </header>

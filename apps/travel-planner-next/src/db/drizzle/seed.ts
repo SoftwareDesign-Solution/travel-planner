@@ -14,16 +14,26 @@
  *
  * Eigene Verbindung statt `client.ts`: Der Client importiert `server-only`, das
  * außerhalb von Next.js absichtlich einen Fehler auslöst.
+ *
+ * @workshop next
+ * @exercise next/07.3 Datenmodell des Travel Planners erstellen\Reiseziele einspielen
  */
 
+/* Imports */
 import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
-/* Imports */
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
 import { destinationSchema } from '../../schemas/destination.schema';
 import { destinations } from './schemas/destinations';
+/** @exercise-begin next/15.1 Benutzerbezogene Navigation erstellen\Session erstellen und prüfen */
+/** @solution-start */
+/** @solution-end */
+/** @exercise-starter
+import { users } from './schemas/users';
+*/
+/** @exercise-end */
 
 /* Verbindung */
 
@@ -36,7 +46,7 @@ try {
 
 const connectionString = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
 if (!connectionString) {
-  throw new Error('DATABASE_URL fehlt – siehe apps/travel-planner-next/.env.example');
+  throw new Error('DATABASE_URL fehlt – siehe .env.example');
 }
 
 const db = drizzle({ connection: { connectionString, max: 1 }, casing: 'snake_case' });
@@ -67,10 +77,37 @@ async function seedDestinations() {
 
   return rows.length;
 }
+/** @exercise-begin next/15.1 Benutzerbezogene Navigation erstellen\Session erstellen und prüfen */
+/** @solution-start */
+/** @solution-end */
+/** @exercise-starter
+
+// Testkonto für die Wishlist, bis es die Anmeldung gibt. Der Hash passt zu keinem Passwort
+async function seedTestUser() {
+  await db
+    .insert(users)
+    .values({
+      email: 'anna@example.com',
+      firstName: 'Anna',
+      lastName: 'Test',
+      passwordHash: 'kein-passwort',
+    })
+    .onConflictDoNothing({ target: users.email });
+}
+*/
+/** @exercise-end */
 
 try {
   const count = await seedDestinations();
   console.log(`${count} Reiseziele eingespielt.`);
+  /** @exercise-begin next/15.1 Benutzerbezogene Navigation erstellen\Session erstellen und prüfen */
+  /** @solution-start */
+  /** @solution-end */
+  /** @exercise-starter
+  await seedTestUser();
+  console.log('Testkonto Anna ist vorhanden.');
+  */
+  /** @exercise-end */
 } finally {
   await db.$client.end();
 }

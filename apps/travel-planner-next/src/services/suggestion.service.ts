@@ -5,6 +5,9 @@
  * Wishlist und Reisezeitraum liest der Server selbst für den angemeldeten Benutzer
  * (`userId` aus der Sitzung). Der Browser schickt nur Wunsch und Auswahl mit – so
  * kann niemand Vorschläge zu fremden Wishlists abfragen.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

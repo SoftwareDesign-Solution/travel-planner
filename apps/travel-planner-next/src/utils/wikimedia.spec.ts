@@ -1,5 +1,8 @@
 /**
  * Tests für die Erkennung von Bildern bei Wikimedia Commons.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

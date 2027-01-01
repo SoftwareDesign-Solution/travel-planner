@@ -10,6 +10,9 @@
  * Die Auswahl beginnt bei jedem Öffnen mit dem gespeicherten Zeitraum. Hat er
  * schon begonnen, startet der Kalender leer – ein Start in der Vergangenheit
  * ließe sich nicht mehr speichern.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 'use client';

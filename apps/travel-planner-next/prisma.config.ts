@@ -10,6 +10,9 @@
  * entsteht deshalb als SQL aus dem Schema (`prisma migrate diff`) und wird nur
  * auf einer frischen Datenbank ausgeführt, z. B. im Workshop, wenn die
  * Teilnehmer Prisma wählen.
+ *
+ * @workshop next
+ * @exercise next/06.2 PostgreSQL mit dem Travel Planner verbinden\Drizzle konfigurieren
  */
 
 /* Imports */

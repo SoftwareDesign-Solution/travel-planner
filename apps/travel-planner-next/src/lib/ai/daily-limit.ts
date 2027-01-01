@@ -1,5 +1,8 @@
 /**
  * Tageslimit für das Sprachmodell aus der Umgebung (`AI_DAILY_LIMIT`).
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

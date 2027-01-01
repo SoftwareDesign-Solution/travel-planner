@@ -4,6 +4,9 @@
  * @remarks
  * Ziele der KI stehen nicht im Katalog, sondern in der Wishlist des Benutzers. Die
  * Detailseite sucht deshalb erst im Katalog und danach hier.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

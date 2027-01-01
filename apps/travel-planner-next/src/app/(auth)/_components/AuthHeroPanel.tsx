@@ -8,6 +8,9 @@
  * Deshalb liest diese kleine Client-Komponente den Pfad mit `usePathname`; das
  * Layout selbst bleibt eine Server Component (React: `useLocation` im
  * `AuthLayout`).
+ *
+ * @workshop next
+ * @exercise next/14.1 Login und Registrierung implementieren\Registrierung
  */
 
 'use client';

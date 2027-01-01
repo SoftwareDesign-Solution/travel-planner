@@ -11,6 +11,9 @@
  * (`today`), damit Browser und Server dieselbe Regel anwenden; beim Bearbeiten
  * kommt das bisherige Startdatum dazu. Unter den Notizen steht ein Hinweis zu
  * Nächten und empfohlener Dauer.
+ *
+ * @workshop next
+ * @exercise next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 'use client';

@@ -4,6 +4,9 @@
  * @remarks
  * Die Transaktion läuft im Ersatz auf demselben Client; die Sperre (`FOR UPDATE`)
  * wirkt nur in PostgreSQL. Geprüft wird, dass sie angefordert wird.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

@@ -6,6 +6,9 @@
  * laufende Reise ist farbig hervorgehoben.
  *
  * Next.js: unverändert aus der React-App; Server Component.
+ *
+ * @workshop next
+ * @exercise next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */

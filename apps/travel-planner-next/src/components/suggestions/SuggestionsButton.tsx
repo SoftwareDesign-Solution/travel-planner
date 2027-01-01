@@ -12,6 +12,9 @@
  * „Prüfen & hinzufügen“ öffnet {@link AddWishlistEntryDialog} über dem Panel. Der Dialog
  * steht hier **neben** dem Panel und nicht darin: React leitet Ereignisse auch durch
  * Portale an die Eltern weiter, Escape im Formular würde sonst beide schließen.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 'use client';

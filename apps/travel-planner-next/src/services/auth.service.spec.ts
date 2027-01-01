@@ -1,5 +1,8 @@
 /**
  * Tests für den Auth-Service mit nachgebautem Drizzle-Client – ohne Datenbank.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

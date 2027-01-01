@@ -6,6 +6,9 @@
  * das Modell, der Name des Schlüssels und das Werkzeug für die Websuche – alles
  * steht hier. Den API-Schlüssel liest das SDK selbst; hier wird nur geprüft, ob er
  * da ist, und er verlässt diese Datei nicht.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 import type { LanguageModel, ToolChoice, ToolSet } from 'ai';

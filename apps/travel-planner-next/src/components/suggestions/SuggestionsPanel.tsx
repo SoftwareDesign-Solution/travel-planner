@@ -6,6 +6,9 @@
  * Start, Laden, Ergebnisse, Fehler oder Tageslimit. Die Buttons der Ansichten
  * stehen im Fuß des Panels und bleiben beim Scrollen sichtbar, ebenso die
  * Entwickleransicht {@link SuggestDevView}, die es in jeder Ansicht gibt.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 'use client';

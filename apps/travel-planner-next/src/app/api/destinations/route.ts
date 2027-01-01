@@ -10,6 +10,9 @@
  * Filter wie auf der Übersicht, mit denselben Funktionen und Parametern:
  * `GET /api/destinations?search=see&season=Sommer&tags=Strand,Natur&sort=price&dir=desc`.
  * Unbekannte oder ungültige Werte gelten wie auf der Seite als „nicht gesetzt“.
+ *
+ * @workshop next
+ * @exercise next/09.1 REST-Endpunkt für Reiseziele erstellen\Liste der Reiseziele
  */
 
 /* Imports */

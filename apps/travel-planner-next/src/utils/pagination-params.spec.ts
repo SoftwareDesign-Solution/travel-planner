@@ -1,5 +1,8 @@
 /**
  * Tests für `page` und `pageSize` in der Adresse.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

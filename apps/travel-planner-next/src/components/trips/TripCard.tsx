@@ -9,6 +9,9 @@
  *
  * Next.js: Server Component aus der React-App; die Aktionen kommen als
  * Client-Komponente {@link TripActions} über `actions`.
+ *
+ * @workshop next
+ * @exercise next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */
@@ -19,9 +22,17 @@ import Image from 'next/image';
 import type { Trip } from '@/schemas/trip.schema';
 
 import { countNights, formatNights, formatTripRange, type TripStatus } from '@/utils/trip-dates';
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import { getCommonsPageUrl } from '@/utils/wikimedia';
+/** @solution-end */
+/** @exercise-end */
 
-import { ImageSource } from './ImageSource';
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
+import { ImageSource } from '../ui/ImageSource';
+/** @solution-end */
+/** @exercise-end */
 import { TripStatusBadge } from './TripStatusBadge';
 
 /* Props */
@@ -48,21 +59,29 @@ export function TripCard({ trip, status, actions }: TripCardProps) {
   return (
     <article className={`grid overflow-hidden rounded-xl border sm:grid-cols-[260px_1fr] ${frame}`}>
       <div className="slot relative aspect-video sm:aspect-auto">
-        {/* Ohne Bild (eigene Ziele, ab Phase 11a) bleibt das Streifenmuster aus `slot` sichtbar */}
+        {/* Ohne Bild bleibt das Streifenmuster aus `slot` sichtbar */}
         {imageUrl && (
           <Image
             src={imageUrl}
             alt={`${title}, ${country}`}
             fill
             sizes="(min-width: 640px) 260px, 100vw"
+            /** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+            /** @solution-start */
             unoptimized={getCommonsPageUrl(imageUrl) !== null}
+            /** @solution-end */
+            /** @exercise-end */
             className="object-cover"
           />
         )}
+        {/* @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */}
+        {/* @solution-start */}
         <ImageSource
           imageUrl={imageUrl}
           className="absolute bottom-0 left-0 rounded-tr-md bg-ink/75 px-2 py-0.5 text-[10.5px] text-white"
         />
+        {/* @solution-end */}
+        {/* @exercise-end */}
       </div>
 
       <div className="flex flex-col gap-2 p-6">

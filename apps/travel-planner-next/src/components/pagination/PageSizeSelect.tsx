@@ -5,6 +5,9 @@
  * Client Component: Eine Auswahl schreibt `pageSize` in die Adresse und beginnt
  * wieder bei Seite 1; die Filter bleiben. `push` statt `replace`, damit die
  * Zurück-Taste zur vorherigen Ansicht führt.
+ *
+ * @workshop next
+ * @exercise next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern
  */
 
 'use client';

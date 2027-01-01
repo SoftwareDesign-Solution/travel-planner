@@ -1,5 +1,8 @@
 /**
  * Slugs für neue Ziele der KI, nach denselben Regeln wie im Katalog (`SLUG_PATTERN`).
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Constants */

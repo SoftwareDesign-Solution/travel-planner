@@ -5,7 +5,7 @@
   "scripts": {
     "react:dev": "nx run @travel-planner/travel-planner-react:dev",
     "react:api": "nx run @travel-planner/travel-planner-react:api",
-    "react:dev:all": "nx run @travel-planner/travel-planner-react:dev-all",
+    "react:dev-all": "nx run @travel-planner/travel-planner-react:dev-all",
     "react:build": "nx run @travel-planner/travel-planner-react:build",
     "react:lint": "nx run @travel-planner/travel-planner-react:lint",
     "react:typecheck": "nx run @travel-planner/travel-planner-react:typecheck",
@@ -14,16 +14,14 @@
     "react:storybook": "nx run @travel-planner/travel-planner-react:storybook",
     "react:storybook:test": "nx run @travel-planner/travel-planner-react:test-storybook",
     "react:chromatic": "nx run @travel-planner/travel-planner-react:chromatic",
-
     "vue:dev": "nx run @travel-planner/travel-planner-vue:dev",
     "vue:api": "nx run @travel-planner/travel-planner-vue:api",
-    "vue:dev:all": "nx run @travel-planner/travel-planner-vue:dev-all",
+    "vue:dev-all": "nx run @travel-planner/travel-planner-vue:dev-all",
     "vue:build": "nx run @travel-planner/travel-planner-vue:build",
     "vue:lint": "nx run @travel-planner/travel-planner-vue:lint",
     "vue:typecheck": "nx run @travel-planner/travel-planner-vue:typecheck",
     "vue:test": "nx run @travel-planner/travel-planner-vue:test",
     "vue:e2e": "nx run @travel-planner/travel-planner-vue-e2e:e2e",
-    
     "next:dev": "nx run @travel-planner/travel-planner-next:dev",
     "next:build": "nx run @travel-planner/travel-planner-next:build",
     "next:test": "nx run @travel-planner/travel-planner-next:test",
@@ -40,7 +38,6 @@
     "next:prisma:migrate": "pnpm --filter @travel-planner/travel-planner-next exec prisma migrate deploy",
     "next:prisma:seed": "pnpm --filter @travel-planner/travel-planner-next exec prisma db seed",
     "next:prisma:studio": "pnpm --filter @travel-planner/travel-planner-next exec prisma studio",
-    
     "nuxt:dev": "nx run @travel-planner/travel-planner-nuxt:serve",
     "nuxt:build": "nx run @travel-planner/travel-planner-nuxt:build",
     "nuxt:test": "nx run @travel-planner/travel-planner-nuxt:test",
@@ -53,19 +50,16 @@
     "nuxt:prisma:migrate": "pnpm --filter @travel-planner/travel-planner-nuxt exec prisma migrate deploy",
     "nuxt:prisma:seed": "pnpm --filter @travel-planner/travel-planner-nuxt exec prisma db seed",
     "nuxt:prisma:studio": "pnpm --filter @travel-planner/travel-planner-nuxt exec prisma studio",
-    
     "test": "nx run-many -t test",
     "lint": "nx run-many -t lint",
-
     "react:export:react-basics": "node tools/export-workshop.mjs --course react-basics",
     "react:export:react-advanced": "node tools/export-workshop.mjs --course react-advanced",
     "react:export:storybook-react": "node tools/export-workshop.mjs --course storybook-react",
     "vue:export:vue-basics": "node tools/export-workshop.mjs --course vue-basics",
     "vue:export:vue-advanced": "node tools/export-workshop.mjs --course vue-advanced",
-    "next:export": "node tools/export-workshop.mjs --course next",
+    "next:export": "nx run @travel-planner/travel-planner-next:export-next",
     "nuxt:export": "node tools/export-workshop.mjs --course nuxt",
-    "export:check": "node tools/export-workshop.mjs --check"
-
+    "export:check": "nx run @travel-planner/travel-planner-next:export-next --check"
   },
   "private": true,
   "devDependencies": {
@@ -101,7 +95,9 @@
     "@swc/core": "~1.16.32",
     "@swc/helpers": "~0.5.18",
     "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^22.0.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.0.0",

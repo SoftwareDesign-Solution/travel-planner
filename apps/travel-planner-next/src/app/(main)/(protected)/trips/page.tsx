@@ -15,6 +15,9 @@
  * der Proxy leitet ohne gültiges Cookie schon vorher zum Login.
  *
  * React-App zum Vergleich: `TripsPage` mit dem Trips-Slice im Browser.
+ *
+ * @workshop next
+ * @exercise next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */
@@ -24,8 +27,8 @@ import Link from 'next/link';
 
 import type { Trip } from '@/schemas/trip.schema';
 
-import { TripActions } from '@/components/TripActions';
-import { TripCard } from '@/components/TripCard';
+import { TripActions } from '@/components/trips/TripActions';
+import { TripCard } from '@/components/trips/TripCard';
 import { verifySession } from '@/lib/session';
 import { getTrips } from '@/services/trip.service';
 import { toIsoDate } from '@/utils/iso-date';

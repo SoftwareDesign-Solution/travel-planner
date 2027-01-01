@@ -11,6 +11,9 @@
  *
  * Fehlermeldungen der Anbieter werden nicht übernommen, sie können Teile des
  * API-Schlüssels oder des Prompts enthalten. Ins Server-Log kommt nur der Statuscode.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

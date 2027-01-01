@@ -9,6 +9,9 @@
  *
  * Nach außen gibt es nur Text im Format `JJJJ-MM-TT` wie im Rest der App; die
  * `Date`-Objekte der Bibliothek bleiben hier.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 'use client';

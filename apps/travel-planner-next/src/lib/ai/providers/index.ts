@@ -5,6 +5,9 @@
  * Der Standard kommt aus `AI_PROVIDER`. Die Entwickleransicht kann Provider und
  * Datenquelle je Anfrage ändern; ob die Kombination möglich ist, prüft der Server
  * in {@link resolveSelection} – die gesperrten Buttons im Browser sind nur Komfort.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

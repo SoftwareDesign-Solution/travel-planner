@@ -1,5 +1,8 @@
 /**
  * Tests für den Provider `llm` mit simuliertem Modell – ohne Internet und ohne Kosten.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

@@ -9,6 +9,9 @@
  * 2. {@link parseExistingItem} und {@link parseSuggestionItem} machen aus jedem
  *    Eintrag gültige Daten. Zu lange Texte werden gekürzt, unbrauchbare Angaben zu
  *    `null`; nur ohne Titel, Land oder Einschätzung fällt der Treffer weg.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

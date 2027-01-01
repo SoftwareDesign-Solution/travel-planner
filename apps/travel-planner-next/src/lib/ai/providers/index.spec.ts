@@ -1,5 +1,8 @@
 /**
  * Tests für die Auswahl von Provider und Datenquelle.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

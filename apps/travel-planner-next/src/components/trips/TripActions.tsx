@@ -7,6 +7,9 @@
  * öffnet das Modal mit {@link TripForm}; die ID wird mit `bind` an `editTrip`
  * gebunden. Das bisherige Startdatum für die Datumsregel liest die Action selbst
  * aus der Datenbank.
+ *
+ * @workshop next
+ * @exercise next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 'use client';

@@ -9,10 +9,17 @@
  *
  * React-App zum Vergleich: dort bekommt die Komponente fertige Reiseziele aus
  * dem Katalog im Store (`destinations`-Prop) und lädt nichts selbst.
+ *
+ * @workshop next
+ * @exercise next/04.4 Ladezustände und Fehlerseiten implementieren\Detailseite in Abschnitten laden
  */
 
 /* Imports */
+/** @exercise-begin next/05.3 Reiseziel-Detailseiten für Suchmaschinen optimieren\Bilder mit next/image optimieren */
+/** @solution-start */
 import Image from 'next/image';
+/** @solution-end */
+/** @exercise-end */
 import Link from 'next/link';
 
 import { getDestinationsByIds } from '@/services/destination.service';
@@ -43,7 +50,18 @@ export async function SimilarDestinations({ ids }: SimilarDestinationsProps) {
           >
             <span className="slot relative size-16 shrink-0 overflow-hidden rounded-lg">
               {/* Dekorativ: der Name steht direkt daneben */}
+              {/* @exercise-begin next/05.3 Reiseziel-Detailseiten für Suchmaschinen optimieren\Bilder mit next/image optimieren */}
+              {/* @solution-start */}
               <Image src={destination.imageUrl} alt="" fill sizes="64px" className="object-cover" />
+              {/* @solution-end */}
+              {/* @exercise-starter
+              <img
+                src={destination.imageUrl}
+                alt=""
+                className="absolute inset-0 size-full object-cover"
+              />
+              */}
+              {/* @exercise-end */}
             </span>
             <span>
               <span className="block font-display text-xl leading-tight">{destination.title}</span>

@@ -2,6 +2,13 @@
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  /** @exercise-begin next/29.1 Docker-Image für den Travel Planner erstellen\Eigenständige Ausgabe aktivieren */
+  /** @solution-start */
+  // Eigenständige Ausgabe für das Docker-Image
+  output: 'standalone',
+  /** @solution-end */
+  /** @exercise-end */
+
   // See: https://nextjs.org/docs/app/api-reference/config/next-config-js
 
   typescript: {
@@ -10,16 +17,28 @@ const nextConfig = {
     tsconfigPath: 'tsconfig.build.json',
   },
 
+  /** @exercise-begin next/05.3 Reiseziel-Detailseiten für Suchmaschinen optimieren\Bilder mit next/image optimieren */
+  /** @solution-start */
   images: {
     // next/image lädt externe Bilder nur von freigegebenen Hosts (Schutz davor, dass
     // beliebige Adressen über den Bild-Optimierer der App geladen werden)
     remotePatterns: [
       // Kartenbilder der Reiseziele
       { protocol: 'https', hostname: 'images.unsplash.com' },
-      // Highlights auf der Detailseite (Phase 7)
+      // Highlights auf der Detailseite
       { protocol: 'https', hostname: 'loremflickr.com' },
     ],
   },
+  /** @solution-end */
+  /** @exercise-end */
+  /** @exercise-begin next/12.1 Wishlist nach Änderungen aktualisieren\Cache Components aktivieren */
+  /** @solution-start */
+
+  // Zwischenspeichern mit 'use cache'; Seiten bestehen aus einem festen und einem dynamischen Teil
+  cacheComponents: true,
+  partialPrefetching: true,
+  /** @solution-end */
+  /** @exercise-end */
 };
 
 module.exports = nextConfig;

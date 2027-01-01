@@ -7,6 +7,9 @@
  * Daten, die dort vorhanden sind. Alle Übergänge aus `docs/mockup/ki-5-ablauf.png`
  * stehen hier an einer Stelle; Netzwerk und `localStorage` gehören in den Hook
  * `useSuggestions`.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

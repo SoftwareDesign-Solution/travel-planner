@@ -4,6 +4,9 @@
  * @remarks
  * Arbeitet wie `trip-dates.ts` mit Text im Format `JJJJ-MM-TT`, damit weder
  * Zeitzone noch Zeitumstellung das Ergebnis verändern.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

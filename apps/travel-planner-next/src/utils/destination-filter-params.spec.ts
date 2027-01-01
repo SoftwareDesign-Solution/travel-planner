@@ -1,5 +1,8 @@
 /**
  * Tests für die Umwandlung zwischen Filter und Suchparametern.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

@@ -6,6 +6,9 @@
  * Deshalb steht die Gestaltung der linken Spalte hier je Pfad und nicht in den
  * Seiten selbst; {@link AuthHeroPanel} wählt sie über `usePathname` aus.
  * Unverändert aus der React-App übernommen.
+ *
+ * @workshop next
+ * @exercise next/14.1 Login und Registrierung implementieren\Registrierung
  */
 
 /* Interfaces / Types */

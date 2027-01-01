@@ -11,6 +11,9 @@
  * React-App zum Vergleich: Thunk `editWishlistEntry` (Advanced) bzw.
  * `replaceWishlistEntry` direkt (Basics); der Eintrag kommt dort als Prop
  * `entry`, `null` schließt den Dialog.
+ *
+ * @workshop next
+ * @exercise next/11.2 Formular für eigene Ziele mit Validierung erstellen\Einträge bearbeiten
  */
 
 'use client';

@@ -16,6 +16,11 @@ export default defineConfig(() => ({
     watch: false,
     globals: true,
     environment: 'jsdom',
+    /** @exercise-begin next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen */
+    /** @solution-start */
+    setupFiles: ['./src/test/setup.ts'],
+    /** @solution-end */
+    /** @exercise-end */
     include: [
       '{src,app,pages,specs}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
     ],

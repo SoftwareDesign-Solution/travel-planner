@@ -4,6 +4,9 @@
  * @remarks
  * Gegenstück zur Detailseite `/destinations/[slug]`, aber nur für den Katalog:
  * Eigene Ziele aus der Wishlist sind privat und hier nicht abrufbar.
+ *
+ * @workshop next
+ * @exercise next/09.2 REST-Endpunkt für Reiseziele erstellen\Einzelnes Reiseziel
  */
 
 /* Imports */

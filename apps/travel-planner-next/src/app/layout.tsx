@@ -5,6 +5,8 @@
  * Gilt für beide Route Groups `(auth)` und `(main)`. `metadata` setzt den
  * Seitentitel; Unterseiten ergänzen ihn über `title.template`
  * (z. B. „Lissabon · Travel Planner“).
+ *
+ * @workshop next
  */
 
 /* Imports */
@@ -34,19 +36,38 @@ const plexMono = IBM_Plex_Mono({
 
 /* Metadata */
 export const metadata: Metadata = {
+  /** @exercise-begin next/05.1 Reiseziel-Detailseiten für Suchmaschinen optimieren\Titel und Beschreibung setzen */
+  /** @solution-start */
   title: {
     default: 'Travel Planner',
     template: '%s · Travel Planner',
   },
   description: 'Reiseziele entdecken und auf der eigenen Wishlist sammeln.',
+  /** @solution-end */
+  /** @exercise-starter
+  title: 'Travel Planner',
+  */
+  /** @exercise-end */
+  /** @exercise-begin next/05.2 Reiseziel-Detailseiten für Suchmaschinen optimieren\Vorschaukarte mit Open Graph */
+  /** @solution-start */
+  /** @exercise-begin next/28 Travel Planner auf Vercel bereitstellen */
+  /** @solution-start */
   // Basis für relative URLs, z. B. in openGraph; ohne SITE_URL setzt Next.js sie selbst
   metadataBase: process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined,
+  /** @solution-end */
+  /** @exercise-starter
+  // Basis für relative URLs, z. B. in openGraph
+  metadataBase: new URL('http://localhost:3000'),
+  */
+  /** @exercise-end */
   // Gilt für Seiten ohne eigenes openGraph; ein openGraph der Seite ersetzt es vollständig
   openGraph: {
     siteName: 'Travel Planner',
     locale: 'de_DE',
     type: 'website',
   },
+  /** @solution-end */
+  /** @exercise-end */
 };
 
 /* Component */

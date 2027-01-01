@@ -4,6 +4,9 @@
  * @remarks
  * Nur ein Hinweis für Benutzer, keine Sicherheitsprüfung: Die Mindestlänge
  * prüft das Registrierungsschema. Stufen: 0 = leer, 1 = schwach, 2 = solide, 3 = stark.
+ *
+ * @workshop next
+ * @exercise next/14.1 Login und Registrierung implementieren\Registrierung
  */
 
 /* Interfaces / Types */

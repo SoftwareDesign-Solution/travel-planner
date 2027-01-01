@@ -16,6 +16,9 @@
  *
  * Vergleich: bcrypt oder argon2 als Paket machen dasselbe; React und Vue
  * überlassen das Hashing json-server-auth.
+ *
+ * @workshop next
+ * @exercise next/13.2 Authentifizierung konfigurieren\Passwörter sicher speichern
  */
 
 /* Imports */

@@ -5,6 +5,9 @@
  * Wie bei der Wishlist: „Erneut versuchen“ lädt den Abschnitt mit `retry()`
  * neu vom Server. Die technische Meldung bleibt im Server-Log
  * (`error.digest`). Fehler beim Entfernen zeigt die Karte selbst an.
+ *
+ * @workshop next
+ * @exercise next/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 'use client';

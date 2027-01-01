@@ -1,5 +1,8 @@
 /**
  * Tests für die Slug-Regeln aus dem Destination-Schema.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

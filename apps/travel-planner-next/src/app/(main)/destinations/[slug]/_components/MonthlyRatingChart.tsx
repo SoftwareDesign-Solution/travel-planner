@@ -7,6 +7,9 @@
  * die sichtbare Grafik ist dafür ausgeblendet.
  *
  * Next.js: unverändert aus der React-App, Server Component (kein Browser-Code).
+ *
+ * @workshop next
+ * @exercise next/03.1 Detailseiten für Reiseziele erstellen\Detailroute anlegen
  */
 
 /* Constants */

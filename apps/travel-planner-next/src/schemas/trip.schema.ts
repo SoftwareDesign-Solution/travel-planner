@@ -19,6 +19,9 @@
  * liegt in der Vergangenheit“ hängt vom heutigen Tag ab und gilt beim
  * Bearbeiten nur, wenn das Startdatum geändert wird – sonst ließen sich
  * laufende und vergangene Reisen nicht mehr bearbeiten.
+ *
+ * @workshop next
+ * @exercise next/17.1 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen speichern
  */
 
 /* Imports */

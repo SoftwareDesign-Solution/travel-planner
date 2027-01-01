@@ -5,6 +5,9 @@
  * @remarks
  * Sitzung und Datenbank sind ersetzt, der Provider `llm` ist nachgebaut – es gibt
  * keine echten Modellaufrufe. `mock` und `rules` laufen über ihre echte Auswahl.
+ *
+ * @workshop next
+ * @exercise next/24.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

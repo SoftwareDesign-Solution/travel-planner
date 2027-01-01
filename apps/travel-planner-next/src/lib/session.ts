@@ -16,12 +16,18 @@
  *
  * Cookies setzen und löschen dürfen nur Server Actions und Route Handlers;
  * lesen geht auch in Server Components.
+ *
+ * @workshop next
+ * @exercise next/10.1 CRUD-Funktionen für die Wishlist implementieren\Wishlist-Service erstellen
  */
 
 /* Imports */
+/** @exercise-begin next/15.1 Benutzerbezogene Navigation erstellen\Session erstellen und prüfen */
+/** @solution-start */
 import 'server-only';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
 import { cache } from 'react';
 
 import type { PublicUser } from '@/schemas/user.schema';
@@ -44,7 +50,7 @@ export const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 function getSecret(): string {
   const secret = process.env.SESSION_SECRET;
   if (!secret) {
-    throw new Error('SESSION_SECRET fehlt – siehe apps/travel-planner-next/.env.example');
+    throw new Error('SESSION_SECRET fehlt – siehe .env.example');
   }
   return secret;
 }
@@ -87,6 +93,8 @@ export async function deleteSession(): Promise<void> {
  */
 export const getSession = cache(async (): Promise<SessionPayload | null> => {
   const cookieStore = await cookies();
+  // Der Ablauf wird mit der aktuellen Uhrzeit verglichen: erst bei der Anfrage, nie beim Vorbereiten
+  await connection();
   return decryptSession(cookieStore.get(SESSION_COOKIE)?.value, getSecret());
 });
 
@@ -130,3 +138,52 @@ export async function verifySession(redirectTo?: string): Promise<VerifiedSessio
   }
   return { userId: user.id, user };
 }
+/** @solution-end */
+/** @exercise-starter
+import 'server-only';
+import { eq } from 'drizzle-orm';
+import { cache } from 'react';
+
+import { db } from '@/db/drizzle/client';
+import { users } from '@/db/drizzle/schemas/users';
+
+// Vorläufig: Alle arbeiten mit dem Testkonto aus dem Seed.
+// In Aufgabe 15 ersetzen Sie den Inhalt dieser Datei durch eine echte Session.
+const TEST_USER_EMAIL = 'anna@example.com';
+
+// Benutzer ohne Passwort-Hash
+export interface PublicUser {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
+// Geprüfte Session: ID und Daten des angemeldeten Benutzers
+export interface VerifiedSession {
+  userId: number;
+  user: PublicUser;
+}
+
+// Angemeldeter Benutzer oder null; je Anfrage nur eine Abfrage
+export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
+  const [user] = await db
+    .select({
+      id: users.id,
+      firstName: users.firstName,
+      lastName: users.lastName,
+      email: users.email,
+    })
+    .from(users)
+    .where(eq(users.email, TEST_USER_EMAIL));
+  return user ?? null;
+});
+
+// Verlangt eine Anmeldung
+export async function verifySession(): Promise<VerifiedSession> {
+  const user = await getCurrentUser();
+  if (!user) throw new Error('Das Testkonto fehlt. Bitte pnpm db:seed ausführen.');
+  return { userId: user.id, user };
+}
+*/
+/** @exercise-end */

@@ -8,6 +8,9 @@
  *   landen nie ungeprüft in der Wishlist.
  *
  * Nach dem Übernehmen zeigt die Zeile „✓ In deiner Wishlist“, das Panel bleibt offen.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 'use client';

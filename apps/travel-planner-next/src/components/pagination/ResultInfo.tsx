@@ -5,6 +5,9 @@
  * Die Links der {@link Pagination} springen hierher (`#ergebnisse`). `tabIndex={-1}`
  * macht den Text dafür fokussierbar: {@link FocusOnPageChange} setzt den Fokus nach
  * dem Blättern hierher, mit der Tastatur geht es an den Ergebnissen weiter. `aria-live` sagt Änderungen an, auch beim Filtern.
+ *
+ * @workshop next
+ * @exercise next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern
  */
 
 /* Imports */

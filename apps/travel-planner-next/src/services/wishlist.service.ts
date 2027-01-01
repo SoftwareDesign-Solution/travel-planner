@@ -15,40 +15,76 @@
  *
  * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
  * (Import: `prisma` aus `@/db/prisma/client`).
+ *
+ * @workshop next
+ * @exercise next/10.1 CRUD-Funktionen für die Wishlist implementieren\Wishlist-Service erstellen
  */
 
 /* Imports */
 import 'server-only';
-import {
-  and,
-  arrayContains,
-  asc,
-  desc,
-  eq,
-  ilike,
-  isNull,
-  or,
-  type SQL,
-} from 'drizzle-orm';
+/** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+/** @solution-start */
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
+import { and, arrayContains, asc, desc, eq, ilike, isNull, or, type SQL } from 'drizzle-orm';
+/** @solution-end */
+/** @exercise-starter
+import { and, arrayContains, asc, desc, eq, ilike, or, type SQL } from 'drizzle-orm';
+*/
+/** @exercise-end */
+/** @solution-end */
+/** @exercise-starter
+import { and, asc, eq } from 'drizzle-orm';
+*/
+/** @exercise-end */
 import { createSelectSchema } from 'drizzle-zod';
+/** @exercise-begin next/12.3 Wishlist nach Änderungen aktualisieren\Wishlist gezielt aktualisieren */
+/** @solution-start */
+import { cacheTag } from 'next/cache';
+/** @solution-end */
+/** @exercise-end */
 
+/** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+/** @solution-start */
 import type { DestinationFilter } from '@/schemas/destination-filter.schema';
+/** @solution-end */
+/** @exercise-end */
 import type { Destination } from '@/schemas/destination.schema';
+/** @exercise-begin next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */
+/** @solution-start */
 import type {
   CreateWishlist,
   UpdateWishlist,
   Wishlist,
   WishlistFormValues,
 } from '@/schemas/wishlist.schema';
+/** @solution-end */
+/** @exercise-starter
+import type { CreateWishlist, Wishlist } from '@/schemas/wishlist.schema';
+*/
+/** @exercise-end */
+/** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+/** @solution-start */
 import type { Pagination } from '@/utils/pagination-params';
+/** @solution-end */
+/** @exercise-end */
 
 import { db } from '@/db/drizzle/client';
 import { wishlist } from '@/db/drizzle/schemas/wishlist';
-// import type { Prisma } from '@/db/prisma/generated/client';
-// import { prisma } from '@/db/prisma/client';
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import { wishlistDetailsSchema } from '@/schemas/destination-details.schema';
 import { seasonSchema } from '@/schemas/destination.schema';
+/** @solution-end */
+/** @exercise-starter
+import { destinationDetailsSchema, seasonSchema } from '@/schemas/destination.schema';
+*/
+/** @exercise-end */
+/** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+/** @solution-start */
 import { collectTags } from '@/utils/filter-destinations';
+/** @solution-end */
+/** @exercise-end */
 
 import { getDestinationById } from './destination.service';
 
@@ -57,8 +93,14 @@ import { getDestinationById } from './destination.service';
 /** Zeile der Tabelle `wishlist`, aus der Drizzle-Tabelle erzeugt. */
 export const wishlistRowSchema = createSelectSchema(wishlist, {
   season: seasonSchema,
-  // Vor Phase 11a: details: destinationDetailsSchema.nullable(),
+  /** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+  /** @solution-start */
   details: wishlistDetailsSchema.nullable(),
+  /** @solution-end */
+  /** @exercise-starter
+  details: destinationDetailsSchema.nullable(),
+  */
+  /** @exercise-end */
 });
 
 /* Functions */
@@ -99,6 +141,14 @@ export function toWishlistEntry(destination: Destination, userId: number): Creat
  * @returns Einträge in der Reihenfolge, in der sie gemerkt wurden
  */
 export async function getWishlist(userId: number): Promise<Wishlist[]> {
+  /** @exercise-begin next/12.3 Wishlist nach Änderungen aktualisieren\Wishlist gezielt aktualisieren */
+  /** @solution-start */
+  'use cache';
+  // Die Benutzer-ID gehört zum Cache-Schlüssel: Jeder bekommt nur seine eigene Wishlist
+  cacheTag(`wishlist:${userId}`);
+
+  /** @solution-end */
+  /** @exercise-end */
   // Prisma:
   // const rows = await prisma.wishlist.findMany({ where: { userId }, orderBy: { id: 'asc' } });
   const rows = await db
@@ -109,6 +159,8 @@ export async function getWishlist(userId: number): Promise<Wishlist[]> {
   return rows.map(toWishlist);
 }
 
+/** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
+/** @solution-start */
 /**
  * Übersetzt Suche, Saison und Tags in eine Bedingung für die Datenbank.
  *
@@ -200,6 +252,8 @@ export async function getWishlistOverview(
   return { entryCount: rows.length, availableTags: collectTags(rows) };
 }
 
+/** @solution-end */
+/** @exercise-end */
 /**
  * Sucht den Eintrag eines Benutzers zu einem Reiseziel aus dem Katalog.
  *
@@ -222,6 +276,8 @@ export async function findWishlistEntry(
   return row ? toWishlist(row) : null;
 }
 
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 /**
  * Sucht ein eigenes Ziel aus den KI-Vorschlägen für die Detailseite (Phase 11a).
  *
@@ -249,6 +305,8 @@ export async function findWishlistEntryBySlug(
   return row ? toWishlist(row) : null;
 }
 
+/** @solution-end */
+/** @exercise-end */
 /**
  * Merkt ein Reiseziel aus dem Katalog („Zur Wishlist“).
  *
@@ -281,6 +339,8 @@ export async function addToWishlist(
   return findWishlistEntry(destinationId, userId);
 }
 
+/** @exercise-begin next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */
+/** @solution-start */
 /**
  * Legt einen eigenen Eintrag ohne Katalog-Bezug an („Ziel hinzufügen“).
  *
@@ -292,7 +352,11 @@ export async function addToWishlist(
 export async function createOwnWishlistEntry(
   values: WishlistFormValues,
   userId: number,
+  /** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+  /** @solution-start */
   extras?: Pick<Wishlist, 'slug' | 'details'>,
+  /** @solution-end */
+  /** @exercise-end */
 ): Promise<Wishlist> {
   // Prisma:
   // const row = await prisma.wishlist.create({
@@ -300,11 +364,22 @@ export async function createOwnWishlistEntry(
   // });
   const [row] = await db
     .insert(wishlist)
+    /** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+    /** @solution-start */
     .values({ ...values, userId, ...extras })
+    /** @solution-end */
+    /** @exercise-starter
+    .values({ ...values, userId })
+    */
+    /** @exercise-end */
     .returning();
   return toWishlist(row);
 }
 
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/11.2 Formular für eigene Ziele mit Validierung erstellen\Einträge bearbeiten */
+/** @solution-start */
 /**
  * Ersetzt die Formularfelder eines Eintrags („Bearbeiten“, `PUT`-Semantik).
  *
@@ -335,6 +410,10 @@ export async function replaceWishlistEntry(
   return row ? toWishlist(row) : null;
 }
 
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/11.2 Formular für eigene Ziele mit Validierung erstellen\Einträge bearbeiten */
+/** @solution-start */
 /**
  * Ändert einzelne Felder eines Eintrags (`PATCH`-Semantik).
  *
@@ -366,6 +445,8 @@ export async function updateWishlistEntry(
   return row ? toWishlist(row) : null;
 }
 
+/** @solution-end */
+/** @exercise-end */
 /**
  * Entfernt einen Eintrag aus der Wishlist.
  *

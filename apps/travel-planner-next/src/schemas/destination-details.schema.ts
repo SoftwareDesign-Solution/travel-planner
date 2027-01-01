@@ -8,6 +8,9 @@
  *   Browser zurück, deshalb mit Höchstlängen.
  * - {@link wishlistDetailsSchema}: was in der Wishlist steht, für Kopien aus dem Katalog und
  *   Ziele der KI. Höhepunkte haben hier ein Bild, wenn eins gefunden wurde.
+ *
+ * @workshop next
+ * @exercise next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

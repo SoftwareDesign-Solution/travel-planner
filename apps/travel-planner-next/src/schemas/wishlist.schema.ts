@@ -20,11 +20,31 @@
 /* Imports */
 import { z } from 'zod';
 
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import { wishlistDetailsSchema } from './destination-details.schema';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */
+/** @solution-start */
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import { destinationSchema, SEASONS } from './destination.schema';
+/** @solution-end */
+/** @exercise-starter
+import { destinationDetailsSchema, destinationSchema, SEASONS } from './destination.schema';
+*/
+/** @exercise-end */
+/** @solution-end */
+/** @exercise-starter
+import { destinationDetailsSchema, destinationSchema } from './destination.schema';
+*/
+/** @exercise-end */
 
 /* Schemas */
 
+/** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 /**
  * Bild-URL oder leerer Text, wenn es kein Bild gibt.
  *
@@ -37,19 +57,31 @@ const optionalImageUrlSchema = z.union([
   z.literal(''),
 ]);
 
-/** Eintrag der Wishlist, wie er in `mock-api/data.json` (`wishlist`) gespeichert wird. */
+/** @solution-end */
+/** @exercise-end */
+/** Eintrag der Wishlist. */
 export const wishlistSchema = destinationSchema.extend({
-  /** Besitzer des Eintrags (von json-server-auth für den Zugriffsschutz genutzt). */
+  /** Besitzer des Eintrags. */
   userId: z.int().positive(),
   /** Verweis auf das Reiseziel im Katalog, fehlt bei eigenen Einträgen. */
   destinationId: z.int().positive().optional(),
   /** Bei Kopien aus dem Katalog und Zielen der KI; selbst angelegte haben keine Detailseite. */
   slug: destinationSchema.shape.slug.optional(),
   /** Bei Kopien aus dem Katalog und Zielen der KI; selbst angelegte haben keine. */
-  // Vor Phase 11a: details: destinationDetailsSchema.optional(),
+  /** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+  /** @solution-start */
   details: wishlistDetailsSchema.optional(),
+  /** @solution-end */
+  /** @exercise-starter
+  details: destinationDetailsSchema.optional(),
+  */
+  /** @exercise-end */
+  /** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+  /** @solution-start */
   /** Leer, wenn ein eigener Eintrag kein Bild hat. */
   imageUrl: optionalImageUrlSchema,
+  /** @solution-end */
+  /** @exercise-end */
 });
 
 /** Eingaben beim Hinzufügen zur Wishlist (die `id` vergibt die API). */
@@ -65,6 +97,8 @@ export const updateWishlistSchema = createWishlistSchema
   .omit({ destinationId: true, userId: true })
   .partial();
 
+/** @exercise-begin next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */
+/** @solution-start */
 /** Höchstanzahl an Tags je Eintrag. */
 export const WISHLIST_MAX_TAGS = 8;
 
@@ -86,16 +120,18 @@ export const wishlistFormSchema = z
       .trim()
       .min(10, 'Die Beschreibung muss mindestens 10 Zeichen lang sein.')
       .max(500, 'Die Beschreibung darf höchstens 500 Zeichen lang sein.'),
-    // Vor Phase 11a: season: seasonSchema (die Saison war immer vorbelegt)
     season: z.enum(SEASONS, 'Bitte wähle eine Saison.'),
     tags: z
       .string()
-      .transform((value) =>
-        [...new Set(value.split(',').map((tag) => tag.trim()).filter(Boolean))],
-      )
-      .pipe(
-        z.array(z.string()).max(WISHLIST_MAX_TAGS, `Höchstens ${WISHLIST_MAX_TAGS} Tags.`),
-      ),
+      .transform((value) => [
+        ...new Set(
+          value
+            .split(',')
+            .map((tag) => tag.trim())
+            .filter(Boolean),
+        ),
+      ])
+      .pipe(z.array(z.string()).max(WISHLIST_MAX_TAGS, `Höchstens ${WISHLIST_MAX_TAGS} Tags.`)),
     price: z
       .number({ error: 'Bitte gib einen Preis ein.' })
       .nonnegative('Der Preis darf nicht negativ sein.'),
@@ -106,9 +142,14 @@ export const wishlistFormSchema = z
       .int({ error: 'Bitte gib die Höchstdauer in ganzen Tagen ein.' })
       .positive('Die Höchstdauer muss mindestens 1 Tag betragen.')
       .optional(),
-    // Vor Phase 11a: Bild war Pflicht
-    // imageUrl: z.url('Bitte gib eine gültige Bild-URL ein (https://…).'),
+    /** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+    /** @solution-start */
     imageUrl: z.string().trim().pipe(optionalImageUrlSchema),
+    /** @solution-end */
+    /** @exercise-starter
+    imageUrl: z.url('Bitte gib eine gültige Bild-URL ein (https://…).'),
+    */
+    /** @exercise-end */
   })
   .refine((entry) => entry.durationMax === undefined || entry.durationMax > entry.duration, {
     path: ['durationMax'],
@@ -121,11 +162,15 @@ export const wishlistFormSchema = z
       ),
   });
 
+/** @solution-end */
+/** @exercise-end */
 /* Types */
 
 export type Wishlist = z.infer<typeof wishlistSchema>;
 export type CreateWishlist = z.infer<typeof createWishlistSchema>;
 export type UpdateWishlist = z.infer<typeof updateWishlistSchema>;
+/** @exercise-begin next/11.1 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */
+/** @solution-start */
 /** Geprüfte Formularwerte (Tags als Liste). */
 export type WishlistFormValues = z.infer<typeof wishlistFormSchema>;
 /** Rohwerte des Formulars für react-hook-form (Tags als Text). */
@@ -152,3 +197,5 @@ export function toWishlistFormInput(entry: Wishlist): WishlistFormInput {
     imageUrl: entry.imageUrl,
   };
 }
+/** @solution-end */
+/** @exercise-end */

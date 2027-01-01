@@ -6,6 +6,9 @@
  * Kartendaten eines Reiseziels plus `userId`. Einträge aus dem Katalog haben
  * `destinationId`, `slug` und `details`; eigene Einträge („Ziel hinzufügen“)
  * nicht. Bearbeiten ändert nur die Kopie, der Katalog bleibt unberührt.
+ *
+ * @workshop next
+ * @exercise next/07.1 Datenmodell des Travel Planners erstellen\Tabellen definieren
  */
 
 /* Imports */

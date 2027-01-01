@@ -10,6 +10,9 @@
  * Geprüft wird auf dem Server mit `loginSchema`; die Feldfehler kommen mit der
  * Antwort zurück. `required` und `type="email"` geben schon vorher einen
  * Hinweis im Browser (React: react-hook-form mit `zodResolver` im Client).
+ *
+ * @workshop next
+ * @exercise next/14.2 Login und Registrierung implementieren\Anmeldung
  */
 
 'use client';
@@ -23,14 +26,25 @@ import { FormError } from '@/components/ui/FormError';
 import { InputField } from '@/components/ui/InputField';
 import { PasswordField } from '@/components/ui/PasswordField';
 
+/** @exercise-begin next/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */
+/** @solution-start */
 /* Props */
 export interface LoginFormProps {
   /** Seite, auf die nach dem Login weitergeleitet wird (aus `?redirect=`). */
   redirectTo?: string;
 }
 
+/** @solution-end */
+/** @exercise-end */
 /* Component */
+/** @exercise-begin next/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */
+/** @solution-start */
 export function LoginForm({ redirectTo }: LoginFormProps) {
+  /** @solution-end */
+  /** @exercise-starter
+export function LoginForm() {
+*/
+  /** @exercise-end */
   /* Hooks (Formular) */
   const [state, formAction, isPending] = useActionState<LoginState, FormData>(login, {});
 
@@ -39,8 +53,12 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
     <form action={formAction} className="flex flex-col gap-6">
       <FormError message={state.error} />
 
+      {/* @exercise-begin next/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */}
+      {/* @solution-start */}
       {redirectTo && <input type="hidden" name="redirect" value={redirectTo} />}
 
+      {/* @solution-end */}
+      {/* @exercise-end */}
       <InputField
         label="E-Mail"
         name="email"
