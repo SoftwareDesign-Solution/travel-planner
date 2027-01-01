@@ -2,7 +2,7 @@
  * Seed für Drizzle – spielt den Reiseziel-Katalog in die Datenbank ein.
  *
  * @remarks
- * Aufruf: `pnpm next:db:seed` (nach `pnpm next:db:migrate`). Die Daten kommen
+ * Aufruf: `pnpm db:seed` (nach `pnpm db:migrate`). Die Daten kommen
  * aus `src/db/seed/destinations.json` – dieselben Reiseziele wie in der
  * Mock-API von React und Vue, ohne Benutzer und Wishlist. Sie werden vorher
  * mit `destinationSchema` geprüft.

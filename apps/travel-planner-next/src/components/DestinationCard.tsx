@@ -17,7 +17,7 @@
  *   Server und lädt es erst beim Scrollen. `fill` füllt den Rahmen mit
  *   `aspect-video`; `sizes` sagt dem Browser, wie breit die Karte im Raster ist,
  *   damit er die passende Bildgröße lädt. Erlaubte Hosts stehen in
- *   `next.config.js` (`images.remotePatterns`).
+ *   `next.config.ts` (`images.remotePatterns`).
  *
  * @workshop next
  * @exercise next/02.1 DestinationCard und DestinationGrid erstellen\Karte und Raster erstellen

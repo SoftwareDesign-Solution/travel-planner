@@ -5,7 +5,7 @@
  * Gegenstück zu `src/db/drizzle/client.ts`. Prisma 7 verbindet sich über einen
  * Treiber-Adapter; `@prisma/adapter-pg` nutzt denselben Treiber `pg` wie
  * Drizzle und funktioniert lokal und mit Neon (`sslmode=require`). Der Client
- * wird mit `pnpm next:prisma:generate` nach `./generated` erzeugt (nicht im Repo).
+ * wird mit `pnpm prisma:generate` nach `./generated` erzeugt (nicht im Repo).
  *
  * `server-only` verhindert, dass die Datei in Client-Code landet.
  *
@@ -32,10 +32,12 @@ import { PrismaClient } from './generated/client';
  * @returns Prisma-Client mit kleinem Verbindungspool
  */
 function connect(connectionString: string | undefined): PrismaClient {
+  /** @workshop-begin reference */
   // Vor dem Umbau auf die Konstante `prisma`: Fehler schon beim Aufbau
   // if (!connectionString) {
   //   throw new Error('DATABASE_URL fehlt – siehe apps/travel-planner-next/.env.example');
   // }
+  /** @workshop-end */
   // Wenige Verbindungen reichen; Neon begrenzt sie im kostenlosen Tarif
   return new PrismaClient({ adapter: new PrismaPg({ connectionString, max: 3 }) });
 }

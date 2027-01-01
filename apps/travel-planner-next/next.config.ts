@@ -1,7 +1,7 @@
-//@ts-check
+import type { NextConfig } from 'next';
 
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+const nextConfig: NextConfig = {
+  /* config options here */
   /** @exercise-begin next/29.1 Docker-Image für den Travel Planner erstellen\Eigenständige Ausgabe aktivieren */
   /** @solution-start */
   // Eigenständige Ausgabe für das Docker-Image
@@ -9,13 +9,13 @@ const nextConfig = {
   /** @solution-end */
   /** @exercise-end */
 
-  // See: https://nextjs.org/docs/app/api-reference/config/next-config-js
-
+  /** @workshop-begin reference */
   typescript: {
     // Eigene tsconfig für den Build: tsconfig.json verweist für den Editor auf
     // tsconfig.spec.json, damit würde die Typprüfung von `next build` scheitern
     tsconfigPath: 'tsconfig.build.json',
   },
+  /** @workshop-end */
 
   /** @exercise-begin next/05.3 Reiseziel-Detailseiten für Suchmaschinen optimieren\Bilder mit next/image optimieren */
   /** @solution-start */
@@ -41,4 +41,4 @@ const nextConfig = {
   /** @exercise-end */
 };
 
-module.exports = nextConfig;
+export default nextConfig;

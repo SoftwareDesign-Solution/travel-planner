@@ -1,5 +1,4 @@
-# Fassung der Folien und Teilnehmer (eigenständiges Projekt, Kapitel 28).
-# Monorepo-Fassung: .github/workflows/next.yml an der Wurzel. Änderungen in beiden Dateien nachziehen.
+# Prüft jeden Pull Request vor dem Merge in main
 name: Next.js CI
 on:
   pull_request:

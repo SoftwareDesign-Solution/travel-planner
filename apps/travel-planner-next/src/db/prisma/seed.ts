@@ -3,7 +3,7 @@
  *
  * @remarks
  * Gegenstück zu `src/db/drizzle/seed.ts`, mit denselben Daten aus
- * `src/db/seed/destinations.json`. Aufruf: `pnpm next:prisma:seed` bzw.
+ * `src/db/seed/destinations.json`. Aufruf: `pnpm prisma:seed` bzw.
  * automatisch über `prisma migrate reset` (siehe `prisma.config.ts`).
  *
  * Lässt sich beliebig oft ausführen (`upsert` anhand der `id`). Die IDs bleiben

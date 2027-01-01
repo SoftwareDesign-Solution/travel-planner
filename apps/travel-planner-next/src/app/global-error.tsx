@@ -23,7 +23,7 @@ import type { ErrorInfo } from 'next/error';
 
 import { ErrorState } from '@/components/ui/ErrorState';
 
-import './global.css';
+import './globals.css';
 
 /* Component */
 export default function GlobalError({ retry }: ErrorInfo) {

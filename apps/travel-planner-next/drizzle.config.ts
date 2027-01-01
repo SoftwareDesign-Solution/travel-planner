@@ -2,12 +2,12 @@
  * Konfiguration für drizzle-kit – Migrationen erzeugen und ausführen, Drizzle Studio.
  *
  * @remarks
- * Aufruf über die Scripts der Root-`package.json` (laufen im App-Ordner):
+ * Aufruf über die Scripts der `package.json`:
  *
  * ```bash
- * pnpm next:db:generate --name <name>   # Migration aus den Schemas erzeugen
- * pnpm next:db:migrate                 # Migrationen ausführen
- * pnpm next:db:studio                  # Daten im Browser ansehen (Drizzle Studio)
+ * pnpm db:generate --name <name>   # Migration aus den Schemas erzeugen
+ * pnpm db:migrate                 # Migrationen ausführen
+ * pnpm db:studio                  # Daten im Browser ansehen (Drizzle Studio)
  * ```
  *
  * Migrationen laufen über `DIRECT_URL` (bei Neon die Verbindung ohne Pooler),

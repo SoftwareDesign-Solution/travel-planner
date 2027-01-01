@@ -21,7 +21,7 @@
 /* Imports */
 import type { ReactNode } from 'react';
 
-import { type DestinationCardItem, DestinationCard } from './DestinationCard';
+import { DestinationCard, type DestinationCardItem } from './DestinationCard';
 
 /** @exercise-begin next/21 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern */
 /** @solution-start */

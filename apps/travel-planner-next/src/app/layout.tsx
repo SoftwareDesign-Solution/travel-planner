@@ -15,13 +15,13 @@ import type { ReactNode } from 'react';
 
 import { IBM_Plex_Mono, Instrument_Serif, Public_Sans } from 'next/font/google';
 
-import './global.css';
+import './globals.css';
 
 /* Fonts */
 
 // Beim Build heruntergeladen und von der eigenen Domain ausgeliefert, ohne Anfrage an Google.
-// `variable` stellt die Schrift als CSS-Variable bereit; global.css setzt damit font-sans & Co.
-// Vorher: nur als Name in global.css, sichtbar nur bei lokal installierter Schrift
+// `variable` stellt die Schrift als CSS-Variable bereit; globals.css setzt damit font-sans & Co.
+// Vorher: nur als Name in globals.css, sichtbar nur bei lokal installierter Schrift
 const publicSans = Public_Sans({ subsets: ['latin'], variable: '--font-public-sans' });
 const instrumentSerif = Instrument_Serif({
   subsets: ['latin'],

@@ -56,6 +56,7 @@ const FORM_VALUES: TripFormValues = {
   wishlistId: 11,
   startDate: '2027-05-01',
   endDate: '2027-05-05',
+  notes: undefined,
 };
 
 beforeEach(() => {
