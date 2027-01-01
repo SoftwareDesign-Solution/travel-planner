@@ -195,7 +195,7 @@ openGraph: {
 ## 5.3 Bilder mit next/image optimieren
 
 1. Ersetzen Sie in `DestinationCard` das `<img>` durch `Image` aus `next/image`. Laden Sie die Katalogseite und lesen Sie die Fehlermeldung.
-2. Geben Sie in `next.config.js` die beiden Adressen frei, von denen die Bilder kommen: `images.unsplash.com` und `loremflickr.com`.
+2. Geben Sie in `next.config.ts` die beiden Adressen frei, von denen die Bilder kommen: `images.unsplash.com` und `loremflickr.com`.
 3. Ersetzen Sie auch die übrigen Bilder: das große Bild und die Höhepunkte in `DestinationDetail` sowie die Vorschaubilder in `SimilarDestinations`.
 4. Geben Sie bei jedem Bild mit `sizes` an, wie breit es dargestellt wird.
 5. Bilder, die ohne Scrollen sichtbar sind, sollen sofort laden, alle anderen erst beim Scrollen:
@@ -223,9 +223,9 @@ openGraph: {
 <summary>Show solution</summary>
 <p>
 
-**/next.config.js** (in `nextConfig` ergänzen)
+**/next.config.ts** (in `nextConfig` ergänzen)
 
-```js
+```ts
 images: {
   // next/image lädt externe Bilder nur von freigegebenen Hosts (Schutz davor, dass
   // beliebige Adressen über den Bild-Optimierer der App geladen werden)

@@ -1,14 +1,10 @@
-//@ts-check
+import type { NextConfig } from 'next';
 
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  // See: https://nextjs.org/docs/app/api-reference/config/next-config-js
+const nextConfig: NextConfig = {
+  /* config options here */
 
   typescript: {
     ignoreBuildErrors: true,
-    // Eigene tsconfig für den Build: tsconfig.json verweist für den Editor auf
-    // tsconfig.spec.json, damit würde die Typprüfung von `next build` scheitern
-    tsconfigPath: 'tsconfig.build.json',
   },
 
   images: {
@@ -27,4 +23,4 @@ const nextConfig = {
   partialPrefetching: true,
 };
 
-module.exports = nextConfig;
+export default nextConfig;

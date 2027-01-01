@@ -19,7 +19,7 @@ In dieser Aufgabe verpacken Sie den Travel Planner in ein Docker-Image. Damit l�
 
 ## 29.1 Eigenständige Ausgabe aktivieren
 
-1. Setzen Sie in `next.config.js` die Option `output` auf `'standalone'` und erstellen Sie einen neuen Build.
+1. Setzen Sie in `next.config.ts` die Option `output` auf `'standalone'` und erstellen Sie einen neuen Build.
 2. Sehen Sie sich `.next/standalone` an. Vergleichen Sie die Größe mit Ihrem Ordner `node_modules`.
 
 **Akzeptanzkriterien**
@@ -37,15 +37,16 @@ In dieser Aufgabe verpacken Sie den Travel Planner in ein Docker-Image. Damit l�
 <summary>Show solution</summary>
 <p>
 
-**/next.config.js**
+**/next.config.ts**
 
 ```diff
- /** @type {import('next').NextConfig} */
- const nextConfig = {
+ import type { NextConfig } from 'next';
+ 
+ const nextConfig: NextConfig = {
+   /* config options here */
 +  // Eigenständige Ausgabe für das Docker-Image
 +  output: 'standalone',
  
-   // See: https://nextjs.org/docs/app/api-reference/config/next-config-js
 ```
 
 </p>

@@ -152,7 +152,7 @@ export function DestinationCard({ destination, actions, maxTags = 3 }: Destinati
 /* Imports */
 import type { ReactNode } from 'react';
 
-import { type DestinationCardItem, DestinationCard } from './DestinationCard';
+import { DestinationCard, type DestinationCardItem } from './DestinationCard';
 
 /* Props */
 export interface DestinationGridProps<T extends DestinationCardItem> {

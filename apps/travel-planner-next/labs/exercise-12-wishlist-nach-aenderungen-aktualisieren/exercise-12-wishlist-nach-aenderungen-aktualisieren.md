@@ -21,7 +21,7 @@ In dieser Aufgabe speichern Sie Abfragen zwischen und aktualisieren gezielt nur 
 
 Mit Cache Components besteht eine Seite aus einem festen Teil, der sofort erscheint, und dynamischen Teilen, die nachgeladen werden. Alles, was Daten der Anfrage braucht, muss deshalb in einer `<Suspense>`-Grenze liegen.
 
-1. Aktivieren Sie in `next.config.js` die Optionen `cacheComponents` und `partialPrefetching`.
+1. Aktivieren Sie in `next.config.ts` die Optionen `cacheComponents` und `partialPrefetching`.
 2. Führen Sie `pnpm build` aus und lesen Sie die erste Fehlermeldung. Sie nennt die Route und die Ursache.
 3. Passen Sie die Stellen an und wiederholen Sie den Build, bis er durchläuft:
    - **Header:** `NavLink` liest mit `usePathname` die aktuelle Adresse. Legen Sie den `AppHeader` in `(main)/layout.tsx` und in `not-found.tsx` in eine Suspense-Grenze. Der Platzhalter ist genauso hoch wie der Header, damit die Seite nicht springt.
@@ -48,7 +48,7 @@ Mit Cache Components besteht eine Seite aus einem festen Teil, der sofort ersche
 <summary>Show solution</summary>
 <p>
 
-**/next.config.js**
+**/next.config.ts**
 
 ```diff
      ],

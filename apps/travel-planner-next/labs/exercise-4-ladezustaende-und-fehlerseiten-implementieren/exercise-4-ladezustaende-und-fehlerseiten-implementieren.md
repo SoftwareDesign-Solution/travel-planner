@@ -390,7 +390,7 @@ Zwei Fälle sind noch offen: unbekannte Adressen wie `/gibt-es-nicht` und Fehler
 **Hinweise**
 
 - `global-error.tsx` muss eine Client Component sein und eigene `<html>`- und `<body>`-Elemente enthalten.
-- Auch die Styles des Root Layouts fehlen. Importieren Sie `global.css` in der Datei selbst.
+- Auch die Styles des Root Layouts fehlen. Importieren Sie `globals.css` in der Datei selbst.
 - Dokumentation: [global-error.tsx](https://nextjs.org/docs/app/api-reference/file-conventions/error#global-error)
 
 <details>
@@ -443,7 +443,7 @@ import type { ErrorInfo } from 'next/error';
 
 import { ErrorState } from '@/components/ui/ErrorState';
 
-import './global.css';
+import './globals.css';
 
 /* Component */
 export default function GlobalError({ retry }: ErrorInfo) {

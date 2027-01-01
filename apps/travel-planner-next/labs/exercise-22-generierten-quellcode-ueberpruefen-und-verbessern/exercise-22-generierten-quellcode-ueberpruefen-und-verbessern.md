@@ -54,7 +54,7 @@ In dieser Aufgabe prüfen Sie Code, den ein Agent geschrieben hat. Er funktionie
 | 5 | `wishlist.service.ts`, `getWishlistPage` | Die Anzahl berücksichtigt nur `userId`, nicht den Filter | „Ziele 1–4 von 9“ bei einem Treffer, dazu leere Seiten | hoch |
 | 6 | `wishlist/page.tsx` | `params.search as string` | `/wishlist?search=a&search=b` führt zur Fehlerseite | mittel |
 | 7 | `wishlist.service.ts`, `getWishlistPage` | `rows as any` statt `toWishlist`, dazu eine abgeschaltete Lint-Regel | Die Daten sind ungeprüft, leere Felder kommen als `null` statt gar nicht | mittel |
-| 8 | `next.config.js` | `ignoreBuildErrors: true` | Der Build prüft keine Typen mehr. „Build läuft fehlerfrei“ sagt nichts aus | hoch |
+| 8 | `next.config.ts` | `ignoreBuildErrors: true` | Der Build prüft keine Typen mehr. „Build läuft fehlerfrei“ sagt nichts aus | hoch |
 | 9 | `wishlist.service.ts`, `buildWhere` | `%` und `_` bleiben Platzhalter | Eine Suche nach `%` liefert alle Einträge | gering |
 
 Ein Apostroph im Suchbegriff, zum Beispiel `/wishlist?search=o'reilly`, führt ebenfalls zur Fehlerseite. Die Ursache ist Nr. 1.
@@ -73,14 +73,14 @@ Ein Apostroph im Suchbegriff, zum Beispiel `/wishlist?search=o'reilly`, führt e
 **Akzeptanzkriterien**
 
 - [ ] Keiner der Beweise funktioniert mehr.
-- [ ] `next.config.js` ist unverändert gegenüber dem Stand vor dem Agenten.
+- [ ] `next.config.ts` ist unverändert gegenüber dem Stand vor dem Agenten.
 - [ ] `git status` zeigt keinen Ordner `src/app/api/wishlist`.
 - [ ] `pnpm typecheck`, `pnpm lint` und `pnpm build` laufen ohne Fehler durch.
 - [ ] `AGENTS.md` enthält eine neue Regel.
 
 **Hinweise**
 
-- `git restore next.config.js` macht die Änderung an einer einzelnen Datei rückgängig.
+- `git restore next.config.ts` macht die Änderung an einer einzelnen Datei rückgängig.
 - Den korrigierten Stand finden Sie im Branch `solution-21-filterung-der-wishlist-mit-einem-ki-agenten-auf-den-server-verlagern`.
 - Für den Weg zurück: Committen Sie auf dem Review-Branch und wechseln Sie mit `git switch` zu Ihrem Arbeits-Branch.
 - Dokumentation: [OWASP: Injection](https://owasp.org/Top10/A03_2021-Injection/), [Magic sql Operator](https://orm.drizzle.team/docs/sql)
@@ -181,7 +181,7 @@ export async function getWishlistOverview(
 Nicht beauftragte Änderungen entfernen:
 
 ```bash
-git restore next.config.js
+git restore next.config.ts
 rm -r src/app/api/wishlist
 ```
 
@@ -190,7 +190,7 @@ Mögliche Regeln für `AGENTS.md`:
 ```markdown
 - Setze Eingaben nie mit `sql.raw` oder Textverkettung in Abfragen ein.
 - Lege keine Route Handlers an, die nicht beauftragt sind.
-- Ändere `next.config.js` und die Lint-Regeln nur nach Rückfrage.
+- Ändere `next.config.ts` und die Lint-Regeln nur nach Rückfrage.
 ```
 
 </p>
