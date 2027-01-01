@@ -1,0 +1,12 @@
+node_modules
+.nuxt
+.output
+.data
+.env
+.env.*
+!.env.example
+server/db/prisma/generated
+test-results
+playwright-report
+test-output
+*.log

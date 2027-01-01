@@ -1,13 +1,177 @@
 {
   "$comment": [
-    "Pfade relativ zum App-Ordner.",
-    "paths: Dateien, die im Referenzprojekt schon am Ziel liegen, im Workshop aber erst später umziehen. In allen Ständen vor der Aufgabe `before` schreibt der Export `from` nach `to`; mit / am Ende gilt die Regel für den ganzen Ordner."
+    "Pfade relativ zum App-Ordner, in labs auch Muster mit * und **.",
+    "paths: Dateien, die im Referenzprojekt schon am Ziel liegen, im Workshop aber erst später umziehen. In allen Ständen vor der Aufgabe `before` schreibt der Export `from` nach `to`; mit / am Ende gilt die Regel für den ganzen Ordner.",
+    "labs: mitgelieferte Dateien. Der Export kopiert sie im Lösungsstand der jeweiligen Aufgabe nach labs/exercise-<N>-<name>/files/. Weicht die mitgelieferte Fassung von der Lösung ab, liegt sie von Hand im Lab-Ordner und fehlt hier.",
+    "remove: Dateien, die nur das Monorepo braucht. from: Dateien ohne Marker (YAML, SQL, …), die es erst ab der genannten Aufgabe gibt.",
+    "devDependencies: Werkzeuge aus der package.json im Hauptordner, von dort kommen auch die Versionen. „main“ heißt von Anfang an. scripts: Befehle, die im eigenständigen Projekt anders lauten.",
+    "Vorlagen in tools/workshops/nuxt/ ersetzen die gleichnamigen Dateien der App. Die nuxt.config.ts dort trägt die Marker; neue Einstellungen der App auch dort eintragen."
   ],
   "paths": [
     {
-      "before": "nuxt/21",
+      "before": "nuxt/19",
       "from": "layers/ui/app/",
       "to": "app/"
     }
-  ]
+  ],
+  "remove": [
+    "tsconfig.app.json",
+    "tsconfig.spec.json",
+    "server/tsconfig.json"
+  ],
+  "from": {
+    "nuxt/10.2": [
+      "server/db/drizzle/migrations/**/0000_*"
+    ],
+    "nuxt/17.2": [
+      "server/db/drizzle/migrations/**/0001_*"
+    ],
+    "nuxt/24.1": [
+      "server/db/drizzle/migrations/**/0002_*",
+      "server/db/drizzle/migrations/**/0003_*"
+    ]
+  },
+  "devDependencies": {
+    "main": [
+      "@nuxt/eslint-config",
+      "@types/node",
+      "@vitejs/plugin-vue",
+      "eslint",
+      "eslint-plugin-perfectionist",
+      "jiti",
+      "typescript",
+      "vitest",
+      "vue-tsc"
+    ]
+  },
+  "scripts": {
+    "db:push": "drizzle-kit push"
+  },
+  "labs": {
+    "nuxt/07": [
+      "app/components/SimilarDestinations.vue"
+    ],
+    "nuxt/08": [
+      "app/components/NotFoundState.vue"
+    ],
+    "nuxt/11": [
+      "app/components/AddToWishlistAction.vue",
+      "app/utils/form-errors.ts",
+      "server/services/auth.service.ts"
+    ],
+    "nuxt/12": [
+      "app/components/DurationPresets.vue",
+      "app/components/WishlistEntryForm.vue"
+    ],
+    "nuxt/14": [
+      "app/layouts/auth.vue",
+      "app/utils/auth-screens.ts",
+      "app/utils/password-strength.ts"
+    ],
+    "nuxt/17": [
+      "app/components/EditTripDialog.vue",
+      "app/components/PlanTripDialog.vue",
+      "app/components/TripCard.vue",
+      "app/components/TripDestinationPreview.vue",
+      "app/components/TripForm.vue",
+      "app/components/TripPlannedHint.vue",
+      "app/components/TripStatusBadge.vue",
+      "app/composables/useToday.ts",
+      "app/pages/(main)/(protected)/trips.vue",
+      "app/utils/trip-dates.ts",
+      "shared/schemas/trip.schema.ts",
+      "shared/utils/iso-date.ts"
+    ],
+    "nuxt/19": [
+      "modules/trip-calendar/runtime/server/create-trip-calendar.ts"
+    ],
+    "nuxt/22": [
+      "app/components/ResultInfo.vue",
+      "app/components/WishlistPagination.vue",
+      "shared/utils/page-range.ts",
+      "shared/utils/pagination-params.ts"
+    ],
+    "nuxt/23": [
+      "app/components/ResultInfo.vue",
+      "app/components/WishlistPagination.vue",
+      "shared/utils/page-range.ts",
+      "shared/utils/pagination-params.ts"
+    ],
+    "nuxt/24": [
+      "app/components/AddWishlistEntryDialog.vue",
+      "app/components/CopyButton.vue",
+      "app/components/DestinationCard.vue",
+      "app/components/ImageSource.vue",
+      "app/components/JsonView.vue",
+      "app/components/SegmentedField.vue",
+      "app/components/SuggestDevOverview.vue",
+      "app/components/SuggestDevPrompt.vue",
+      "app/components/SuggestDevRules.vue",
+      "app/components/SuggestDevView.vue",
+      "app/components/SuggestModeField.vue",
+      "app/components/SuggestionActions.vue",
+      "app/components/SuggestionCard.vue",
+      "app/components/SuggestionSources.vue",
+      "app/components/SuggestionsButton.vue",
+      "app/components/SuggestionsError.vue",
+      "app/components/SuggestionsLimit.vue",
+      "app/components/SuggestionsLoading.vue",
+      "app/components/SuggestionsPanel.vue",
+      "app/components/SuggestionsResults.vue",
+      "app/components/SuggestionsStartForm.vue",
+      "app/components/TravelPeriodCalendar.vue",
+      "app/components/TravelPeriodDialog.vue",
+      "app/components/TripCard.vue",
+      "app/components/TripDestinationPreview.vue",
+      "app/components/WishlistSummary.vue",
+      "app/composables/useSuggestions.ts",
+      "app/composables/useTravelPeriod.ts",
+      "app/pages/(main)/destinations/[slug].vue",
+      "app/utils/local-storage.ts",
+      "app/utils/suggest-mode.ts",
+      "app/utils/suggestion-item.ts",
+      "app/utils/suggestions-reducer.ts",
+      "app/utils/wikimedia.ts",
+      "server/ai/check-suggestion.ts",
+      "server/ai/daily-limit.ts",
+      "server/ai/highlight-images.ts",
+      "server/ai/llm/complete-items.ts",
+      "server/ai/llm/config.ts",
+      "server/ai/llm/output-schema.ts",
+      "server/ai/llm/prompt.ts",
+      "server/ai/providers/index.ts",
+      "server/ai/providers/llm.ts",
+      "server/ai/providers/mock.ts",
+      "server/ai/providers/rules.ts",
+      "server/ai/providers/types.ts",
+      "server/ai/run-suggestions.ts",
+      "server/api/travel-period/index.delete.ts",
+      "server/api/travel-period/index.get.ts",
+      "server/api/travel-period/index.put.ts",
+      "server/db/drizzle/schemas/suggestion-requests.ts",
+      "server/db/drizzle/schemas/users.ts",
+      "server/services/suggestion-request.service.ts",
+      "server/services/suggestion.service.ts",
+      "server/services/travel-period.service.ts",
+      "server/services/wikimedia.service.ts",
+      "server/services/wishlist.service.ts",
+      "server/utils/db.ts",
+      "server/utils/distance.ts",
+      "server/utils/slug.ts",
+      "server/utils/top-tags.ts",
+      "server/utils/truncate.ts",
+      "shared/schemas/destination-details.schema.ts",
+      "shared/schemas/suggestion.schema.ts",
+      "shared/schemas/travel-period.schema.ts",
+      "shared/schemas/wishlist.schema.ts",
+      "shared/utils/estimate-tokens.ts",
+      "shared/utils/ndjson.ts",
+      "shared/utils/travel-period.ts"
+    ],
+    "nuxt/25": [
+      "server/test/mock-db.ts",
+      "server/test/nitro-stubs.ts",
+      "server/test/nuxt-server.stub.ts"
+    ]
+  }
 }
