@@ -28,6 +28,8 @@ Fehlt eine Angabe, nachfragen.
 
 Repo-Name, `package.json`-Name und Ordnername nach dem Klonen sind identisch.
 
+Export und Veröffentlichung laufen über das Nx-Plugin `tools/workshop-plugin`. Jede App hat je Kurs die Targets `export-<kurs>` und `publish-<kurs>`, z. B. `@travel-planner/travel-planner-react:export-react-basics`. Regeln je Kurs (mitgelieferte Dateien, spätere Umzüge, eigene Dateien und Pakete) stehen in `tools/workshops/<kurs>.json`.
+
 ## Ablauf
 
 1. **Vorprüfung**
@@ -35,26 +37,42 @@ Repo-Name, `package.json`-Name und Ordnername nach dem Klonen sind identisch.
    - Lint, Typecheck und Tests der App laufen fehlerfrei.
    - Hinweis geben, falls `dependencies-aktualisieren` länger nicht gelaufen ist.
 
-2. **Export** mit `node tools/export-workshop.mjs --course <kurs> --out <tmp-ordner>`
-   - Workshop-Marker für den Kurs auflösen (fremde Blöcke löschen, eigene einkommentieren).
-   - Für `main` und jede Aufgabe einen Stand `solution-<N>-<name>` erzeugen und die Aufgaben-Marker auflösen.
-   - Storybook-Dateien nur bei `storybook-react` behalten.
-   - Nx-Bezüge entfernen, eigenständige `package.json`, `.gitignore`, `.env.example`, Mock-API bzw. DB-Setup beilegen, `labs/<kurs>/` nach `labs/` kopieren (nur den eigenen Kurs).
-   - Existiert `tools/export-workshop.mjs` noch nicht: abbrechen und darauf hinweisen (Phase 15 der Roadmap).
+2. **README der App** (`apps/<app>/README.md`) prüfen: Kursname, Setup-Schritte, Liste der Aufgaben und der Hinweis **„Bitte das Repository zum Workshop frisch klonen.“** Der Export übernimmt sie in jeden Stand, eine Änderung im Workshop-Repository würde beim nächsten Veröffentlichen überschrieben. Änderungen vorher zeigen, Manuel committet sie selbst.
 
-3. **Prüfung jedes Stands** (`main` und alle `solution-*`)
-   - `pnpm install`, Build, Typecheck und Tests im exportierten Projekt.
+3. **Export** aller Stände in einen Ordner außerhalb des Repos:
+
+   ```bash
+   pnpm exec nx run @travel-planner/<app>:export-<kurs> --check
+   pnpm exec nx run @travel-planner/<app>:export-<kurs> --stages all --out <ordner>
+   ```
+
+   `<app>` ist der Ordnername unter `apps/`. Die Stände liegen danach unter `<ordner>/<kurs>/`. Der Export
+
+   - löst die Workshop-Marker für den Kurs auf (fremde Blöcke löschen, eigene einkommentieren),
+   - erzeugt `main`, je Aufgabe `solution-<N>-<name>` und `final`,
+   - kopiert die mitgelieferten Dateien in die Lab-Ordner (`labs/exercise-<N>-<name>/files/`),
+   - behält Dateien und Pakete, die nur einem Kurs gehören, nur in dessen Export (z. B. Storybook bei `storybook-react`).
+
+   Meldet `--check` Fehler, abbrechen und die Meldungen nennen.
+
+4. **Prüfung jedes Stands** (`main` und alle `solution-*`)
+   - `pnpm install` einmal in `<ordner>/<kurs>/`, nicht in den einzelnen Ständen: Alle teilen sich dieses `node_modules`.
+   - Build, Typecheck und Tests in jedem Stand.
    - Kein verbleibender Marker (`@workshop`, `@exercise`, `@solution`) im Export.
-   - Keine `.env` und keine Zugangsdaten im Export.
+   - Keine `.env` und keine Zugangsdaten im Export. Eine `.env`, die zum Testen in einem Stand angelegt wurde, zählt nicht: `publish-<kurs>` exportiert neu.
    - Bei Fehlern abbrechen und die fehlerhaften Dateien und Marker nennen.
    - Ausnahme: Enthält ein Starter absichtlich einen Fehler, dürfen die davon betroffenen Tests bis zum Lösungsstand der Aufgabe rot sein (z. B. `storybook-react/06`: Accessibility-Check in den Stories von `PasswordField`, `LoginPage` und `RegisterPage`). Diese Tests im Abschluss nennen.
 
-4. **README des Workshop-Repos** aktualisieren: Kursname, Termin, Setup-Schritte, Liste der Aufgaben und der Hinweis **„Bitte das Repository zum Workshop frisch klonen.“**
+5. **Veröffentlichen**
+   - Probelauf, überträgt nichts und zeigt, was sich im Workshop-Repository ändern würde:
 
-5. **Veröffentlichen** – vorher bei Manuel bestätigen lassen, weil der Force-Push den bisherigen Stand überschreibt:
-   - Repository anlegen, falls es fehlt (`gh repo create … --public`).
-   - `main` und alle `solution-*`-Branches per Force-Push übertragen, veraltete `solution-*`-Branches löschen.
-   - Termin-Tag setzen, z. B. `2027-01-20`.
+     ```bash
+     pnpm exec nx run @travel-planner/<app>:publish-<kurs> --tag <JJJJ-MM-TT>
+     ```
+
+   - Meldet der Probelauf Probleme (nicht committete Änderungen, übrige Marker, Bezüge zum Nx-Workspace, fehlendes Repository), diese nennen und abbrechen. Ein fehlendes Repository legt Manuel an oder gibt es ausdrücklich frei (`gh repo create … --public`).
+   - Ausgabe zeigen und von Manuel bestätigen lassen, weil der Force-Push den bisherigen Stand überschreibt.
+   - Erst danach denselben Befehl mit `--push`. Er überträgt `main` und alle `solution-*`-Branches, löscht veraltete `solution-*`-Branches und setzt den Termin-Tag, z. B. `2027-01-20`.
 
 6. **Nur Nuxt/Next.js:** daran erinnern, eine eigene Datenbank-Instanz für den Termin bereitzustellen bzw. zurückzusetzen und zu seeden.
 
