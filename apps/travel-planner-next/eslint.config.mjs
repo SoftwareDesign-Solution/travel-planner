@@ -8,7 +8,9 @@ const eslintConfig = [
   ...nx.configs['flat/react-typescript'],
   ...baseConfig,
   {
-    ignores: ['.next/**/*', '**/out-tsc'],
+    // labs: mitgelieferte Dateien der Aufgaben, teils mit absichtlichen Fehlern (Aufgabe 22)
+    // Vorher: ignores: ['.next/**/*', '**/out-tsc'],
+    ignores: ['.next/**/*', '**/out-tsc', 'labs/**'],
   },
 ];
 
