@@ -8,6 +8,9 @@
  *
  * Nimmt einen Wert, ein Ref oder einen Getter entgegen. Bei Props einen Getter
  * übergeben (`() => props.trip`), sonst geht die Reaktivität verloren.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/19.2 Kalender-Export als Modul und UI-Komponenten als Layer bereitstellen\Kalender-Datei ausliefern
  */
 
 /* Imports */

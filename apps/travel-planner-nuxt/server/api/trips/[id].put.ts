@@ -6,6 +6,9 @@
  * Nur so bleibt die Regel „Startdatum in der Vergangenheit“ für geänderte
  * Startdaten sicher, während laufende Reisen bearbeitbar bleiben. Fremde oder
  * unbekannte Reisen ergeben `404`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen speichern
  */
 
 /* Imports */

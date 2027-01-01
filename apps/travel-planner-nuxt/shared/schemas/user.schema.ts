@@ -2,9 +2,7 @@
  * User-Schema – registrierter Benutzer.
  *
  * @remarks
- * json-server-auth erwartet die Felder `email` und `password` genau unter
- * diesen Namen. Das Passwort wird von json-server-auth gehasht gespeichert
- * und nie an die App zurückgegeben – dafür gibt es {@link publicUserSchema}.
+ * Nach außen geht nur {@link publicUserSchema}, nie das Passwort oder sein Hash.
  */
 
 /* Imports */
@@ -17,7 +15,7 @@ export const PASSWORD_MIN_LENGTH = 8;
 
 /* Schemas */
 
-/** Benutzer, wie er in `mock-api/data.json` (`users`) gespeichert wird. */
+/** Benutzer. */
 export const userSchema = z.object({
   id: z.int().positive(),
   firstName: z.string().trim().min(1, 'Bitte gib deinen Vornamen ein.'),

@@ -2,26 +2,22 @@
  * Wishlist-Schema – gemerktes Reiseziel eines Benutzers.
  *
  * @remarks
- * Flaches Modell: ein Datensatz pro gemerktem Reiseziel. Beim Hinzufügen wird
- * die ausgewählte Destination vollständig kopiert und bekommt eine eigene `id`;
- * Änderungen an der Kopie betreffen den Katalog nicht. `destinationId` verweist
- * optional auf das Reiseziel im Katalog (z. B. zur Duplikat-Erkennung) und
- * fehlt bei eigenen Einträgen. Selbst angelegte Einträge haben außerdem weder `slug`
- * noch `details` (keine Detailseite); beides ist daher optional. Ziele aus den
- * KI-Vorschlägen (Phase 11a) haben `details`, wo Angaben fehlen können.
- *
- * Für Formulare gibt es {@link wishlistFormSchema} mit den Feldern der Karte.
- *
- * Ab Phase 11a darf bei eigenen Einträgen das Bild fehlen (`imageUrl` ist dann
- * leerer Text): Die KI schlägt auch Ziele ohne Bild vor. Reiseziele im Katalog haben
- * weiterhin immer ein Bild. Unterschied zu React und Vue, dort bleibt es Pflicht.
+ * Ein Eintrag ist eine Kopie der Kartendaten mit eigener `id`. `destinationId` verweist auf
+ * das Reiseziel im Katalog und fehlt bei eigenen Einträgen, ebenso `slug` und `details`.
  */
 
 /* Imports */
 import { z } from 'zod';
 
+/** @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import { wishlistDetailsSchema } from './destination-details.schema';
 import { destinationSchema, SEASONS } from './destination.schema';
+/** @solution-end */
+/** @exercise-starter
+import { destinationDetailsSchema, destinationSchema, SEASONS } from './destination.schema';
+*/
+/** @exercise-end */
 
 /* Schemas */
 
@@ -37,17 +33,23 @@ const optionalImageUrlSchema = z.union([
   z.literal(''),
 ]);
 
-/** Eintrag der Wishlist, wie er in `mock-api/data.json` (`wishlist`) gespeichert wird. */
+/** Eintrag der Wishlist. */
 export const wishlistSchema = destinationSchema.extend({
-  /** Besitzer des Eintrags (von json-server-auth für den Zugriffsschutz genutzt). */
+  /** Besitzer des Eintrags. */
   userId: z.int().positive(),
   /** Verweis auf das Reiseziel im Katalog, fehlt bei eigenen Einträgen. */
   destinationId: z.int().positive().optional(),
   /** Bei Kopien aus dem Katalog und Zielen der KI; selbst angelegte haben keine Detailseite. */
   slug: destinationSchema.shape.slug.optional(),
   /** Bei Kopien aus dem Katalog und Zielen der KI; selbst angelegte haben keine. */
-  // Vor Phase 11a: details: destinationDetailsSchema.optional(),
+  /** @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+  /** @solution-start */
   details: wishlistDetailsSchema.optional(),
+  /** @solution-end */
+  /** @exercise-starter
+  details: destinationDetailsSchema.optional(),
+  */
+  /** @exercise-end */
   /** Leer, wenn ein eigener Eintrag kein Bild hat. */
   imageUrl: optionalImageUrlSchema,
 });
@@ -65,6 +67,8 @@ export const updateWishlistSchema = createWishlistSchema
   .omit({ destinationId: true, userId: true })
   .partial();
 
+/** @exercise-begin nuxt/12.1 Formular für eigene Ziele mit Validierung erstellen\Eingaben auf dem Server prüfen */
+/** @solution-start */
 /** Höchstanzahl an Tags je Eintrag. */
 export const WISHLIST_MAX_TAGS = 8;
 
@@ -73,8 +77,7 @@ export const WISHLIST_MAX_TAGS = 8;
  *
  * @remarks
  * Enthält nur die Felder der Karte. Tags werden als kommagetrennter Text
- * eingegeben und zu einer Liste umgewandelt. Zahlenfelder kommen aus
- * react-hook-form als Zahl (`valueAsNumber`); leere Eingaben sind `NaN` bzw.
+ * eingegeben und zu einer Liste umgewandelt. Leere Zahlenfelder sind `NaN` bzw.
  * bei der Höchstdauer `undefined`.
  */
 export const wishlistFormSchema = z
@@ -86,7 +89,6 @@ export const wishlistFormSchema = z
       .trim()
       .min(10, 'Die Beschreibung muss mindestens 10 Zeichen lang sein.')
       .max(500, 'Die Beschreibung darf höchstens 500 Zeichen lang sein.'),
-    // Vor Phase 11a: season: seasonSchema (die Saison war immer vorbelegt)
     season: z.enum(SEASONS, 'Bitte wähle eine Saison.'),
     tags: z
       .string()
@@ -106,8 +108,6 @@ export const wishlistFormSchema = z
       .int({ error: 'Bitte gib die Höchstdauer in ganzen Tagen ein.' })
       .positive('Die Höchstdauer muss mindestens 1 Tag betragen.')
       .optional(),
-    // Vor Phase 11a: Bild war Pflicht
-    // imageUrl: z.url('Bitte gib eine gültige Bild-URL ein (https://…).'),
     imageUrl: z.string().trim().pipe(optionalImageUrlSchema),
   })
   .refine((entry) => entry.durationMax === undefined || entry.durationMax > entry.duration, {
@@ -120,16 +120,24 @@ export const wishlistFormSchema = z
         (issue) => issue.path?.[0] !== 'duration' && issue.path?.[0] !== 'durationMax',
       ),
   });
+/** @solution-end */
+/** @exercise-end */
 
 /* Types */
 
 export type Wishlist = z.infer<typeof wishlistSchema>;
 export type CreateWishlist = z.infer<typeof createWishlistSchema>;
 export type UpdateWishlist = z.infer<typeof updateWishlistSchema>;
+/** @exercise-begin nuxt/12.1 Formular für eigene Ziele mit Validierung erstellen\Eingaben auf dem Server prüfen */
+/** @solution-start */
 /** Geprüfte Formularwerte (Tags als Liste). */
 export type WishlistFormValues = z.infer<typeof wishlistFormSchema>;
-/** Rohwerte des Formulars für react-hook-form (Tags als Text). */
+/** Rohwerte des Formulars (Tags als Text). */
 export type WishlistFormInput = z.input<typeof wishlistFormSchema>;
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/12.3 Formular für eigene Ziele mit Validierung erstellen\Einträge bearbeiten */
+/** @solution-start */
 
 /* Functions */
 
@@ -152,3 +160,5 @@ export function toWishlistFormInput(entry: Wishlist): WishlistFormInput {
     imageUrl: entry.imageUrl,
   };
 }
+/** @solution-end */
+/** @exercise-end */

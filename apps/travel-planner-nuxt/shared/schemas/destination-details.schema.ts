@@ -1,5 +1,5 @@
 /**
- * Zusatzinformationen neuer Ziele der KI (Phase 11a).
+ * Zusatzinformationen neuer Ziele der KI.
  *
  * @remarks
  * Im Katalog ist jede Angabe vorhanden ({@link destinationDetailsSchema}), bei Zielen der
@@ -8,6 +8,9 @@
  *   Browser zurück, deshalb mit Höchstlängen.
  * - {@link wishlistDetailsSchema}: was in der Wishlist steht, für Kopien aus dem Katalog und
  *   Ziele der KI. Höhepunkte haben hier ein Bild, wenn eins gefunden wurde.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

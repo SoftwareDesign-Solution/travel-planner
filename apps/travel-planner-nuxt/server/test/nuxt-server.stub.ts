@@ -1,4 +1,11 @@
 /**
+ * Tests zu `nuxt-server.stub.ts`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
+ */
+
+/**
  * Ersatz für `nuxt/server` in den Unit-Tests (Alias in `vitest.config.mts`).
  *
  * @remarks

@@ -1,3 +1,10 @@
+/**
+ * Tests zu `format-duration`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
+ */
+
 import { formatDuration } from './format-duration';
 
 describe('formatDuration', () => {

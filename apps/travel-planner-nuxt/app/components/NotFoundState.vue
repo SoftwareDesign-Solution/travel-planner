@@ -9,6 +9,9 @@
  *
  * Nuxt: Kopie aus travel-planner-vue mit `NuxtLink` statt `RouterLink`;
  * genutzt auf der Detailseite und in `app/error.vue`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/08.2 Ladezustände und Fehlerseiten implementieren\Unbekannte Reiseziele melden
  */
 
 /* Props */

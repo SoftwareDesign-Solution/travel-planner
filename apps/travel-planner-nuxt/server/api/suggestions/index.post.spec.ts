@@ -4,6 +4,9 @@
  * @remarks
  * Sitzung und Datenbank sind ersetzt, der Provider `llm` ist nachgebaut – es gibt
  * keine echten Modellaufrufe. `mock` und `rules` laufen über ihre echte Auswahl.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

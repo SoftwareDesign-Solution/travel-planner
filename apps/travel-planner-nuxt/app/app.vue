@@ -3,47 +3,42 @@
  * App – Wurzelkomponente der Nuxt-App.
  *
  * @remarks
- * `<NuxtLayout>` wählt das Layout aus `app/layouts/` (Standard: `default.vue`,
- * Login und Registrierung später `auth.vue` per `definePageMeta`), `<NuxtPage>`
- * rendert die Seite aus `app/pages/` (Vue: `<RouterView />` im Layout).
- *
- * `useHead` setzt die Titel-Vorlage für alle Seiten: Eine Seite mit
- * `useHead({ title: 'Ziele entdecken' })` heißt im Browser-Tab
- * „Ziele entdecken · Travel Planner“ (Next.js: `metadata.title.template`).
- *
- * `<UApp>` stellt die Komponenten von Nuxt UI ein: `de` übersetzt ihre eingebauten
+ * `<UApp>` stellt die Komponenten von Nuxt UI bereit: `de` übersetzt ihre eingebauten
  * Texte, z. B. die `aria-label` der Pagination. Toasts nutzt die App nicht.
  */
 
 /* Imports */
 import { de } from '@nuxt/ui/locale';
+/** @exercise-begin nuxt/04.1 Reiseziel-Detailseiten für Suchmaschinen optimieren\Seitentitel vergeben */
+/** @solution-start */
 
 /* Composables */
-// Markenname aus der App-Config des Layers `ui` (Phase 11b)
 const { brand } = useAppConfig();
 
+// Vorlage für alle Seitentitel: „Ziele entdecken · Travel Planner“
 useHead({
-  // Vorher: Name fest eingetragen
-  // titleTemplate: (title) => (title ? `${title} · Travel Planner` : 'Travel Planner'),
   titleTemplate: (title) => (title ? `${title} · ${brand.name}` : brand.name),
 });
+/** @solution-end */
+/** @exercise-end */
 </script>
 
 <template>
-  <!-- Vor der Projektstruktur: Startseite des Nx-Generators
-  <main>
-    <h1 class="text-3xl font-bold text-red-500">
-      travel-planner-nuxt
-    </h1>
-  </main>
-  -->
-  <!-- Vor Nuxt UI: NuxtLayout direkt hier, ohne UApp -->
   <UApp
     :locale="de"
     :toaster="null"
   >
+    <!-- @exercise-begin nuxt/01.1 Grundgerüst des Travel Planners erstellen\Layout einbinden -->
+    <!-- @solution-start -->
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
+    <!-- @solution-end -->
+    <!-- @exercise-starter
+    <h1 class="page-container py-10 font-display text-4xl">
+      Travel Planner
+    </h1>
+    -->
+    <!-- @exercise-end -->
   </UApp>
 </template>

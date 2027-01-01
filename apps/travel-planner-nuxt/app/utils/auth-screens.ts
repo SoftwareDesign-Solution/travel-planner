@@ -6,6 +6,9 @@
  * Deshalb steht die Gestaltung der linken Spalte hier je Pfad und nicht in den
  * Seiten selbst. Kopie aus travel-planner-vue; in `app/utils/` wird sie
  * automatisch importiert.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/14.2 Registrierung und Anmeldung implementieren\Konto registrieren
  */
 
 /* Interfaces / Types */

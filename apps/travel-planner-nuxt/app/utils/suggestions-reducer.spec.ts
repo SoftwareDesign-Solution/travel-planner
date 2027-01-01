@@ -1,5 +1,8 @@
 /**
  * Tests für die Übergänge des Seitenpanels.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

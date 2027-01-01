@@ -1,5 +1,8 @@
 /**
  * Tests für die Umwandlung in den lokalen Kalendertag und das Zählen von Tagen.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

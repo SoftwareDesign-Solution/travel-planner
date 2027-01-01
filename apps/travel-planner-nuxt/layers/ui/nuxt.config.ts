@@ -12,6 +12,9 @@
  * automatischen Importen; ein Import mit festem Pfad umgeht es.
  *
  * Der Layer kennt weder Reiseziele noch Wishlist und importiert nichts aus der App.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/19.3 Kalender-Export als Modul und UI-Komponenten als Layer bereitstellen\UI-Komponenten in einen Layer verschieben
  */
 
 /* Imports */

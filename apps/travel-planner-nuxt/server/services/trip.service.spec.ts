@@ -4,6 +4,9 @@
  * @remarks
  * Schwerpunkt ist die Eigentümerprüfung: Jede Abfrage filtert nach der `userId`,
  * und eine Reise lässt sich nur zu einem eigenen Wishlist-Eintrag anlegen.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

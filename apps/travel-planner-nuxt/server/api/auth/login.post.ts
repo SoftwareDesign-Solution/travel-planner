@@ -10,6 +10,9 @@
  *
  * In der Sitzung steht der öffentliche Benutzer ohne Passwort-Hash
  * (`shared/types/auth.d.ts`).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/14.3 Registrierung und Anmeldung implementieren\Mit E-Mail und Passwort anmelden
  */
 
 /* Imports */
@@ -28,7 +31,7 @@ let dummyHash: Promise<string> | undefined;
 
 /* Functions */
 
-/** `verifyPassword`, das bei einem fremden Hash-Format (z. B. aus Next.js) `false` liefert. */
+/** `verifyPassword`, das bei einem ungültigen Hash `false` liefert. */
 async function passwordMatches(hash: string, password: string): Promise<boolean> {
   try {
     return await verifyPassword(hash, password);

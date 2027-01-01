@@ -14,6 +14,9 @@
  *
  * Nuxt: Kopie aus Next.js (dort `lib/ai/`). Der Ordner `server/ai/` gehört nicht zu den
  * automatischen Importen von Nitro, daher überall ausdrücklich importieren.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

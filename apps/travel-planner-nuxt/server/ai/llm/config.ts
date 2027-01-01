@@ -9,6 +9,9 @@
  * Nuxt: Alle Werte kommen aus `runtimeConfig`, auch der Schlüssel. Das SDK sucht ihn
  * sonst unter `GOOGLE_GENERATIVE_AI_API_KEY`, in Nuxt beginnen die Namen mit `NUXT_`.
  * Next.js: `process.env`, den Schlüssel liest dort das SDK selbst.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

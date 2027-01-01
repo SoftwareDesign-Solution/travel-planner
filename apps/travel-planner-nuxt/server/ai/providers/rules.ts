@@ -14,6 +14,9 @@
  *
  * Der ganze Rechenweg geht als Diagnose mit und erscheint in der
  * Entwickleransicht im Tab „Berechnung“.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

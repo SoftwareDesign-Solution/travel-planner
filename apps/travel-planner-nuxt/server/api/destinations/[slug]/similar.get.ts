@@ -9,6 +9,9 @@
  * `SimilarDestinations`, Vue: aufgelöst aus dem Katalog-Cache).
  *
  * `[slug].get.ts` und der Ordner `[slug]/` können nebeneinander liegen.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/06.2 REST-API für Reiseziele erstellen\Einzelnes Reiseziel und ähnliche Ziele ausliefern
  */
 
 /* Imports */

@@ -1,5 +1,8 @@
 /**
  * Tests für GET /api/wishlist/search.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

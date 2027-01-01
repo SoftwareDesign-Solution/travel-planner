@@ -1,5 +1,8 @@
 /**
  * Komponententests für TravelPeriodCalendar (Bereichsauswahl und gesperrte Tage).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 import { mountSuspended } from '@nuxt/test-utils/runtime';

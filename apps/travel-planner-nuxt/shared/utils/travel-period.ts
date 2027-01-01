@@ -6,6 +6,9 @@
  * Zeitzone noch Zeitumstellung das Ergebnis verändern.
  *
  * Liegt in `shared/`, weil Seite und Server die Funktionen brauchen.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

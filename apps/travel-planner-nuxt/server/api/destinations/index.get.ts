@@ -12,6 +12,9 @@
  *
  * Vergleich: Next.js liest den Service direkt in der Server Component,
  * React und Vue fragen die Mock-API (json-server) ab.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/06.1 REST-API für Reiseziele erstellen\Liste der Reiseziele ausliefern
  */
 
 /* Imports */

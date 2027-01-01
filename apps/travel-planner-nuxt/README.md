@@ -106,7 +106,7 @@ git checkout solution-1-…
 2. **Abhängigkeiten installieren:**
 
    ```bash
-   npm install
+   pnpm install
    ```
 
 3. **Umgebungsvariablen anlegen:** `.env.example` nach `.env` kopieren und mindestens `NUXT_DATABASE_URL` und `NUXT_APP_SECRET` eintragen. Die KI-Vorschläge laufen ohne API-Schlüssel mit dem Provider `rules`.
@@ -114,18 +114,18 @@ git checkout solution-1-…
 4. **Datenbank vorbereiten:**
 
    ```bash
-   npm run db:up      # nur bei lokaler Datenbank mit Docker
-   npm run db:migrate
-   npm run db:seed
+   pnpm db:up      # nur bei lokaler Datenbank mit Docker
+   pnpm db:migrate
+   pnpm db:seed
    ```
 
 5. **Entwicklungsserver starten:**
 
    ```bash
-   npm run dev
+   pnpm dev
    ```
 
-   Die App läuft unter http://localhost:4200.
+   Die App läuft unter http://localhost:3000.
 
 ---
 
@@ -145,18 +145,18 @@ git checkout solution-1-…
 
 | Befehl | Zweck |
 | --- | --- |
-| `npm run dev` | Entwicklungsserver starten |
-| `npm run build` | Build erstellen |
-| `npm run preview` | Build ansehen |
-| `npm run lint` | Linting ausführen |
-| `npm test` | Unit- und Komponententests |
-| `npm run e2e` | Playwright-Tests (startet die App selbst) |
-| `npm run db:up` / `db:down` | lokale Datenbank mit Docker starten bzw. stoppen |
-| `npm run db:generate` | Migration aus dem Drizzle-Schema erzeugen |
-| `npm run db:migrate` | Migrationen ausführen |
-| `npm run db:seed` | Reiseziele importieren |
-| `npm run db:studio` | Drizzle Studio öffnen |
-| `npm run prisma:generate` / `prisma:migrate` / `prisma:seed` / `prisma:studio` | dasselbe mit Prisma |
+| `pnpm dev` | Entwicklungsserver starten |
+| `pnpm build` | Build erstellen |
+| `pnpm preview` | Build ansehen |
+| `pnpm lint` | Linting ausführen |
+| `pnpm test` | Unit- und Komponententests |
+| `ppnpm test:e2e` | Playwright-Tests (startet die App selbst) |
+| `pnpm db:up` / `db:down` | lokale Datenbank mit Docker starten bzw. stoppen |
+| `pnpm db:generate` | Migration aus dem Drizzle-Schema erzeugen |
+| `pnpm db:migrate` | Migrationen ausführen |
+| `pnpm db:seed` | Reiseziele importieren |
+| `pnpm db:studio` | Drizzle Studio öffnen |
+| `pnpm prisma:generate` / `prisma:migrate` / `prisma:seed` / `prisma:studio` | dasselbe mit Prisma |
 
 ---
 

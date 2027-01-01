@@ -11,6 +11,9 @@
  *
  * Fehler gibt die Route als `SuggestError` zurück, statt `createError` zu werfen: So ist
  * der Vertrag derselbe wie in Next.js, samt Diagnosedaten für die Entwickleransicht.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

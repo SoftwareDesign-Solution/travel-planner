@@ -7,9 +7,10 @@
  * `refreshNuxtData('trips')` aktualisiert beide. `useRequestFetch` schickt beim
  * Server-Rendern das Sitzungs-Cookie mit. Ohne Anmeldung wird nichts geladen.
  *
- * Vue-App zum Vergleich: Pinia-Colada-Query `useTripsQuery`.
- *
  * @returns Reisen (leer ohne Anmeldung), Status und `refresh`
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 export function useTrips() {
   const { loggedIn } = useUserSession();

@@ -7,6 +7,9 @@
  * Start, Laden, Ergebnisse, Fehler oder Tageslimit. Die Buttons der Ansichten
  * stehen im Fuß des Panels und bleiben beim Scrollen sichtbar, ebenso die
  * Entwickleransicht {@link SuggestDevView}, die es in jeder Ansicht gibt.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

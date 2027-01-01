@@ -14,6 +14,9 @@
  *
  * Vue-App zum Vergleich: `useLoginMutation` (Pinia Colada) bzw. Auth-Store,
  * Sitzung mit Token im Browser-Speicher.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/14.3 Registrierung und Anmeldung implementieren\Mit E-Mail und Passwort anmelden
  */
 
 /* Imports */
@@ -26,7 +29,11 @@ definePageMeta({ layout: 'auth' });
 
 /* Composables */
 useHead({ title: 'Anmelden' });
+/** @exercise-begin nuxt/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */
+/** @solution-start */
 const route = useRoute();
+/** @solution-end */
+/** @exercise-end */
 const { loggedIn, fetch: fetchSession } = useUserSession();
 const { register, handleSubmit, formState } = useForm({
   schema: loginSchema,
@@ -40,8 +47,15 @@ const formError = ref<string | null>(null);
 
 /* Computed Properties */
 
-/** Ziel nach Erfolg: von der Middleware übergebene Adresse oder der Katalog. */
+/** Ziel nach Erfolg. */
+/** @exercise-begin nuxt/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren */
+/** @solution-start */
 const redirectTo = computed(() => getRedirectTarget(route.query.redirect));
+/** @solution-end */
+/** @exercise-starter
+const redirectTo = ref('/destinations');
+*/
+/** @exercise-end */
 const errors = computed(() => formState.value.errors);
 const isSubmitting = computed(() => formState.value.isSubmitting);
 
@@ -76,15 +90,14 @@ if (loggedIn.value) {
 <template>
   <div class="contents">
     <!-- `contents`: eine Wurzel für die Seite, ohne das Raster des Layouts zu stören -->
-    <!-- Vor der Login-Seite: Platzhalter
-    <h1>Login</h1>
-    -->
     <div>
       <h1 class="font-display text-[44px] leading-none">
         Willkommen zurück
       </h1>
       <p class="mt-3 text-[15px] text-ink-soft">
         Noch kein Konto?
+        <!-- @exercise-begin nuxt/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren -->
+        <!-- @solution-start -->
         <!-- Umleitungsziel beim Wechsel zwischen Login und Registrierung behalten -->
         <NuxtLink
           :to="{ path: '/register', query: route.query }"
@@ -92,6 +105,16 @@ if (loggedIn.value) {
         >
           Jetzt registrieren
         </NuxtLink>
+        <!-- @solution-end -->
+        <!-- @exercise-starter
+        <NuxtLink
+          to="/register"
+          class="focus-ring rounded text-coral underline decoration-coral/40 underline-offset-4"
+        >
+          Jetzt registrieren
+        </NuxtLink>
+        -->
+        <!-- @exercise-end -->
       </p>
     </div>
 

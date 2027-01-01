@@ -17,6 +17,9 @@
  * Nuxt: `onSubmit` bekommt die Rohwerte (Notizen als Text); die Server-Route
  * prüft sie mit demselben Schema erneut, den heutigen Tag gibt dort der Server
  * vor (Vue: umgewandelte Werte, die Mock-API prüft nicht).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */
@@ -32,11 +35,6 @@ import {
 import { toErrorMessage } from '~/utils/form-errors';
 import { countNights, formatNights, getDurationFit } from '~/utils/trip-dates';
 
-// Vorher: fester Pfad, jetzt automatischer Import aus dem Layer `ui` (Phase 11b)
-// import { formatDuration } from '~/utils/format-duration';
-// import FormError from './FormError.vue';
-// import InputField from './InputField.vue';
-// import TextAreaField from './TextAreaField.vue';
 
 /* Props */
 const props = withDefaults(
@@ -105,8 +103,6 @@ const durationHint = computed(() => {
 
 /** Geprüfte Rohwerte weitergeben; die Server-Route prüft und wandelt sie selbst um. */
 const submit = handleSubmit(async (values) => {
-  // Vue-App: umgewandelte Werte
-  // await props.onSubmit(schema.parse(values));
   await props.onSubmit(values as unknown as TripFormInput);
 });
 </script>

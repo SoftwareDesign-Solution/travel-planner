@@ -4,6 +4,9 @@
  *
  * @remarks
  * Formel, Schwellen und Punkte je Ziel; die ausgewählten Ziele sind hervorgehoben.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

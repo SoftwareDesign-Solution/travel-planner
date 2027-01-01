@@ -16,10 +16,12 @@
  *
  * Wikimedia verlangt einen `User-Agent`, der die App und einen Kontakt nennt
  * (https://www.mediawiki.org/wiki/Wikimedia_APIs/Access_policy).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */
-// import 'server-only'; – nicht nötig, Code in server/ landet nie im Browser
 import { setTimeout as wait } from 'node:timers/promises';
 import { z } from 'zod';
 

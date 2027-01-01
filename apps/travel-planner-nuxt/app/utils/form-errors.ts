@@ -7,6 +7,9 @@
  *
  * Nuxt: dazu {@link toServerErrorMessage} für Fehler der eigenen Server-Routen
  * (`$fetch` wirft einen `FetchError`, die Meldung steht in `data.message`).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/11.2 CRUD-Funktionen für die Wishlist implementieren\Wishlist-API erstellen
  */
 
 /* Imports */
@@ -38,8 +41,6 @@ export function toErrorMessage(error: FieldErrorValue | undefined): string | und
  * @returns Meldung für `FormError`
  */
 export function toServerErrorMessage(error: unknown): string {
-  // Vor der Korrektur: Meldung aus der Statuszeile (ohne Umlaute)
-  // const statusMessage = (error as { statusMessage?: unknown } | null)?.statusMessage;
   const message = (error as { data?: { message?: unknown } } | null)?.data?.message;
   return typeof message === 'string' && message
     ? message

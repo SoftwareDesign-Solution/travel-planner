@@ -9,6 +9,9 @@
  * lädt `refreshNuxtData('wishlist')` die Wishlist neu und der Dialog schließt.
  *
  * Vue-App zum Vergleich: Pinia-Colada-Mutation `useEditWishlistEntryMutation`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/12.3 Formular für eigene Ziele mit Validierung erstellen\Einträge bearbeiten
  */
 
 /* Imports */
@@ -43,7 +46,11 @@ async function handleSubmit(values: WishlistFormInput) {
   formError.value = null;
   try {
     await $fetch(`/api/wishlist/${props.entry.id}`, { method: 'PUT', body: values });
+    /** @exercise-begin nuxt/13.2 Wishlist nach Änderungen aktualisieren\Nach Änderungen neu laden */
+    /** @solution-start */
     await refreshNuxtData('wishlist');
+    /** @solution-end */
+    /** @exercise-end */
     emit('close');
   } catch (error) {
     formError.value = toServerErrorMessage(error);

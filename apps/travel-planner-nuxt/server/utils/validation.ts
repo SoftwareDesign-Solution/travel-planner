@@ -11,6 +11,9 @@
  * Meldungen stehen in `message`, nicht in `statusText`: Der Text landet in der
  * HTTP-Statuszeile, die nur ASCII erlaubt – aus „prüfe“ würde „prfe“.
  * `message` steht im JSON-Body.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/12.1 Formular für eigene Ziele mit Validierung erstellen\Eingaben auf dem Server prüfen
  */
 
 /* Imports */

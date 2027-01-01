@@ -9,6 +9,9 @@
  *   landen nie ungeprüft in der Wishlist.
  *
  * Nach dem Übernehmen zeigt die Zeile „✓ In deiner Wishlist“, das Panel bleibt offen.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

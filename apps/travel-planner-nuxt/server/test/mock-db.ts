@@ -1,4 +1,11 @@
 /**
+ * Tests zu `mock-db.ts`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
+ */
+
+/**
  * Nachgebauter Drizzle-Client für Service-Tests – ohne Datenbank.
  *
  * @remarks

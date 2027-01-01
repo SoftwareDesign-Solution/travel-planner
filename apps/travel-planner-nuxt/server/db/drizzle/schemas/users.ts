@@ -2,21 +2,16 @@
  * Drizzle-Tabelle `users` – registrierte Benutzer.
  *
  * @remarks
- * Gleiche Felder wie `users` in der Mock-API von React und Vue, nur heißt das
- * Passwort hier ehrlich `passwordHash`: Gespeichert wird nie das Passwort
- * selbst, sondern sein Hash (bcrypt bzw. argon2). Die E-Mail ist eindeutig und
- * wird klein geschrieben gespeichert (`userSchema` wandelt sie um).
+ * Gespeichert wird nie das Passwort selbst, sondern sein Hash. Die E-Mail ist eindeutig
+ * und wird klein geschrieben gespeichert.
  *
- * Ab Phase 11a gehört zum Benutzer ein optionaler Reisezeitraum, zu dem die
- * KI-Vorschläge passen sollen. Er ist unabhängig von den geplanten Reisen in
- * `trips`: Dort steht der Zeitraum je Ziel, hier der gewünschte Zeitraum für die
- * nächste Reise. Die Check-Regel lässt nur beide Daten oder keins zu; das Ende
- * liegt nach dem Start. Datumswerte kommen als Text (`2026-12-21`, `mode: 'string'`).
+ * @workshop nuxt
+ * @exercise nuxt/10.1 Datenmodell erstellen und Reiseziele importieren\Tabellen definieren
  */
 
+/** @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 /* Imports */
-// Vor Phase 11a: ohne Reisezeitraum
-// import { pgTable, serial, text } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { check, date, pgTable, serial, text } from 'drizzle-orm/pg-core';
 
@@ -46,3 +41,21 @@ export const users = pgTable(
     ),
   ],
 );
+/** @solution-end */
+/** @exercise-starter
+// Imports
+import { pgTable, serial, text } from 'drizzle-orm/pg-core';
+
+// Tabelle
+
+export const users = pgTable('users', {
+  id: serial().primaryKey(),
+  // Anmeldename; eindeutig
+  email: text().notNull().unique(),
+  firstName: text().notNull(),
+  lastName: text().notNull(),
+  // Hash des Passworts; ohne ihn ist keine Anmeldung möglich
+  passwordHash: text().notNull(),
+});
+*/
+/** @exercise-end */

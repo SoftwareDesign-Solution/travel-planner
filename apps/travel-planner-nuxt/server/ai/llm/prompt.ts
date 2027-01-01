@@ -13,6 +13,9 @@
  *
  * Der Katalog-Auszug wird getrennt erzeugt: Die Entwickleransicht zeigt Prompt und
  * Nachricht im Wortlaut, vom Katalog aber nur den Umfang.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

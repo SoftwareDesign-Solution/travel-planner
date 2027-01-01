@@ -8,6 +8,9 @@
  * während des Speicherns ist der Button gesperrt. Mit `disabled` bleibt er
  * gesperrt, solange noch unklar ist, ob das Ziel schon gemerkt ist (Wishlist
  * lädt noch).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/11.3 CRUD-Funktionen für die Wishlist implementieren\Wishlist-Seite und Merken-Button verbinden
  */
 
 /* Props */

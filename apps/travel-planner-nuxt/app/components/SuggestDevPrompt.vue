@@ -4,6 +4,9 @@
  *
  * @remarks
  * System-Prompt und Nutzer-Nachricht im Klartext, vom Katalog nur den Umfang.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

@@ -3,13 +3,16 @@
  *
  * @remarks
  * Gehört zum Benutzer, nicht zu einem Ziel (Unterschied zu `trip.schema.ts`),
- * und fließt in die KI-Vorschläge ein (Phase 11a). Datumswerte sind Text im
+ * und fließt in die KI-Vorschläge ein. Datumswerte sind Text im
  * Format `JJJJ-MM-TT` und lassen sich deshalb direkt vergleichen.
  *
  * Zum Speichern gibt es {@link createTravelPeriodFormSchema}: Ob das Startdatum
  * in der Vergangenheit liegt, hängt vom heutigen Tag ab. Beim Lesen gilt nur
  * {@link travelPeriodSchema}, sonst wäre ein gespeicherter Zeitraum ungültig,
  * sobald er begonnen hat.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

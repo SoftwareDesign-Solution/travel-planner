@@ -19,6 +19,9 @@ export const DURATION_PRESETS = [
  * `durationMax`. Die Felder darunter bleiben frei änderbar; die Kachel ist
  * aktiv, solange beide Werte genau passen. Die Konstante `DURATION_PRESETS`
  * steht im zweiten (normalen) `<script>`-Block, damit sie exportiert werden kann.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/12.2 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen
  */
 
 /* Props */

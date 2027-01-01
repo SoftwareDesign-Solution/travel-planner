@@ -13,10 +13,12 @@
  *
  * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
  * (Import: `prisma` aus `../db/prisma/client`).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */
-// import 'server-only'; – nicht nötig, Code in server/ landet nie im Browser
 
 import { and, count, eq, gte, sql } from 'drizzle-orm';
 

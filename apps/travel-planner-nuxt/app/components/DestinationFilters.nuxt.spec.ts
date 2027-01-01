@@ -1,5 +1,8 @@
 /**
  * Komponententests für DestinationFilters (v-model über `update:modelValue`).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.2 Suchkomponente automatisiert testen\Filterleiste testen
  */
 
 /* Imports */

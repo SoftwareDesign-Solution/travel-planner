@@ -1,5 +1,8 @@
 /**
  * Tests für den Provider `llm` mit simuliertem Modell – ohne Internet und ohne Kosten.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

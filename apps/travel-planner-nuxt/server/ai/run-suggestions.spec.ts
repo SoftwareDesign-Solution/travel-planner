@@ -1,5 +1,8 @@
 /**
  * Tests für den Ablauf einer Anfrage mit einem nachgebauten Provider.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

@@ -4,6 +4,9 @@
  * @remarks
  * `toISOString()` rechnet in UTC um und liefert kurz nach Mitternacht noch den
  * Vortag. Für „heute“ zählt aber der Kalendertag in der Zeitzone des Benutzers.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen speichern
  */
 
 /* Constants */

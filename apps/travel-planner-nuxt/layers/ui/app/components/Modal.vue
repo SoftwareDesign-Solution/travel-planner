@@ -16,11 +16,9 @@
  * gerendert (React: `createPortal`; Basics-Variante ohne Teleport auskommentiert,
  * siehe Template).
  *
- * Ab Phase 11a gibt es den Dialog auch als Seitenpanel (`placement="side"`): rechts
+ * Seit den KI-Vorschlägen gibt es den Dialog auch als Seitenpanel (`placement="side"`): rechts
  * angedockt und so hoch wie das Fenster. Kopf und Slot `footer` bleiben stehen, nur der
  * Inhalt dazwischen scrollt. Verhalten und Bedienung sind gleich.
- *
- * Vor Phase 11b: `app/components/Modal.vue`.
  */
 
 /* Imports */
@@ -43,7 +41,6 @@ const SIDE_CONTENT_CLASS =
   'relative min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal';
 
 /* Props */
-// Vor Phase 11a: nur `open` und `title`
 const props = withDefaults(
   defineProps<{
     /** Dialog geöffnet. */

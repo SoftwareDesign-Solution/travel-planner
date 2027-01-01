@@ -5,6 +5,9 @@
  * Die nachgebauten Endpunkte (`registerEndpoint`) bleiben registriert, bis man
  * sie abmeldet – sonst antwortet im zweiten Test noch der Endpunkt aus dem
  * ersten. Deshalb meldet `afterEach` sie wieder ab.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

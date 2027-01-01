@@ -1,5 +1,8 @@
 /**
  * Tests für die Erkennung von Bildern bei Wikimedia Commons.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

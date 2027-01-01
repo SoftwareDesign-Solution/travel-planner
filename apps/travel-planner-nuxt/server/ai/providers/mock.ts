@@ -10,6 +10,9 @@
  * gemerkt, kommt es trotzdem. Die gewählte Datenquelle gilt auch hier.
  *
  * Nuxt: Kopie aus Next.js, die Pause kommt aus `NUXT_AI_MOCK_DELAY_MS`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

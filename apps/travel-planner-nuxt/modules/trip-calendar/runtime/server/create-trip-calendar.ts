@@ -9,6 +9,9 @@
  * Das Enddatum ist laut iCalendar exklusiv, also der erste Tag **nach** dem
  * Termin. Damit der Abreisetag im Kalender noch dazugehört, steht in `DTEND` der
  * Folgetag.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/19.2 Kalender-Export als Modul und UI-Komponenten als Layer bereitstellen\Kalender-Datei ausliefern
  */
 
 /* Imports */

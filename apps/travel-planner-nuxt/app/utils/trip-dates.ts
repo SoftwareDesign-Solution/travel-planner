@@ -8,6 +8,9 @@
  * Tage nicht verfälscht. Den heutigen Tag bekommen sie übergeben – so bleiben
  * sie testbar, und `useToday` gibt ihn beim Server-Rendern vor (sonst könnte der
  * Browser einen anderen Tag sehen als der Server – Hydration Mismatch).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */
@@ -44,7 +47,7 @@ const dayMonthFormat = new Intl.DateTimeFormat('de-DE', {
 
 /* Functions */
 
-// Ab Phase 11a in `shared/utils/iso-date.ts`, weil auch der Server damit rechnet:
+// Seit den KI-Vorschlägen in `shared/utils/iso-date.ts`, weil auch der Server damit rechnet:
 // function toUtc(isoDate: string): Date { … }
 // export function daysBetween(from: string, to: string): number { … }
 

@@ -5,6 +5,9 @@
  * Das AI SDK liefert beim Streaming immer das ganze bisherige Objekt. Der letzte
  * Eintrag der zuletzt begonnenen Liste ist dabei meist unvollständig, z. B. mit halber
  * Begründung. Er gilt erst als fertig, wenn danach etwas Neues beginnt.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Interfaces / Types */

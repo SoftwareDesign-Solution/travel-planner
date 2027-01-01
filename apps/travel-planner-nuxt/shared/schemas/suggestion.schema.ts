@@ -1,5 +1,5 @@
 /**
- * Vorschlags-Schema – Anfrage und Antwort der KI-Vorschläge (Phase 11a).
+ * Vorschlags-Schema – Anfrage und Antwort der KI-Vorschläge.
  *
  * @remarks
  * Vertrag zwischen Browser und `POST /api/suggestions`, in Next.js und Nuxt
@@ -12,6 +12,9 @@
  * Beide tragen dieselbe Einschätzung ({@link assessmentSchema}). Die übrigen
  * Felder der Antwort sind Diagnosedaten für die Entwickleransicht; der
  * API-Schlüssel gehört nie dazu.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

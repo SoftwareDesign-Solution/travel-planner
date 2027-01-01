@@ -1,5 +1,8 @@
 /**
  * Tests für die Umwandlung zwischen Filter und Suchparametern.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

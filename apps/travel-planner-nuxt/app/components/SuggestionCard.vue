@@ -10,6 +10,9 @@
  *
  * Die Aktionen kommen über den Slot `actions` hinein (wie bei `DestinationCard`); beim
  * Laden fehlen sie noch.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

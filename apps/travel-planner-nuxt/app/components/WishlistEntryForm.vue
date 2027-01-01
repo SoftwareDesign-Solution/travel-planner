@@ -2,8 +2,6 @@
 /* Imports */
 // Alle Importe stehen in diesem Block: Vue behandelt beide Script-Blöcke als ein
 // Modul, Importe müssen am Anfang stehen (import/first). `<script setup>` sieht sie.
-// Vorher: Typ-Import hier, die übrigen Importe am Anfang von `<script setup>`
-// import type { WishlistFormInput } from '#shared/schemas/wishlist.schema';
 import { type FieldErrorValue, useForm } from '@vuehookform/core';
 import { computed } from 'vue';
 
@@ -17,10 +15,6 @@ import {
 import { toErrorMessage } from '~/utils/form-errors';
 
 import DurationPresets from './DurationPresets.vue';
-// Vorher: fester Pfad, jetzt automatischer Import aus dem Layer `ui` (Phase 11b)
-// import FormError from './FormError.vue';
-// import InputField from './InputField.vue';
-// import TextAreaField from './TextAreaField.vue';
 
 /* Constants */
 
@@ -61,7 +55,10 @@ export const EMPTY_WISHLIST_FORM: WishlistFormInput = {
  * Nuxt: Kopie aus travel-planner-vue mit einem Unterschied – `onSubmit` bekommt
  * die geprüften Rohwerte (Tags noch als Text) statt der umgewandelten Werte.
  * Die Server-Route prüft sie mit demselben `wishlistFormSchema` erneut und
- * wandelt sie dort um; dem Browser wird nie vertraut (wie bei Next.js).
+ * wandelt sie dort um; dem Browser wird nie vertraut.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/12.2 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen
  */
 
 /* Imports */
@@ -257,7 +254,6 @@ const submit = handleSubmit(async (values) => {
       v-bind="register('tags')"
     />
 
-    <!-- Vor Phase 11a: label="Bild-URL" (Pflichtfeld) -->
     <InputField
       label="Bild-URL (optional)"
       type="url"

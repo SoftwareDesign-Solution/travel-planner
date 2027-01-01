@@ -1,6 +1,9 @@
 <script setup lang="ts">
 /**
  * SuggestionsError – Fehleransicht im Seitenpanel mit „Erneut versuchen“.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Props */

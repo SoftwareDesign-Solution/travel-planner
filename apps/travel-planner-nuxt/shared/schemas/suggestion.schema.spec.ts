@@ -1,5 +1,8 @@
 /**
  * Tests für die Schemas der KI-Vorschläge.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

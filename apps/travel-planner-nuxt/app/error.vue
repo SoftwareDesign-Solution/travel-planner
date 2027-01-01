@@ -14,6 +14,9 @@
  *
  * „Erneut versuchen“ lädt die App neu; `clearError` würde nur den Fehler
  * zurücksetzen, ohne die Daten neu zu holen.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/08.3 Ladezustände und Fehlerseiten implementieren\Globale Fehlerseite erstellen
  */
 
 /* Imports */

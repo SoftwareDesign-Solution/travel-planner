@@ -7,6 +7,9 @@
  * Gespeichert wird mit `replaceWishlistEntry` (`PUT`-Semantik), damit eine
  * geleerte Höchstdauer wirklich entfällt – und nur, wenn der Eintrag dem
  * angemeldeten Benutzer gehört; sonst `404`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/12.1 Formular für eigene Ziele mit Validierung erstellen\Eingaben auf dem Server prüfen
  */
 
 /* Imports */
@@ -14,14 +17,25 @@ import { createError, defineHandler, getRouterParam } from 'nuxt/server';
 
 import { wishlistFormSchema } from '#shared/schemas/wishlist.schema';
 
+/** @exercise-begin nuxt/17.1 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Wishlist absichern */
+/** @solution-start */
+/** @solution-end */
+/** @exercise-starter
+import { getTestUser } from '../../services/auth.service';
+*/
+/** @exercise-end */
 import { replaceWishlistEntry } from '../../services/wishlist.service';
 
 /* Handler */
 export default defineHandler(async (event) => {
-  // Vor dem Bearbeiten-Formular: Platzhalter
-  // await requireUserSession(event);
-  // throw createError({ statusCode: 501, statusMessage: 'Bearbeiten folgt.' });
+  /** @exercise-begin nuxt/17.1 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Wishlist absichern */
+  /** @solution-start */
   const { user } = await requireUserSession(event);
+  /** @solution-end */
+  /** @exercise-starter
+  const user = await getTestUser();
+  */
+  /** @exercise-end */
   const id = Number(getRouterParam(event, 'id'));
   const values = await readValidatedForm(event, wishlistFormSchema);
 

@@ -6,8 +6,6 @@
  * Baut auf `InputField` auf und schaltet nur den `type` zwischen `password` und
  * `text` um. Übrige Attribute (z. B. aus `register('password')`) fallen auf das
  * `InputField` durch und landen dort am `<input>`.
- *
- * Vor Phase 11b: `app/components/PasswordField.vue`.
  */
 
 /* Imports */

@@ -1,22 +1,23 @@
 /**
- * GET /api/wishlist/search – Wishlist durchsuchen, eine Seite je Anfrage.
+ * GET /api/wishlist/search – die eigene Wishlist durchsuchen.
  *
  * @remarks
- * Suchtext, Saison, Tags und Sortierung kommen als Suchparameter
- * (`?search=see&season=Sommer`), dieselben wie in der Adresse der Seite.
- * `getValidatedQuery` prüft sie mit dem Zod-Schema und lehnt ungültige Werte mit
- * `400` ab. `page` und `pageSize` sind nachsichtiger: Ungültige Werte werden zum
- * Standardwert, weil sie oft von Hand in der Adresse geändert werden.
+ * Dieselben Suchparameter wie in der Adresse der Seite. Ungültige Werte für Saison oder
+ * Sortierung ergeben `400`.
  *
- * Eigene Route neben `GET /api/wishlist`: Die liefert die ganze Liste für Zähler,
- * Tag-Auswahl und Katalog, diese hier nur eine Seite und die Anzahl der Treffer.
+ * @workshop nuxt
+ * @exercise nuxt/22.1 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Suche und Filter in die Datenbank verlagern
  */
 
 /* Imports */
 import { defineHandler, getValidatedQuery } from 'nuxt/server';
 
 import { wishlistSearchSchema } from '#shared/schemas/wishlist-search.schema';
+/** @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen */
+/** @solution-start */
 import { paginationSchema } from '#shared/utils/pagination-params';
+/** @solution-end */
+/** @exercise-end */
 
 import { searchWishlist } from '../../services/wishlist.service';
 
@@ -24,7 +25,14 @@ import { searchWishlist } from '../../services/wishlist.service';
 export default defineHandler(async (event) => {
   const { user } = await requireUserSession(event);
   const filter = await getValidatedQuery(event, wishlistSearchSchema);
+  /** @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen */
+  /** @solution-start */
   const pagination = await getValidatedQuery(event, paginationSchema);
-  const { items, total } = await searchWishlist(user.id, filter, pagination);
-  return { items, total, ...pagination };
+  const result = await searchWishlist(user.id, filter, pagination);
+  return { ...result, ...pagination };
+  /** @solution-end */
+  /** @exercise-starter
+  return searchWishlist(user.id, filter);
+  */
+  /** @exercise-end */
 });

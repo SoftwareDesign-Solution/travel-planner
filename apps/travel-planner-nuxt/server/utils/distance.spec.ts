@@ -1,3 +1,10 @@
+/**
+ * Tests zu `distance`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
+ */
+
 import { getDistanceKm } from './distance';
 
 describe('getDistanceKm', () => {

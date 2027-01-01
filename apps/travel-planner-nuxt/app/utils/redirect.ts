@@ -7,6 +7,9 @@
  * sich ein Link bauen, der nach dem Login auf eine fremde Seite führt (Open
  * Redirect). Kopie von `lib/redirect.ts` aus travel-planner-next; in
  * `app/utils/` wird sie automatisch importiert.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/16.2 Persönlichen Bereich des Travel Planners schützen\Nach der Anmeldung zurückkehren
  */
 
 /* Constants */

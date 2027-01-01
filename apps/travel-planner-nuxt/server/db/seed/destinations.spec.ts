@@ -8,6 +8,9 @@
  * Datei per `fs` gelesen wird.
  *
  * @vitest-environment node
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

@@ -6,6 +6,9 @@
  * Einfacher als Server-Sent Events: `fetch` kann den Stream lesen, auch bei `POST`,
  * und jede Zeile ist für sich gültiges JSON. Nur Web-Standards, daher in Next.js und
  * Nuxt fast gleich. Liegt in `shared/`, weil Server und Browser je eine Hälfte brauchen.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

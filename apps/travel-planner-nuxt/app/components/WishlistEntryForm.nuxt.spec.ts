@@ -1,5 +1,8 @@
 /**
  * Komponententests für WishlistEntryForm (Validierung mit Vue Hook Form und Zod).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

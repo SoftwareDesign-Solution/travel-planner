@@ -6,6 +6,9 @@
  * Adresse. Gibt es kein Reiseziel, antwortet die Route mit `404` – die
  * Detailseite zeigt dann „Reiseziel nicht gefunden“ statt einer Fehlermeldung
  * (Next.js: `notFound()`, React/Vue: 404 der Mock-API).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/06.2 REST-API für Reiseziele erstellen\Einzelnes Reiseziel und ähnliche Ziele ausliefern
  */
 
 /* Imports */

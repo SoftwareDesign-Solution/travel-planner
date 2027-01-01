@@ -1,5 +1,8 @@
 /**
  * Tests für die Suchparameter der Wishlist.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

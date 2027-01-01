@@ -7,6 +7,9 @@
  * `definePageMeta`. Die Seite kommt über den Standard-Slot unter dem Header
  * (Vue: `MainLayout` mit `<RouterView />`). `AppHeader` wird wie alle
  * Komponenten aus `app/components/` automatisch importiert.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/01.1 Grundgerüst des Travel Planners erstellen\Layout einbinden
  */
 </script>
 

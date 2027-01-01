@@ -4,8 +4,10 @@
  *
  * @remarks
  * `redirect` in `definePageMeta` leitet weiter, bevor die Seite rendert – beim
- * Server-Rendern mit einer echten HTTP-Weiterleitung (Vue: `redirect` im
- * Router, Next.js: `redirect()` in `(main)/page.tsx`).
+ * Server-Rendern mit einer echten HTTP-Weiterleitung.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/01.2 Grundgerüst des Travel Planners erstellen\Startseite und Katalogseite anlegen
  */
 
 definePageMeta({

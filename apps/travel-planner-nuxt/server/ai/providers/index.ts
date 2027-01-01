@@ -7,10 +7,12 @@
  * in {@link resolveSelection} – die gesperrten Buttons im Browser sind nur Komfort.
  *
  * Nuxt: Kopie aus Next.js; `runtimeConfig` ersetzt `process.env`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */
-// import 'server-only'; – nicht nötig, Code in server/ landet nie im Browser
 
 import {
   PROVIDER_MODES,

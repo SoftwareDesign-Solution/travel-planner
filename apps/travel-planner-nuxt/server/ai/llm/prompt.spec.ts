@@ -1,5 +1,8 @@
 /**
  * Tests für die Prompts. Ob das Modell sich daran hält, zeigt nur ein echter Aufruf.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

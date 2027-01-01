@@ -1,5 +1,8 @@
 /**
  * Tests für das Erkennen fertiger Einträge beim Streaming.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

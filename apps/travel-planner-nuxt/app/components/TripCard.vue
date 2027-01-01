@@ -9,6 +9,9 @@
  * vergangene Reisen treten optisch zurück.
  *
  * Nuxt: unverändert aus der Vue-App.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */
@@ -47,16 +50,8 @@ const frameClass = computed(
 
 <template>
   <article :class="['grid overflow-hidden rounded-xl border sm:grid-cols-[260px_1fr]', frameClass]">
-    <!-- Vor Phase 11a: nur das Bild, ohne Hülle
-    <img
-      :src="trip.imageUrl"
-      :alt="`${trip.title}, ${trip.country}`"
-      loading="lazy"
-      class="slot aspect-video h-full w-full object-cover sm:aspect-auto"
-    >
-    -->
     <div class="slot relative aspect-video sm:aspect-auto">
-      <!-- Ohne Bild (eigene Ziele, ab Phase 11a) bleibt das Streifenmuster aus `slot` sichtbar -->
+      <!-- Ohne Bild (eigene Ziele) bleibt das Streifenmuster aus `slot` sichtbar -->
       <img
         v-if="trip.imageUrl"
         :src="trip.imageUrl"
@@ -64,10 +59,14 @@ const frameClass = computed(
         loading="lazy"
         class="absolute inset-0 size-full object-cover"
       >
+      <!-- @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen -->
+      <!-- @solution-start -->
       <ImageSource
         :image-url="trip.imageUrl"
         class="absolute bottom-0 left-0 rounded-tr-md bg-ink/75 px-2 py-0.5 text-[10.5px] text-white"
       />
+      <!-- @solution-end -->
+      <!-- @exercise-end -->
     </div>
 
     <div class="flex flex-col gap-2 p-6">

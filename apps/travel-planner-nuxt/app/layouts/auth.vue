@@ -9,11 +9,14 @@
  *
  * Seiten wählen das Layout mit `definePageMeta({ layout: 'auth' })`; in Nuxt
  * hat eine Route Group wie `(auth)` kein eigenes Layout.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/14.2 Registrierung und Anmeldung implementieren\Konto registrieren
  */
 
 /* Composables */
 const route = useRoute();
-// Marke und Farbvarianten aus der App-Config des Layers `ui` (Phase 11b)
+// Marke und Farbvarianten aus der App-Config des Layers `ui`
 const { brand, tones } = useAppConfig();
 
 /* Computed Properties */
@@ -21,27 +24,12 @@ const { brand, tones } = useAppConfig();
 /** Gestaltung der linken Spalte für den aktuellen Pfad; Rückfall ist der Login. */
 const screen = computed(() => AUTH_SCREENS[route.path] ?? LOGIN_SCREEN);
 
-// Vorher: Klassen im Template je nach Variante
-// /** Teal- oder Koralle-Variante der linken Spalte. */
-// const isTeal = computed(() => screen.value.tone === 'teal');
 /** Klassen der Teal- oder Koralle-Variante für die linke Spalte. */
 const tone = computed(() => tones[screen.value.tone]);
 </script>
 
 <template>
   <main class="grid min-h-screen bg-paper md:grid-cols-[0.9fr_1fr]">
-    <!-- Vor dem Foto: nur der Inhalt (Kommentar innerhalb von <main>, ein Layout braucht
-    genau ein Wurzelelement – vue/no-multiple-template-root)
-    <main
-      id="main-content"
-      class="min-h-screen"
-    >
-      <slot />
-    </main>
-    -->
-    <!-- Vorher: Farbe direkt im Template (Phase 11b)
-      :class="isTeal ? 'bg-teal-dark' : 'bg-coral-dark'"
-    -->
     <div
       class="relative hidden flex-col justify-between overflow-hidden p-12 md:flex"
       :class="tone.panel"
@@ -54,18 +42,6 @@ const tone = computed(() => tones[screen.value.tone]);
       >
       <div class="absolute inset-0 bg-linear-to-b from-ink/50 via-ink/10 to-ink/70" />
 
-      <!-- Vorher: Markenname und Farbe fest eingetragen (Phase 11b)
-      <NuxtLink
-        to="/destinations"
-        aria-label="Travel Planner – Startseite"
-        class="focus-ring relative w-fit rounded font-display text-[28px] text-paper"
-      >
-        Travel<span
-          class="italic"
-          :class="isTeal ? 'text-coral-soft' : 'text-teal-soft'"
-        >Planner</span>
-      </NuxtLink>
-      -->
       <NuxtLink
         to="/destinations"
         :aria-label="`${brand.name} – Startseite`"

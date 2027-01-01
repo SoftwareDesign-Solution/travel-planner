@@ -25,6 +25,8 @@ export default createConfigForNuxt({
         '.nuxt/**',
         '.output/**',
         'node_modules',
+        // labs: mitgelieferte Dateien der Aufgaben, teils mit absichtlichen Fehlern (Aufgabe 23)
+        'labs/**',
         '**/*.d.ts',
         '**/*.vue.js',
       ],

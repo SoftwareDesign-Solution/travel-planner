@@ -12,6 +12,9 @@
  * Saisons oder Sortierungen und zu lange Suchtexte lehnt die Server-Route mit
  * `400` ab. Die Seite erzeugt die Parameter mit `toFilterParams`, gültige
  * Anfragen sind also die Regel.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/22.1 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Suche und Filter in die Datenbank verlagern
  */
 
 /* Imports */

@@ -6,9 +6,7 @@
  * „Löschen“ fragt in derselben Zeile nach („Wirklich entfernen?“), statt einen
  * Browser-Dialog zu öffnen; der Fokus springt dabei auf „Abbrechen“, damit ein
  * versehentliches Enter nichts löscht. „Bearbeiten“ ist bis zu den Formularen
- * (Phase 10) gesperrt, solange `editable` nicht gesetzt ist (React: ohne `onEdit`).
- *
- * Vor Phase 11b: `app/components/EditDeleteActions.vue`.
+ * gesperrt, solange `editable` nicht gesetzt ist (React: ohne `onEdit`).
  */
 
 /* Imports */
@@ -23,7 +21,7 @@ withDefaults(
     editable?: boolean;
     /** Löschen läuft gerade. */
     deleting?: boolean;
-    /** Zusatz zur Rückfrage „Wirklich entfernen?“ (ab Phase 11, z. B. bei Reisen). */
+    /** Zusatz zur Rückfrage „Wirklich entfernen?“ (z. B. bei Reisen). */
     confirmHint?: string;
   }>(),
   { editable: false, deleting: false, confirmHint: undefined },
@@ -67,9 +65,6 @@ watch(isConfirming, async (confirming) => {
     :aria-label="`${title} entfernen?`"
     class="flex items-center gap-2 pt-1"
   >
-    <!-- Vor Phase 11: ohne Zusatz
-    <span class="flex-1 text-[13px] font-medium text-ink">Wirklich entfernen?</span>
-    -->
     <span class="flex-1 text-[13px] font-medium text-ink">
       Wirklich entfernen?
       <span

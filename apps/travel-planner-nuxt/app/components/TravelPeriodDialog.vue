@@ -9,6 +9,9 @@
  * Die Auswahl beginnt bei jedem Öffnen mit dem gespeicherten Zeitraum. Hat er schon
  * begonnen, startet der Kalender leer – ein Start in der Vergangenheit ließe sich
  * nicht mehr speichern.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

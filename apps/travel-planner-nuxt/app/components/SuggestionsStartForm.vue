@@ -6,6 +6,9 @@
  * Der Absende-Button steht im Fuß des Panels und ist über die `id` mit dem Formular
  * verbunden (Attribut `form`). Vue Hook Form braucht es hier nicht: Beide Felder
  * sind optional, geprüft wird nur die Länge – das kann `maxlength`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

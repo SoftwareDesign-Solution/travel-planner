@@ -4,6 +4,9 @@
  * @remarks
  * Ohne Sitzung `401` (`requireUserSession`). Die Kartendaten kommen per Join
  * aus der Wishlist (`getTrips`); geliefert wird der flache Typ `Trip`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen speichern
  */
 
 /* Imports */

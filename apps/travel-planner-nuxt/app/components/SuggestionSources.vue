@@ -5,6 +5,9 @@
  * @remarks
  * Erscheint nur, wenn der Provider Quellen liefert (Websuche). Sie gelten für die
  * ganze Recherche: Welche Angabe woher stammt, meldet das Modell nicht zuverlässig.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

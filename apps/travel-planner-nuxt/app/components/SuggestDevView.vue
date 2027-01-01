@@ -9,6 +9,9 @@
  * `<details>` bringt Auf- und Zuklappen samt Tastatur mit. Nach jedem Öffnen des Panels
  * ist die Ansicht eingeklappt. Bei den Tabs wechseln die Pfeiltasten, nur der aktive Tab
  * liegt in der Tab-Reihenfolge.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */
@@ -156,7 +159,6 @@ function moveTab(step: 1 | -1) {
         @change-mode="suggestions.selectMode"
         @change-provider="suggestions.selectProvider"
       />
-      <!-- Vor der ersten Anfrage und bei frühen Fehlern -->
       <p
         v-else-if="!data || (activeTab === 'debug' && !data.debug)"
         class="text-paper/75"

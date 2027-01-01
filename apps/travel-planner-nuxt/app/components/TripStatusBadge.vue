@@ -5,6 +5,9 @@
  * @remarks
  * Der Status wird aus Start- und Enddatum berechnet, nicht gespeichert. Eine
  * laufende Reise ist farbig hervorgehoben.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */

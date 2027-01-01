@@ -71,8 +71,20 @@ export default defineNuxtConfig({
     googleGenerativeAiApiKey: '',
     openaiApiKey: '',
   },
+  routeRules: {
+    // Öffentlicher Katalog: 60 Sekunden aus dem Zwischenspeicher, danach im Hintergrund erneuern.
+    // Vercel wertet `isr` aus; aus `swr` allein würde dort „bis zum nächsten Deployment“
+    '/api/destinations': { swr: 60, isr: 60 },
+  },
   vite: {
     // Vor Nuxt UI: plugins: [tsconfigPaths({ loose: true }), tailwindcss()],
-    plugins: [tsconfigPaths({ loose: true })],
+    // Vorher: durchsucht das ganze Repo, auch dist/workshops und tools/workshops
+    // plugins: [tsconfigPaths({ loose: true })],
+    plugins: [
+      tsconfigPaths({
+        loose: true,
+        projects: [fileURLToPath(new URL('./tsconfig.json', import.meta.url))],
+      }),
+    ],
   },
 });

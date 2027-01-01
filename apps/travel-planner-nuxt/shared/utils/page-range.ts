@@ -5,6 +5,9 @@
  * Reine Funktionen ohne Framework-Abhängigkeit; die Nuxt-App nutzt eine Kopie
  * dieser Datei. `pageRange` liefert dieselbe Folge wie `UPagination` in Nuxt
  * (`show-edges`, `sibling-count`), damit beide Apps gleich aussehen.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen
  */
 
 /* Constants */

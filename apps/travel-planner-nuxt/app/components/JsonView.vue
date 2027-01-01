@@ -6,6 +6,9 @@
  * Ein regulärer Ausdruck zerlegt den Text in Schlüssel, Texte, Zahlen und
  * `null`/`true`/`false`. Alles wird als normaler Text ausgegeben, kein `v-html`:
  * Inhalte aus der KI können so kein HTML einschleusen.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Constants */

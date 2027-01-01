@@ -22,9 +22,14 @@
  *   tripCalendar: { productName: 'Travel Planner' },
  * });
  * ```
+ *
+ * @workshop nuxt
+ * @exercise nuxt/19.1 Kalender-Export als Modul und UI-Komponenten als Layer bereitstellen\Modul anlegen
  */
 
 /* Imports */
+/** @exercise-begin nuxt/19.2 Kalender-Export als Modul und UI-Komponenten als Layer bereitstellen\Kalender-Datei ausliefern */
+/** @solution-start */
 import {
   addComponent,
   addImports,
@@ -32,6 +37,11 @@ import {
   createResolver,
   defineNuxtModule,
 } from 'nuxt/kit';
+/** @solution-end */
+/** @exercise-starter
+import { defineNuxtModule } from 'nuxt/kit';
+*/
+/** @exercise-end */
 
 /* Interfaces / Types */
 
@@ -52,11 +62,17 @@ export default defineNuxtModule<ModuleOptions>({
     productName: 'Travel Planner',
   },
   setup(options, nuxt) {
+    /** @exercise-begin nuxt/19.2 Kalender-Export als Modul und UI-Komponenten als Layer bereitstellen\Kalender-Datei ausliefern */
+    /** @solution-start */
     // Pfade relativ zu dieser Datei, nicht zum Ordner der App
     const { resolve } = createResolver(import.meta.url);
 
+    /** @solution-end */
+    /** @exercise-end */
     // Nur auf dem Server lesbar; überschreibbar mit NUXT_TRIP_CALENDAR_PRODUCT_NAME
     nuxt.options.runtimeConfig.tripCalendar = { productName: options.productName };
+    /** @exercise-begin nuxt/19.2 Kalender-Export als Modul und UI-Komponenten als Layer bereitstellen\Kalender-Datei ausliefern */
+    /** @solution-start */
 
     addServerHandler({
       route: '/api/trips/:id/calendar.ics',
@@ -73,5 +89,7 @@ export default defineNuxtModule<ModuleOptions>({
       name: 'TripCalendarButton',
       filePath: resolve('./runtime/components/TripCalendarButton.vue'),
     });
+    /** @solution-end */
+    /** @exercise-end */
   },
 });

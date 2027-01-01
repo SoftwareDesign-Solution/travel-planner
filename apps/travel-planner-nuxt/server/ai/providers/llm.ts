@@ -11,6 +11,9 @@
  *
  * Fehlermeldungen der Anbieter werden nicht übernommen, sie können Teile des
  * API-Schlüssels oder des Prompts enthalten. Ins Server-Log kommt nur der Statuscode.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

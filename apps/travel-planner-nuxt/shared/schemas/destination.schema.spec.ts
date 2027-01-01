@@ -1,5 +1,8 @@
 /**
  * Tests für die Slug-Regeln aus dem Destination-Schema.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

@@ -4,6 +4,9 @@
  * @remarks
  * Nur ein Hinweis für Benutzer, keine Sicherheitsprüfung: Die Mindestlänge
  * prüft das Registrierungsschema. Stufen: 0 = leer, 1 = schwach, 2 = solide, 3 = stark.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/14.2 Registrierung und Anmeldung implementieren\Konto registrieren
  */
 
 /* Interfaces / Types */

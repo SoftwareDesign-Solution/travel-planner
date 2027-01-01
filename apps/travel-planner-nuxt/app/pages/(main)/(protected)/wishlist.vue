@@ -1,66 +1,61 @@
 <script setup lang="ts">
 /**
- * Wishlist `/wishlist` – persönliche Wishlist (nur mit Anmeldung).
+ * Wishlist `/wishlist` – persönliche Wishlist.
  *
- * @remarks
- * Den Zugriff prüft die globale Middleware `auth.global.ts`, weil die Seite in
- * der Route Group `(protected)` liegt; die Daten schützt die Server-Route mit
- * `requireUserSession`.
- *
- * Aufgebaut wie der Katalog: `useWishlist` lädt die Einträge (gemeinsam mit dem
- * Katalog unter dem Key `'wishlist'`), Filter stehen in der Adresse
- * (`/wishlist?season=Sommer`) und laufen durch dieselben Funktionen und
- * dieselbe `DestinationFilters`.
- *
- * Karten-Aktionen: „Löschen“ mit Rückfrage in der Karte (`EditDeleteActions`),
- * danach `DELETE /api/wishlist/:id` und `refresh()`. „Bearbeiten“ öffnet
- * `EditWishlistEntryDialog`. Kopien aus dem Katalog und Ziele der KI verlinken auf die
- * Detailseite; selbst angelegte Einträge haben keine.
- *
- * Ab Phase 11 lädt die Seite die Reisen mit (`useTrips`): „Reise planen“ steht
- * über Bearbeiten/Löschen (`PlanTripDialog`), bei geplanter Reise zeigt die
- * Karte „Geplant: …“. Einträge mit Reisen lassen sich nicht löschen
- * (`409` der Server-Route); die Meldung erscheint in der Karte.
- *
- * Ab Phase 11a steht über den Filtern die Leiste `WishlistSummary` mit Reisezeitraum
- * und Anzahl der Ziele – auch bei leerer Wishlist.
- *
- * Ab Kapitel 24 (Nuxt-Workshop) filtert der Server: `useFetch('/api/wishlist/search')`
- * schickt den Filter aus der Adresse als Suchparameter mit und lädt bei jeder
- * Änderung neu (reaktive Option `query`). Die gefilterte Liste hat einen eigenen,
- * automatisch erzeugten Key. `useWishlist` mit dem Key `'wishlist'` liefert
- * weiter die ganze Wishlist für Anzahl, Tag-Auswahl und den Katalog – würde die
- * gefilterte Liste dort landen, stimmten Zähler und Merken-Buttons nicht mehr.
- * Ändert sich die ganze Wishlist (Löschen, Bearbeiten, KI-Vorschläge), lädt ein
- * `watch` die Treffer neu. Der Katalog filtert weiterhin im Browser.
- *
- * Pagination: `page` und `pageSize` stehen wie die Filter in der Adresse und gehen
- * über dieselbe reaktive `query` an die Route. Beim Blättern bleibt die alte Seite
- * sichtbar und wird blass (`searchStatus === 'pending'`). Gibt es die Seite nicht
- * (mehr), z. B. nach dem Löschen des letzten Eintrags darauf, führt die Seite auf
- * die letzte weiter.
- *
- * Vue-App zum Vergleich: `useWishlistQuery` und `useRemoveFromWishlistMutation`
- * (Pinia Colada).
+ * @workshop nuxt
+ * @exercise nuxt/11.3 CRUD-Funktionen für die Wishlist implementieren\Wishlist-Seite und Merken-Button verbinden
  */
 
 /* Imports */
 import type { DestinationFilter } from '#shared/schemas/destination-filter.schema';
+/** @exercise-begin nuxt/12.3 Formular für eigene Ziele mit Validierung erstellen\Einträge bearbeiten */
+/** @solution-start */
 import type { Wishlist } from '#shared/schemas/wishlist.schema';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen */
+/** @solution-start */
 
 import { SORT_FIELD_LABELS } from '#shared/schemas/destination-filter.schema';
+/** @solution-end */
+/** @exercise-end */
 
 /* Composables */
 useHead({ title: 'Meine Wishlist' });
 const route = useRoute();
 const router = useRouter();
+/** @exercise-begin nuxt/15.1 Benutzerbezogene Navigation und Abmeldung erstellen\Navigation anpassen */
+/** @solution-start */
 const { user } = useUserSession();
-const { data: entries, status, refresh } = await useWishlist();
-// Ab Phase 11: Reisen für „Geplant: …“ und den heutigen Tag vom Server
-const { data: trips } = await useTrips();
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+/** @solution-start */
 const today = useToday();
-// Ab Phase 11a: Reisezeitraum für die KI-Vorschläge
+/** @solution-end */
+/** @exercise-end */
+
+/* Data */
+/** @exercise-begin nuxt/13.1 Wishlist nach Änderungen aktualisieren\Wishlist gemeinsam nutzen */
+/** @solution-start */
+const { data: entries, status, refresh } = await useWishlist();
+/** @solution-end */
+/** @exercise-starter
+const { data: entries, status, refresh } = await useFetch('/api/wishlist', {
+  default: () => [],
+});
+*/
+/** @exercise-end */
+/** @exercise-begin nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+/** @solution-start */
+const { data: trips } = await useTrips();
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 const { data: period } = await useTravelPeriod();
+/** @solution-end */
+/** @exercise-end */
 
 /* State */
 
@@ -68,12 +63,24 @@ const { data: period } = await useTravelPeriod();
 const removingIds = ref<number[]>([]);
 /** Fehlermeldung beim Entfernen. */
 const removeError = ref<string | null>(null);
+/** @exercise-begin nuxt/17.4 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Löschen absichern */
+/** @solution-start */
 /** Eintrag, zu dem `removeError` gehört (Meldung in seiner Karte). */
 const removeErrorId = ref<number | null>(null);
-/** Eintrag im Dialog „Reise planen“; `null` = Dialog geschlossen. */
-const planningEntry = ref<Wishlist | null>(null);
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/12.3 Formular für eigene Ziele mit Validierung erstellen\Einträge bearbeiten */
+/** @solution-start */
 /** Eintrag im Bearbeiten-Dialog; `null` = Dialog geschlossen. */
 const editingEntry = ref<Wishlist | null>(null);
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+/** @solution-start */
+/** Eintrag im Dialog „Reise planen“; `null` = Dialog geschlossen. */
+const planningEntry = ref<Wishlist | null>(null);
+/** @solution-end */
+/** @exercise-end */
 
 /* Computed Properties */
 
@@ -81,59 +88,100 @@ const editingEntry = ref<Wishlist | null>(null);
 const filter = computed<DestinationFilter>({
   get: () => parseFilterParams(route.query),
   set: (value) => {
-    // Vor der Pagination: nur die Filter
-    // void router.replace({ query: Object.fromEntries(toFilterParams(value)) });
+    /** @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen */
+    /** @solution-start */
     // `page` entfällt, die Liste beginnt wieder bei Seite 1; `pageSize` bleibt
     void router.replace({
       query: { ...Object.fromEntries(toFilterParams(value)), pageSize: route.query.pageSize },
     });
+    /** @solution-end */
+    /** @exercise-starter
+    void router.replace({ query: Object.fromEntries(toFilterParams(value)) });
+    */
+    /** @exercise-end */
   },
 });
 
-// Vor der Filterung auf dem Server: Filter im Browser
-// const visibleEntries = computed(() => filterDestinations(entries.value, filter.value));
+/** @exercise-begin nuxt/22.1 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Suche und Filter in die Datenbank verlagern */
+/** @solution-start */
+/** @solution-end */
+/** @exercise-starter
+const visibleEntries = computed(() => filterDestinations(entries.value, filter.value));
+*/
+/** @exercise-end */
 // Tags aus allen Einträgen, damit gewählte Tags beim Filtern nicht verschwinden
 const availableTags = computed(() => collectTags(entries.value));
+/** @exercise-begin nuxt/22.1 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Suche und Filter in die Datenbank verlagern */
+/** @solution-start */
 
-/* Data */
+/* Suche auf dem Server */
 
 /** Suchparameter für die Server-Route, dieselben wie in der Adresse. */
-// Vor der Pagination: nur die Filter
-// const searchQuery = computed(() => Object.fromEntries(toFilterParams(filter.value)));
+/** @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen */
+/** @solution-start */
 const searchQuery = computed(() => ({
   ...Object.fromEntries(toFilterParams(filter.value)),
   ...parsePagination(route.query),
 }));
+/** @solution-end */
+/** @exercise-starter
+const searchQuery = computed(() => Object.fromEntries(toFilterParams(filter.value)));
+*/
+/** @exercise-end */
 
-/** Treffer der Suche; eigener Key, die ganze Wishlist bleibt unter `'wishlist'`. */
+// Eigener Key: Die ganze Wishlist bleibt unter 'wishlist' für Anzahl, Tags und Katalog
+/** @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen */
+/** @solution-start */
 const {
-  // Vor der Pagination: data: visibleEntries
   data: result,
   status: searchStatus,
   refresh: refreshSearch,
 } = await useFetch('/api/wishlist/search', {
   query: searchQuery,
-  // default: () => [],
   default: () => ({ items: [], total: 0, page: 1, pageSize: DEFAULT_PAGE_SIZE }),
 });
 /** Einträge der aktuellen Seite. */
 const visibleEntries = computed(() => result.value.items);
+/** @solution-end */
+/** @exercise-starter
+const {
+  data: visibleEntries,
+  status: searchStatus,
+  refresh: refreshSearch,
+} = await useFetch('/api/wishlist/search', {
+  query: searchQuery,
+  default: () => [],
+});
+*/
+/** @exercise-end */
 
-// Ganze Wishlist geändert (Löschen, Bearbeiten, KI-Vorschläge): Treffer neu laden
+// Ganze Wishlist geändert, z. B. nach dem Löschen: Treffer neu laden
 watch(entries, () => refreshSearch());
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen */
+/** @solution-start */
 
 // Seite gibt es nicht (mehr), z. B. ?page=9: weiter auf die letzte
 await redirectToLastPage();
 watch(result, () => redirectToLastPage());
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/17.4 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Löschen absichern */
+/** @solution-start */
 
-/* Functions */
-
-/** Fehler ohne sichtbare Karte (z. B. Eintrag schon verschwunden oder ausgefiltert). */
+/** Fehler ohne sichtbare Karte, z. B. weil der Eintrag ausgefiltert ist. */
 const removeErrorWithoutCard = computed(
   () =>
     removeError.value !== null &&
     !visibleEntries.value.some((entry) => entry.id === removeErrorId.value),
 );
+/** @solution-end */
+/** @exercise-end */
+
+/* Functions */
+/** @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen */
+/** @solution-start */
 
 /** Ersetzt die Adresse, wenn `page` hinter der letzten Seite liegt. */
 async function redirectToLastPage() {
@@ -146,6 +194,10 @@ async function redirectToLastPage() {
     { replace: true },
   );
 }
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen */
+/** @solution-start */
 
 /** Nächste Reise zu einem Eintrag (läuft gerade oder beginnt als nächste). */
 function nextTripOf(entry: Wishlist) {
@@ -154,24 +206,43 @@ function nextTripOf(entry: Wishlist) {
     today.value,
   );
 }
+/** @solution-end */
+/** @exercise-end */
 
+/** @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen */
+/** @solution-start */
 /** Alle Filter zurücksetzen; die gewählte Seitengröße bleibt. */
 function resetFilter() {
-  // Vor der Pagination: void router.replace({ query: {} });
   void router.replace({ query: { pageSize: route.query.pageSize } });
 }
+/** @solution-end */
+/** @exercise-starter
+// Alle Filter zurücksetzen
+function resetFilter() {
+  void router.replace({ query: {} });
+}
+*/
+/** @exercise-end */
 
 /** Entfernt einen Eintrag nach der Rückfrage in der Karte. */
 async function handleRemove(id: number) {
   removeError.value = null;
+  /** @exercise-begin nuxt/17.4 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Löschen absichern */
+  /** @solution-start */
   removeErrorId.value = null;
+  /** @solution-end */
+  /** @exercise-end */
   removingIds.value = [...removingIds.value, id];
   try {
     await $fetch(`/api/wishlist/${id}`, { method: 'DELETE' });
     await refresh();
   } catch (error) {
     removeError.value = toServerErrorMessage(error);
+    /** @exercise-begin nuxt/17.4 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Löschen absichern */
+    /** @solution-start */
     removeErrorId.value = id;
+    /** @solution-end */
+    /** @exercise-end */
   } finally {
     removingIds.value = removingIds.value.filter((removingId) => removingId !== id);
   }
@@ -180,23 +251,24 @@ async function handleRemove(id: number) {
 
 <template>
   <section class="page-container py-10">
-    <!-- Vor dem Laden der Wishlist: Platzhalter
-    <h1 class="font-display text-[44px] leading-none">
-      Meine Wishlist
-    </h1>
-    <p class="mt-3 text-[15px] text-ink-soft">
-      Hallo {{ user?.firstName }}, hier entsteht deine Wishlist.
-    </p>
-    -->
     <header class="mb-8">
       <h1 class="font-display text-4xl">
         Meine Wishlist
       </h1>
       <p class="mt-2 text-[15px] text-ink-soft">
+        <!-- @exercise-begin nuxt/15.1 Benutzerbezogene Navigation und Abmeldung erstellen\Navigation anpassen -->
+        <!-- @solution-start -->
         Hallo {{ user?.firstName }}, hier sammelst du deine Reiseziele.
+        <!-- @solution-end -->
+        <!-- @exercise-starter
+        Hier sammelst du deine Reiseziele.
+        -->
+        <!-- @exercise-end -->
       </p>
     </header>
 
+    <!-- @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen -->
+    <!-- @solution-start -->
     <WishlistSummary
       v-if="status !== 'error'"
       :period="period"
@@ -204,6 +276,8 @@ async function handleRemove(id: number) {
       :today="today"
     />
 
+    <!-- @solution-end -->
+    <!-- @exercise-end -->
     <LoadingState
       v-if="status === 'pending'"
       message="Wishlist wird geladen …"
@@ -237,32 +311,32 @@ async function handleRemove(id: number) {
         :available-tags="availableTags"
       />
 
-      <!-- Vor Phase 11: Fehler beim Löschen über der Liste (jetzt in der Karte)
-      <div class="mb-6 empty:hidden">
-        <FormError :message="removeError" />
-      </div>
-      -->
+      <!-- @exercise-begin nuxt/17.4 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Löschen absichern -->
+      <!-- @solution-start -->
       <div
         v-if="removeErrorWithoutCard"
         class="mb-6"
       >
         <FormError :message="removeError" />
       </div>
+      <!-- @solution-end -->
+      <!-- @exercise-starter
+      <div class="mb-6 empty:hidden">
+        <FormError :message="removeError" />
+      </div>
+      -->
+      <!-- @exercise-end -->
 
-      <!-- Ab Kapitel 24: Fehler der Suche auf dem Server -->
+      <!-- @exercise-begin nuxt/22.1 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Suche und Filter in die Datenbank verlagern -->
+      <!-- @solution-start -->
       <ErrorState
         v-if="searchStatus === 'error'"
         title="Suche fehlgeschlagen"
         message="Bitte versuche es in einem Moment noch einmal."
         @retry="refreshSearch()"
       />
-
-      <!-- Vor der Filterung auf dem Server:
       <EmptyState
-        v-if="visibleEntries.length === 0"
-      -->
-      <EmptyState
-        v-else-if="result.total === 0"
+        v-else-if="visibleEntries.length === 0"
         title="Keine passenden Einträge"
         description="Passe die Suche oder die Filter an, um mehr Einträge zu sehen."
       >
@@ -276,54 +350,59 @@ async function handleRemove(id: number) {
           </button>
         </template>
       </EmptyState>
+      <!-- @solution-end -->
+      <!-- @exercise-starter
+      <EmptyState
+        v-if="visibleEntries.length === 0"
+        title="Keine passenden Einträge"
+        description="Passe die Suche oder die Filter an, um mehr Einträge zu sehen."
+      >
+        <template #action>
+          <button
+            type="button"
+            class="btn-ghost cursor-pointer"
+            @click="resetFilter"
+          >
+            Filter zurücksetzen
+          </button>
+        </template>
+      </EmptyState>
+      -->
+      <!-- @exercise-end -->
 
       <template v-else>
         <h2 class="sr-only">
           Gemerkte Reiseziele
         </h2>
+        <!-- @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen -->
+        <!-- @solution-start -->
         <ResultInfo
           :page="result.page"
           :page-size="result.pageSize"
           :total="result.total"
         />
-        <!-- Vor der Pagination: drei Spalten
-        <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        -->
         <ul
           class="grid gap-6 transition-opacity sm:grid-cols-2 xl:grid-cols-4"
           :class="{ 'opacity-60': searchStatus === 'pending' }"
         >
+          <!-- @solution-end -->
+          <!-- @exercise-starter
+        <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          -->
+          <!-- @exercise-end -->
           <li
             v-for="(entry, index) in visibleEntries"
             :key="entry.id"
             class="grid"
           >
-            <!-- Vor Phase 11a: nur Kopien aus dem Katalog hatten eine Detailseite
-            :to="entry.destinationId ? `/destinations/${entry.slug}` : undefined"
-            -->
-            <!-- Auch Ziele der KI haben einen Slug; selbst angelegte bleiben ohne Link -->
             <DestinationCard
               :destination="entry"
               :to="entry.slug ? `/destinations/${entry.slug}` : undefined"
               :eager="index < 4"
             >
               <template #actions>
-                <!-- Vor dem Bearbeiten-Dialog: „Bearbeiten“ gesperrt
-                <EditDeleteActions
-                  :title="entry.title"
-                  :deleting="removingIds.includes(entry.id)"
-                  @delete="handleRemove(entry.id)"
-                />
-                -->
-                <!-- Vor Phase 11: nur Bearbeiten und Löschen
-                <EditDeleteActions
-                  :title="entry.title"
-                  editable
-                  :deleting="removingIds.includes(entry.id)"
-                  @edit="editingEntry = entry"
-                  @delete="handleRemove(entry.id)"
-                />
-                -->
+                <!-- @exercise-begin nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen -->
+                <!-- @solution-start -->
                 <div class="flex flex-col gap-2 pt-1">
                   <TripPlannedHint
                     v-if="nextTripOf(entry)"
@@ -337,6 +416,10 @@ async function handleRemove(id: number) {
                   >
                     Reise planen
                   </button>
+                  <!-- @solution-end -->
+                  <!-- @exercise-end -->
+                  <!-- @exercise-begin nuxt/12.3 Formular für eigene Ziele mit Validierung erstellen\Einträge bearbeiten -->
+                  <!-- @solution-start -->
                   <EditDeleteActions
                     :title="entry.title"
                     editable
@@ -344,31 +427,60 @@ async function handleRemove(id: number) {
                     @edit="editingEntry = entry"
                     @delete="handleRemove(entry.id)"
                   />
+                  <!-- @solution-end -->
+                  <!-- @exercise-starter
+                  <EditDeleteActions
+                    :title="entry.title"
+                    :deleting="removingIds.includes(entry.id)"
+                    @delete="handleRemove(entry.id)"
+                  />
+                  -->
+                  <!-- @exercise-end -->
+                  <!-- @exercise-begin nuxt/17.4 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Löschen absichern -->
+                  <!-- @solution-start -->
                   <FormError
                     v-if="removeErrorId === entry.id"
                     :message="removeError"
                   />
+                  <!-- @solution-end -->
+                  <!-- @exercise-end -->
+                  <!-- @exercise-begin nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen -->
+                  <!-- @solution-start -->
                 </div>
+                <!-- @solution-end -->
+                <!-- @exercise-end -->
               </template>
             </DestinationCard>
           </li>
         </ul>
+        <!-- @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen -->
+        <!-- @solution-start -->
         <WishlistPagination
           :page="result.page"
           :page-size="result.pageSize"
           :total="result.total"
           :sort-label="SORT_FIELD_LABELS[filter.sortField]"
         />
+        <!-- @solution-end -->
+        <!-- @exercise-end -->
       </template>
     </template>
+    <!-- @exercise-begin nuxt/12.3 Formular für eigene Ziele mit Validierung erstellen\Einträge bearbeiten -->
+    <!-- @solution-start -->
 
     <EditWishlistEntryDialog
       :entry="editingEntry"
       @close="editingEntry = null"
     />
+    <!-- @solution-end -->
+    <!-- @exercise-end -->
+    <!-- @exercise-begin nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen -->
+    <!-- @solution-start -->
     <PlanTripDialog
       :entry="planningEntry"
       @close="planningEntry = null"
     />
+    <!-- @solution-end -->
+    <!-- @exercise-end -->
   </section>
 </template>

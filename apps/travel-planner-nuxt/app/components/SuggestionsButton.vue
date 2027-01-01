@@ -11,6 +11,9 @@
  * „Zur Wishlist“. Die API prüft die Sitzung trotzdem selbst.
  *
  * „Prüfen & hinzufügen“ öffnet {@link AddWishlistEntryDialog} über dem Panel.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

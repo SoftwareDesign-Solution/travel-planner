@@ -2,31 +2,21 @@
  * Destination-Service – Lesezugriff auf den Reiseziel-Katalog.
  *
  * @remarks
- * Die Server-Routen unter `server/api/destinations/` lesen den Katalog über
- * diese Funktionen; der
- * Katalog ist für alle nur lesbar. Gleiche Funktionsnamen wie der
- * Destination-Service der React-App, aber gegen die Datenbank statt gegen die
- * Mock-API. Fehlt ein Reiseziel, liefern die Funktionen `null`; die Server-Route
- * antwortet dann mit 404.
+ * Der Katalog ist für alle nur lesbar. Fehlt ein Reiseziel, liefern die Funktionen
+ * `null`; die Server-Route antwortet dann mit 404.
  *
- * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
- * (Import: `prisma` aus `../db/prisma/client`).
- *
- * Datenbank-Zeilen werden mit einem Schema aus `drizzle-zod` geprüft
- * (`createSelectSchema`, JSON-Spalte genauer beschrieben) und dann in den
- * Domänentyp `Destination` umgewandelt: Die Datenbank liefert `null` für leere
- * Felder, die Domänen-Schemas erwarten `undefined`.
+ * @workshop nuxt
+ * @exercise nuxt/06.1 REST-API für Reiseziele erstellen\Liste der Reiseziele ausliefern
  */
 
-// import 'server-only'; – nicht nötig, Code in server/ landet nie im Browser
-
+/** @exercise-begin nuxt/10.4 Datenmodell erstellen und Reiseziele importieren\Reiseziele aus der Datenbank laden */
+/** @solution-start */
 /* Imports */
 import { asc, eq, inArray } from 'drizzle-orm';
 import { createSelectSchema } from 'drizzle-zod';
 
 import type { Destination } from '#shared/schemas/destination.schema';
 
-// import { prisma } from '../db/prisma/client';
 import { destinationDetailsSchema, seasonSchema } from '#shared/schemas/destination.schema';
 
 import { destinations } from '../db/drizzle/schemas/destinations';
@@ -71,6 +61,8 @@ export async function getDestinations(): Promise<Destination[]> {
   return rows.map(toDestination);
 }
 
+/** @exercise-begin nuxt/11.1 CRUD-Funktionen für die Wishlist implementieren\Wishlist-Service erstellen */
+/** @solution-start */
 /**
  * Lädt ein Reiseziel anhand seiner ID.
  *
@@ -83,6 +75,8 @@ export async function getDestinationById(id: number): Promise<Destination | null
   const [row] = await db.select().from(destinations).where(eq(destinations.id, id));
   return row ? toDestination(row) : null;
 }
+/** @solution-end */
+/** @exercise-end */
 
 /**
  * Lädt ein Reiseziel anhand seiner URL-Kennung (Detailseite).
@@ -111,3 +105,33 @@ export async function getDestinationsByIds(ids: number[]): Promise<Destination[]
   const byId = new Map(rows.map((row) => [row.id, toDestination(row)]));
   return ids.flatMap((id) => byId.get(id) ?? []);
 }
+/** @solution-end */
+/** @exercise-starter
+// Imports
+import { type Destination, destinationSchema } from '#shared/schemas/destination.schema';
+
+import data from '../db/seed/destinations.json';
+
+// Data
+
+// Vorläufig aus der JSON-Datei, geprüft mit dem Schema
+const destinations = destinationSchema.array().parse(data);
+
+// Functions
+
+// Lädt alle Reiseziele
+export async function getDestinations(): Promise<Destination[]> {
+  return destinations;
+}
+
+// Lädt ein Reiseziel anhand seiner URL-Kennung; `null`, wenn es keins gibt
+export async function getDestinationBySlug(slug: string): Promise<Destination | null> {
+  return destinations.find((destination) => destination.slug === slug) ?? null;
+}
+
+// Lädt mehrere Reiseziele in der Reihenfolge von `ids`; unbekannte IDs fehlen
+export async function getDestinationsByIds(ids: number[]): Promise<Destination[]> {
+  return ids.flatMap((id) => destinations.find((destination) => destination.id === id) ?? []);
+}
+*/
+/** @exercise-end */

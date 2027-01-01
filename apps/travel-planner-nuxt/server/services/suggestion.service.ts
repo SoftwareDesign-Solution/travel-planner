@@ -5,10 +5,12 @@
  * Wishlist und Reisezeitraum liest der Server selbst für den angemeldeten Benutzer
  * (`userId` aus der Sitzung). Der Browser schickt nur Wunsch und Auswahl mit – so
  * kann niemand Vorschläge zu fremden Wishlists abfragen.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */
-// import 'server-only'; – nicht nötig, Code in server/ landet nie im Browser
 
 import type { SuggestInfo } from '#shared/schemas/suggestion.schema';
 

@@ -1,5 +1,8 @@
 /**
  * Tests für die Kalender-Datei einer Reise.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

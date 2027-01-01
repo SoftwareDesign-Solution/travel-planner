@@ -12,6 +12,9 @@
  *
  * Eigene Verbindung statt `client.ts`: Der Seed läuft außerhalb von Nuxt,
  * dort gibt es kein `useRuntimeConfig`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/10.3 Datenmodell erstellen und Reiseziele importieren\Reiseziele importieren
  */
 
 /* Imports */
@@ -35,7 +38,7 @@ try {
 // Gleiche Variable wie runtimeConfig.databaseUrl in nuxt.config.ts
 const connectionString = process.env.NUXT_DATABASE_URL;
 if (!connectionString) {
-  throw new Error('NUXT_DATABASE_URL fehlt – siehe apps/travel-planner-nuxt/.env.example');
+  throw new Error('NUXT_DATABASE_URL fehlt – siehe .env.example');
 }
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString, max: 1 }) });

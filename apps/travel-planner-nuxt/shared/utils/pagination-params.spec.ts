@@ -1,5 +1,8 @@
 /**
  * Tests für `page` und `pageSize` in der Adresse.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

@@ -11,6 +11,9 @@
  *
  * Nuxt: Kopie aus travel-planner-vue; statt Auth-Store `useUserSession`,
  * statt `router.push` `navigateTo`, `NuxtLink` statt `RouterLink`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/15.2 Benutzerbezogene Navigation und Abmeldung erstellen\Abmelden
  */
 
 /* Imports */

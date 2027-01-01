@@ -19,10 +19,12 @@
  *
  * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
  * (Import: `prisma` aus `../db/prisma/client`).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen speichern
  */
 
 /* Imports */
-// import 'server-only'; – nicht nötig, Code in server/ landet nie im Browser
 
 import { and, asc, eq, sql } from 'drizzle-orm';
 

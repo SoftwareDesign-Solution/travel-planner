@@ -1,5 +1,8 @@
 /**
  * Tests für die Übernahme neuer Ziele ins Wishlist-Formular.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

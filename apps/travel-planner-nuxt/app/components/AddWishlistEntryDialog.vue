@@ -9,19 +9,27 @@
  * die gemeinsame Wishlist neu, und der Dialog schließt. Wie es weitergeht, entscheidet
  * die aufrufende Komponente über `success`: Vom Header aus geht es zur Wishlist.
  *
- * Ab Phase 11a öffnet auch das Seitenpanel „KI-Vorschläge“ diesen Dialog, um neue
+ * Seit den KI-Vorschlägen öffnet auch das Seitenpanel „KI-Vorschläge“ diesen Dialog, um neue
  * Ziele vor dem Speichern zu prüfen: mit Startwerten und Hinweis. Dort bleibt nach
  * `success` das Panel offen.
  *
  * Vue-App zum Vergleich: Pinia-Colada-Mutation `useCreateWishlistEntryMutation`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/12.2 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen
  */
 
 /* Imports */
+/** @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import type { SuggestionExtras } from '#shared/schemas/destination-details.schema';
+/** @solution-end */
+/** @exercise-end */
 import type { WishlistFormInput } from '#shared/schemas/wishlist.schema';
 
 /* Props */
-// Vor Phase 11a: nur `open`
+/** @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 const props = withDefaults(
   defineProps<{
     /** Dialog geöffnet. */
@@ -42,6 +50,14 @@ const props = withDefaults(
     submitLabel: 'Zur Wishlist hinzufügen',
   },
 );
+/** @solution-end */
+/** @exercise-starter
+defineProps<{
+  // Dialog geöffnet
+  open: boolean;
+}>();
+*/
+/** @exercise-end */
 
 /* Emits */
 const emit = defineEmits<{
@@ -62,13 +78,21 @@ const formError = ref<string | null>(null);
 async function handleSubmit(values: WishlistFormInput) {
   formError.value = null;
   try {
-    // Vor Phase 11a: body: values; ohne `extras` fehlt das Feld in der Anfrage
+    /** @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+    /** @solution-start */
     await $fetch('/api/wishlist', { method: 'POST', body: { ...values, extras: props.extras } });
+    /** @solution-end */
+    /** @exercise-starter
+    await $fetch('/api/wishlist', { method: 'POST', body: values });
+    */
+    /** @exercise-end */
+    /** @exercise-begin nuxt/13.2 Wishlist nach Änderungen aktualisieren\Nach Änderungen neu laden */
+    /** @solution-start */
     await refreshNuxtData('wishlist');
+    /** @solution-end */
+    /** @exercise-end */
     emit('success');
     emit('close');
-    // Vor Phase 11a: immer zur Wishlist, jetzt über `success` im Header
-    // await navigateTo('/wishlist');
   } catch (error) {
     formError.value = toServerErrorMessage(error);
   }
@@ -87,6 +111,8 @@ function handleClose() {
     title="Ziel hinzufügen"
     @close="handleClose"
   >
+    <!-- @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen -->
+    <!-- @solution-start -->
     <p
       v-if="hint"
       class="mb-5 rounded-lg border border-line bg-paper px-4 py-3 text-[13.5px] text-ink-soft"
@@ -99,5 +125,14 @@ function handleClose() {
       :form-error="formError"
       @submit="handleSubmit"
     />
+    <!-- @solution-end -->
+    <!-- @exercise-starter
+    <WishlistEntryForm
+      submit-label="Zur Wishlist hinzufügen"
+      :form-error="formError"
+      @submit="handleSubmit"
+    />
+    -->
+    <!-- @exercise-end -->
   </Modal>
 </template>

@@ -17,6 +17,9 @@
  * Die Check-Regel sichert den Zeitraum auch in der Datenbank ab; „Startdatum in
  * der Vergangenheit“ prüft nur das Formular, sonst ließen sich laufende Reisen
  * nicht mehr speichern. Datumswerte kommen als Text (`2027-04-12`, `mode: 'string'`).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen speichern
  */
 
 /* Imports */

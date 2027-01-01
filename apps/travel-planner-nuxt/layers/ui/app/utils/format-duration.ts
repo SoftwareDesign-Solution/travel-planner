@@ -3,8 +3,6 @@
  *
  * @remarks
  * Einzelwert („1 Tag“, „5 Tage“) oder Spanne („7–10 Tage“).
- *
- * Vor Phase 11b: `app/utils/format-duration.ts`.
  */
 
 /* Functions */

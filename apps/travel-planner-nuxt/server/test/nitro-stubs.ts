@@ -1,4 +1,11 @@
 /**
+ * Tests zu `nitro-stubs.ts`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
+ */
+
+/**
  * Nitro-Stubs – Server-Routen ohne laufenden Nuxt-Server testen.
  *
  * @remarks

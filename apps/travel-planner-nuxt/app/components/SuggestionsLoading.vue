@@ -5,6 +5,9 @@
  * @remarks
  * Jeder Treffer erscheint, sobald er gestreamt ist. Wie viele es am Ende werden, steht
  * vorher nicht fest (bis zu drei je Gruppe), deshalb zählt die Statuszeile nur mit.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 import type { PartialSuggestResponse } from '~/utils/suggestions-reducer';

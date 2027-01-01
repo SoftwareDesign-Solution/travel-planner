@@ -6,6 +6,9 @@
  * Der Link führt zur Seite des Bildes mit Urheber und Lizenz. Bei Bildern aus anderen
  * Quellen zeigt die Komponente nichts an. Farbe und Größe bestimmt die Umgebung über
  * `class`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Props */

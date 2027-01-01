@@ -2,41 +2,59 @@
  * Wishlist-Service – persönliche Wishlist-Einträge lesen und ändern.
  *
  * @remarks
- * Die Server-Routen unter `server/api/wishlist/` lesen und schreiben darüber. Jede
- * Funktion bekommt die `userId` des angemeldeten Benutzers (aus der Sitzung,
- * nie aus dem Formular) und filtert danach: Fremde Einträge sind schlicht
- * „nicht gefunden“ (`null` bzw. `false`) – wie die `600`-Regel von
- * json-server-auth in React und Vue.
+ * Jede Funktion bekommt die `userId` und filtert danach. Fremde Einträge gelten als
+ * nicht gefunden (`null` bzw. `false`). Ein Eintrag ist eine Kopie der Kartendaten.
  *
- * Ein Wishlist-Eintrag ist eine Kopie der Kartendaten. Einträge aus dem Katalog
- * behalten `destinationId`, `slug` und `details`; eigene Einträge („Ziel
- * hinzufügen“) haben sie nicht. Bearbeiten ersetzt alle Formularfelder
- * (`PUT`-Semantik), damit geleerte optionale Felder wirklich entfallen.
- *
- * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
- * (Import: `prisma` aus `../db/prisma/client`).
+ * @workshop nuxt
+ * @exercise nuxt/11.1 CRUD-Funktionen für die Wishlist implementieren\Wishlist-Service erstellen
  */
 
-// import 'server-only'; – nicht nötig, Code in server/ landet nie im Browser
-
 /* Imports */
+/** @exercise-begin nuxt/22.1 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Suche und Filter in die Datenbank verlagern */
+/** @solution-start */
 import { and, arrayContains, asc, desc, eq, ilike, or } from 'drizzle-orm';
+/** @solution-end */
+/** @exercise-starter
+import { and, asc, eq } from 'drizzle-orm';
+*/
+/** @exercise-end */
 import { createSelectSchema } from 'drizzle-zod';
 
+/** @exercise-begin nuxt/22.1 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Suche und Filter in die Datenbank verlagern */
+/** @solution-start */
 import type { DestinationFilter } from '#shared/schemas/destination-filter.schema';
+/** @solution-end */
+/** @exercise-end */
 import type { Destination } from '#shared/schemas/destination.schema';
 import type {
   CreateWishlist,
+  /** @exercise-begin nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen */
+  /** @solution-start */
   UpdateWishlist,
+  /** @solution-end */
+  /** @exercise-end */
   Wishlist,
+  /** @exercise-begin nuxt/12.1 Formular für eigene Ziele mit Validierung erstellen\Eingaben auf dem Server prüfen */
+  /** @solution-start */
   WishlistFormValues,
+  /** @solution-end */
+  /** @exercise-end */
 } from '#shared/schemas/wishlist.schema';
+/** @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen */
+/** @solution-start */
 import type { Pagination } from '#shared/utils/pagination-params';
+/** @solution-end */
+/** @exercise-end */
 
-// import type { Prisma } from '../db/prisma/generated/client';
-// import { prisma } from '../db/prisma/client';
+/** @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import { wishlistDetailsSchema } from '#shared/schemas/destination-details.schema';
 import { seasonSchema } from '#shared/schemas/destination.schema';
+/** @solution-end */
+/** @exercise-starter
+import { destinationDetailsSchema, seasonSchema } from '#shared/schemas/destination.schema';
+*/
+/** @exercise-end */
 
 import { wishlist } from '../db/drizzle/schemas/wishlist';
 import { db } from '../utils/db';
@@ -47,8 +65,14 @@ import { getDestinationById } from './destination.service';
 /** Zeile der Tabelle `wishlist`, aus der Drizzle-Tabelle erzeugt. */
 export const wishlistRowSchema = createSelectSchema(wishlist, {
   season: seasonSchema,
-  // Vor Phase 11a: details: destinationDetailsSchema.nullable(),
+  /** @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+  /** @solution-start */
   details: wishlistDetailsSchema.nullable(),
+  /** @solution-end */
+  /** @exercise-starter
+  details: destinationDetailsSchema.nullable(),
+  */
+  /** @exercise-end */
 });
 
 /* Functions */
@@ -99,6 +123,8 @@ export async function getWishlist(userId: number): Promise<Wishlist[]> {
   return rows.map(toWishlist);
 }
 
+/** @exercise-begin nuxt/22.1 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Suche und Filter in die Datenbank verlagern */
+/** @solution-start */
 /**
  * Maskiert `%`, `_` und `\` für ein LIKE-Muster.
  *
@@ -114,36 +140,42 @@ export function escapeLikePattern(text: string): string {
   return text.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
+/** @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen */
+/** @solution-start */
 /** Eine Seite der Wishlist und die Anzahl aller Treffer. */
 export interface WishlistSearchResult {
   items: Wishlist[];
   total: number;
 }
+/** @solution-end */
+/** @exercise-end */
 
 /**
- * Sucht und sortiert in der Wishlist eines Benutzers (Filterung auf dem Server).
+ * Sucht und sortiert in der Wishlist eines Benutzers.
  *
  * @remarks
- * Gleiche Regeln wie `filterDestinations` im Katalog: Suchtext in Titel, Land
- * oder Beschreibung (Groß-/Kleinschreibung egal), Saison, alle gewählten Tags,
- * Sortierung nach Name oder Preis. Die Bedingung auf `userId` gilt immer, auch
- * ohne Suchtext; `and()` und `or()` überspringen `undefined`.
- *
- * Offset-Pagination: Die Datenbank liefert nur die Zeilen der Seite
- * (`LIMIT`/`OFFSET`), eine zweite Abfrage zählt die Treffer. Bei gleichem Titel
- * oder Preis entscheidet die ID – sonst wäre die Reihenfolge offen und ein Eintrag
- * könnte auf zwei Seiten stehen.
+ * Gleiche Regeln wie `filterDestinations` im Katalog: Suchtext in Titel, Land oder
+ * Beschreibung, Saison, alle gewählten Tags. Die Bedingung auf `userId` gilt immer.
+ * Bei gleichem Titel oder Preis entscheidet die ID, damit die Reihenfolge eindeutig ist.
  *
  * @param userId - ID des angemeldeten Benutzers
  * @param filter - Geprüfter Filter aus den Suchparametern
- * @param pagination - Seite (ab 1) und Seitengröße
- * @returns Einträge der Seite und Anzahl aller Treffer; hinter der letzten Seite leer
  */
+/** @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen */
+/** @solution-start */
 export async function searchWishlist(
   userId: number,
   filter: DestinationFilter,
   { page, pageSize }: Pagination,
 ): Promise<WishlistSearchResult> {
+  /** @solution-end */
+  /** @exercise-starter
+export async function searchWishlist(
+  userId: number,
+  filter: DestinationFilter,
+): Promise<Wishlist[]> {
+  */
+  /** @exercise-end */
   const search = filter.search.trim();
   const pattern = `%${escapeLikePattern(search)}%`;
   const direction = filter.sortDirection === 'asc' ? asc : desc;
@@ -181,13 +213,8 @@ export async function searchWishlist(
     filter.tags.length > 0 ? arrayContains(wishlist.tags, filter.tags) : undefined,
   );
 
-  // Vor der Pagination: alle Treffer
-  // const rows = await db
-  //   .select()
-  //   .from(wishlist)
-  //   .where(where)
-  //   .orderBy(direction(sortColumn), asc(wishlist.id));
-  // return rows.map(toWishlist);
+  /** @exercise-begin nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen */
+  /** @solution-start */
   const [rows, total] = await Promise.all([
     db
       .select()
@@ -199,7 +226,19 @@ export async function searchWishlist(
     db.$count(wishlist, where),
   ]);
   return { items: rows.map(toWishlist), total };
+  /** @solution-end */
+  /** @exercise-starter
+  const rows = await db
+    .select()
+    .from(wishlist)
+    .where(where)
+    .orderBy(direction(sortColumn), asc(wishlist.id));
+  return rows.map(toWishlist);
+  */
+  /** @exercise-end */
 }
+/** @solution-end */
+/** @exercise-end */
 
 /**
  * Sucht den Eintrag eines Benutzers zu einem Reiseziel aus dem Katalog.
@@ -229,7 +268,7 @@ export async function findWishlistEntry(
  * @remarks
  * Die Kartendaten kommen aus der Datenbank, nicht vom Client – die Server
  * Action bekommt nur die ID. Ist das Reiseziel schon gemerkt, wird der
- * vorhandene Eintrag zurückgegeben (wie im Service der React-App); die
+ * vorhandene Eintrag zurückgegeben; die
  * Unique-Einschränkung `(user_id, destination_id)` verhindert Duplikate auch bei
  * gleichzeitigen Klicks.
  *
@@ -255,18 +294,23 @@ export async function addToWishlist(
   return findWishlistEntry(destinationId, userId);
 }
 
+/** @exercise-begin nuxt/12.1 Formular für eigene Ziele mit Validierung erstellen\Eingaben auf dem Server prüfen */
+/** @solution-start */
 /**
  * Legt einen eigenen Eintrag ohne Katalog-Bezug an („Ziel hinzufügen“).
  *
  * @param values - Geprüfte Formularwerte (`wishlistFormSchema`)
  * @param userId - ID des angemeldeten Benutzers
- * @param extras - Slug und Zusatzinformationen der KI; fehlen bei selbst angelegten Zielen
  * @returns Der angelegte Eintrag
  */
 export async function createOwnWishlistEntry(
   values: WishlistFormValues,
   userId: number,
+  /** @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+  /** @solution-start */
   extras?: Pick<Wishlist, 'slug' | 'details'>,
+  /** @solution-end */
+  /** @exercise-end */
 ): Promise<Wishlist> {
   // Prisma:
   // const row = await prisma.wishlist.create({
@@ -274,7 +318,14 @@ export async function createOwnWishlistEntry(
   // });
   const [row] = await db
     .insert(wishlist)
+    /** @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+    /** @solution-start */
     .values({ ...values, userId, ...extras })
+    /** @solution-end */
+    /** @exercise-starter
+    .values({ ...values, userId })
+    */
+    /** @exercise-end */
     .returning();
   return toWishlist(row);
 }
@@ -308,7 +359,11 @@ export async function replaceWishlistEntry(
     .returning();
   return row ? toWishlist(row) : null;
 }
+/** @solution-end */
+/** @exercise-end */
 
+/** @exercise-begin nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen */
+/** @solution-start */
 /**
  * Ändert einzelne Felder eines Eintrags (`PATCH`-Semantik).
  *
@@ -339,6 +394,8 @@ export async function updateWishlistEntry(
     .returning();
   return row ? toWishlist(row) : null;
 }
+/** @solution-end */
+/** @exercise-end */
 
 /**
  * Entfernt einen Eintrag aus der Wishlist.

@@ -4,6 +4,9 @@
  * @remarks
  * Gesucht wird erst beim Speichern: Im Panel sind die Höhepunkte nicht zu sehen, und für
  * verworfene Vorschläge wäre die Suche umsonst.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

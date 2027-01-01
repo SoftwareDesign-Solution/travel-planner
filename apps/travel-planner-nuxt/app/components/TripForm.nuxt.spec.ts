@@ -4,6 +4,9 @@
  * @remarks
  * Wie die übrigen Komponententests der Nuxt-App mit `mountSuspended`;
  * `flushPromises` wartet, bis Vue Hook Form geprüft und gerendert hat.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

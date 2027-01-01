@@ -11,6 +11,9 @@
  * Nuxt und Next.js teilen die Datenbank, die Anmeldung aber nicht: Konten
  * beider Apps nutzen verschiedene Hash-Formate und funktionieren nur in der
  * App, in der sie angelegt wurden.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/14.2 Registrierung und Anmeldung implementieren\Konto registrieren
  */
 
 /* Imports */

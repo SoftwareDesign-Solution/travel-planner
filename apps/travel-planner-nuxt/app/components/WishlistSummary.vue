@@ -4,8 +4,11 @@
  *
  * @remarks
  * „Zeitraum festlegen“ bzw. „Ändern“ öffnet {@link TravelPeriodDialog}. Der Zeitraum
- * gilt für die KI-Vorschläge (Phase 11a) und ist unabhängig von den geplanten Reisen.
+ * gilt für die KI-Vorschläge und ist unabhängig von den geplanten Reisen.
  * Ist er vorbei, sagt die Leiste das dazu, statt ihn stillschweigend auszublenden.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

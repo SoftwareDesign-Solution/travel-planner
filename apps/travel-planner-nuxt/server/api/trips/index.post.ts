@@ -6,6 +6,9 @@
  * Browser (`createTripFormSchema`); den heutigen Tag bestimmt der Server, nicht
  * der Client. Gehört der Wishlist-Eintrag nicht dem Benutzer (oder gibt es ihn
  * nicht mehr), legt `createTrip` nichts an und die Route antwortet mit `404`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen speichern
  */
 
 /* Imports */

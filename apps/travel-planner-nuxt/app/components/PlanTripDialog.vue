@@ -9,6 +9,9 @@
  * (die Karte zeigt „Geplant: …“) und der Dialog schließt.
  *
  * Vue-App zum Vergleich: Pinia-Colada-Mutation `usePlanTripMutation`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */

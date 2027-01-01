@@ -10,6 +10,9 @@
  * Abbrechen läuft über einen `AbortController` je Anfrage; der Server beendet
  * daraufhin auch seine Arbeit. Normale Variablen statt `ref` halten, was nichts in der
  * Ansicht ändert: die laufende und die letzte Anfrage sowie die schon gezeigten Ziele.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

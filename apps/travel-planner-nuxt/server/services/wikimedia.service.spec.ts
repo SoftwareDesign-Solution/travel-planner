@@ -1,5 +1,8 @@
 /**
  * Tests für die Bildsuche mit nachgebauten Antworten – ohne Internet.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

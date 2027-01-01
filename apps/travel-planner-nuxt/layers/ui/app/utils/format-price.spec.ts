@@ -1,3 +1,10 @@
+/**
+ * Tests zu `format-price`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
+ */
+
 import { formatPrice } from './format-price';
 
 describe('formatPrice', () => {

@@ -1,5 +1,8 @@
 /**
  * Tests für den Reisezeitraum-Service mit nachgebautem Drizzle-Client – ohne Datenbank.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

@@ -35,11 +35,6 @@ defineProps<{
 const filter = defineModel<DestinationFilter>({ required: true });
 
 /* Slots */
-// Vor der Angleichung ans Mockup: Überschrift über den Slot `heading`
-// const slots = defineSlots<{
-//   /** Überschrift und Einleitung der Seite, links neben den Bedienelementen. */
-//   heading?: () => unknown;
-// }>();
 
 /* Composables */
 // Eindeutige IDs, damit die Komponente mehrfach auf einer Seite stehen kann
@@ -111,73 +106,6 @@ function reset() {
     aria-label="Filter"
     class="mb-6 rounded-xl border border-line bg-white p-6"
   >
-    <!-- Vor der Angleichung ans Mockup: Bedienelemente im Seitenkopf neben dem Slot `heading`
-  <header class="mb-8 flex flex-wrap items-end justify-between gap-6">
-    <div v-if="slots.heading">
-      <slot name="heading" />
-    </div>
-
-    <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-      <label :for="`${id}-season`" class="sr-only">Saison</label>
-      <select :id="`${id}-season`" v-model="season" class="field cursor-pointer sm:w-48">
-        <option :value="null">Alle Saisons</option>
-        <option v-for="option in SEASONS" :key="option" :value="option">
-          {{ option }}
-        </option>
-      </select>
-
-      <label :for="`${id}-sort`" class="sr-only">Sortieren nach</label>
-      <select :id="`${id}-sort`" v-model="sortField" class="field cursor-pointer sm:w-44">
-        <option v-for="field in SORT_FIELDS" :key="field" :value="field">
-          Sortieren: {{ SORT_FIELD_LABELS[field] }}
-        </option>
-      </select>
-
-      <button
-        type="button"
-        :aria-label="`Sortierrichtung: ${SORT_DIRECTION_LABELS[filter.sortDirection]}, umschalten`"
-        :title="SORT_DIRECTION_LABELS[filter.sortDirection]"
-        class="btn-ghost cursor-pointer px-3.5"
-        @click="toggleSortDirection"
-      >
-        <span aria-hidden="true">{{ filter.sortDirection === 'asc' ? '↑' : '↓' }}</span>
-      </button>
-
-      <label :for="`${id}-search`" class="sr-only">Ziel suchen</label>
-      <input
-        :id="`${id}-search`"
-        v-model="search"
-        type="search"
-        placeholder="Ziel suchen"
-        class="field sm:w-64"
-      />
-    </div>
-  </header>
-
-  <div v-if="availableTags.length > 0" class="mb-6 flex flex-wrap items-start justify-between gap-4">
-    <ul class="flex flex-wrap gap-2" aria-label="Nach Tags filtern">
-      <li v-for="tag in availableTags" :key="tag">
-        <button
-          type="button"
-          :aria-pressed="isSelected(tag)"
-          :class="isSelected(tag) ? 'chip border-teal bg-teal-soft text-teal-ink' : 'chip'"
-          @click="toggleTag(tag)"
-        >
-          {{ tag }}
-        </button>
-      </li>
-    </ul>
-
-    <button
-      v-if="hasActiveFilter"
-      type="button"
-      class="focus-ring shrink-0 cursor-pointer rounded py-1.5 text-[13px] font-medium text-teal-ink underline underline-offset-4 hover:text-teal-dark"
-      @click="reset"
-    >
-      Filter zurücksetzen
-    </button>
-  </div>
-    -->
 
     <div class="grid gap-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
       <div>

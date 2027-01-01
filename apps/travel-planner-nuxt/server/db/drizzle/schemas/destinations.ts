@@ -7,6 +7,9 @@
  * Seed befüllt. Die Zusatzinformationen der Detailseite (Flugzeit, Kosten,
  * Highlights …) liegen als JSON in `details`, weil sie nur gemeinsam gelesen
  * werden.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/10.1 Datenmodell erstellen und Reiseziele importieren\Tabellen definieren
  */
 
 /* Imports */

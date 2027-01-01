@@ -5,6 +5,9 @@
  * Geprüft wird, was der Service an Drizzle übergibt (Tabelle, Werte, Bedingung)
  * und wie er die Antwort umwandelt. Wichtig ist vor allem, dass jede Abfrage nach
  * der `userId` filtert: Fremde Einträge sind „nicht gefunden“.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

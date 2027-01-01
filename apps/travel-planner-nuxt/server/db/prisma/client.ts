@@ -10,10 +10,12 @@
  * Nuxt: liegt bewusst nicht in `server/utils/`, damit `db` und der Prisma-Client nicht doppelt
  * auto-importiert wird – Services importieren den Prisma-Client ausdrücklich.
  * `server-only` braucht es nicht, Code in `server/` landet nie im Browser.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/10.1 Datenmodell erstellen und Reiseziele importieren\Tabellen definieren
  */
 
 /* Imports */
-// import 'server-only';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 import { PrismaClient } from './generated/client';
@@ -31,10 +33,6 @@ import { PrismaClient } from './generated/client';
  * @returns Prisma-Client mit kleinem Verbindungspool
  */
 function connect(connectionString: string | undefined): PrismaClient {
-  // Vor dem Umbau auf die Konstante `prisma`: Fehler schon beim Aufbau
-  // if (!connectionString) {
-  //   throw new Error('NUXT_DATABASE_URL fehlt – siehe apps/travel-planner-nuxt/.env.example');
-  // }
   // Wenige Verbindungen reichen; Neon begrenzt sie im kostenlosen Tarif
   return new PrismaClient({ adapter: new PrismaPg({ connectionString, max: 3 }) });
 }
@@ -56,8 +54,3 @@ export const prisma: PrismaClient = (globalForPrisma.travelPlannerPrisma ??= con
   useRuntimeConfig().databaseUrl,
 ));
 
-// Vorher als Funktion db(), Aufruf mit db().destination.findMany() …
-// export function db(): PrismaClient {
-//   globalForPrisma.travelPlannerPrisma ??= connect(useRuntimeConfig().databaseUrl);
-//   return globalForPrisma.travelPlannerPrisma;
-// }

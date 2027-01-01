@@ -6,14 +6,14 @@
  * Kleines Bild, Titel mit Land, Preis und empfohlene Dauer. Nimmt einen
  * Wishlist-Eintrag (neue Reise) oder eine Reise (Bearbeiten) – beide haben
  * dieselben Kartendaten.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */
 import type { Trip } from '#shared/schemas/trip.schema';
 
-// Vorher: fester Pfad, jetzt automatischer Import aus dem Layer `ui` (Phase 11b)
-// import { formatDuration } from '~/utils/format-duration';
-// import { formatPrice } from '~/utils/format-price';
 
 /* Props */
 defineProps<{
@@ -30,7 +30,7 @@ defineProps<{
       alt=""
       class="slot aspect-[4/3] w-20 shrink-0 rounded-lg object-cover"
     >
-    <!-- Ohne Bild (eigene Ziele, ab Phase 11a) nur das Streifenmuster aus `slot` -->
+    <!-- Ohne Bild (eigene Ziele) nur das Streifenmuster aus `slot` -->
     <div
       v-else
       class="slot aspect-[4/3] w-20 shrink-0 rounded-lg"
@@ -43,10 +43,14 @@ defineProps<{
         {{ formatPrice(destination.price, { from: true }) }} ·
         {{ formatDuration(destination.duration, destination.durationMax) }}
       </p>
+      <!-- @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen -->
+      <!-- @solution-start -->
       <ImageSource
         :image-url="destination.imageUrl"
         class="mt-0.5 text-[11px] text-ink-mute"
       />
+      <!-- @solution-end -->
+      <!-- @exercise-end -->
     </div>
   </div>
 </template>

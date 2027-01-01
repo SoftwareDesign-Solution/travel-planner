@@ -5,8 +5,6 @@
  * @remarks
  * Mit `onRetry` erscheint ein Button „Erneut versuchen“.
  * Wird von Screenreadern sofort angesagt (`role="alert"`).
- *
- * Vor Phase 11b: `app/components/ErrorState.vue`.
  */
 
 /* Imports */

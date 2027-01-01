@@ -9,6 +9,9 @@
  * Speichert mit `$fetch` an `PUT /api/trips/:id`, danach `refreshNuxtData('trips')`.
  *
  * Vue-App zum Vergleich: Pinia-Colada-Mutation `useEditTripMutation`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */

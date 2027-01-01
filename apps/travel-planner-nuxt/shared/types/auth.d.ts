@@ -8,8 +8,8 @@
  * Gespeichert wird der öffentliche Benutzer ohne Passwort-Hash – das Cookie
  * ist verschlüsselt, landet aber im Browser.
  *
- * Next.js zum Vergleich: Das Cookie enthält nur die `userId`, der Benutzer wird
- * bei jeder Anfrage aus der Datenbank gelesen (`getCurrentUser`).
+ * @workshop nuxt
+ * @exercise nuxt/14.1 Registrierung und Anmeldung implementieren\Nuxt Auth Utils einrichten
  */
 
 declare module '#auth-utils' {

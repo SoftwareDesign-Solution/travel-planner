@@ -6,6 +6,9 @@
  * Technisch Radiobuttons: Pfeiltasten, Gruppenname und Sperren einzelner Werte
  * bringt der Browser mit. `generic` macht aus den Optionen einen Typ: `change` liefert
  * genau einen der Werte, nicht irgendeinen Text.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Props */

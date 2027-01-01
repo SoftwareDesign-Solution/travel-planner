@@ -1,5 +1,8 @@
 /**
  * Tests für GET /api/trips/:id/calendar.ics.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

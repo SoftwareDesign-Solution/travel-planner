@@ -6,6 +6,9 @@
  * „Startdatum in der Vergangenheit“ bestimmt der Server. Es gibt nur einen Zeitraum
  * je Benutzer, deshalb ohne ID in der Adresse (Next.js: Server Action
  * `updateTravelPeriod`).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

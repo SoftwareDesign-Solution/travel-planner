@@ -9,6 +9,9 @@
  * Next.js: die Seite gibt `today` als Prop an die Client-Komponenten.
  *
  * @returns Reaktiver Wert mit dem heutigen Tag
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 export function useToday() {
   return useState('today', () => toIsoDate(new Date()));

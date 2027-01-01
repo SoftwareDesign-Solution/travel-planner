@@ -9,6 +9,9 @@
  *
  * Den Datenzugriff übernimmt der Trip-Service der App. Das Modul gehört damit
  * fest zu dieser App; ein veröffentlichtes Modul bekäme die Daten von außen.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/19.2 Kalender-Export als Modul und UI-Komponenten als Layer bereitstellen\Kalender-Datei ausliefern
  */
 
 /* Imports */

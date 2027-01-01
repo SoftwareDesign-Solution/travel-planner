@@ -11,6 +11,9 @@
  * Nach außen gibt es nur Text im Format `JJJJ-MM-TT` wie im Rest der App. Die
  * Bibliothek rechnet mit `CalendarDate` aus `@internationalized/date`, einem
  * Kalendertag ohne Uhrzeit und Zeitzone; beides bleibt hier.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

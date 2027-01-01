@@ -2,16 +2,12 @@
  * Auth-Service – Benutzer in der Datenbank suchen und anlegen.
  *
  * @remarks
- * Nur der Datenzugriff: Passwort hashen und prüfen sowie die Sitzung (Cookie)
- * übernehmen die Server-Routen unter `server/api/auth/` (Phase 8). Nach außen
- * geht nie der Passwort-Hash – {@link findUserByEmail} liefert ihn nur für die
- * Anmeldung, alle anderen Funktionen einen `PublicUser`.
+ * Nur der Datenzugriff. Passwort und Sitzung behandeln die Server-Routen unter
+ * `server/api/auth/`. Den Passwort-Hash liefert nur `findUserByEmail`.
  *
- * Aktiv ist Drizzle. Die Prisma-Variante steht jeweils auskommentiert darüber
- * (Import: `prisma` aus `../db/prisma/client`).
+ * @workshop nuxt
+ * @exercise nuxt/11.1 CRUD-Funktionen für die Wishlist implementieren\Wishlist-Service erstellen
  */
-
-// import 'server-only'; – nicht nötig, Code in server/ landet nie im Browser
 
 /* Imports */
 import { eq } from 'drizzle-orm';
@@ -20,8 +16,8 @@ import type { PublicUser } from '#shared/schemas/user.schema';
 
 import { users } from '../db/drizzle/schemas/users';
 import { db } from '../utils/db';
-// import { Prisma } from '../db/prisma/generated/client';
-// import { prisma } from '../db/prisma/client';
+/** @exercise-begin nuxt/14.2 Registrierung und Anmeldung implementieren\Konto registrieren */
+/** @solution-start */
 
 /* Interfaces / Types */
 
@@ -38,6 +34,9 @@ export interface CreateUserInput {
   passwordHash: string;
 }
 
+/** @solution-end */
+/** @exercise-end */
+
 /* Functions */
 
 /** Spalten eines `PublicUser`, ohne Passwort-Hash. */
@@ -47,6 +46,24 @@ const publicColumns = {
   lastName: users.lastName,
   email: users.email,
 };
+
+/** @exercise-begin nuxt/17.1 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Wishlist absichern */
+/** @solution-start */
+/** @solution-end */
+/** @exercise-starter
+// Vorläufig arbeiten alle mit dem Testkonto aus dem Seed
+const TEST_USER_EMAIL = 'anna@example.com';
+
+// Liefert das Testkonto Anna; Aufgabe 17 ersetzt die Funktion durch die echte Sitzung
+export async function getTestUser(): Promise<PublicUser> {
+  const [row] = await db.select(publicColumns).from(users).where(eq(users.email, TEST_USER_EMAIL));
+  if (!row) throw new Error('Das Testkonto fehlt. Bitte pnpm db:seed ausführen.');
+  return row;
+}
+*/
+/** @exercise-end */
+/** @exercise-begin nuxt/14.3 Registrierung und Anmeldung implementieren\Mit E-Mail und Passwort anmelden */
+/** @solution-start */
 
 /**
  * Sucht einen Benutzer anhand seiner E-Mail (Anmeldung).
@@ -61,6 +78,10 @@ export async function findUserByEmail(email: string): Promise<UserWithPasswordHa
   const [row] = await db.select().from(users).where(eq(users.email, email.toLowerCase()));
   return row ?? null;
 }
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen */
+/** @solution-start */
 
 /**
  * Lädt einen Benutzer anhand seiner ID, z. B. für die aktuelle Sitzung.
@@ -77,6 +98,10 @@ export async function findUserById(id: number): Promise<PublicUser | null> {
   const [row] = await db.select(publicColumns).from(users).where(eq(users.id, id));
   return row ?? null;
 }
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/14.2 Registrierung und Anmeldung implementieren\Konto registrieren */
+/** @solution-start */
 
 /**
  * Legt einen neuen Benutzer an (Registrierung).
@@ -104,3 +129,5 @@ export async function createUser(input: CreateUserInput): Promise<PublicUser | n
     .returning(publicColumns);
   return row ?? null;
 }
+/** @solution-end */
+/** @exercise-end */

@@ -15,6 +15,9 @@
  * einer Seite rendert die Komponente nichts.
  *
  * Next.js zum Vergleich: dort ist die ganze Pagination selbst gebaut.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen
  */
 
 /* Props */

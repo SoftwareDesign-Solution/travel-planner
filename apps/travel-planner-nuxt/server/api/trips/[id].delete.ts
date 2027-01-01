@@ -4,6 +4,9 @@
  * @remarks
  * Gelöscht wird nur, wenn die Reise dem angemeldeten Benutzer gehört; eine
  * fremde oder unbekannte ID ergibt `404`. Bei Erfolg `204` ohne Inhalt.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen speichern
  */
 
 /* Imports */

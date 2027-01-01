@@ -1,5 +1,8 @@
 /**
  * Tests für POST /api/auth/register.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

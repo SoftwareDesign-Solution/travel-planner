@@ -4,6 +4,9 @@
  * @remarks
  * Das Beispiel ist das aus dem Mockup (`docs/mockup/ki-3-entwickleransicht.png`):
  * Wishlist mit Kyoto, Norwegischen Fjorden und Edinburgh, Reise über Neujahr.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

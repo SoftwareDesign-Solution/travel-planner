@@ -14,9 +14,11 @@
  *
  * Karten-Aktionen: „Bearbeiten“ öffnet `EditTripDialog`, „Löschen“ fragt in der
  * Karte nach und ruft `DELETE /api/trips/:id`; das Ziel bleibt in der Wishlist.
- * „In den Kalender“ (`TripCalendarButton`) kommt aus dem Modul `trip-calendar`.
  *
  * Vue-App zum Vergleich: `TripsPage.vue` mit `useTripsQuery` (Pinia Colada).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */
@@ -166,12 +168,15 @@ async function handleRemove(id: number) {
               :trip="trip"
               :status="getTripStatus(trip, today)"
             >
-              <!-- Vorher: nur Bearbeiten und Löschen, ohne Kalender-Datei (Phase 11b) -->
               <template #actions>
+                <!-- @exercise-begin nuxt/19.2 Kalender-Export als Modul und UI-Komponenten als Layer bereitstellen\Kalender-Datei ausliefern -->
+                <!-- @solution-start -->
                 <TripCalendarButton
                   :trip="trip"
                   class="mb-1"
                 />
+                <!-- @solution-end -->
+                <!-- @exercise-end -->
                 <EditDeleteActions
                   :title="`Reise nach ${trip.title}`"
                   editable

@@ -9,6 +9,9 @@
  * mehrmals bereist werden.
  *
  * Nuxt: aus der Vue-App, `NuxtLink` statt `RouterLink`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen
  */
 
 /* Imports */

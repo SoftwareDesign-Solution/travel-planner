@@ -8,6 +8,9 @@
  * Browser schickt das Sitzungs-Cookie von selbst mit. `<a>` statt `<NuxtLink>`,
  * weil das Ziel eine Server-Route ist und keine Seite. Den Dateinamen gibt der
  * Server vor (`Content-Disposition`).
+ *
+ * @workshop nuxt
+ * @exercise nuxt/19.2 Kalender-Export als Modul und UI-Komponenten als Layer bereitstellen\Kalender-Datei ausliefern
  */
 
 /* Imports */

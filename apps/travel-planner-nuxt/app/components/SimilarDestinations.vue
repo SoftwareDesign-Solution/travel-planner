@@ -9,6 +9,9 @@
  *
  * Nuxt: Kopie aus travel-planner-vue; `formatDuration` und `formatPrice`
  * kommen automatisch aus `app/utils/`.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/07.2 Reiseziele über die REST-API laden\Detailseite laden
  */
 
 /* Imports */

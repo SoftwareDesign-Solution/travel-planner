@@ -1,39 +1,54 @@
 /**
- * Drizzle-Client – Verbindung zur PostgreSQL-Datenbank (lokal per Docker oder Neon).
+ * Drizzle-Client – Verbindung zur PostgreSQL-Datenbank.
  *
  * @remarks
- * Nutzt den normalen Postgres-Treiber `pg` (TCP). Der funktioniert für beide
- * Varianten: lokal und bei Neon (mit `sslmode=require` in der `DATABASE_URL`).
- * Den HTTP-Treiber von Neon (`@neondatabase/serverless`) braucht es nur für
- * Edge-Runtimes; die Server-Routen laufen in Node.js.
+ * Nutzt den Postgres-Treiber `pg`, lokal mit Docker genauso wie mit Neon. Die Adresse
+ * kommt aus der privaten `runtimeConfig` (`NUXT_DATABASE_URL`). Code in `server/` landet
+ * nie im Browser.
  *
- * Nuxt: Dateien in `server/utils/` importiert Nitro automatisch in allen
- * Server-Routen; die Services importieren `db` trotzdem ausdrücklich, damit
- * sichtbar bleibt, woher er kommt. `server-only` braucht es nicht – Code in
- * `server/` landet nie im Browser. Die Adresse kommt aus `runtimeConfig`
- * (`NUXT_DATABASE_URL`, dieselbe Datenbank wie travel-planner-next).
- *
- * Kopie von `src/db/drizzle/client.ts` aus travel-planner-next.
+ * @workshop nuxt
+ * @exercise nuxt/09.2 PostgreSQL mit dem Travel Planner verbinden\Verbindung herstellen
  */
 
 /* Imports */
-// import 'server-only';
 import { drizzle } from 'drizzle-orm/node-postgres';
 
+/** @exercise-begin nuxt/10.1 Datenmodell erstellen und Reiseziele importieren\Tabellen definieren */
+/** @solution-start */
 import { destinations } from '../db/drizzle/schemas/destinations';
+/** @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+/** @solution-start */
 import { suggestionRequests } from '../db/drizzle/schemas/suggestion-requests';
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen speichern */
+/** @solution-start */
 import { trips } from '../db/drizzle/schemas/trips';
+/** @solution-end */
+/** @exercise-end */
 import { users } from '../db/drizzle/schemas/users';
 import { wishlist } from '../db/drizzle/schemas/wishlist';
 
 /* Konstanten */
 
 /** Alle Tabellen; damit kennt Drizzle die Tabellen auch für `db.query.<tabelle>`. */
-// Vor Phase 11: ohne Reisen
-// const schema = { destinations, users, wishlist };
-// Vor Phase 11a: ohne Anfragen der KI-Vorschläge
-// const schema = { destinations, trips, users, wishlist };
-const schema = { destinations, suggestionRequests, trips, users, wishlist };
+const schema = {
+  destinations,
+  /** @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
+  /** @solution-start */
+  suggestionRequests,
+  /** @solution-end */
+  /** @exercise-end */
+  /** @exercise-begin nuxt/17.2 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen speichern */
+  /** @solution-start */
+  trips,
+  /** @solution-end */
+  /** @exercise-end */
+  users,
+  wishlist,
+};
+/** @solution-end */
+/** @exercise-end */
 
 /* Funktionen */
 
@@ -51,14 +66,17 @@ function connect(connectionString: string | undefined) {
   // Kein Fehler, wenn die Adresse fehlt: Der Pool von `pg` verbindet sich erst bei der
   // ersten Abfrage, `nuxt build` läuft also auch ohne Datenbank. Fehlt die Adresse zur
   // Laufzeit, versucht `pg` die Standardwerte (`localhost:5432`) und meldet `ECONNREFUSED`.
-  // Vor dem Umbau auf die Konstante `db`:
-  // if (!connectionString) {
-  //   throw new Error('NUXT_DATABASE_URL fehlt – siehe apps/travel-planner-nuxt/.env.example');
-  // }
   // Wenige Verbindungen reichen; Neon begrenzt sie im kostenlosen Tarif
   // casing: Spalten in der Datenbank snake_case (user_id), im Code camelCase (userId);
   // gleiche Einstellung wie in drizzle.config.ts
+  /** @exercise-begin nuxt/10.1 Datenmodell erstellen und Reiseziele importieren\Tabellen definieren */
+  /** @solution-start */
   return drizzle({ connection: { connectionString, max: 3 }, schema, casing: 'snake_case' });
+  /** @solution-end */
+  /** @exercise-starter
+  return drizzle({ connection: { connectionString, max: 3 }, casing: 'snake_case' });
+  */
+  /** @exercise-end */
 }
 
 /** Typ des Drizzle-Clients. */
@@ -78,8 +96,7 @@ const globalForDb = globalThis as typeof globalThis & { travelPlannerDb?: Databa
  * Gemeinsamer Drizzle-Client für `runtimeConfig.databaseUrl` (`NUXT_DATABASE_URL`).
  *
  * @remarks
- * Eine Konstante wie im Next.js-Projekt. Die Verbindung entsteht trotzdem erst bei
- * der ersten Abfrage, siehe `connect`. `useRuntimeConfig()` ohne `event`: Der Client
+ * Die Verbindung entsteht erst bei der ersten Abfrage, siehe `connect`. `useRuntimeConfig()` ohne `event`: Der Client
  * gehört zu keiner einzelnen Anfrage, die `NUXT_`-Variablen übernimmt Nitro trotzdem
  * zur Laufzeit.
  */
@@ -87,8 +104,3 @@ export const db: Database = (globalForDb.travelPlannerDb ??= connect(
   useRuntimeConfig().databaseUrl,
 ));
 
-// Vorher als Funktion, Aufruf mit db().select() …
-// export function db(): Database {
-//   globalForDb.travelPlannerDb ??= connect(useRuntimeConfig().databaseUrl);
-//   return globalForDb.travelPlannerDb;
-// }

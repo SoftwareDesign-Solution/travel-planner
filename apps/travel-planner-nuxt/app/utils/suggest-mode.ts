@@ -4,6 +4,9 @@
  * @remarks
  * Eigene Datei, weil Auswahl und Ergebnisansicht sie brauchen und eine `.vue`-Datei
  * mit `<script setup>` keine Werte exportieren kann.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen
  */
 
 /* Imports */

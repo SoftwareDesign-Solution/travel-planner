@@ -12,6 +12,9 @@
  *
  * Next.js zum Vergleich: `ResultInfo`, `PageSizeSelect` und `FocusOnPageChange`
  * sind dort getrennt, weil nur die letzten beiden im Browser laufen.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/22.2 Filterung der Wishlist mit einem KI-Agenten auf den Server verlagern\Paginierung ergänzen
  */
 
 /* Props */

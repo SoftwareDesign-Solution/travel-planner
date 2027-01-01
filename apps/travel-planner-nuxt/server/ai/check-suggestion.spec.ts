@@ -1,5 +1,8 @@
 /**
  * Tests für die Prüfung der Treffer.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */

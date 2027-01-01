@@ -1,12 +1,5 @@
 /**
- * Konfiguration für die Prisma-CLI – Pfade und Verbindung.
- *
- * @remarks
- * Alles zu Prisma liegt in `server/db/prisma/` (Kopie aus travel-planner-next).
- * Prisma 7 liest die Verbindung nicht mehr aus `schema.prisma`, sondern von
- * hier. Im Referenzprojekt migriert travel-planner-next die gemeinsame
- * Datenbank mit Drizzle; im Nuxt-Workshop (eigene Datenbank je Termin) führt
- * die Nuxt-App Migration und Seed selbst aus, wenn die Teilnehmer Prisma wählen.
+ * Konfiguration für die Prisma-CLI – Pfade und Verbindung (nur zum Vergleich mit Drizzle).
  */
 
 /* Imports */
@@ -25,7 +18,7 @@ export default defineConfig({
   schema: 'server/db/prisma/schema.prisma',
   migrations: {
     path: 'server/db/prisma/migrations',
-    // pnpm nuxt:prisma:seed
+    // pnpm prisma:seed
     seed: 'jiti server/db/prisma/seed.ts',
   },
   datasource: {

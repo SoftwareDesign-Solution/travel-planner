@@ -3,29 +3,31 @@
  * AppHeader – Kopfzeile mit Logo, Hauptnavigation und Konto-Bereich.
  *
  * @remarks
- * Gleich für Katalog und Wishlist; nur der rechte Bereich wechselt mit dem
- * Login-Status: Angemeldet erscheinen „Ziel hinzufügen“ und das Benutzermenü,
- * sonst Anmelden und Registrieren. Den Status liefert `useUserSession` von
- * nuxt-auth-utils – schon beim Server-Rendern, das HTML zeigt also gleich den
- * richtigen Zustand (Vue: Auth-Store, Next.js: `getCurrentUser` im Server-Header).
- * „Ziel hinzufügen“ öffnet das Modal für eigene Wishlist-Einträge. „KI-Vorschläge“ ist
- * immer da und führt ohne Anmeldung zum Login.
- *
- * Nuxt: `NuxtLink` statt `RouterLink` – Komponenten wie diese und `NuxtLink`
- * werden automatisch importiert. Mit `custom` liefert `NuxtLink` wie
- * `RouterLink` `href`, `navigate` und `isActive`, damit der aktive Eintrag
- * unterstrichen werden kann (React: `NavLink`, Next.js: `usePathname`).
+ * Mit `custom` liefert `NuxtLink` `href`, `navigate` und `isActive`. So lässt sich der
+ * Eintrag der aktuellen Seite unterstreichen.
  */
 
 /* Composables */
-const { loggedIn, user } = useUserSession();
-// Markenname aus der App-Config des Layers `ui` (Phase 11b)
 const { brand } = useAppConfig();
+/** @exercise-begin nuxt/15.1 Benutzerbezogene Navigation und Abmeldung erstellen\Navigation anpassen */
+/** @solution-start */
+const { loggedIn, user } = useUserSession();
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/05.2 Reiseziele für einen Vergleich vormerken\Auswahl anzeigen */
+/** @solution-start */
+const { ids: comparisonIds } = useComparison();
+/** @solution-end */
+/** @exercise-end */
+/** @exercise-begin nuxt/12.2 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen */
+/** @solution-start */
 
 /* State */
 
 /** Modal „Ziel hinzufügen“ geöffnet. */
 const isAddDialogOpen = ref(false);
+/** @solution-end */
+/** @exercise-end */
 
 /* Functions */
 
@@ -39,23 +41,8 @@ function navLinkClass(isActive: boolean): string {
 
 <template>
   <header class="border-b border-line bg-white">
-    <!-- Vor Phase 11a: ohne Umbruch, auf dem Handy waren die Buttons rechts nicht erreichbar
-    <div class="page-container flex items-center justify-between py-5">
-      <div class="flex items-baseline gap-6">
-    -->
     <div class="page-container flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-5">
       <div class="flex flex-wrap items-baseline gap-x-6 gap-y-3">
-        <!-- Vorher: Markenname fest eingetragen (Phase 11b)
-        <NuxtLink
-          to="/destinations"
-          aria-label="Travel Planner – Startseite"
-          class="focus-ring rounded"
-        >
-          <span class="font-display text-2xl">
-            Travel<span class="italic text-coral">Planner</span>
-          </span>
-        </NuxtLink>
-        -->
         <NuxtLink
           to="/destinations"
           :aria-label="`${brand.name} – Startseite`"
@@ -70,48 +57,64 @@ function navLinkClass(isActive: boolean): string {
           aria-label="Hauptnavigation"
           class="flex gap-5 text-sm font-medium text-ink-soft"
         >
-          <!-- custom: eigenes <a> mit Klassen je nach aktivem Zustand (wie NavLink in React) -->
           <NuxtLink
             v-slot="{ href, navigate, isActive }"
             to="/destinations"
             custom
           >
             <a
-              :href="href"
+              :href="href ?? undefined"
               :class="navLinkClass(isActive)"
               :aria-current="isActive ? 'page' : undefined"
               @click="navigate"
             >Ziele entdecken</a>
           </NuxtLink>
+          <!-- @exercise-begin nuxt/11.3 CRUD-Funktionen für die Wishlist implementieren\Wishlist-Seite und Merken-Button verbinden -->
+          <!-- @solution-start -->
           <NuxtLink
             v-slot="{ href, navigate, isActive }"
             to="/wishlist"
             custom
           >
             <a
-              :href="href"
+              :href="href ?? undefined"
               :class="navLinkClass(isActive)"
               :aria-current="isActive ? 'page' : undefined"
               @click="navigate"
             >
               Meine Wishlist
-              <!-- Hinweis nur ohne Anmeldung -->
+              <!-- @exercise-begin nuxt/15.1 Benutzerbezogene Navigation und Abmeldung erstellen\Navigation anpassen -->
+              <!-- @solution-start -->
               <span
                 v-if="!loggedIn"
                 class="ml-1.5 rounded bg-shell px-1.5 py-0.5 font-mono text-[10px] text-ink-mute"
               >
                 Login nötig
               </span>
+              <!-- @solution-end -->
+              <!-- @exercise-end -->
             </a>
           </NuxtLink>
-          <!-- Ab Phase 11: geplante Reisen, wie die Wishlist nur mit Anmeldung -->
+          <!-- @solution-end -->
+          <!-- @exercise-starter
+          <button
+            type="button"
+            class="cursor-pointer"
+            :class="navLinkClass(false)"
+          >
+            Meine Wishlist
+          </button>
+          -->
+          <!-- @exercise-end -->
+          <!-- @exercise-begin nuxt/17.3 Wishlist absichern und Reisepläne mit Eigentümerprüfung ergänzen\Reisen planen und anzeigen -->
+          <!-- @solution-start -->
           <NuxtLink
             v-slot="{ href, navigate, isActive }"
             to="/trips"
             custom
           >
             <a
-              :href="href"
+              :href="href ?? undefined"
               :class="navLinkClass(isActive)"
               :aria-current="isActive ? 'page' : undefined"
               @click="navigate"
@@ -125,55 +128,54 @@ function navLinkClass(isActive: boolean): string {
               </span>
             </a>
           </NuxtLink>
+          <!-- @solution-end -->
+          <!-- @exercise-starter
+          <button
+            type="button"
+            class="cursor-pointer"
+            :class="navLinkClass(false)"
+          >
+            Meine Reisen
+          </button>
+          -->
+          <!-- @exercise-end -->
         </nav>
       </div>
 
-      <!-- flex-wrap: Ohne Anmeldung stehen hier drei Buttons, zu breit für kleine Handys -->
+      <!-- flex-wrap: Ohne Anmeldung stehen hier mehrere Buttons, zu breit für kleine Handys -->
       <div class="flex flex-wrap items-center gap-2.5">
-        <!-- Vor der Anmeldung: beide Zustände gleichzeitig sichtbar
-        Eingeloggt:
-        <button
-          type="button"
-          class="btn-primary"
+        <!-- @exercise-begin nuxt/05.2 Reiseziele für einen Vergleich vormerken\Auswahl anzeigen -->
+        <!-- @solution-start -->
+        <p
+          v-if="comparisonIds.length > 0"
+          class="rounded-full bg-teal-soft px-3 py-1 text-[13px] font-medium text-teal-ink"
         >
-          + Ziel hinzufügen
-        </button>
-        <button
-          type="button"
-          aria-label="Konto"
-          class="grid size-9 place-items-center rounded-full bg-teal-soft text-xs font-semibold text-teal-ink"
-        >
-          TP
-        </button>
-
-        Ausgeloggt:
-        <NuxtLink
-          to="/login"
-          class="btn-ghost"
-        >
-          Anmelden
-        </NuxtLink>
-        <NuxtLink
-          to="/register"
-          class="btn-primary"
-        >
-          Registrieren
-        </NuxtLink>
-        -->
-
-        <!-- Ab Phase 11a. key: Beim An- und Abmelden neu beginnen, sonst blieben die
-             Vorschläge des vorigen Benutzers erhalten -->
+          Vergleich: {{ comparisonIds.length }}
+        </p>
+        <!-- @solution-end -->
+        <!-- @exercise-end -->
+        <!-- @exercise-begin nuxt/24 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen -->
+        <!-- @solution-start -->
+        <!-- key: Beim An- und Abmelden neu beginnen, sonst blieben die Vorschläge
+             des vorigen Benutzers erhalten -->
         <SuggestionsButton :key="user?.id ?? 'guest'" />
-
+        <!-- @solution-end -->
+        <!-- @exercise-starter
+        <button
+          type="button"
+          class="btn-ghost cursor-pointer"
+        >
+          <span aria-hidden="true">✦ </span>KI-Vorschläge
+        </button>
+        -->
+        <!-- @exercise-end -->
+        <!-- @exercise-begin nuxt/15.1 Benutzerbezogene Navigation und Abmeldung erstellen\Navigation anpassen -->
+        <!-- @solution-start -->
         <template v-if="loggedIn && user">
-          <!-- Vor dem Modal: Button ohne Funktion
-          <button
-            type="button"
-            class="btn-primary"
-          >
-            + Ziel hinzufügen
-          </button>
-          -->
+          <!-- @solution-end -->
+          <!-- @exercise-end -->
+          <!-- @exercise-begin nuxt/12.2 Formular für eigene Ziele mit Validierung erstellen\Eigenes Ziel anlegen -->
+          <!-- @solution-start -->
           <button
             type="button"
             class="btn-primary cursor-pointer"
@@ -181,27 +183,69 @@ function navLinkClass(isActive: boolean): string {
           >
             + Ziel hinzufügen
           </button>
-          <UserMenu :user="user" />
           <AddWishlistEntryDialog
             :open="isAddDialogOpen"
             @success="navigateTo('/wishlist')"
             @close="isAddDialogOpen = false"
           />
+          <!-- @solution-end -->
+          <!-- @exercise-starter
+          <button
+            type="button"
+            class="btn-primary cursor-pointer"
+          >
+            + Ziel hinzufügen
+          </button>
+          -->
+          <!-- @exercise-end -->
+          <!-- @exercise-begin nuxt/15.1 Benutzerbezogene Navigation und Abmeldung erstellen\Navigation anpassen -->
+          <!-- @solution-start -->
+          <UserMenu :user="user" />
         </template>
         <template v-else>
+          <!-- @solution-end -->
+          <!-- @exercise-end -->
+          <!-- @exercise-begin nuxt/14.3 Registrierung und Anmeldung implementieren\Mit E-Mail und Passwort anmelden -->
+          <!-- @solution-start -->
           <NuxtLink
             to="/login"
             class="btn-ghost"
           >
             Anmelden
           </NuxtLink>
+          <!-- @solution-end -->
+          <!-- @exercise-starter
+          <button
+            type="button"
+            class="btn-ghost cursor-pointer"
+          >
+            Anmelden
+          </button>
+          -->
+          <!-- @exercise-end -->
+          <!-- @exercise-begin nuxt/14.2 Registrierung und Anmeldung implementieren\Konto registrieren -->
+          <!-- @solution-start -->
           <NuxtLink
             to="/register"
             class="btn-primary"
           >
             Registrieren
           </NuxtLink>
+          <!-- @solution-end -->
+          <!-- @exercise-starter
+          <button
+            type="button"
+            class="btn-primary cursor-pointer"
+          >
+            Registrieren
+          </button>
+          -->
+          <!-- @exercise-end -->
+          <!-- @exercise-begin nuxt/15.1 Benutzerbezogene Navigation und Abmeldung erstellen\Navigation anpassen -->
+          <!-- @solution-start -->
         </template>
+        <!-- @solution-end -->
+        <!-- @exercise-end -->
       </div>
     </div>
   </header>

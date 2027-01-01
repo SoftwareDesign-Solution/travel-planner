@@ -1,5 +1,8 @@
 /**
  * Tests für filterDestinations und die einzelnen Filterfunktionen.
+ *
+ * @workshop nuxt
+ * @exercise nuxt/25.1 Suchkomponente automatisiert testen\Suchfunktion testen
  */
 
 /* Imports */
