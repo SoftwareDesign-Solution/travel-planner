@@ -31,13 +31,18 @@ import Link from 'next/link';
 /** @exercise-begin next/04.4 Ladezustände und Fehlerseiten implementieren\Detailseite in Abschnitten laden */
 /** @solution-start */
 import { Suspense } from 'react';
+/** @solution-end */
+/** @exercise-starter
+import { notFound } from 'next/navigation';
+*/
+/** @exercise-end */
 
+/** @exercise-begin next/04.4 Ladezustände und Fehlerseiten implementieren\Detailseite in Abschnitten laden */
+/** @solution-start */
 import { LoadingState } from '@/components/ui/LoadingState';
 import { SectionErrorBoundary } from '@/components/ui/SectionErrorBoundary';
 /** @solution-end */
 /** @exercise-starter
-import { notFound } from 'next/navigation';
-
 import { getDestinationBySlug } from '@/services/destination.service';
 */
 /** @exercise-end */

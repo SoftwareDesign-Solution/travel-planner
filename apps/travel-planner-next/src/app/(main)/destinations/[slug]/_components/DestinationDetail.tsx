@@ -82,6 +82,17 @@ import { getCurrentUser } from '@/lib/session';
 import { findWishlistEntry } from '@/services/wishlist.service';
 /** @solution-end */
 /** @exercise-end */
+/** @exercise-begin next/04.4 Ladezustände und Fehlerseiten implementieren\Detailseite in Abschnitten laden */
+/** @solution-start */
+/** @exercise-begin next/05.1 Reiseziel-Detailseiten für Suchmaschinen optimieren\Titel und Beschreibung setzen */
+/** @solution-start */
+/** @solution-end */
+/** @exercise-starter
+import { getDestinationBySlug } from '@/services/destination.service';
+*/
+/** @exercise-end */
+/** @solution-end */
+/** @exercise-end */
 import { formatCoordinates } from '@/utils/format-coordinates';
 import { formatDuration } from '@/utils/format-duration';
 import { formatPrice } from '@/utils/format-price';
@@ -98,10 +109,6 @@ import { getCommonsPageUrl } from '@/utils/wikimedia';
 /** @solution-start */
 import { getDestination } from '../_lib/get-destination';
 /** @solution-end */
-/** @exercise-starter
-import { getDestinationBySlug } from '@/services/destination.service';
-
-*/
 /** @exercise-end */
 /** @exercise-begin next/23 KI-Vorschläge im Travel Planner ergänzen und in die Wishlist übernehmen */
 /** @solution-start */
