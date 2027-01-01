@@ -22,6 +22,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 
+import { CONFIG_FOLDER } from './config';
 import { REPOSITORIES } from './courses';
 import { exportStage, type ExportTarget, listStages, type NamedStage } from './export';
 import { added, changed, highlight, logErrors, logNote, logSuccess, muted, removed } from './log';
@@ -68,7 +69,8 @@ const RE_MARKER = /@(?:workshop-(?:begin|end)|exercise-(?:begin|end|starter)|sol
 const RE_FORBIDDEN = /^\.env(?!\.example$)(?:\..+)?$|\.(?:zip|7z|pem|key|pfx)$/i;
 
 /** Verweise auf den Nx-Workspace, mit denen ein eigenständiges Projekt nicht baut. */
-const RE_WORKSPACE = /tsconfig\.base\.json|\.\.\/\.\.\/eslint\.config|@nx\/|\bnx run\b/;
+// Vorher: jede tsconfig.base.json; der Export legt sie inzwischen in jeden Stand
+const RE_WORKSPACE = /\.\.\/tsconfig\.base\.json|\.\.\/\.\.\/eslint\.config|@nx\/|\bnx run\b/;
 
 /* Git */
 
@@ -163,7 +165,8 @@ export function findProblems(folder: string): string[] {
  * an anderen Apps stören dagegen nicht.
  */
 function findUncommitted({ root, appRoot }: ExportTarget, course: string): string[] {
-  const paths = [appRoot, `labs/${course}`, 'tools/workshop-files.json', 'tools/workshop-paths.json'];
+  // Vorher: 'tools/workshop-files.json' und 'tools/workshop-paths.json'
+  const paths = [appRoot, `labs/${course}`, CONFIG_FOLDER];
   return git(root, ['status', '--porcelain', '--untracked-files=all', '--', ...paths]).split('\n').filter(Boolean);
 }
 

@@ -10,18 +10,21 @@
 /* Imports */
 // Vorher: Default-Import (beim Übersetzen nach CommonJS ohne esModuleInterop undefined)
 // import fs from 'node:fs';
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 // import path from 'node:path';
 import { dirname, extname, join, relative as relativePath, resolve } from 'node:path';
 
-import type { FoundExercise, Stage } from './types';
+import type { FoundExercise, GitFile, Report, Stage, WorkshopConfigs } from './types';
 
-import { filterPackageJson, isExcludedFile, loadPathRules, loadWorkshopFiles, resolvePath } from './config';
+import {
+  CONFIG_FOLDER, filterPackageJson, globToRegExp, isExcludedFile, loadWorkshopConfigs, readLabRules, readPathRules, resolvePath,
+} from './config';
 import { includedCourses } from './courses';
 import { listProjectFiles, readProjectFile } from './files';
-import { highlight, logErrors, logSuccess, muted, removed } from './log';
+import { highlight, logErrors, logNote, logSuccess, muted, removed } from './log';
 import { resolveFile } from './markers';
 import { findTitleConflicts, parseStage, slugify, splitTitle, stagesFor } from './stages';
+import { BASE_TSCONFIG, clearStage, createBaseTsconfig, useOwnBaseTsconfig, usesBaseTsconfig, writeInstallFiles } from './standalone';
 
 /* Konstanten */
 
@@ -60,6 +63,70 @@ export interface RunOptions {
   out?: string;
 }
 
+/* Mitgelieferte Dateien */
+
+/** Datei für einen Lab-Ordner. */
+export interface LabFile {
+  /** Ziel relativ zum Export, z. B. `labs/exercise-3-detailseiten/files/src/app/page.tsx`. */
+  targetPath: string;
+  content: Buffer | string;
+}
+
+/**
+ * Mitgelieferte Dateien aus `labs` in `tools/workshops/<kurs>.json`.
+ *
+ * @remarks
+ * Der Inhalt entspricht immer dem Lösungsstand der jeweiligen Aufgabe, egal
+ * welcher Stand gerade exportiert wird. Fehlt der Lab-Ordner einer Aufgabe
+ * noch, wird sie übersprungen.
+ */
+export function collectLabFiles(
+  target: ExportTarget,
+  course: string,
+  entries: GitFile[],
+  configs: WorkshopConfigs,
+  report: Report,
+): LabFile[] {
+  const { root, appRoot } = target;
+  const pathRules = readPathRules(configs, course, () => undefined);
+  const configFile = `${CONFIG_FOLDER}/${course}.json`;
+  const files = entries.map((entry) => ({ entry, relative: entry.file.slice(appRoot.length + 1) }));
+  const existing = new Set(files.map(({ relative }) => relative));
+  const sources = files.filter(({ relative }) => !relative.startsWith('labs/'));
+
+  return readLabRules(configs, course, report).flatMap(({ major, files: globs }) => {
+    const id = `${course}/${String(major).padStart(2, '0')}`;
+    const folder = [...existing].map((file) => new RegExp(`^labs/exercise-${major}-[^/]+(?=/)`).exec(file)?.[0]).find(Boolean);
+    if (!folder) return [];
+
+    const stage = parseStage(`solution-${major}`);
+    const selected = new Map<string, GitFile>();
+    for (const glob of globs) {
+      const pattern = globToRegExp(glob);
+      const matches = sources.filter(({ relative }) => pattern.test(relative));
+      if (matches.length === 0) report(new Error(`${configFile}: ${id}: keine Datei für „${glob}“`));
+      for (const { entry, relative } of matches) selected.set(relative, entry);
+    }
+
+    return [...selected].flatMap<LabFile>(([relative, entry]) => {
+      const targetPath = `${folder}/files/${resolvePath(relative, pathRules, course, stage)}`;
+      if (existing.has(targetPath)) {
+        report(new Error(`${configFile}: ${id}: ${targetPath} liegt schon von Hand im Lab-Ordner`));
+        return [];
+      }
+      const source = readProjectFile(root, entry);
+      if (!TEXT_EXTENSIONS.has(extname(relative))) return [{ targetPath, content: source }];
+      // Fehler in den Markern meldet schon exportStage
+      const content = resolveFile(source.toString('utf8'), entry.file, course, stage, () => undefined, []);
+      if (content === null) {
+        report(new Error(`${configFile}: ${id}: ${relative} gibt es in Aufgabe ${major} noch nicht`));
+        return [];
+      }
+      return [{ targetPath, content }];
+    });
+  });
+}
+
 /* Export eines Stands */
 
 /**
@@ -76,20 +143,24 @@ export function exportStage(
 ): StageResult {
   const { root, appRoot } = target;
   const courses = includedCourses(course);
-  const workshopFiles = loadWorkshopFiles(root);
   const appPrefix = `${appRoot}/`;
   const errors: string[] = [];
   const found: FoundExercise[] = [];
   const report = (error: Error) => errors.push(error.message);
-  const pathRules = loadPathRules(root, course, report);
+  // Vorher: loadWorkshopFiles(root) und loadPathRules(root, course, report)
+  const configs = loadWorkshopConfigs(root, report);
+  const pathRules = readPathRules(configs, course, report);
   /** Zielpfad → Quelldatei, um doppelte Ziele zu erkennen. */
   const targets = new Map<string, string>();
   let written = 0;
   let skipped = 0;
+  let needsBaseTsconfig = false;
 
-  for (const entry of listProjectFiles(root, appRoot)) {
+  // Vorher: for (const entry of listProjectFiles(root, appRoot)) {
+  const entries = listProjectFiles(root, appRoot);
+  for (const entry of entries) {
     const relative = entry.file.slice(appPrefix.length);
-    if (isExcludedFile(relative, courses, workshopFiles)) {
+    if (isExcludedFile(relative, courses, configs)) {
       skipped++;
       continue;
     }
@@ -105,7 +176,11 @@ export function exportStage(
       }
       content = resolved;
     } else if (relative === 'package.json') {
-      content = filterPackageJson(content.toString('utf8'), courses, workshopFiles);
+      content = filterPackageJson(content.toString('utf8'), courses, configs);
+    } else if (usesBaseTsconfig(relative, content)) {
+      // Die Basis liegt im Export neben der tsconfig statt im Monorepo
+      content = useOwnBaseTsconfig(content.toString('utf8'));
+      needsBaseTsconfig = true;
     }
 
     const targetPath = resolvePath(relative, pathRules, course, stage);
@@ -116,6 +191,21 @@ export function exportStage(
     }
     targets.set(targetPath, entry.file);
 
+    if (write && outDir) {
+      const file = join(outDir, targetPath);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, content);
+    }
+    written++;
+  }
+
+  if (needsBaseTsconfig && !targets.has(BASE_TSCONFIG)) {
+    if (write && outDir) writeFileSync(join(outDir, BASE_TSCONFIG), createBaseTsconfig(root));
+    written++;
+  }
+
+  // Mitgelieferte Dateien in die Lab-Ordner kopieren (labs in tools/workshops/<kurs>.json)
+  for (const { targetPath, content } of collectLabFiles(target, course, entries, configs, report)) {
     if (write && outDir) {
       const file = join(outDir, targetPath);
       mkdirSync(dirname(file), { recursive: true });
@@ -213,7 +303,8 @@ function printErrors(errors: string[]): number {
  * Entspricht `main()` des alten Skripts für einen Kurs: `check` löst `main`
  * und `final` ohne Schreiben auf, `list` zeigt die Aufgaben, sonst wird der
  * Stand `stage` (Standard `final`) bzw. mit `stages: 'all'` jeder Stand
- * nach `<out>/<kurs>/<stand>/` geschrieben.
+ * nach `<out>/<kurs>/<stand>/` geschrieben. In `<out>/<kurs>/` liegen danach
+ * auch die Dateien für ein gemeinsames `pnpm install`.
  *
  * @returns `true` ohne Fehler
  */
@@ -258,14 +349,21 @@ export function runExport(target: ExportTarget, options: RunOptions): boolean {
   }
 
   let failed = false;
+  const courseDir = resolve(target.root, options.out ?? 'dist/workshops', course);
   for (const stage of stages) {
-    const outDir = resolve(target.root, options.out ?? 'dist/workshops', course, stage.name);
-    rmSync(outDir, { recursive: true, force: true });
+    // Vorher: const outDir = resolve(target.root, options.out ?? 'dist/workshops', course, stage.name);
+    const outDir = join(courseDir, stage.name);
+    // Vorher: rmSync(outDir, { recursive: true, force: true });
+    clearStage(outDir);
     const { errors, written, skipped } = exportStage(target, course, stage, { outDir, write: true });
     // Vorher: console.log(`${course} · ${stage.name}: ${written} Dateien → ${relativePath(target.root, outDir)} (${skipped} ausgelassen)`);
     const place = `→ ${relativePath(target.root, outDir)} (${skipped} ausgelassen)`;
     console.log(`${course} · ${highlight(stage.name)}: ${written} Dateien ${muted(place)}`);
     if (printErrors(errors)) failed = true;
+  }
+
+  if (writeInstallFiles(target, course, courseDir)) {
+    logNote('Pakete installieren', `cd ${courseDir}`, 'pnpm install', 'Danach läuft in jedem Stand pnpm dev.');
   }
   return !failed;
 }

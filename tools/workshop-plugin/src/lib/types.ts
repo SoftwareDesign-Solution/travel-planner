@@ -39,7 +39,7 @@ export interface Stage {
 /** Meldet einen Fehler, ohne den Export abzubrechen. */
 export type Report = (error: Error) => void;
 
-/** Regel aus `tools/workshop-paths.json` mit gelesener Aufgabe. */
+/** Regel aus `paths` in `tools/workshops/<kurs>.json` mit gelesener Aufgabe. */
 export interface PathRule {
   before: string;
   from: string;
@@ -47,7 +47,15 @@ export interface PathRule {
   exercise: ExerciseId;
 }
 
-/** Eintrag je Kurs in `tools/workshop-files.json`. */
+/** Mitgelieferte Dateien einer Aufgabe aus `labs` in `tools/workshops/<kurs>.json`. */
+export interface LabRule {
+  /** Nummer der Aufgabe. */
+  major: number;
+  /** Pfade im Referenzprojekt, relativ zum App-Ordner, Muster mit `*` und `**`. */
+  files: string[];
+}
+
+/** Dateien und `package.json`-Einträge, die nur dieser Kurs bekommt. */
 export interface CourseFiles {
   files?: string[];
   packageJson?: {
@@ -58,8 +66,18 @@ export interface CourseFiles {
   };
 }
 
-/** Inhalt von `tools/workshop-files.json` ohne `$comment`. */
-export type WorkshopFiles = Record<string, CourseFiles>;
+/** Inhalt von `tools/workshops/<kurs>.json`. */
+export interface WorkshopConfig extends CourseFiles {
+  $comment?: unknown;
+  /** Dateien, die erst mit einer Aufgabe an ihren Platz umziehen. */
+  paths?: Partial<Omit<PathRule, 'exercise'>>[];
+  /** Mitgelieferte Dateien je Aufgabe, z. B. `"next/03": ["src/…"]`. */
+  labs?: Record<string, string[]>;
+}
+
+/** Konfigurationen aller Kurse (Kurs → Inhalt). */
+// Vorher: export type WorkshopFiles = Record<string, CourseFiles>;
+export type WorkshopConfigs = Record<string, WorkshopConfig>;
 
 /** Datei aus Git, relativ zum Workspace-Root. */
 export interface GitFile {

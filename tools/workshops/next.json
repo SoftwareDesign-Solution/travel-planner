@@ -1,0 +1,143 @@
+{
+  "$comment": [
+    "Pfade relativ zum App-Ordner, in labs auch Muster mit * und **.",
+    "paths: Dateien, die im Referenzprojekt schon am Ziel liegen, im Workshop aber erst später umziehen. In allen Ständen vor der Aufgabe `before` schreibt der Export `from` nach `to`; mit / am Ende gilt die Regel für den ganzen Ordner.",
+    "labs: mitgelieferte Dateien. Der Export kopiert sie im Lösungsstand der jeweiligen Aufgabe nach labs/exercise-<N>-<name>/files/. Weicht die mitgelieferte Fassung von der Lösung ab, liegt sie von Hand im Lab-Ordner und fehlt hier."
+  ],
+  "paths": [
+    {
+      "before": "next/01",
+      "from": "src/app/(main)/page.tsx",
+      "to": "src/app/page.tsx"
+    }
+  ],
+  "labs": {
+    "next/03": [
+      "src/app/(main)/destinations/[slug]/_components/MonthlyRatingChart.tsx"
+    ],
+    "next/10": [
+      "src/app/(main)/(protected)/wishlist/error.tsx",
+      "src/app/(main)/(protected)/wishlist/loading.tsx",
+      "src/components/ui/EditDeleteActions.tsx",
+      "src/components/wishlist/AddToWishlistAction.tsx"
+    ],
+    "next/11": [
+      "src/components/wishlist/AddWishlistEntryButton.tsx",
+      "src/components/wishlist/DurationPresets.tsx"
+    ],
+    "next/14": [
+      "src/app/(auth)/_components/AuthHeroPanel.tsx",
+      "src/app/(auth)/_components/auth-screens.ts",
+      "src/app/(auth)/layout.tsx",
+      "src/app/(auth)/login/page.tsx",
+      "src/app/(auth)/register/page.tsx",
+      "src/utils/password-strength.ts"
+    ],
+    "next/15": [
+      "src/components/UserMenu.tsx"
+    ],
+    "next/17": [
+      "src/app/(main)/(protected)/trips/error.tsx",
+      "src/app/(main)/(protected)/trips/loading.tsx",
+      "src/app/(main)/(protected)/trips/page.tsx",
+      "src/components/trips/PlanTripButton.tsx",
+      "src/components/trips/TripActions.tsx",
+      "src/components/trips/TripCard.tsx",
+      "src/components/trips/TripDestinationPreview.tsx",
+      "src/components/trips/TripForm.tsx",
+      "src/components/trips/TripPlannedHint.tsx",
+      "src/components/trips/TripStatusBadge.tsx",
+      "src/components/ui/EditDeleteActions.tsx",
+      "src/schemas/trip.schema.ts",
+      "src/utils/iso-date.ts",
+      "src/utils/trip-dates.ts"
+    ],
+    "next/21": [
+      "src/components/DestinationGrid.tsx",
+      "src/components/pagination/FocusOnPageChange.tsx",
+      "src/components/pagination/LinkPending.tsx",
+      "src/components/pagination/PageSizeSelect.tsx",
+      "src/components/pagination/Pagination.tsx",
+      "src/components/pagination/ResultInfo.tsx",
+      "src/utils/page-range.ts",
+      "src/utils/pagination-params.ts"
+    ],
+    "next/22": [
+      "src/components/DestinationGrid.tsx",
+      "src/components/pagination/FocusOnPageChange.tsx",
+      "src/components/pagination/LinkPending.tsx",
+      "src/components/pagination/PageSizeSelect.tsx",
+      "src/components/pagination/Pagination.tsx",
+      "src/components/pagination/ResultInfo.tsx",
+      "src/utils/page-range.ts",
+      "src/utils/pagination-params.ts"
+    ],
+    "next/23": [
+      "src/actions/travel-period.actions.ts",
+      "src/app/(main)/destinations/[slug]/_components/DestinationDetail.tsx",
+      "src/app/(main)/destinations/[slug]/_lib/get-own-destination.ts",
+      "src/app/(main)/destinations/[slug]/page.tsx",
+      "src/components/DestinationCard.tsx",
+      "src/components/suggestions/SuggestDevDebug.tsx",
+      "src/components/suggestions/SuggestDevOverview.tsx",
+      "src/components/suggestions/SuggestDevView.tsx",
+      "src/components/suggestions/SuggestModeField.tsx",
+      "src/components/suggestions/SuggestionActions.tsx",
+      "src/components/suggestions/SuggestionCard.tsx",
+      "src/components/suggestions/SuggestionSources.tsx",
+      "src/components/suggestions/SuggestionsButton.tsx",
+      "src/components/suggestions/SuggestionsError.tsx",
+      "src/components/suggestions/SuggestionsLimit.tsx",
+      "src/components/suggestions/SuggestionsLoading.tsx",
+      "src/components/suggestions/SuggestionsPanel.tsx",
+      "src/components/suggestions/SuggestionsResults.tsx",
+      "src/components/suggestions/SuggestionsStartForm.tsx",
+      "src/components/trips/TripCard.tsx",
+      "src/components/trips/TripDestinationPreview.tsx",
+      "src/components/ui/ImageSource.tsx",
+      "src/components/wishlist/AddWishlistEntryDialog.tsx",
+      "src/components/wishlist/TravelPeriodButton.tsx",
+      "src/components/wishlist/TravelPeriodCalendar.tsx",
+      "src/components/wishlist/WishlistEntryForm.tsx",
+      "src/components/wishlist/WishlistSummary.tsx",
+      "src/db/drizzle/client.ts",
+      "src/db/drizzle/schemas/suggestion-requests.ts",
+      "src/db/drizzle/schemas/users.ts",
+      "src/hooks/suggestions-reducer.ts",
+      "src/hooks/useSuggestions.ts",
+      "src/lib/ai/check-suggestion.ts",
+      "src/lib/ai/daily-limit.ts",
+      "src/lib/ai/llm/complete-items.ts",
+      "src/lib/ai/llm/config.ts",
+      "src/lib/ai/llm/output-schema.ts",
+      "src/lib/ai/llm/prompt.ts",
+      "src/lib/ai/providers/index.ts",
+      "src/lib/ai/providers/mock.ts",
+      "src/lib/ai/providers/rules.ts",
+      "src/lib/ai/providers/types.ts",
+      "src/lib/ai/run-suggestions.ts",
+      "src/schemas/destination-details.schema.ts",
+      "src/schemas/suggestion.schema.ts",
+      "src/schemas/travel-period.schema.ts",
+      "src/schemas/wishlist.schema.ts",
+      "src/services/suggestion-request.service.ts",
+      "src/services/suggestion.service.ts",
+      "src/services/travel-period.service.ts",
+      "src/services/wikimedia.service.ts",
+      "src/services/wishlist.service.ts",
+      "src/utils/distance.ts",
+      "src/utils/estimate-tokens.ts",
+      "src/utils/local-storage.ts",
+      "src/utils/ndjson.ts",
+      "src/utils/slug.ts",
+      "src/utils/suggestion-item.ts",
+      "src/utils/top-tags.ts",
+      "src/utils/travel-period.ts",
+      "src/utils/truncate.ts",
+      "src/utils/wikimedia.ts"
+    ],
+    "next/24": [
+      "src/test/mock-db.ts"
+    ]
+  }
+}
